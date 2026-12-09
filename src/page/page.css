@@ -43,7 +43,7 @@
   outline-offset: 4px;
 }
 
-/* A group of proposals, one per line: a number, its grains if it has colours, its name; the kept one is underlined. */
+/* A group of proposals, one per line: a number, its grains if it has colours, its name; the number of the kept one is underlined. */
 .proposal-group {
   margin: var(--gap-statements) 0 0;
   padding: 0;
@@ -72,7 +72,8 @@
   letter-spacing: var(--track-statement);
 }
 
-.visually-hidden:checked + .proposal :is(.proposal-number, .proposal-name) {
+/* The number alone: it is larger than the name, and two underlines would not sit on one line. */
+.visually-hidden:checked + .proposal .proposal-number {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;

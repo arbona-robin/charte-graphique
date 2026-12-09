@@ -1,7 +1,7 @@
 /**
  * A group of choices among ranked proposals, in the Arbona brand: each proposal is a
  * number and its name, with a few sand grains in its colours or the name set in its
- * typeface; the kept one is underlined. Grains and typeface only hint that the proposals
+ * typeface; the number of the kept one is underlined. Grains and typeface only hint that the proposals
  * differ: the sheet is where one is judged.
  * Built on native radio buttons, so the arrow keys move from one proposal to the next.
  */

@@ -101,7 +101,7 @@ const FOUR_COPIES_FROM = 0.75;
 /** The roles a mark may take its colour from, in order of preference; text is legible on every background. */
 const MARK_ROLES: readonly Role[] = ['primary', 'secondary', 'accent'];
 /** The contrast a graphic needs against its background to be told from it, as WCAG 2 defines it. */
-const GRAPHIC_CONTRAST = 3;
+export const GRAPHIC_CONTRAST = 3;
 
 /** The brand name as given, or the example name when it is missing or blank. */
 export function nameOrExample(givenName: string | undefined): string {
@@ -143,7 +143,7 @@ export function proposeMarks(brandName: string, intent: Intent, palette: Palette
 }
 
 /** The role a mark takes the colour it is read by from: the first that can be told from the background, the text colour when none can. */
-export function markRole(palette: Palette): Role {
+function markRole(palette: Palette): Role {
   return MARK_ROLES.find((candidate) => palette[candidate].pairedWith === 'background' && palette[candidate].contrast >= GRAPHIC_CONTRAST) ?? 'text';
 }
 

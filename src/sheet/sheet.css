@@ -8,9 +8,8 @@
   background: var(--guide-background);
   color: var(--guide-text);
   padding: 48px;
-  /* Family, weight, case and tracking come from the brand guide, set by the renderer. */
+  /* Family, weight, case, tracking and leading come from the brand guide, set by the renderer. */
   font-size: 16px;
-  line-height: 1.5;
 }
 
 .sheet[hidden] { display: none; }
@@ -70,10 +69,7 @@
 
 .sheet-family p { margin: 0; }
 
-.sheet-family-name {
-  display: block;
-  line-height: 1.2;
-}
+.sheet-family-name { display: block; }
 
 .sheet-family .sheet-family-sample { margin: 8px 0 16px; }
 
@@ -88,10 +84,7 @@
   margin-bottom: 16px;
 }
 
-.sheet-size-sample {
-  flex-basis: 100%;
-  line-height: 1.2;
-}
+.sheet-size-sample { flex-basis: 100%; }
 
 .sheet-note { margin: 0; }
 
@@ -116,7 +109,6 @@
  */
 .sheet-specimen {
   display: grid;
-  align-content: start;
   outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
   outline-offset: -1px;
   overflow: hidden;
@@ -139,15 +131,15 @@
 }
 /* The band of a highlighted title: behind each line of its words, a little wider than them. */
 .sheet-specimen-title-words.is-highlighted {
-  /* Lines open enough for the band of one never to cover the letters of the line above. */
+  /* Lines open enough for the band of one never to cover the letters of the line above: the one place where the sheet sets a leading itself. */
   line-height: 1.4;
   padding: 0.05em 0.2em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
-/* The figure, the place of the source image: as wide as the brand guide says, as high as it is wide, cropped to its corners. */
-.sheet-specimen-figure {
+/* The figure, the place of the source image: its width, its proportions and its corners are those the brand guide says. */
+.sheet-specimen-block.sheet-specimen-figure {
   display: grid;
   place-items: center;
   position: relative;
@@ -187,7 +179,6 @@
   height: 96px;
 }
 
-.sheet-logo-name { line-height: 1.2; }
 
 .sheet-step-bar {
   justify-self: start;

@@ -1,4 +1,5 @@
 import { between, type Intent } from './intent.ts';
+import { GRAPHIC_CONTRAST } from './logo.ts';
 import type { Palette, Role } from './palette.ts';
 import type { StepName } from './spacing-scale.ts';
 import type { SizeName, TypeScale } from './type-scale.ts';
@@ -6,7 +7,7 @@ import type { SizeName, TypeScale } from './type-scale.ts';
 /** Where the elements of a composition are placed: centred on one axis, aligned on one edge, or freely. */
 export type Arrangement = 'axis' | 'edge' | 'free';
 
-/** How surfaces and titles are set off: a rule around them, a shadow under them, a rule under the title. */
+/** How surfaces and titles are set off: a rule around a surface or a shadow under it; a rule under the title or a band of colour behind it. */
 export interface Decoration {
   /** The width of the rule drawn around surfaces, in CSS pixels; none at 0. */
   frame: number;
@@ -89,9 +90,14 @@ export interface Specimen {
    * guide does not hold the image: whoever draws the specimen is handed it.
    */
   figure: {
-    /** Its width, as a share of the columns it spans: at 1 it fills its place, across and down. */
+    /** Whether it fills its place: all the columns and all the rows it spans, and what it runs to beyond them. */
+    fills: boolean;
+    /** Its width, as a share of the columns it spans; 1 when it fills its place. */
     side: number;
-    /** Its width over its height, at the least: a figure that fills its place is as high as the rows it spans. */
+    /**
+     * Its width over its height. A figure that fills its place is as high as the rows it spans:
+     * these proportions only keep it from being flatter when those rows hold little.
+     */
     aspect: number;
     /**
      * The radius of the corners the image is cropped to, in CSS pixels, the same across and down:
@@ -108,13 +114,18 @@ export interface Specimen {
       opacity: number;
       blur: number;
       /**
-       * Where the veil starts to fade, as a share of the width of the page from its start: it is
-       * whole up to there, under every column that holds text, and gone at the far edge. A veil
-       * without it is whole all over the page.
+       * Where the veil starts to fade, as a share of the width of the page from its left edge: it
+       * is whole up to about there, under the columns that hold text, and gone at the right edge.
+       * A veil without it is whole all over the page.
        */
       fadeFrom?: number;
     };
   };
+  /**
+   * The row that takes the height the others leave: the last one a figure spans when it stands
+   * beside the text, so that the text above it stays together; the last row of the page otherwise.
+   */
+  flexibleRow: number;
   /** The role the rule under the title takes its colour from, and the role frames and shadows take theirs from. */
   underline: Role;
   outline: Role;
@@ -169,8 +180,8 @@ const ENERGETIC_UNDERLINE = 8;
  * Organic–geometric sets the form, from curves and round corners to angles and sharp ones, and
  * whether a shadow is soft or sharp. Classic–modern sets the room the image takes and how
  * surfaces are set off: framed towards classic, with a shadow towards modern. Calm–energetic
- * sets how heavy frame, shadow and underline are. A title is underlined when the arrangement
- * is regular, highlighted when it is not.
+ * sets how heavy frame, shadow and underline are. A title is underlined when the rhythm is
+ * regular, highlighted when it varies.
  */
 export function deriveComposition(intent: Intent): Composition {
   const { structuredLoose, organicGeometric, classicModern, calmEnergetic } = intent;
@@ -259,13 +270,11 @@ const FREEST_MOVES: Record<SpecimenContent, readonly [x: number, y: number, turn
   logo: [0, 0, 0],
   figure: [-16, 16, 8],
   title: [8, 0, -2],
-  body: [0, 8, 0],
-  action: [16, -8, 3],
+  body: [0, 0, 0],
+  // Never upwards: the action would cover the last line of the running text above it.
+  action: [16, 4, 3],
   caption: [-8, 0, -1],
 };
-
-/** The contrast a rule needs against the background to be told from it, as WCAG 2 defines it for a graphic. */
-const GRAPHIC_CONTRAST = 3;
 
 /** The veil of a backdrop, from a calm intent (more veil, more blur) to an energetic one: its opacity, and the blur of the image in CSS pixels. Working values. */
 const CALM_VEIL = 0.55;
@@ -299,8 +308,8 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
     // A highlighted title stands on a band of the primary colour, in the role legible against it.
     title:
       composition.decoration.titleEmphasis === 'highlight'
-        ? { size: sizes.at(-1)!, colour: palette.primary.pairedWith, surface: 'primary' }
-        : { size: sizes.at(-1)!, colour: 'text' },
+        ? { size: 'title', colour: palette.primary.pairedWith, surface: 'primary' }
+        : { size: 'title', colour: 'text' },
     body: { size: 'body', colour: 'text' },
     // The action is where the accent colour goes: small, and what the eye is meant to find.
     action: { size: 'body', colour: palette.accent.pairedWith, surface: 'accent' },
@@ -309,7 +318,6 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
 
   const places = PLACES[composition.image][composition.arrangement];
   const lastRow = Math.max(...CONTENTS.map((content) => places[content][2] + places[content][3] - 1));
-  // An image that fills its place: a whole side of the page, or the page itself.
   // The figure is as angular as the composition says: square corners exactly when the form is angular.
   const figureRadius = composition.cornerRadius === 0 ? 0 : Math.max(composition.cornerRadius, Math.round(ROUNDEST_FIGURE * roundness(intent) ** 2));
 
@@ -322,10 +330,11 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
 
   const figure: Specimen['figure'] =
     composition.image === 'contained'
-      ? { ...CONTAINED_FIGURE, cornerRadius: figureRadius }
+      ? { fills: false, ...CONTAINED_FIGURE, cornerRadius: figureRadius }
       : backdrop
         ? // A backdrop has the corners of the page, a light veil of the background colour and a little blur.
           {
+            fills: true,
             side: 1,
             aspect: BACKDROP_ASPECT,
             cornerRadius: 0,
@@ -336,23 +345,24 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
               ...fade(),
             },
           }
-        : { side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], cornerRadius: figureRadius };
+        : { fills: true, side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], cornerRadius: figureRadius };
 
   return {
     padding: 'xl',
     gap: 'l',
     surfacePadding: { block: 's', inline: 'm' },
     figure,
+    flexibleRow: places.figure[3] > 1 ? places.figure[2] + places.figure[3] - 1 : lastRow,
     underline: ruleRole,
     outline: 'text',
     blocks: CONTENTS.map((content) => {
       const [column, span, row, rows, align] = places[content];
       // An image that fills its place stays where it is: moved or turned, it would leave a gap at the edge it runs to.
-      const [x, y, turn] = content === 'figure' && figure.side === 1 ? [0, 0, 0] : FREEST_MOVES[content];
+      const [x, y, turn] = content === 'figure' && figure.fills ? [0, 0, 0] : FREEST_MOVES[content];
       const spaceBefore = row === 1 ? undefined : composition.rhythm === 'regular' ? REGULAR_SPACE : VARIED_SPACES[(row - 2) % VARIED_SPACES.length]!;
       // Only an image with square corners runs to the edges of the page: a rounded one would be cut by them.
       const bleed: Edge[] =
-        content === 'figure' && figure.side === 1 && figure.cornerRadius === 0
+        content === 'figure' && figure.fills && figure.cornerRadius === 0
           ? [...(row === 1 ? (['top'] as const) : []), ...(column + span - 1 === composition.columns ? (['right'] as const) : []), ...(row + rows - 1 === lastRow ? (['bottom'] as const) : []), ...(column === 1 ? (['left'] as const) : [])]
           : [];
       return {

@@ -1158,7 +1158,8 @@ describe('the composition principle and the specimen of a brand guide', () => {
   const guideAt = (intent?: GivenIntent) => generateBrandGuide({ pixels, intent });
   const POSITIONS = [0, 0.25, 0.5, 0.75, 1];
   const INTENTS = POSITIONS.flatMap((structuredLoose) =>
-    POSITIONS.flatMap((organicGeometric) => [0, 1].flatMap((calmEnergetic) => [0, 1].map((classicModern) => ({ structuredLoose, organicGeometric, calmEnergetic, classicModern })))),
+    // Classic–modern at its poles and where the image is the backdrop of the page.
+    POSITIONS.flatMap((organicGeometric) => [0, 1].flatMap((calmEnergetic) => [0, 0.6, 1].map((classicModern) => ({ structuredLoose, organicGeometric, calmEnergetic, classicModern })))),
   );
   const CONTENTS = ['logo', 'figure', 'title', 'body', 'action', 'caption'];
 
@@ -1236,12 +1237,12 @@ describe('the composition principle and the specimen of a brand guide', () => {
     }
   });
 
-  it('sets the title in the largest size of the type scale, and the running text in the size of running text', () => {
+  it('sets the title in the title size of the type scale, and the running text in the size of running text', () => {
     for (const intent of INTENTS) {
-      const { specimen, typeScale } = guideAt(intent);
+      const { specimen } = guideAt(intent);
       const block = (content: string) => specimen.blocks.find((one) => one.content === content)!;
 
-      expect(block('title').size).toBe(typeScale.sizes.at(-1)!.name);
+      expect(block('title').size).toBe('title');
       expect(block('body').size).toBe('body');
     }
   });
@@ -1418,6 +1419,17 @@ describe('the composition principle and the specimen of a brand guide', () => {
     }
   });
 
+  it('gives the height the text leaves to the last row of an image that stands beside it, to the last row of the page otherwise', () => {
+    for (const intent of INTENTS) {
+      const { specimen } = guideAt(intent);
+      const figure = specimen.blocks.find(({ content }) => content === 'figure')!;
+      const lastRow = Math.max(...specimen.blocks.map(({ row, rows }) => row + rows - 1));
+
+      expect(specimen.flexibleRow).toBe(figure.rows > 1 ? figure.row + figure.rows - 1 : lastRow);
+      expect(specimen.figure.fills).toBe(specimen.figure.side === 1);
+    }
+  });
+
   it('never moves or turns an image that fills its place', () => {
     for (const intent of INTENTS) {
       const { specimen } = guideAt(intent);
@@ -1505,11 +1517,11 @@ describe('the composition principle and the specimen of a brand guide', () => {
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('the decoration from %s', (_, colours) => {
-    it('draws its rules in roles that can be told from the background, in every palette proposal', () => {
+    it('draws its rules in roles that can be told from the background, in every palette proposal, where the image is not the backdrop', () => {
       const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours) });
 
       paletteProposals.forEach((_proposal, rank) => {
-        const { palette, specimen } = generateBrandGuide({ pixels: pixelsOf(colours), keptProposals: { palette: rank } });
+        const { palette, specimen } = generateBrandGuide({ pixels: pixelsOf(colours), intent: { classicModern: 0 }, keptProposals: { palette: rank } });
 
         for (const role of [specimen.underline, specimen.outline]) {
           expect(contrastBetween(palette[role].colour, palette.background.colour)).toBeGreaterThanOrEqual(3);
@@ -1519,8 +1531,15 @@ describe('the composition principle and the specimen of a brand guide', () => {
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
-    it.each([0, 0.5, 1])('sets every text of the specimen in a role that is legible on the surface it stands on, in every palette proposal, with calm–energetic at %s', (calmEnergetic) => {
-      const intent = { calmEnergetic };
+    // Where the image is not the backdrop of the page: over a backdrop, nothing is guaranteed.
+    it.each([
+      [0, 0],
+      [0.5, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ])('sets every text of the specimen in a role that is legible on the surface it stands on, in every palette proposal, with calm–energetic at %s and classic–modern at %s', (calmEnergetic, classicModern) => {
+      const intent = { calmEnergetic, classicModern };
       const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours), intent });
 
       paletteProposals.forEach((_proposal, rank) => {

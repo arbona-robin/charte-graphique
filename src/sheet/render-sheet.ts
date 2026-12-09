@@ -319,9 +319,8 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
   const page = element('div', 'sheet-specimen');
   page.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
   page.style.columnGap = `${stepOf(guide, specimen.gap)}px`;
-  // When the image is higher than the text beside it, the last row takes what is left: the text stays together.
-  const lastRow = Math.max(...specimen.blocks.map(({ row, rows }) => row + rows - 1));
-  page.style.gridTemplateRows = `repeat(${lastRow - 1}, auto) 1fr`;
+  // When the image is higher than the text beside it, one row takes what is left: the text above it stays together.
+  page.style.gridTemplateRows = `repeat(${specimen.flexibleRow - 1}, auto) 1fr`;
   page.style.padding = `${padding}px`;
 
   page.append(
@@ -331,7 +330,7 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
       drawn.style.gridColumn = `${block.column} / span ${block.span}`;
       drawn.style.gridRow = `${block.row} / span ${block.rows}`;
       // A figure that fills its place takes all its columns, and what it runs to beyond them; any other block stands where it is aligned.
-      drawn.style.justifySelf = block.content === 'figure' && specimen.figure.side === 1 ? 'stretch' : block.align;
+      drawn.style.justifySelf = block.content === 'figure' && specimen.figure.fills ? 'stretch' : block.align;
       drawn.style.textAlign = block.align;
       if (block.spaceBefore) drawn.style.marginTop = `${stepOf(guide, block.spaceBefore)}px`;
       // A block that runs to an edge of the page crosses the padding of the page on that side.
@@ -359,14 +358,15 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
     case 'logo':
       return logoItem(logo, guide.typography.settings.headings, sizeOf(guide, block.size ?? 'title'), messages);
     case 'figure': {
-      // The source image, cropped to the form of the brand guide; where there is none, the name of what belongs there.
-      const figure = element('div', 'sheet-specimen-figure', sourceImage ? '' : texts.figure);
+      // The source image, cropped to the form of the brand guide; where there is none, the name of what belongs there,
+      // unless the figure is the backdrop of the page: the name would lie under the text.
+      const figure = element('div', 'sheet-specimen-figure', sourceImage || specimen.figure.veil ? '' : texts.figure);
       figure.style.aspectRatio = String(specimen.figure.aspect);
       // A figure that fills its place is as high as the rows it spans, and never flatter than its proportions.
-      if (specimen.figure.side === 1) figure.style.alignSelf = 'stretch';
+      if (specimen.figure.fills) figure.style.alignSelf = 'stretch';
       else figure.style.width = `${specimen.figure.side * 100}%`;
       figure.style.borderRadius = `${specimen.figure.cornerRadius}px`;
-      // An image that runs to the edge of the page has no edge of its own to set off.
+      // An image that runs to an edge of the page has no edge of its own there to frame or to cast a shadow.
       if (!block.bleed) setOff(figure, guide);
       if (sourceImage) {
         const image = document.createElement('img');
@@ -439,7 +439,7 @@ function sizeOf(guide: BrandGuide, name: TypeSize['name']): number {
   return guide.typeScale.sizes.find((size) => size.name === name)!.size;
 }
 
-/** Sets the text of an element as the brand guide sets a size: family, weight, case and tracking. */
+/** Sets the text of an element as the brand guide sets a size: family, weight, case, tracking and leading. */
 function setText<Target extends HTMLElement>(target: Target, { family, weight, uppercase, tracking, leading }: TypeSetting): Target {
   // The generic family only shows while the file of the family is on its way.
   target.style.fontFamily = `'${family}', sans-serif`;

@@ -5,13 +5,17 @@
 import { ROLES, type BrandGuide, type Role } from '../core/brand-guide.ts';
 import { contrastRatio } from '../core/contrast.ts';
 
+// The thresholds are stated here a second time, apart from the core's, on purpose: the
+// check holds the brand guide to the spec, not to whatever the core happens to aim for.
+
 /** Contrast that body text must reach against the background (WCAG 2 AAA). */
 const BODY_TEXT_CONTRAST = 7;
 
 /** Contrast that any other text must reach against the role it is paired with (WCAG 2 AA). */
 const OTHER_TEXT_CONTRAST = 4.5;
 
-const OTHER_ROLES = ['primary', 'secondary', 'accent'] as const satisfies readonly Role[];
+/** The roles held to the rule of other text: all but the background and the body text. */
+export const OTHER_ROLES = ['primary', 'secondary', 'accent'] as const satisfies readonly Role[];
 
 const rgbOf = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as [number, number, number];
 

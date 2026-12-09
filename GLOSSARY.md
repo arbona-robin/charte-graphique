@@ -94,6 +94,14 @@ _Avoid_: Generator, heuristic, mapping
 The fixed collection of source images, chosen for their difficulties, against which every brand guide is checked before publication. Each image is the author's own or in the public domain.
 _Avoid_: Test images, fixtures, samples
 
+**Publication threshold**:
+What every brand guide generated from the reference set must meet before the tool is published. It has an automated part (generation never fails and every contrast rule holds, at the sixteen extreme intents) and a human part (the author's review of the contact sheet).
+_Avoid_: Quality gate, acceptance test
+
+**Contact sheet**:
+The page, written by the reference-set check, that shows every brand guide generated from the reference set side by side for the author's review. A development instrument, never published; it is not a sheet.
+_Avoid_: Gallery, report, preview
+
 **Example image**:
 The one image of the reference set offered to a visitor who has no source image at hand.
 _Avoid_: Demo image, default image

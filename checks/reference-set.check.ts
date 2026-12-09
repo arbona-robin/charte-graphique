@@ -5,13 +5,13 @@
  *
  * Usage: npm run check:reference-set
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it } from 'vitest';
 import { generateBrandGuide, type BrandGuide, type Intent, type SourcePixels } from '../src/core/brand-guide.ts';
-import { MAX_SIDE } from '../src/page/read-source-image.ts';
+import { analysedSize } from '../src/page/read-source-image.ts';
 import { contactSheet, describeIntent, type ContactSheetImage } from '../src/reference-check/contact-sheet.ts';
 import { brokenContrastRules } from '../src/reference-check/contrast-rules.ts';
 
@@ -35,29 +35,39 @@ const EXTREME_INTENTS: Intent[] = [0, 1].flatMap((calmEnergetic) =>
   ),
 );
 
-/** Decodes a reference image as the page does a source image: reduced to the size the core analyses, as RGBA bytes. */
+/**
+ * Decodes a reference image as the page does a source image: upright, reduced to the size
+ * the core analyses, as RGBA bytes. The size is the page's own; the resampling is not the
+ * browser's, so the pixels are close to what a visitor's browser gives, not identical.
+ */
 async function decode(file: string): Promise<SourcePixels> {
-  const { data, info } = await sharp(join(referenceSet, file))
-    .resize(MAX_SIDE, MAX_SIDE, { fit: 'inside', withoutEnlargement: true })
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return { width: info.width, height: info.height, data: new Uint8ClampedArray(data) };
+  const image = sharp(join(referenceSet, file)).autoOrient();
+  const stored = await image.metadata();
+  const { width, height } = analysedSize(stored.autoOrient.width, stored.autoOrient.height);
+  const { data } = await image.resize(width, height, { fit: 'fill' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { width, height, data: new Uint8ClampedArray(data) };
 }
 
-const sheet: ContactSheetImage[] = [];
+const contactSheetImages: ContactSheetImage[] = [];
 
 afterAll(() => {
-  writeFileSync(contactSheetFile, contactSheet(sheet));
+  writeFileSync(contactSheetFile, contactSheet(contactSheetImages));
   console.log(`Contact sheet written to ${contactSheetFile}`);
 });
 
+it('covers every image of the reference set', () => {
+  const onDisk = readdirSync(referenceSet).filter((file) => file !== 'manifest.json');
+
+  expect(images.map(({ file }) => file).sort()).toEqual(onDisk.sort());
+  expect(images.length).toBeGreaterThan(0);
+});
+
 describe.each(images)('$file', ({ file, covers }) => {
-  const onSheet: ContactSheetImage = { address: `../reference-set/${file}`, file, covers, entries: [] };
-  sheet.push(onSheet);
+  const image: ContactSheetImage = { address: `../reference-set/${file}`, file, covers, entries: [] };
+  contactSheetImages.push(image);
   let pixels: Promise<SourcePixels> | undefined;
 
-  it.each(EXTREME_INTENTS.map((intent) => ({ intent, named: describeIntent(intent) })))('at $named', async ({ intent }) => {
+  it.each(EXTREME_INTENTS.map((intent) => ({ intent, inWords: describeIntent(intent) })))('at $inWords', async ({ intent }) => {
     let guide: BrandGuide | undefined;
     let failure: string | undefined;
     try {
@@ -66,7 +76,7 @@ describe.each(images)('$file', ({ file, covers }) => {
       failure = String(error);
     }
     const brokenRules = guide ? brokenContrastRules(guide) : [];
-    onSheet.entries.push({ intent, guide, failure, brokenRules });
+    image.entries.push({ intent, guide, failure, brokenRules });
 
     expect(failure, 'generation failed').toBeUndefined();
     expect(brokenRules, 'broken contrast rules').toEqual([]);

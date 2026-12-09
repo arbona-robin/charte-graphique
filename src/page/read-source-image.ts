@@ -1,7 +1,13 @@
 import type { SourcePixels } from '../core/brand-guide.ts';
 
 /** Longest side, in pixels, of the copy handed to the core. Colour analysis needs no more. */
-export const MAX_SIDE = 200;
+const MAX_SIDE = 200;
+
+/** The size of the copy handed to the core, for an image of the given size: never enlarged, proportions kept. */
+export function analysedSize(width: number, height: number): { width: number; height: number } {
+  const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
 
 /**
  * Decodes an image file and returns a downscaled copy of its pixels.
@@ -11,9 +17,7 @@ export const MAX_SIDE = 200;
 export async function readSourceImage(file: Blob): Promise<SourcePixels> {
   const bitmap = await createImageBitmap(file);
   try {
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const { width, height } = analysedSize(bitmap.width, bitmap.height);
 
     const canvas = document.createElement('canvas');
     canvas.width = width;

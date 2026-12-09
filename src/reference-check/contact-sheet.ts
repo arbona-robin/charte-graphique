@@ -4,6 +4,7 @@
  * It shows whatever a brand guide holds today and grows as derivation rules arrive.
  */
 import { AXES, POLES, type BrandGuide, type Intent, type PaletteProposal } from '../core/brand-guide.ts';
+import { OTHER_ROLES } from './contrast-rules.ts';
 
 /** What one intent gave for an image: a brand guide, or the reason there is none. */
 export interface ContactSheetEntry {
@@ -15,6 +16,7 @@ export interface ContactSheetEntry {
   brokenRules: string[];
 }
 
+/** One image of the reference set and what each intent gave for it. */
 export interface ContactSheetImage {
   /** Address of the image, relative to the contact sheet. */
   address: string;
@@ -33,25 +35,24 @@ const escape = (text: string) =>
   text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
 
 /** A palette proposal as it would be used: body text on the background, the other roles against the role they are paired with. */
-function proposal({ kind, palette }: PaletteProposal, kept: boolean): string {
-  const others = (['primary', 'secondary', 'accent'] as const)
-    .map((role) => {
-      const { colour, pairedWith, contrast } = palette[role];
-      return `<span class="role" style="color:${colour};background:${palette[pairedWith].colour}">${role} ${contrast}</span>`;
-    })
-    .join('');
+function proposalMarkup({ kind, palette }: PaletteProposal, kept: boolean): string {
+  const otherRoles = OTHER_ROLES.map((role) => {
+    const { colour, pairedWith, contrast } = palette[role];
+    return `<span class="role" style="color:${colour};background:${palette[pairedWith].colour}">${role} ${contrast}</span>`;
+  }).join('');
   return `<div class="proposal" style="color:${palette.text.colour};background:${palette.background.colour}">
 <span>${kind}${kept ? ' (kept)' : ''}, body text ${palette.text.contrast}:1</span>
-<span class="roles">${others}</span>
+<span class="roles">${otherRoles}</span>
 </div>`;
 }
 
-function guideCard({ intent, guide, failure, brokenRules }: ContactSheetEntry): string {
+/** What one intent gave, as the author reviews it: the brand guide drawn small, or why there is none. */
+function entryMarkup({ intent, guide, failure, brokenRules }: ContactSheetEntry): string {
   const heading = `<h3>${escape(describeIntent(intent))}</h3>`;
   if (!guide) return `<article class="broken">${heading}<p>Generation failed: ${escape(failure ?? 'unknown reason')}</p></article>`;
 
   const { background, text } = guide.palette;
-  const extracted = guide.extractedColours.map((colour) => `<span class="swatch" style="background:${colour}" title="${colour}"></span>`);
+  const extracted = guide.extractedColours.map((colour) => `<span class="extracted-colour" style="background:${colour}" title="${colour}"></span>`);
   const sizes = guide.typeScale.sizes.map(({ name, size }) => `<span style="font-size:${size}px">${name} ${size}</span>`);
   const steps = guide.spacingScale.map(
     ({ name, size }) => `<span class="step" style="width:${size}px;background:${text.colour}" title="${name} ${size}px"></span>`,
@@ -59,8 +60,8 @@ function guideCard({ intent, guide, failure, brokenRules }: ContactSheetEntry): 
   return `<article${brokenRules.length > 0 ? ' class="broken"' : ''}>
 ${heading}
 ${brokenRules.map((rule) => `<p>Broken: ${escape(rule)}</p>`).join('\n')}
-<div class="swatches">${extracted.join('')}</div>
-${guide.paletteProposals.map((offered) => proposal(offered, offered.palette === guide.palette)).join('\n')}
+<div class="extracted">${extracted.join('')}</div>
+${guide.paletteProposals.map((offered) => proposalMarkup(offered, offered.palette === guide.palette)).join('\n')}
 <div class="scales" style="color:${text.colour};background:${background.colour}">
 <div class="sizes">${sizes.join('')}</div>
 <div class="steps">${steps.join('')}<span>spacing ${guide.spacingScale.map(({ size }) => size).join(' ')}</span></div>
@@ -80,8 +81,8 @@ header img { max-width: 200px; max-height: 200px; }
 article { border: 1px solid #999; padding: 8px; display: grid; gap: 6px; align-content: start; }
 article.broken { border: 4px solid #111; }
 article p { margin: 0; }
-.swatches { display: flex; }
-.swatch { flex: 1; height: 16px; }
+.extracted { display: flex; }
+.extracted-colour { flex: 1; height: 16px; }
 .proposal { display: grid; gap: 4px; padding: 6px; }
 .roles { display: flex; gap: 4px; }
 .role { padding: 2px 6px; }
@@ -99,7 +100,7 @@ export function contactSheet(images: ContactSheetImage[]): string {
     ({ address, file, covers, entries }) => `<section>
 <header><img src="${escape(address)}" alt="" loading="lazy"><div><h2>${escape(file)}</h2><div>${escape(covers)}</div></div></header>
 <div class="guides">
-${entries.map(guideCard).join('\n')}
+${entries.map(entryMarkup).join('\n')}
 </div>
 </section>`,
   );

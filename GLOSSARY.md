@@ -1,0 +1,93 @@
+# Brand guide generator
+
+A browser tool that turns a source image and a brand name into a complete, exportable brand guide. Everything runs locally in the visitor's browser.
+
+## Language
+
+### Inputs
+
+**Source image**:
+The image the visitor provides, from which the palette is drawn.
+_Avoid_: Photo, upload, picture
+
+**Brand name**:
+The name of the visitor's brand, used to build the logo. Optional; an example name stands in when it is missing.
+_Avoid_: Title, company name
+
+**Intent**:
+The character read from the source image, expressed as one position on each axis. The visitor never sets it; they act on the brand guide through proposals.
+_Avoid_: Mood, style, settings, vibe
+
+**Axis**:
+One dimension of the intent, running continuously between two named poles. An axis is kept only if it can be read from an image. The list is closed at four axes.
+_Avoid_: Slider, cursor, dimension, parameter
+
+### The four axes
+
+**Calm–energetic**:
+The axis of intensity: how much colour, contrast, weight and density the brand guide carries.
+_Avoid_: Sober–expressive, minimal–rich, light–heavy
+
+**Classic–modern**:
+The axis of era: which typographic tradition the brand guide draws on, from several typefaces and many sizes to a single typeface with few sizes, where case carries the hierarchy.
+
+**Structured–loose**:
+The axis of arrangement: where elements are placed, from a strict grid to free placement.
+_Avoid_: Ordered–chaotic
+
+**Organic–geometric**:
+The axis of form: the shape of the elements themselves, from curved and irregular to angular and constructed.
+_Avoid_: Organic–artificial, natural–synthetic
+
+### Outputs
+
+**Palette**:
+The set of colours of a brand guide. Hues are drawn from the source image; lightness may be corrected for legibility.
+_Avoid_: Colour scheme, theme, swatches
+
+**Role**:
+The job a palette colour holds in the brand guide. There are five: background, text, primary, secondary and accent.
+_Avoid_: Slot, token, usage
+
+**Brand guide**:
+The document the tool produces: palette, typography, type scale, spacing, composition principle and logo. It is fully determined by its inputs: the same source image, brand name, intent and kept proposals always give the same brand guide.
+_Avoid_: Charter, charte, style guide, brand book, design system
+
+**Logo**:
+The brand's signature in the brand guide: a mark together with the brand name set in the heading typeface.
+
+**Mark**:
+The drawn part of the logo, constructed from the intent and the palette. It ranges from a readable monogram to a shape with no letter.
+_Avoid_: Icon, symbol, pictogram
+
+**Proposal**:
+One of a few ranked alternatives the tool offers for the palette, the typography or the mark. The first is kept by default; the visitor may keep another. Choosing among proposals is the visitor's only way to change the brand guide.
+_Avoid_: Variant, option, random seed, suggestion
+
+**Specimen**:
+The single example page inside the brand guide that applies all its elements together and makes the composition principle visible.
+_Avoid_: Mockup, template, demo
+
+**Derivation rule**:
+A rule that turns the palette and the intent into one element of the brand guide.
+_Avoid_: Generator, heuristic, mapping
+
+### Quality
+
+**Reference set**:
+The fixed collection of source images, chosen for their difficulties, against which every brand guide is checked before publication. Each image is the author's own or in the public domain.
+_Avoid_: Test images, fixtures, samples
+
+**Example image**:
+The one image of the reference set offered to a visitor who has no source image at hand.
+_Avoid_: Demo image, default image
+
+### Presentation
+
+**Arbona brand**:
+The visual identity of arbona.app, which dresses the tool itself. It is taken from the portfolio and never generated.
+_Avoid_: Charter, charte, theme, house style
+
+**Sheet**:
+The bounded area of the page where the brand guide is displayed under its own rules. Everything outside it follows the Arbona brand.
+_Avoid_: Preview, canvas, card, frame

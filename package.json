@@ -7,10 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
+    "check:reference-set": "vitest run --config checks/vitest.config.ts",
     "typecheck": "tsc --noEmit",
     "sync-brand": "node scripts/sync-brand.mjs"
   },
   "devDependencies": {
+    "sharp": "0.35.6",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"

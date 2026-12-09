@@ -1,0 +1,46 @@
+/**
+ * The contrast rules of the publication threshold, judged on a brand guide as a reader
+ * would: from the colours it shows, never from the contrast it states.
+ */
+import { ROLES, type BrandGuide, type Role } from '../core/brand-guide.ts';
+import { contrastRatio } from '../core/contrast.ts';
+
+/** Contrast that body text must reach against the background (WCAG 2 AAA). */
+const BODY_TEXT_CONTRAST = 7;
+
+/** Contrast that any other text must reach against the role it is paired with (WCAG 2 AA). */
+const OTHER_TEXT_CONTRAST = 4.5;
+
+const OTHER_ROLES = ['primary', 'secondary', 'accent'] as const satisfies readonly Role[];
+
+const rgbOf = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as [number, number, number];
+
+/** A contrast ratio as the brand guide states it: rounded down to two decimals. */
+const stated = (ratio: number) => `${Math.floor(ratio * 100) / 100}:1`;
+
+/**
+ * Every contrast rule that a brand guide breaks, in any of its palette proposals.
+ * Each is a sentence naming the proposal, the role and the rule. Empty when all hold.
+ */
+export function brokenContrastRules(guide: BrandGuide): string[] {
+  return guide.paletteProposals.flatMap(({ kind, palette }, rank) => {
+    const broken: string[] = [];
+    const reached = (role: Role) => contrastRatio(rgbOf(palette[role].colour), rgbOf(palette[palette[role].pairedWith].colour));
+
+    const bodyText = contrastRatio(rgbOf(palette.text.colour), rgbOf(palette.background.colour));
+    if (bodyText < BODY_TEXT_CONTRAST) {
+      broken.push(`body text reaches ${stated(bodyText)} against the background, under ${BODY_TEXT_CONTRAST}:1`);
+    }
+    for (const role of OTHER_ROLES) {
+      if (reached(role) < OTHER_TEXT_CONTRAST) {
+        broken.push(`${role} reaches ${stated(reached(role))} against the ${palette[role].pairedWith}, under ${OTHER_TEXT_CONTRAST}:1`);
+      }
+    }
+    for (const role of ROLES) {
+      if (palette[role].contrast > reached(role)) {
+        broken.push(`${role} states a contrast of ${palette[role].contrast}:1 but reaches ${stated(reached(role))}`);
+      }
+    }
+    return broken.map((rule) => `palette proposal ${rank + 1} (${kind}): ${rule}`);
+  });
+}

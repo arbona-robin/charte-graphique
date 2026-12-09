@@ -3,14 +3,7 @@
  * reads it from the source image (docs/adr/0002). Unstyled and untranslated on purpose.
  * It is loaded only behind `import.meta.env.DEV`, so no production build contains it.
  */
-import { AXES, type Axis, type Intent } from '../core/brand-guide.ts';
-
-const POLES: Record<Axis, [from: string, to: string]> = {
-  calmEnergetic: ['calm', 'energetic'],
-  classicModern: ['classic', 'modern'],
-  structuredLoose: ['structured', 'loose'],
-  organicGeometric: ['organic', 'geometric'],
-};
+import { AXES, POLES, type Axis, type Intent } from '../core/brand-guide.ts';
 
 /** Shows the controls in a corner of the page, set to `intent`, and reports every change. */
 export function mountIntentControls(intent: Intent, onChange: (intent: Intent) => void): void {

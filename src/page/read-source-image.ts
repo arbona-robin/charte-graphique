@@ -1,7 +1,7 @@
 import type { SourcePixels } from '../core/brand-guide.ts';
 
 /** Longest side, in pixels, of the copy handed to the core. Colour analysis needs no more. */
-const MAX_SIDE = 200;
+export const MAX_SIDE = 200;
 
 /**
  * Decodes an image file and returns a downscaled copy of its pixels.

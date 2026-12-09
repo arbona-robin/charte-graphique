@@ -3,6 +3,14 @@ export const AXES = ['calmEnergetic', 'classicModern', 'structuredLoose', 'organ
 
 export type Axis = (typeof AXES)[number];
 
+/** The two poles of each axis: the first sits at 0, the second at 1. */
+export const POLES: Record<Axis, readonly [atZero: string, atOne: string]> = {
+  calmEnergetic: ['calm', 'energetic'],
+  classicModern: ['classic', 'modern'],
+  structuredLoose: ['structured', 'loose'],
+  organicGeometric: ['organic', 'geometric'],
+};
+
 /** The character of the brand: one position on each axis, from 0 to 1. */
 export type Intent = Record<Axis, number>;
 

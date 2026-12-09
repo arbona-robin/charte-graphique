@@ -13,7 +13,7 @@ import { deriveTypeScale, type TypeScale } from './type-scale.ts';
 export type { Palette, PaletteColour, PaletteKind, PaletteProposal, Role } from './palette.ts';
 export { ROLES } from './palette.ts';
 export type { Axis, Intent } from './intent.ts';
-export { AXES, completeIntent } from './intent.ts';
+export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 

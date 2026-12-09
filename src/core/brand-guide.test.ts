@@ -970,3 +970,138 @@ describe('the logo of a brand guide', () => {
     expect(logoOf('Rivage', intent)).toEqual(logoOf('Rivage', intent));
   });
 });
+
+describe('the mark proposals of a brand guide', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
+  const proposalsOf = (brandName: string, intent?: GivenIntent) => generateBrandGuide({ pixels, brandName, intent }).markProposals;
+  const TREATMENTS = ['strokes', 'inline', 'cut-out', 'pixels'];
+
+  it('offers the four treatments of the mark, in a fixed order', () => {
+    expect(proposalsOf('Rivage').map(({ treatment }) => treatment)).toEqual(TREATMENTS);
+  });
+
+  it.each([
+    ['a monogram', { classicModern: 0 }],
+    ['three copies', { classicModern: 0.6 }],
+    ['four copies', { classicModern: 1 }],
+  ])('draws four different marks for %s', (_, intent) => {
+    for (const brandName of ['Rivage', 'Oslo', '1924', '東京']) {
+      expect(new Set(proposalsOf(brandName, intent).map(({ svg }) => svg)).size).toBe(4);
+    }
+  });
+
+  it('draws the same character, the same number of times, in every proposal', () => {
+    for (const classicModern of [0, 0.6, 1]) {
+      const proposals = proposalsOf('Rivage', { classicModern });
+
+      expect(new Set(proposals.map(({ character }) => character))).toEqual(new Set(['R']));
+      expect(new Set(proposals.map(({ repetition }) => repetition)).size).toBe(1);
+    }
+  });
+
+  it('draws every treatment differently for each repetition', () => {
+    for (const rank of [0, 1, 2, 3]) {
+      const marks = [0, 0.6, 1].map((classicModern) => proposalsOf('Rivage', { classicModern })[rank]!.svg);
+
+      expect(new Set(marks).size).toBe(3);
+    }
+  });
+
+  it.each(['organicGeometric', 'structuredLoose', 'calmEnergetic'] as const)('follows %s in every treatment', (axis) => {
+    const atStart = proposalsOf('Rivage', { [axis]: 0 });
+    const atEnd = proposalsOf('Rivage', { [axis]: 1 });
+
+    for (const rank of [0, 1, 2, 3]) expect(atEnd[rank]!.svg).not.toBe(atStart[rank]!.svg);
+  });
+
+  it('keeps the first proposal when none is chosen', () => {
+    const guide = generateBrandGuide({ pixels });
+
+    expect(guide.logo.mark).toEqual(guide.markProposals[0]);
+  });
+
+  it('keeps the proposal that was chosen, and offers the same proposals', () => {
+    const byDefault = generateBrandGuide({ pixels });
+
+    const guide = generateBrandGuide({ pixels, keptProposals: { mark: 3 } });
+
+    expect(guide.logo.mark).toEqual(byDefault.markProposals[3]);
+    expect(guide.logo.mark.treatment).toBe('pixels');
+    expect(guide.markProposals).toEqual(byDefault.markProposals);
+  });
+
+  it.each([-1, 4, 1.5, Number.NaN])('keeps the first proposal when asked for proposal %s, which does not exist', (chosen) => {
+    const guide = generateBrandGuide({ pixels, keptProposals: { mark: chosen } });
+
+    expect(guide.logo.mark).toEqual(guide.markProposals[0]);
+  });
+
+  it('draws the proposals in the colours of the kept palette', () => {
+    const light = generateBrandGuide({ pixels, keptProposals: { palette: 0 } });
+    const other = generateBrandGuide({ pixels, keptProposals: { palette: 1 } });
+
+    expect(other.palette).not.toEqual(light.palette);
+    for (const rank of [0, 1, 2, 3]) expect(other.markProposals[rank]!.svg).not.toBe(light.markProposals[rank]!.svg);
+  });
+
+  describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
+    it('draws every proposal in colours of the palette, one of them legible on its background, in every palette proposal', () => {
+      const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours) });
+
+      paletteProposals.forEach((_proposal, rank) => {
+        const { palette, markProposals } = generateBrandGuide({ pixels: pixelsOf(colours), keptProposals: { palette: rank } });
+        for (const { svg } of markProposals) {
+          const used = [...new Set(svg.match(/#[0-9a-f]{6}/g))];
+
+          for (const colour of used) expect(ROLES.map((role) => palette[role].colour)).toContain(colour);
+          expect(Math.max(...used.map((colour) => contrastBetween(colour, palette.background.colour)))).toBeGreaterThanOrEqual(3);
+        }
+      });
+    });
+  });
+
+  it('draws every proposal as a standalone SVG: no text, no font, and no reference outside itself', () => {
+    for (const intent of [{ classicModern: 0 }, { classicModern: 1 }]) {
+      for (const { svg } of proposalsOf('Rivage', intent)) {
+        expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 100 100">.*<\/svg>$/s);
+        expect(svg).not.toMatch(/<text|font|href|url\((?!#)/);
+        for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) expect(svg).toContain(`id="${id}"`);
+      }
+    }
+  });
+
+  it('names what a mark refers to inside itself after what it holds, so that two marks on one page never take each other’s', () => {
+    const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+    const cutOut = (brandName: string) => proposalsOf(brandName).find(({ treatment }) => treatment === 'cut-out')!.svg;
+    const one = ids(cutOut('Rivage'));
+    const other = ids(cutOut('Oslo'));
+
+    expect(one.length).toBeGreaterThan(0);
+    for (const id of one) expect(other).not.toContain(id);
+    expect(ids(cutOut('Rivage'))).toEqual(one);
+  });
+
+  it('lights symmetric pixels for a symmetric character', () => {
+    const pixelsOfMark = (brandName: string) => {
+      const { svg } = proposalsOf(brandName, { classicModern: 0, structuredLoose: 0 }).find(({ treatment }) => treatment === 'pixels')!;
+      return [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map(([, x, y, width]) => [Number(x), Number(y), Number(width)] as const);
+    };
+
+    for (const brandName of ['Oslo', 'Atelier', 'Vague', 'Xénon']) {
+      const lit = pixelsOfMark(brandName);
+      // To the tenth of a unit: positions are written to the hundredth, and a mirror may fall on either side of one.
+      const place = (x: number, y: number) => `${x.toFixed(1)},${y.toFixed(1)}`;
+      const places = new Set(lit.map(([x, y]) => place(x, y)));
+
+      // The mirror of every pixel across the vertical axis of the square is a pixel too.
+      for (const [x, y, width] of lit) expect(places).toContain(place(100 - x - width, y));
+    }
+  });
+
+  it('offers the same proposals for the same inputs', () => {
+    const intent = { calmEnergetic: 0.3, classicModern: 0.7, structuredLoose: 0.9, organicGeometric: 0.4 };
+
+    expect(proposalsOf('Rivage', intent)).toEqual(proposalsOf('Rivage', intent));
+  });
+});

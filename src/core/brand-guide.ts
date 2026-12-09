@@ -5,7 +5,7 @@
 
 import { extractColours } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
-import { deriveLogo, type Logo } from './logo.ts';
+import { nameOrExample, proposeMarks, type Logo, type Mark } from './logo.ts';
 import { hexFromLab } from './oklab.ts';
 import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
 import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
@@ -17,7 +17,8 @@ export { ROLES } from './palette.ts';
 export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
-export type { Logo, Mark, Repetition } from './logo.ts';
+export type { Logo, Mark, Repetition, Treatment } from './logo.ts';
+export { TREATMENTS } from './logo.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 export type { Typeface, TypefaceUse } from './typefaces.ts';
 export { TYPEFACE_SELECTION } from './typefaces.ts';
@@ -43,7 +44,7 @@ export interface BrandGuideInputs {
    * The proposals the visitor kept, by their rank in the lists of the brand guide.
    * The first proposal is kept wherever nothing, or something that does not exist, is given.
    */
-  keptProposals?: { palette?: number; typography?: number };
+  keptProposals?: { palette?: number; typography?: number; mark?: number };
 }
 
 /** A serialisable description of the brand guide. Renderers draw it and decide nothing. */
@@ -64,7 +65,9 @@ export interface BrandGuide {
   typeScale: TypeScale;
   /** The named steps of space between elements, smallest first. */
   spacingScale: SpacingScale;
-  /** The brand name and the mark drawn for it, in the colours of the kept palette. */
+  /** The mark proposals, in the colours of the kept palette: one for each treatment of the drawn character. */
+  markProposals: Mark[];
+  /** The brand name and the kept mark proposal. */
   logo: Logo;
 }
 
@@ -74,6 +77,8 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, kep
   const paletteProposals = proposePalettes(extracted, intent);
   const typographyProposals = proposeTypographies(intent);
   const { palette } = kept(paletteProposals, keptProposals?.palette);
+  const name = nameOrExample(brandName);
+  const markProposals = proposeMarks(name, intent, palette);
   return {
     extractedColours: extracted.map(({ lab }) => hexFromLab(lab)),
     paletteProposals,
@@ -83,7 +88,8 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, kep
     typography: kept(typographyProposals, keptProposals?.typography),
     typeScale: deriveTypeScale(intent),
     spacingScale: deriveSpacingScale(intent),
-    logo: deriveLogo(brandName, intent, palette),
+    markProposals,
+    logo: { brandName: name, mark: kept(markProposals, keptProposals?.mark) },
   };
 }
 

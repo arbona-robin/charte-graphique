@@ -2,7 +2,7 @@ import './brand/tokens.css';
 import './brand/base.css';
 import './page/page.css';
 
-import { completeIntent, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels } from './core/brand-guide.ts';
+import { completeIntent, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels, type Treatment } from './core/brand-guide.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { readSourceImage } from './page/read-source-image.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
@@ -12,6 +12,7 @@ const preview = document.querySelector<HTMLImageElement>('#source-preview')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 const paletteProposals = document.querySelector<HTMLElement>('#palette-proposals')!;
 const typographyProposals = document.querySelector<HTMLElement>('#typography-proposals')!;
+const markProposals = document.querySelector<HTMLElement>('#mark-proposals')!;
 const sheet = document.querySelector<HTMLElement>('#sheet')!;
 
 /** What each kind of palette proposal is called in the page. To move into the message catalogue. */
@@ -24,12 +25,22 @@ const PALETTE_KIND_NAMES: Record<PaletteKind, string> = {
   soft: 'douce',
 };
 
+/** What each treatment of the mark is called in the page. To move into the message catalogue. */
+const TREATMENT_NAMES: Record<Treatment, string> = {
+  strokes: 'au trait',
+  inline: 'filetée',
+  'cut-out': 'en creux',
+  pixels: 'en pixels',
+};
+
 /** What the brand guide on display is made from. Nothing is shown before a source image is chosen. */
 let pixels: SourcePixels | undefined;
 /** The kept palette proposal, by its kind: its rank may change when the intent does. None before a choice. */
 let keptPalette: PaletteKind | undefined;
 /** The kept typography proposal, by the family of its headings, which no two proposals share: its rank may change when the intent does. None before a choice. */
 let keptTypography: string | undefined;
+/** The kept mark proposal, by its treatment. None before a choice. */
+let keptMark: Treatment | undefined;
 /** Set by a model reading the source image, later; by the development controls until then. */
 let intent: Intent = completeIntent();
 
@@ -56,6 +67,7 @@ input.addEventListener('change', async () => {
   pixels = read;
   keptPalette = undefined;
   keptTypography = undefined;
+  keptMark = undefined;
   showBrandGuide();
 });
 
@@ -114,6 +126,19 @@ function showBrandGuide(): void {
       showSheet(source);
     },
   });
+
+  // A mark proposal goes by its name alone: a small drawing beside it would be an icon, which the Arbona brand forbids.
+  renderProposalChoices(markProposals, {
+    name: 'mark-proposal',
+    // To move into the message catalogue, with the other legends.
+    legend: 'marque',
+    proposals: guide.markProposals.map(({ treatment }) => ({ label: TREATMENT_NAMES[treatment] })),
+    kept: guide.markProposals.indexOf(guide.logo.mark),
+    onKeep: (rank) => {
+      keptMark = guide.markProposals[rank]!.treatment;
+      showSheet(source);
+    },
+  });
 }
 
 /** Redraws the sheet alone, from the current inputs. */
@@ -123,7 +148,8 @@ function showSheet(pixels: SourcePixels): BrandGuide {
   const offered = generateBrandGuide({ pixels, intent });
   const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
-  const guide = generateBrandGuide({ pixels, intent, keptProposals: { palette, typography } });
+  const mark = offered.markProposals.findIndex(({ treatment }) => treatment === keptMark);
+  const guide = generateBrandGuide({ pixels, intent, keptProposals: { palette, typography, mark } });
   renderSheet(sheet, guide);
   return guide;
 }

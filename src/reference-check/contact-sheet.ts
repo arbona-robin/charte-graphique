@@ -70,7 +70,7 @@ ${guide.paletteProposals.map((offered) => proposalMarkup(offered, offered.palett
 <div class="sizes">${sizes.join('')}</div>
 <div class="steps">${steps.join('')}<span>spacing ${guide.spacingScale.map(({ size }) => size).join(' ')}</span></div>
 <div>${families.join(' + ')}, ${hierarchy}</div>
-<div class="logo">${guide.logo.mark.svg}<span>${escape(guide.logo.brandName)}, repetition ${guide.logo.mark.repetition}</span></div>
+<div class="logo">${guide.markProposals.map(({ svg }) => svg).join('')}<span>${escape(guide.logo.brandName)}, repetition ${guide.logo.mark.repetition}; ${guide.markProposals.map(({ treatment }) => treatment).join(', ')}; kept: ${guide.logo.mark.treatment}</span></div>
 <div>type ratio ${guide.typeScale.ratio}, accent share ${Math.round(guide.accentShare * 1000) / 10}%</div>
 </div>
 </article>`;

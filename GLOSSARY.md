@@ -84,15 +84,15 @@ _Avoid_: Charter, charte, style guide, brand book, design system
 The brand's signature in the brand guide: a mark together with the brand name set in the heading typeface.
 
 **Mark**:
-The drawn part of the logo: the initial of the brand name, drawn from a skeleton and constructed from the intent and the palette. It ranges from a readable monogram to a shape with no letter.
+The drawn part of the logo: the first letter or digit of the brand name, drawn from a skeleton and constructed from the intent and the palette. It ranges from a readable monogram to a shape with no letter. A brand name with no letter or digit it can draw gives a ring.
 _Avoid_: Icon, symbol, pictogram
 
 **Treatment**:
-The way the drawn initial of a mark is rendered. There are four (plain strokes, inline, cut-out and pixels), and they are the four mark proposals.
+The way the drawn character of a mark is rendered. There are four (plain strokes, inline, cut-out and pixels), and they are the four mark proposals.
 _Avoid_: Style, variant, family of shapes
 
 **Repetition**:
-The logo-specific setting: how many copies of the initial a mark holds, from one, a readable monogram, to four turned around a centre, a shape in which the letter is no longer read.
+The logo-specific setting: how many copies of its character a mark holds. One is a readable monogram; three or four, turned around a centre, are a shape in which the letter is no longer read. There are never two. It is set by classic–modern, never by the visitor.
 _Avoid_: Abstraction, letter presence
 
 **Proposal**:

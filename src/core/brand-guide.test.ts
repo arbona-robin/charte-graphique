@@ -834,3 +834,139 @@ describe('the typeface selection', () => {
     expect(range('Space Grotesk')).toEqual([300, 700]);
   });
 });
+
+describe('the logo of a brand guide', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  const logoOf = (brandName?: string, intent?: Parameters<typeof generateBrandGuide>[0]['intent']) => generateBrandGuide({ pixels, brandName, intent }).logo;
+  /** The widths of the strokes of a mark, as its SVG gives them. */
+  const strokeWidths = (svg: string) => [...svg.matchAll(/stroke-width="([\d.]+)"/g)].map(([, width]) => Number(width));
+
+  it('carries the brand name it was given', () => {
+    expect(logoOf('Rivage').brandName).toBe('Rivage');
+  });
+
+  it.each([undefined, '', '   '])('lets an example name stand in for the missing brand name %j', (missing) => {
+    const { brandName, mark } = logoOf(missing);
+
+    expect(brandName.trim().length).toBeGreaterThan(0);
+    expect(mark.character).toBe(brandName[0]!.toUpperCase());
+  });
+
+  it.each([
+    ['Rivage', 'R'],
+    ['maison', 'M'],
+    ['Élan', 'E'],
+    ['Ÿvonne', 'Y'],
+    ['1924', '1'],
+    ['3 Frères', '3'],
+    ['７ lieues', '7'],
+    ['« Quartz »', 'Q'],
+    ['Œuvre', 'O'],
+    ['Ærø', 'A'],
+  ])('draws the first character of %s that it has a skeleton for: %s', (brandName, character) => {
+    expect(logoOf(brandName).mark.character).toBe(character);
+  });
+
+  it('draws a mark that claims no letter when the brand name holds none it can draw', () => {
+    const { mark } = logoOf('東京');
+
+    expect(mark.character).toBeNull();
+    expect(mark.svg).toMatch(/^<svg /);
+    expect(mark.svg).not.toBe(logoOf('Oslo').mark.svg);
+  });
+
+  it('draws every capital and every digit differently', () => {
+    const characters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
+
+    const marks = characters.map((character) => logoOf(character).mark);
+
+    expect(marks.map((mark) => mark.character)).toEqual(characters);
+    expect(new Set(marks.map((mark) => mark.svg)).size).toBe(characters.length);
+  });
+
+  it('draws the mark as a standalone square SVG', () => {
+    const { svg } = logoOf('Rivage').mark;
+
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 100 100">.*<\/svg>$/s);
+    expect(svg).not.toMatch(/<text|font|href|url\(/);
+  });
+
+  describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
+    it.each([0, 0.5, 1])('uses only colours of the palette, legible on its background, in every palette proposal, with calm–energetic at %s', (calmEnergetic) => {
+      const intent = { calmEnergetic };
+      const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours), intent });
+
+      paletteProposals.forEach((_proposal, rank) => {
+        const { palette, logo } = generateBrandGuide({ pixels: pixelsOf(colours), intent, keptProposals: { palette: rank } });
+        const used = new Set(logo.mark.svg.match(/#[0-9a-f]{6}/g));
+
+        expect(used.size).toBeGreaterThan(0);
+        for (const colour of used) {
+          expect(ROLES.map((role) => palette[role].colour)).toContain(colour);
+          // What a graphic needs to be told from its background, as WCAG 2 defines it.
+          expect(contrastBetween(colour, palette.background.colour)).toBeGreaterThanOrEqual(3);
+        }
+      });
+    });
+  });
+
+  it('rounds the corners and the ends of the strokes for an organic intent, and keeps them sharp for a geometric one', () => {
+    const organic = logoOf('Maison', { organicGeometric: 0 }).mark.svg;
+    const geometric = logoOf('Maison', { organicGeometric: 1 }).mark.svg;
+
+    expect(organic).toMatch(/stroke-linecap="round"/);
+    expect(organic).toMatch(/Q/);
+    expect(geometric).toMatch(/stroke-linecap="butt"/);
+    expect(geometric).not.toMatch(/Q/);
+  });
+
+  it('draws heavier strokes for an energetic intent than for a calm one', () => {
+    const calm = strokeWidths(logoOf('Maison', { calmEnergetic: 0 }).mark.svg);
+    const energetic = strokeWidths(logoOf('Maison', { calmEnergetic: 1 }).mark.svg);
+
+    expect(Math.min(...energetic)).toBeGreaterThan(Math.max(...calm));
+  });
+
+  it('keeps every stroke in its place for a structured intent, and moves them for a loose one', () => {
+    const structured = logoOf('Maison', { structuredLoose: 0, classicModern: 0 }).mark.svg;
+    const loose = logoOf('Maison', { structuredLoose: 1, classicModern: 0 }).mark.svg;
+
+    expect(structured).not.toMatch(/transform=/);
+    expect(loose).toMatch(/rotate\(/);
+  });
+
+  it('holds one copy of the character for a classic intent and four for a modern one, never two', () => {
+    expect(logoOf('Maison', { classicModern: 0 }).mark.repetition).toBe(1);
+    expect(logoOf('Maison', { classicModern: 1 }).mark.repetition).toBe(4);
+
+    const along = Array.from({ length: 21 }, (_, step) => logoOf('Maison', { classicModern: step / 20 }).mark.repetition);
+    expect(new Set(along)).toEqual(new Set([1, 3, 4]));
+    expect(along).toEqual([...along].sort());
+  });
+
+  it('draws as many copies of the character as its repetition says', () => {
+    const strokes = (classicModern: number) => strokeWidths(logoOf('Maison', { classicModern, structuredLoose: 0 }).mark.svg).length;
+
+    expect(strokes(0.6)).toBe(3 * strokes(0));
+    expect(strokes(1)).toBe(4 * strokes(0));
+  });
+
+  it('closes the outline of a round letter, and rounds every one of its corners alike', () => {
+    const organic = logoOf('Oslo', { organicGeometric: 0, classicModern: 0, structuredLoose: 0 }).mark.svg;
+    const geometric = logoOf('Oslo', { organicGeometric: 1, classicModern: 0, structuredLoose: 0 }).mark.svg;
+
+    expect(geometric).toMatch(/Z"/);
+    // The ring of the O has eight corners.
+    expect(organic.match(/Q/g)).toHaveLength(8);
+  });
+
+  it('cuts the sharpest corners short, so that none leaves the square', () => {
+    expect(logoOf('Atelier', { organicGeometric: 1, calmEnergetic: 1 }).mark.svg).toMatch(/stroke-miterlimit="2"/);
+  });
+
+  it('draws the same mark from the same inputs', () => {
+    const intent = { calmEnergetic: 0.3, classicModern: 0.7, structuredLoose: 0.9, organicGeometric: 0.4 };
+
+    expect(logoOf('Rivage', intent)).toEqual(logoOf('Rivage', intent));
+  });
+});

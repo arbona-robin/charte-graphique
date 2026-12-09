@@ -5,6 +5,7 @@
 
 import { extractColours } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
+import { deriveLogo, type Logo } from './logo.ts';
 import { hexFromLab } from './oklab.ts';
 import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
 import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
@@ -16,6 +17,7 @@ export { ROLES } from './palette.ts';
 export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
+export type { Logo, Mark, Repetition } from './logo.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 export type { Typeface, TypefaceUse } from './typefaces.ts';
 export { TYPEFACE_SELECTION } from './typefaces.ts';
@@ -30,6 +32,8 @@ export interface SourcePixels {
 
 export interface BrandGuideInputs {
   pixels: SourcePixels;
+  /** The name of the brand, which the logo carries. An example name stands in when it is missing or blank. */
+  brandName?: string;
   /**
    * The character of the brand, one position from 0 to 1 on each axis. An axis that is
    * not given sits in the middle; a position beyond a pole is brought back to that pole.
@@ -60,22 +64,26 @@ export interface BrandGuide {
   typeScale: TypeScale;
   /** The named steps of space between elements, smallest first. */
   spacingScale: SpacingScale;
+  /** The brand name and the mark drawn for it, in the colours of the kept palette. */
+  logo: Logo;
 }
 
-export function generateBrandGuide({ pixels, intent: givenIntent, keptProposals }: BrandGuideInputs): BrandGuide {
+export function generateBrandGuide({ pixels, brandName, intent: givenIntent, keptProposals }: BrandGuideInputs): BrandGuide {
   const intent = completeIntent(givenIntent);
   const extracted = extractColours(pixels);
   const paletteProposals = proposePalettes(extracted, intent);
   const typographyProposals = proposeTypographies(intent);
+  const { palette } = kept(paletteProposals, keptProposals?.palette);
   return {
     extractedColours: extracted.map(({ lab }) => hexFromLab(lab)),
     paletteProposals,
-    palette: kept(paletteProposals, keptProposals?.palette).palette,
+    palette,
     accentShare: deriveAccentShare(intent),
     typographyProposals,
     typography: kept(typographyProposals, keptProposals?.typography),
     typeScale: deriveTypeScale(intent),
     spacingScale: deriveSpacingScale(intent),
+    logo: deriveLogo(brandName, intent, palette),
   };
 }
 

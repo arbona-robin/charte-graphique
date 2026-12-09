@@ -105,6 +105,21 @@
   margin-bottom: 8px;
 }
 
+/* The logo: the mark beside the brand name. */
+.sheet-logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sheet-mark {
+  flex: none;
+  width: 96px;
+  height: 96px;
+}
+
+.sheet-logo-name { line-height: 1.2; }
+
 .sheet-step-bar {
   justify-self: start;
   height: 16px;

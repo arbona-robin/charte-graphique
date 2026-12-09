@@ -1,4 +1,4 @@
-import { ROLES, type BrandGuide, type Role, type SpacingStep, type TypeSetting, type TypeSize, type Typeface, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
+import { ROLES, type BrandGuide, type Logo, type Role, type SpacingStep, type TypeSetting, type TypeSize, type Typeface, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
 import './sheet.css';
 import './typefaces.css';
 
@@ -32,6 +32,8 @@ const MESSAGES = {
       display: { name: 'grand titre', use: 'quelques mots en très grand, sur une couverture ou une affiche' },
     },
     spacingScale: 'échelle d’espacement',
+    logo: 'logo',
+    markOf: (brandName: string) => `marque dessinée pour ${brandName}`,
     steps: { xs: 'très petit', s: 'petit', m: 'moyen', l: 'grand', xl: 'très grand' },
   },
   en: {
@@ -56,6 +58,8 @@ const MESSAGES = {
       display: { name: 'display', use: 'a few words set very large, on a cover or a poster' },
     },
     spacingScale: 'spacing scale',
+    logo: 'logo',
+    markOf: (brandName: string) => `mark drawn for ${brandName}`,
     steps: { xs: 'extra small', s: 'small', m: 'medium', l: 'large', xl: 'extra large' },
   },
 };
@@ -115,6 +119,8 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
     element('p', 'sheet-note', messages.ratio(toThousandths.format(guide.typeScale.ratio))),
     heading(messages.spacingScale),
     steps,
+    heading(messages.logo),
+    logoItem(guide.logo, settings.headings, titleSize, messages),
   );
   sheet.hidden = false;
 }
@@ -195,6 +201,22 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
   const item = element('li', 'sheet-step');
   item.append(bar, element('code', 'sheet-value', name), element('span', 'sheet-step-name', messages.steps[name]), element('code', 'sheet-value', `${size}px`));
   return item;
+}
+
+/** The logo: the mark, then the brand name set as a title of the brand guide. */
+function logoItem({ brandName, mark }: Logo, setting: TypeSetting, titleSize: number, messages: Messages): HTMLElement {
+  // The mark is an SVG document of its own, the one the logo export will hold: it is read as such, never as markup of the page.
+  const drawn = document.importNode(new DOMParser().parseFromString(mark.svg, 'image/svg+xml').documentElement, true);
+  drawn.setAttribute('class', 'sheet-mark');
+  drawn.setAttribute('role', 'img');
+  drawn.setAttribute('aria-label', messages.markOf(brandName));
+
+  const name = setText(element('span', 'sheet-logo-name', brandName), setting);
+  name.style.fontSize = `${titleSize}px`;
+
+  const logo = element('div', 'sheet-logo');
+  logo.append(drawn, name);
+  return logo;
 }
 
 /** Sets the text of an element as the brand guide sets a size: family, weight, case and tracking. */

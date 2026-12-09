@@ -1232,7 +1232,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
 
     expect(energetic.accentShare).toBeGreaterThan(calm.accentShare);
     expect(energetic.specimen.figure.side).toBeGreaterThan(calm.specimen.figure.side);
-    expect(calm.specimen.blocks.find(({ content }) => content === 'figure')!.surface).toBe('accent');
+    expect(calm.specimen.blocks.find(({ content }) => content === 'figure')).toMatchObject({ surface: 'accent', colour: calm.palette.accent.pairedWith });
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {

@@ -130,8 +130,10 @@
 
 .sheet-specimen-title { line-height: 1.1; }
 
-/* The figure: a shape as wide as the brand guide says, and as high as it is wide. */
+/* The figure, the place of an image: as wide as the brand guide says, as high as it is wide, its name in its middle. */
 .sheet-specimen-figure {
+  display: grid;
+  place-items: center;
   aspect-ratio: 1;
 }
 

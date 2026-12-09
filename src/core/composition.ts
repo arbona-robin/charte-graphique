@@ -49,7 +49,7 @@ export interface Specimen {
   padding: StepName;
   /** The steps of the spacing scale left inside the action, above and below its text, then on either side of it. */
   actionPadding: { block: StepName; inline: StepName };
-  /** The figure, the shape that holds the accent colour. */
+  /** The figure: the place of an image, filled with the accent colour and named as such, which shows the form images are cropped to. */
   figure: {
     /** Its side, as a share of the width of the page inside its padding. It grows with the accent share: on a square page, the figure would hold that share of the surface. */
     side: number;
@@ -132,7 +132,7 @@ const FREEST_MOVES: Record<SpecimenContent, readonly [x: number, y: number, turn
 
 /**
  * Derivation rule of the specimen: one page that applies the composition principle to the logo,
- * a figure in the accent colour, a title, running text, an action and a caption.
+ * the place of an image in the accent colour, a title, running text, an action and a caption.
  */
 export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale, accentShare: number): Specimen {
   const freedom =
@@ -141,14 +141,18 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   // A role may colour text on the background only when the background is what it is legible against.
   const onBackground = (role: Role): Role => (palette[role].pairedWith === 'background' ? role : 'text');
 
+  /** The size of small print: the caption size when the type scale holds it, the size of running text otherwise. */
+  const smallest: SizeName = sizes.includes('caption') ? 'caption' : 'body';
+
   const styles: Record<SpecimenContent, Pick<SpecimenBlock, 'size' | 'colour' | 'surface'>> = {
     // The brand name of the logo is set as a title, whatever the largest size of the scale is.
     logo: { size: 'title' },
-    figure: { surface: 'accent' },
+    // The figure says what it stands for, in the role the accent is legible against.
+    figure: { size: smallest, colour: palette.accent.pairedWith, surface: 'accent' },
     title: { size: sizes.at(-1)!, colour: 'text' },
     body: { size: 'body', colour: 'text' },
     action: { size: 'body', colour: palette.primary.pairedWith, surface: 'primary' },
-    caption: { size: sizes.includes('caption') ? 'caption' : 'body', colour: onBackground('secondary') },
+    caption: { size: smallest, colour: onBackground('secondary') },
   };
 
   return {

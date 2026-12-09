@@ -48,6 +48,7 @@ const MESSAGES = {
     },
     specimen: 'spécimen',
     specimenTexts: {
+      figure: 'image',
       title: 'La forme suit l’intention.',
       body: 'Cette page applique la palette, la typographie, l’échelle d’espacement et le principe de composition de la charte graphique, tous ensemble.',
       action: 'en savoir plus',
@@ -93,6 +94,7 @@ const MESSAGES = {
     },
     specimen: 'specimen',
     specimenTexts: {
+      figure: 'image',
       title: 'Form follows intent.',
       body: 'This page applies the palette, the typography, the spacing scale and the composition principle of the brand guide, all together.',
       action: 'find out more',
@@ -310,7 +312,7 @@ function specimenBlock({ content, size }: SpecimenBlock, guide: BrandGuide, mess
     case 'logo':
       return logoItem(logo, guide.typography.settings.headings, sizeOf(guide, size ?? 'title'), messages);
     case 'figure': {
-      const figure = element('div', 'sheet-specimen-figure');
+      const figure = element('div', 'sheet-specimen-figure', texts.figure);
       figure.style.width = `${specimen.figure.side * 100}%`;
       figure.style.borderRadius = `${specimen.figure.rounding * 100}%`;
       return figure;

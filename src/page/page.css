@@ -43,6 +43,33 @@
   outline-offset: 4px;
 }
 
+/* The brand name: text of the page with a rule under it, and nothing around it. */
+.field-label {
+  display: block;
+  margin-top: var(--gap-statements);
+}
+.field {
+  display: block;
+  width: 100%;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.field:focus-visible {
+  outline: 2px solid var(--sand-1);
+  outline-offset: 4px;
+}
+/* The example name that stands in for an empty field: the same ink, lighter. */
+.field::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.notice { margin-top: var(--gap-statements); }
+
 /* A group of proposals, one per line: a number, its grains if it has colours, its name; the number of the kept one is underlined. */
 .proposal-group {
   margin: var(--gap-statements) 0 0;

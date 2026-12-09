@@ -18,12 +18,20 @@
           <!-- The native file control is a button, which the Arbona brand forbids:
                it stays focusable but out of sight, and its label carries the action. -->
           <input class="visually-hidden" type="file" id="source-image" accept="image/*" />
-          <label class="statement link" for="source-image">choisir une image</label>
+          <label class="statement link" for="source-image" id="choose-image">choisir une image</label>
+          <!-- An action is a link, never a button: the script gives it the address of the example image and reads that image in place. -->
+          <p class="detail"><a class="link" id="use-example">ou utiliser l’image d’exemple</a></p>
           <p class="detail" id="status" role="status"></p>
+
+          <!-- The brand name: a bare field with a rule under it, since the Arbona brand has no framed or tinted surface. -->
+          <label class="detail field-label" for="brand-name" id="brand-name-label">nom de la marque</label>
+          <input class="statement keep-case field" type="text" id="brand-name" autocomplete="off" spellcheck="false" />
 
           <fieldset class="proposal-group" id="palette-proposals" hidden></fieldset>
           <fieldset class="proposal-group" id="typography-proposals" hidden></fieldset>
           <fieldset class="proposal-group" id="mark-proposals" hidden></fieldset>
+
+          <p class="detail notice" id="notice">cette charte graphique est un point de départ généré automatiquement&nbsp;: elle peut se tromper et demande une relecture humaine.</p>
         </div>
       </div>
 

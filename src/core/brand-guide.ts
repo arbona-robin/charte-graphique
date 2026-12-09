@@ -18,7 +18,7 @@ export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
 export type { Logo, Mark, Repetition, Treatment } from './logo.ts';
-export { TREATMENTS } from './logo.ts';
+export { EXAMPLE_BRAND_NAME, TREATMENTS } from './logo.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 export type { Typeface, TypefaceUse } from './typefaces.ts';
 export { TYPEFACE_SELECTION } from './typefaces.ts';

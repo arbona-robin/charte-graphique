@@ -2,7 +2,9 @@ import './brand/tokens.css';
 import './brand/base.css';
 import './page/page.css';
 
-import { completeIntent, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels, type Treatment } from './core/brand-guide.ts';
+import { completeIntent, EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels, type Treatment } from './core/brand-guide.ts';
+import { EXAMPLE_IMAGE } from './page/example-image.ts';
+import { pageMessages } from './page/messages.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { readSourceImage } from './page/read-source-image.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
@@ -10,6 +12,10 @@ import { renderSheet } from './sheet/render-sheet.ts';
 const input = document.querySelector<HTMLInputElement>('#source-image')!;
 const preview = document.querySelector<HTMLImageElement>('#source-preview')!;
 const status = document.querySelector<HTMLElement>('#status')!;
+const useExample = document.querySelector<HTMLAnchorElement>('#use-example')!;
+const brandNameField = document.querySelector<HTMLInputElement>('#brand-name')!;
+
+const messages = pageMessages();
 const paletteProposals = document.querySelector<HTMLElement>('#palette-proposals')!;
 const typographyProposals = document.querySelector<HTMLElement>('#typography-proposals')!;
 const markProposals = document.querySelector<HTMLElement>('#mark-proposals')!;
@@ -47,29 +53,93 @@ let intent: Intent = completeIntent();
 /** Counts selections, so that a slow decode cannot overwrite a newer brand guide. */
 let latestSelection = 0;
 
-input.addEventListener('change', async () => {
+// The text of the inputs, in the language of the document.
+preview.alt = messages.sourceImage;
+document.querySelector('#choose-image')!.textContent = messages.chooseImage;
+document.querySelector('#brand-name-label')!.textContent = messages.brandName;
+document.querySelector('#notice')!.textContent = messages.notice;
+useExample.textContent = messages.useExample;
+useExample.href = EXAMPLE_IMAGE.address;
+brandNameField.placeholder = EXAMPLE_BRAND_NAME;
+
+input.addEventListener('change', () => {
   const file = input.files?.[0];
-  if (!file) return;
+  // The control is emptied, so that choosing the same file again later is a change too.
+  input.value = '';
+  if (file) void useSourceImage(file);
+});
+
+// The example image is fetched from the tool's own origin, then read like a file of the visitor's.
+useExample.addEventListener('click', (event) => {
+  event.preventDefault();
+  void useSourceImage(
+    fetch(EXAMPLE_IMAGE.address).then((response) => {
+      if (!response.ok) throw new Error(`The example image answered ${response.status}`);
+      return response.blob();
+    }),
+    messages.exampleUnavailable,
+  );
+});
+
+// An image may be dropped anywhere on the page. A drop that holds no file is left to the browser.
+const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
+// The elements of the page the dragged file is over, one inside the other: it has left the page when none is left.
+let draggedOver = 0;
+/** What the status said before the file came over the page: it says so again if the file leaves without being dropped. */
+let statusBeforeDrag = '';
+document.addEventListener('dragenter', (event) => {
+  if (!holdsFiles(event)) return;
+  if (draggedOver++ > 0) return;
+  statusBeforeDrag = status.textContent ?? '';
+  status.textContent = messages.dropHere;
+});
+document.addEventListener('dragleave', (event) => {
+  if (!holdsFiles(event)) return;
+  draggedOver = Math.max(0, draggedOver - 1);
+  if (draggedOver === 0 && status.textContent === messages.dropHere) status.textContent = statusBeforeDrag;
+});
+// Without this the browser refuses the drop.
+document.addEventListener('dragover', (event) => {
+  if (holdsFiles(event)) event.preventDefault();
+});
+document.addEventListener('drop', (event) => {
+  if (!holdsFiles(event)) return;
+  event.preventDefault();
+  draggedOver = 0;
+  status.textContent = '';
+  const file = event.dataTransfer?.files[0];
+  if (file) void useSourceImage(file);
+});
+
+brandNameField.addEventListener('input', () => {
+  if (pixels) showSheet(pixels);
+});
+
+/**
+ * Makes an image the source image, whatever way it came. When it cannot be read, a message
+ * says so and the previous brand guide, if any, stays in place.
+ */
+async function useSourceImage(image: Blob | Promise<Blob>, failure = messages.unreadable): Promise<void> {
   const selection = ++latestSelection;
 
-  let read;
+  let blob, read;
   try {
-    read = await readSourceImage(file);
+    blob = await image;
+    read = await readSourceImage(blob);
   } catch {
-    // The previous brand guide, if any, stays in place.
-    if (selection === latestSelection) status.textContent = 'ce fichier n’est pas une image lisible';
+    if (selection === latestSelection) status.textContent = failure;
     return;
   }
   if (selection !== latestSelection) return;
 
   status.textContent = '';
-  showSourceImage(file);
+  showSourceImage(blob);
   pixels = read;
   keptPalette = undefined;
   keptTypography = undefined;
   keptMark = undefined;
   showBrandGuide();
-});
+}
 
 // The controls that set the intent by hand are a development instrument: the condition
 // is settled at build time, so a production build leaves the whole module out.
@@ -145,11 +215,13 @@ function showBrandGuide(): void {
 function showSheet(pixels: SourcePixels): BrandGuide {
   // A first pass lists the proposals of this intent, to find where the kept ones now rank.
   // When the intent no longer offers a kept proposal, the first one is kept.
-  const offered = generateBrandGuide({ pixels, intent });
+  // An example name stands in for a brand name that is missing or blank.
+  const brandName = brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
+  const offered = generateBrandGuide({ pixels, brandName, intent });
   const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
   const mark = offered.markProposals.findIndex(({ treatment }) => treatment === keptMark);
-  const guide = generateBrandGuide({ pixels, intent, keptProposals: { palette, typography, mark } });
+  const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark } });
   renderSheet(sheet, guide);
   return guide;
 }

@@ -1,5 +1,5 @@
 import type { SourcePixels } from './brand-guide.ts';
-import { distanceSquared, hexFromLab, labFromRgb, type Lab } from './oklab.ts';
+import { hexFromLab, labFromRgb, type Lab } from './oklab.ts';
 
 /** A dominant colour of the source image, and the share of its pixels that it stands for. */
 export interface ExtractedColour {
@@ -21,9 +21,36 @@ const INDISTINGUISHABLE = 0.02;
 
 const MAX_ITERATIONS = 30;
 
-/** A colour of the source image, and how many pixels have it. */
+/**
+ * Side, in OKLab, of the cells in which pixels of similar colour are counted together
+ * to tell large plain areas from small varied ones. A working value, not a measured one.
+ */
+const AREA_CELL = 0.05;
+
+/**
+ * How much a difference in lightness counts against a difference in hue or colourfulness
+ * when colours are grouped. A working value, not a measured one.
+ */
+const LIGHTNESS_WEIGHT = 0.5;
+
+/**
+ * Squared difference between two colours for the purpose of grouping them. Lightness
+ * counts for less than hue: the palette corrects lightness anyway, so two shades of one
+ * hue are closer kin than two hues of one shade.
+ */
+function distanceSquared(p: Lab, q: Lab): number {
+  return (LIGHTNESS_WEIGHT * (p[0] - q[0])) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+}
+
+/** A colour of the source image. */
 interface WeightedColour {
   lab: Lab;
+  /** How many pixels have exactly this colour. */
+  count: number;
+  /**
+   * How much this colour pulls on the clustering. It grows more slowly than the area
+   * the colour covers: see `countColours`.
+   */
   weight: number;
 }
 
@@ -47,15 +74,21 @@ export function extractColours(pixels: SourcePixels): ExtractedColour[] {
     if (settled) break;
   }
 
-  const total = totalWeight(colours);
+  // The share is the true part of the image, whatever the colours weighed in the clustering.
+  const pixelCount = (cluster: WeightedColour[]) => cluster.reduce((sum, { count }) => sum + count, 0);
+  const total = pixelCount(colours);
   return clusters
-    .map((cluster) => ({ lab: mean(cluster), share: totalWeight(cluster) / total }))
+    .map((cluster) => ({ lab: mean(cluster), share: pixelCount(cluster) / total }))
     .sort((p, q) => q.share - p.share || (hexFromLab(p.lab) < hexFromLab(q.lab) ? -1 : 1));
 }
 
 /**
- * Counts the opaque pixels of each exact colour. Identical pixels are clustered once,
- * with their count as weight; no two different colours are ever merged here.
+ * Counts the opaque pixels of each exact colour, and decides how much each colour weighs.
+ *
+ * Weighing every pixel the same lets a large background take every cluster: a small
+ * subject on a shaded backdrop would give five shades of backdrop. So an area of similar
+ * colours weighs as the square root of its pixels, shared among its colours: a region a
+ * hundred times larger pulls ten times harder, not a hundred.
  */
 function countColours({ data }: SourcePixels): WeightedColour[] {
   const counts = new Map<number, number>();
@@ -66,9 +99,15 @@ function countColours({ data }: SourcePixels): WeightedColour[] {
   }
 
   // Sorted by colour, so that the order of the pixels cannot change the result.
-  return [...counts.entries()]
+  const colours = [...counts.entries()]
     .sort(([p], [q]) => p - q)
-    .map(([rgb, weight]) => ({ lab: labFromRgb(rgb >> 16, (rgb >> 8) & 0xff, rgb & 0xff), weight }));
+    .map(([rgb, count]) => ({ lab: labFromRgb(rgb >> 16, (rgb >> 8) & 0xff, rgb & 0xff), count }));
+
+  const cellOf = (lab: Lab) => lab.map((value) => Math.round(value / AREA_CELL)).join();
+  const pixelsInCell = new Map<string, number>();
+  for (const { lab, count } of colours) pixelsInCell.set(cellOf(lab), (pixelsInCell.get(cellOf(lab)) ?? 0) + count);
+
+  return colours.map(({ lab, count }) => ({ lab, count, weight: count / Math.sqrt(pixelsInCell.get(cellOf(lab))!) }));
 }
 
 /**

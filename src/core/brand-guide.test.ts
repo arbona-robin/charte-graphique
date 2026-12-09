@@ -292,6 +292,34 @@ describe('generateBrandGuide', () => {
     }
   });
 
+  it('finds the colour of a small subject on a large shaded background', () => {
+    // A studio photograph: a grey backdrop shading from dark to light, and a small blue object.
+    const backdrop = Array.from({ length: 30000 }, (_, i): Rgb => {
+      const grey = 40 + Math.floor(i / 167);
+      return [grey + (i % 3), grey + ((i * 7) % 4), grey + ((i * 5) % 6)];
+    });
+    // The object is small and far from plain: a blue pattern on white glaze, in every shade between,
+    // each shade lit differently from one pixel to the next.
+    const subject = Array.from({ length: 1500 }, (_, i): Rgb => {
+      const glaze = (((i * 37) % 100) / 99) ** 2;
+      const light = 0.75 + ((i * 13) % 50) / 100;
+      return [
+        Math.min(255, Math.round((34 + 190 * glaze) * light)),
+        Math.min(255, Math.round((68 + 160 * glaze) * light)),
+        Math.min(255, Math.round((122 + 110 * glaze) * light)),
+      ];
+    });
+
+    const { extractedColours } = generateBrandGuide({ pixels: pixelsOf([...backdrop, ...subject]) });
+
+    const blues = extractedColours.filter((colour) => {
+      const [r, , b] = rgbOf(colour);
+      return b - r >= 50;
+    });
+    expect(blues.length).toBeGreaterThanOrEqual(1);
+    expect(blues.length).toBeLessThan(extractedColours.length);
+  });
+
   it('keeps the dark colours of a very dark image distinct', () => {
     const pixels = pixelsOf([...times(2, [0, 0, 0]), [15, 15, 15]]);
 

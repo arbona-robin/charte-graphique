@@ -383,3 +383,246 @@ describe('generateBrandGuide', () => {
     expect(JSON.parse(JSON.stringify(guide))).toEqual(guide);
   });
 });
+
+/** An image with colours to spare, for tests that are not about the palette. */
+const ANY_IMAGE = () => pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+
+describe('the type scale of a brand guide', () => {
+  const scaleAt = (intent: { calmEnergetic?: number; classicModern?: number }) =>
+    generateBrandGuide({ pixels: ANY_IMAGE(), intent }).typeScale;
+
+  it('has six sizes for a classic intent and two for a modern one', () => {
+    expect(scaleAt({ classicModern: 0 }).sizes).toHaveLength(6);
+    expect(scaleAt({ classicModern: 1 }).sizes).toHaveLength(2);
+  });
+
+  it('has five or six sizes towards classic and two or three towards modern', () => {
+    for (const classic of [0, 0.1, 0.2, 0.3]) expect([5, 6]).toContain(scaleAt({ classicModern: classic }).sizes.length);
+    for (const modern of [0.7, 0.8, 0.9, 1]) expect([2, 3]).toContain(scaleAt({ classicModern: modern }).sizes.length);
+  });
+
+  it('never gains a size as the intent moves towards modern', () => {
+    const counts = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map((at) => scaleAt({ classicModern: at }).sizes.length);
+
+    expect(counts).toEqual([...counts].sort((p, q) => q - p));
+  });
+
+  it('names every size once, running text and the title always among them', () => {
+    for (const classicModern of [0, 0.25, 0.5, 0.75, 1]) {
+      const names = scaleAt({ classicModern }).sizes.map(({ name }) => name);
+
+      expect(new Set(names).size).toBe(names.length);
+      expect(names).toContain('body');
+      expect(names).toContain('title');
+    }
+  });
+
+  it('names the six sizes of the longest scale by their use, smallest first', () => {
+    expect(scaleAt({ classicModern: 0 }).sizes.map(({ name }) => name)).toEqual([
+      'caption', 'body', 'subheading', 'heading', 'title', 'display',
+    ]);
+  });
+
+  it('orders sizes from the smallest to the largest, in whole pixels, none alike', () => {
+    for (const calmEnergetic of [0, 0.5, 1]) {
+      for (const classicModern of [0, 0.5, 1]) {
+        const sizes = scaleAt({ calmEnergetic, classicModern }).sizes.map(({ size }) => size);
+
+        expect(sizes.every(Number.isInteger)).toBe(true);
+        for (const [i, size] of sizes.slice(1).entries()) expect(size).toBeGreaterThan(sizes[i]!);
+      }
+    }
+  });
+
+  it('sets running text at 16 pixels whatever the intent', () => {
+    for (const calmEnergetic of [0, 1]) {
+      for (const classicModern of [0, 1]) {
+        const body = scaleAt({ calmEnergetic, classicModern }).sizes.find(({ name }) => name === 'body')!;
+
+        expect(body.size).toBe(16);
+      }
+    }
+  });
+
+  it('sets consecutive sizes further apart as the intent moves towards energetic', () => {
+    const ratios = [0, 0.25, 0.5, 0.75, 1].map((calmEnergetic) => scaleAt({ calmEnergetic }).ratio);
+    const titles = [0, 0.25, 0.5, 0.75, 1].map(
+      (calmEnergetic) => scaleAt({ calmEnergetic }).sizes.find(({ name }) => name === 'title')!.size,
+    );
+
+    for (const [i, ratio] of ratios.slice(1).entries()) expect(ratio).toBeGreaterThan(ratios[i]!);
+    for (const [i, title] of titles.slice(1).entries()) expect(title).toBeGreaterThan(titles[i]!);
+  });
+
+  it('separates the sizes by the ratio it states', () => {
+    const { ratio, sizes } = scaleAt({ calmEnergetic: 1, classicModern: 1 });
+
+    expect(ratio).toBe(1.5);
+    expect(sizes).toEqual([{ name: 'body', size: 16 }, { name: 'title', size: 24 }]);
+  });
+
+  it('never sets text under 12 pixels', () => {
+    for (const calmEnergetic of [0, 0.5, 1]) {
+      expect(scaleAt({ calmEnergetic, classicModern: 0 }).sizes[0]!.size).toBeGreaterThanOrEqual(12);
+    }
+  });
+});
+
+describe('the spacing scale of a brand guide', () => {
+  const spacingAt = (calmEnergetic: number) => generateBrandGuide({ pixels: ANY_IMAGE(), intent: { calmEnergetic } }).spacingScale;
+
+  it('has five named steps, smallest first', () => {
+    expect(spacingAt(0.5).map(({ name }) => name)).toEqual(['xs', 's', 'm', 'l', 'xl']);
+  });
+
+  it('gives each step twice the space of the one before, on a base of 8 pixels in the middle of the axis', () => {
+    expect(spacingAt(0.5).map(({ size }) => size)).toEqual([4, 8, 16, 32, 64]);
+  });
+
+  it('tightens every step as the intent moves towards energetic', () => {
+    const scales = [0, 0.5, 1].map((at) => spacingAt(at).map(({ size }) => size));
+
+    for (const [i, scale] of scales.slice(1).entries()) {
+      for (const [step, size] of scale.entries()) expect(size).toBeLessThan(scales[i]![step]!);
+    }
+  });
+
+  it('orders steps from the smallest to the largest, in whole pixels, none alike', () => {
+    for (const at of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
+      const sizes = spacingAt(at).map(({ size }) => size);
+
+      expect(sizes.every(Number.isInteger)).toBe(true);
+      for (const [i, size] of sizes.slice(1).entries()) expect(size).toBeGreaterThan(sizes[i]!);
+    }
+  });
+});
+
+/** The sixteen intents that sit at a pole of every axis. */
+const EXTREME_INTENTS = [0, 1].flatMap((calmEnergetic) =>
+  [0, 1].flatMap((classicModern) =>
+    [0, 1].flatMap((structuredLoose) =>
+      [0, 1].map((organicGeometric) => ({ calmEnergetic, classicModern, structuredLoose, organicGeometric })),
+    ),
+  ),
+);
+
+/** How colourful a "#rrggbb" colour is: the gap between its strongest and its weakest channel. */
+const colourfulness = (hex: string) => Math.max(...rgbOf(hex)) - Math.min(...rgbOf(hex));
+
+describe('the intent of a brand guide', () => {
+  const paletteAt = (colours: Rgb[], calmEnergetic: number) =>
+    generateBrandGuide({ pixels: pixelsOf(colours), intent: { calmEnergetic } }).palette;
+  const colourfulnessAt = (colours: Rgb[], calmEnergetic: number) =>
+    ROLES.reduce((sum, role) => sum + colourfulness(paletteAt(colours, calmEnergetic)[role].colour), 0);
+
+  it('makes the palette more colourful as it moves towards energetic', () => {
+    const image = DIFFICULT_IMAGES['five mid-tones']!;
+
+    expect(colourfulnessAt(image, 0)).toBeLessThan(colourfulnessAt(image, 0.5));
+    expect(colourfulnessAt(image, 0.5)).toBeLessThan(colourfulnessAt(image, 1));
+  });
+
+  it('leaves the palette as the image gives it in the middle of the axis', () => {
+    const pixels = pixelsOf([...times(6, [255, 255, 255]), ...times(3, [0, 0, 0]), [220, 30, 40]]);
+
+    expect(generateBrandGuide({ pixels, intent: { calmEnergetic: 0.5 } }).palette.accent.colour).toBe('#dc1e28');
+  });
+
+  it('invents no colour for a grey image, however energetic', () => {
+    const greys = [16, 40, 90, 140, 200, 250].map((v): Rgb => [v, v, v]);
+
+    for (const role of ROLES) expect(paletteAt(greys, 1)[role].colour).toMatch(/^#(..)\1\1$/);
+  });
+
+  it('keeps the hues of the image at both poles', () => {
+    for (const calmEnergetic of [0, 1]) {
+      const palette = paletteAt(DIFFICULT_IMAGES['close oranges']!, calmEnergetic);
+
+      for (const role of ROLES) {
+        const [r, g, b] = rgbOf(palette[role].colour);
+        expect(r).toBeGreaterThanOrEqual(g);
+        expect(g).toBeGreaterThanOrEqual(b);
+        expect(r).toBeGreaterThan(b);
+      }
+    }
+  });
+
+  it('leaves the extracted colours as the image gives them', () => {
+    const pixels = () => pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+    const extractedAt = (calmEnergetic: number) => generateBrandGuide({ pixels: pixels(), intent: { calmEnergetic } }).extractedColours;
+
+    expect(extractedAt(0)).toEqual(extractedAt(1));
+  });
+
+  it('gives the accent colour a larger share as it moves towards energetic', () => {
+    const shares = [0, 0.25, 0.5, 0.75, 1].map(
+      (calmEnergetic) => generateBrandGuide({ pixels: ANY_IMAGE(), intent: { calmEnergetic } }).accentShare,
+    );
+
+    expect(shares[0]).toBe(0.05);
+    expect(shares[4]).toBe(0.2);
+    for (const [i, share] of shares.slice(1).entries()) expect(share).toBeGreaterThan(shares[i]!);
+  });
+
+  describe.each(Object.entries(DIFFICULT_IMAGES))('at every extreme, from %s', (_, colours) => {
+    const guides = () => EXTREME_INTENTS.map((intent) => generateBrandGuide({ pixels: pixelsOf(colours), intent }));
+
+    it('still offers three or four palette proposals, a light one and a dark one among them', () => {
+      for (const { paletteProposals } of guides()) {
+        const kinds = paletteProposals.map(({ kind }) => kind);
+
+        expect([3, 4]).toContain(kinds.length);
+        expect(kinds).toContain('light');
+        expect(kinds).toContain('dark');
+      }
+    });
+
+    it('keeps body text legible on the background in every proposal', () => {
+      for (const { paletteProposals } of guides()) {
+        for (const { palette } of paletteProposals) {
+          expect(contrastBetween(palette.text.colour, palette.background.colour)).toBeGreaterThanOrEqual(7);
+        }
+      }
+    });
+
+    it('keeps every other colour legible against the role it is paired with, in every proposal', () => {
+      for (const { paletteProposals } of guides()) {
+        for (const { palette } of paletteProposals) {
+          for (const role of ['primary', 'secondary', 'accent'] as const) {
+            const { colour, pairedWith, contrast } = palette[role];
+            const measured = contrastBetween(colour, palette[pairedWith].colour);
+
+            expect(measured).toBeGreaterThanOrEqual(4.5);
+            expect(contrast).toBeLessThanOrEqual(measured);
+          }
+        }
+      }
+    });
+
+    it('still gives the five roles five different colours in every proposal', () => {
+      for (const { paletteProposals } of guides()) {
+        for (const { palette } of paletteProposals) expect(new Set(ROLES.map((role) => palette[role].colour)).size).toBe(5);
+      }
+    });
+  });
+
+  it('sits in the middle of every axis when no intent is given', () => {
+    const middle = { calmEnergetic: 0.5, classicModern: 0.5, structuredLoose: 0.5, organicGeometric: 0.5 };
+
+    expect(generateBrandGuide({ pixels: ANY_IMAGE() })).toEqual(generateBrandGuide({ pixels: ANY_IMAGE(), intent: middle }));
+  });
+
+  it('brings a position beyond a pole back to that pole', () => {
+    const at = (calmEnergetic: number, classicModern: number) =>
+      generateBrandGuide({ pixels: ANY_IMAGE(), intent: { calmEnergetic, classicModern } });
+
+    expect(at(7, -3)).toEqual(at(1, 0));
+    expect(at(NaN, Infinity)).toEqual(at(0.5, 0.5));
+  });
+
+  it('gives the same brand guide for the same intent', () => {
+    const intent = { calmEnergetic: 0.83, classicModern: 0.21, structuredLoose: 0.4, organicGeometric: 0.9 };
+
+    expect(generateBrandGuide({ pixels: ANY_IMAGE(), intent })).toEqual(generateBrandGuide({ pixels: ANY_IMAGE(), intent }));
+  });
+});

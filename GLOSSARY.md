@@ -53,8 +53,20 @@ _Avoid_: Colour scheme, theme, swatches
 The job a palette colour holds in the brand guide. There are five: background, text, primary, secondary and accent.
 _Avoid_: Slot, token, usage
 
+**Accent share**:
+The share of a composition's surface that the accent colour holds.
+_Avoid_: Accent ratio, accent weight
+
+**Type scale**:
+The named sizes of text of a brand guide, each with its use, and the ratio between consecutive sizes. It holds from two sizes to six; running text is always 16 pixels.
+_Avoid_: Font sizes, typographic hierarchy
+
+**Spacing scale**:
+The named steps of space between elements of a brand guide, each about twice the one before, in whole pixels.
+_Avoid_: Margins, gaps, grid
+
 **Brand guide**:
-The document the tool produces: palette, typography, type scale, spacing, composition principle and logo. It is fully determined by its inputs: the same source image, brand name, intent and kept proposals always give the same brand guide.
+The document the tool produces: palette, typography, type scale, spacing scale, composition principle and logo. It is fully determined by its inputs: the same source image, brand name, intent and kept proposals always give the same brand guide.
 _Avoid_: Charter, charte, style guide, brand book, design system
 
 **Logo**:

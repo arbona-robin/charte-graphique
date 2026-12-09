@@ -90,6 +90,25 @@ export function withLightness([, a, b]: Lab, lightness: number): Lab {
   return [L, a * displayable, b * displayable];
 }
 
+/**
+ * The same hue and lightness, `factor` times as colourful. A colour is never made
+ * more colourful than sRGB can show: past that point its hue would drift.
+ */
+export function withChroma(lab: Lab, factor: number): Lab {
+  const [L, a, b] = lab;
+  if (factor <= 1 || isDisplayable([L, a * factor, b * factor])) return [L, a * factor, b * factor];
+  if (!isDisplayable(lab)) return lab;
+
+  let displayable = 1;
+  let tooColourful = factor;
+  for (let i = 0; i < 20; i++) {
+    const scale = (displayable + tooColourful) / 2;
+    if (isDisplayable([L, a * scale, b * scale])) displayable = scale;
+    else tooColourful = scale;
+  }
+  return [L, a * displayable, b * displayable];
+}
+
 /** Squared distance between two OKLab colours. */
 export function distanceSquared(p: Lab, q: Lab): number {
   return (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;

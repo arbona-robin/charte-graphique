@@ -1,6 +1,7 @@
 import { contrastRatio } from './contrast.ts';
 import type { ExtractedColour } from './extract-colours.ts';
-import { chroma, hexFromRgb, rgbFromLab, withLightness, type Lab } from './oklab.ts';
+import { between, type Intent } from './intent.ts';
+import { chroma, hexFromRgb, rgbFromLab, withChroma, withLightness, type Lab } from './oklab.ts';
 
 export const ROLES = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
 
@@ -55,6 +56,18 @@ const DARK_BACKGROUND = 0.2;
 const SOFT_LIGHT_BACKGROUND = 0.85;
 const SOFT_DARK_BACKGROUND = 0.3;
 
+/**
+ * How colourful the palette is, as a multiple of what the image gives, from a calm
+ * intent to an energetic one. The middle of the axis leaves the image's colours as
+ * they are. Working values.
+ */
+const CALM_SATURATION = 0.5;
+const ENERGETIC_SATURATION = 1.5;
+
+/** The share of a composition's surface that the accent holds, from a calm intent to an energetic one. Working values. */
+const CALM_ACCENT_SHARE = 0.05;
+const ENERGETIC_ACCENT_SHARE = 0.2;
+
 const FEWEST_PROPOSALS = 3;
 const MOST_PROPOSALS = 4;
 
@@ -82,8 +95,16 @@ interface BackgroundChoice {
  * the same extracted colours to the five roles, which differ by their background.
  * There is always a light background and a dark one among them, and the first follows
  * the image: light for a light image, dark for a dark one.
+ *
+ * Calm–energetic sets the saturation of every proposal. Roles are given on the colours
+ * as the image has them, so the intent changes how colourful a role is, never which
+ * colour of the image it draws from; legibility is settled afterwards, on the colours as
+ * they will be shown. A proposal may still come or go with the intent, when its background
+ * starts or stops looking like another's.
  */
-export function proposePalettes(extracted: ExtractedColour[]): PaletteProposal[] {
+export function proposePalettes(extracted: ExtractedColour[], intent: Intent): PaletteProposal[] {
+  const saturation = between(CALM_SATURATION, ENERGETIC_SATURATION, intent.calmEnergetic);
+
   const weighted = extracted.length > 0 ? extracted : [NEUTRAL];
   const sources = weighted.map(({ lab }) => lab);
 
@@ -116,7 +137,7 @@ export function proposePalettes(extracted: ExtractedColour[]): PaletteProposal[]
   const proposals: PaletteProposal[] = [];
   const backgrounds: Lab[] = [];
   const offer = (choice: BackgroundChoice) => {
-    const { palette, background } = buildPalette(sources, choice);
+    const { palette, background } = buildPalette(sources, choice, saturation);
     if (!looksDifferent(background, backgrounds)) return;
     proposals.push({ kind: choice.kind, palette });
     backgrounds.push(background);
@@ -127,19 +148,29 @@ export function proposePalettes(extracted: ExtractedColour[]): PaletteProposal[]
 }
 
 /**
+ * Derivation rule of the accent's share: how much of a composition's surface the
+ * accent colour holds, from 0 to 1. The more energetic the intent, the larger it is.
+ */
+export function deriveAccentShare(intent: Intent): number {
+  return Math.round(between(CALM_ACCENT_SHARE, ENERGETIC_ACCENT_SHARE, intent.calmEnergetic) * 1000) / 1000;
+}
+
+/**
  * Gives each of the five roles a colour, around a chosen background. Hues come from
  * the extracted colours; only lightness is corrected, and by the smallest change that
  * makes text legible. When the source image has fewer colours than roles, the hues it
- * has are reused at other lightnesses: no hue is invented.
+ * has are reused at other lightnesses: no hue is invented. Every colour is `saturation`
+ * times as colourful as its source, before its lightness is corrected.
  */
-function buildPalette(sources: Lab[], choice: BackgroundChoice): { palette: Palette; background: Lab } {
+function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: number): { palette: Palette; background: Lab } {
+  const saturated = (source: Lab) => withChroma(source, saturation);
   const colourful = (list: Lab[]) => list.filter((lab) => chroma(lab) >= COLOURFUL);
 
   const backgroundSource = choice.from;
   const textSource = mostContrasting(sources.filter((source) => source !== backgroundSource), backgroundSource) ?? backgroundSource;
   const [background, text] = legiblePair(
-    choice.lightness === undefined ? backgroundSource : withLightness(backgroundSource, choice.lightness),
-    textSource,
+    saturated(choice.lightness === undefined ? backgroundSource : withLightness(backgroundSource, choice.lightness)),
+    saturated(textSource),
   );
 
   const others = sources.filter((source) => source !== backgroundSource && source !== textSource).slice(0, 3);
@@ -155,7 +186,7 @@ function buildPalette(sources: Lab[], choice: BackgroundChoice): { palette: Pale
 
   const settled: Lab[] = [background, text];
   const settle = (source: Lab) => {
-    const colour = legibleAndDistinct(source, background, text, settled);
+    const colour = legibleAndDistinct(saturated(source), background, text, settled);
     settled.push(colour);
     return colour;
   };

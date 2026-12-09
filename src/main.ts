@@ -2,7 +2,7 @@ import './brand/tokens.css';
 import './brand/base.css';
 import './page/page.css';
 
-import { generateBrandGuide, ROLES, type PaletteKind, type SourcePixels } from './core/brand-guide.ts';
+import { completeIntent, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels } from './core/brand-guide.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { readSourceImage } from './page/read-source-image.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
@@ -23,6 +23,13 @@ const PALETTE_KIND_NAMES: Record<PaletteKind, string> = {
   soft: 'douce',
 };
 
+/** What the brand guide on display is made from. Nothing is shown before a source image is chosen. */
+let pixels: SourcePixels | undefined;
+/** The kept palette proposal, by its kind: its rank may change when the intent does. None before a choice. */
+let keptPalette: PaletteKind | undefined;
+/** Set by a model reading the source image, later; by the development controls until then. */
+let intent: Intent = completeIntent();
+
 /** Counts selections, so that a slow decode cannot overwrite a newer brand guide. */
 let latestSelection = 0;
 
@@ -31,9 +38,9 @@ input.addEventListener('change', async () => {
   if (!file) return;
   const selection = ++latestSelection;
 
-  let pixels;
+  let read;
   try {
-    pixels = await readSourceImage(file);
+    read = await readSourceImage(file);
   } catch {
     // The previous brand guide, if any, stays in place.
     if (selection === latestSelection) status.textContent = 'ce fichier n’est pas une image lisible';
@@ -43,8 +50,21 @@ input.addEventListener('change', async () => {
 
   status.textContent = '';
   showSourceImage(file);
-  showBrandGuide(pixels);
+  pixels = read;
+  keptPalette = undefined;
+  showBrandGuide();
 });
+
+// The controls that set the intent by hand are a development instrument: the condition
+// is settled at build time, so a production build leaves the whole module out.
+if (import.meta.env.DEV) {
+  void import('./dev/intent-controls.ts').then(({ mountIntentControls }) =>
+    mountIntentControls(intent, (chosen) => {
+      intent = chosen;
+      showBrandGuide();
+    }),
+  );
+}
 
 /** Shows the source image in use. It is read from the device through a local address: nothing is sent. */
 function showSourceImage(file: Blob): void {
@@ -53,10 +73,11 @@ function showSourceImage(file: Blob): void {
   preview.hidden = false;
 }
 
-/** Shows the brand guide of a new source image, with its first proposals kept. */
-function showBrandGuide(pixels: SourcePixels): void {
-  const guide = generateBrandGuide({ pixels });
-  renderSheet(sheet, guide);
+/** Shows the brand guide of the current inputs in the sheet, and its proposals beside it. */
+function showBrandGuide(): void {
+  if (!pixels) return;
+  const source = pixels;
+  const guide = showSheet(source);
 
   renderProposalChoices(paletteProposals, {
     name: 'palette-proposal',
@@ -65,8 +86,22 @@ function showBrandGuide(pixels: SourcePixels): void {
       label: PALETTE_KIND_NAMES[kind],
       colours: ROLES.map((role) => palette[role].colour),
     })),
-    kept: 0,
+    kept: guide.paletteProposals.findIndex(({ palette }) => palette === guide.palette),
     // The choices stay as they are, so that the keyboard focus is not lost: only the sheet is redrawn.
-    onKeep: (palette) => renderSheet(sheet, generateBrandGuide({ pixels, keptProposals: { palette } })),
+    onKeep: (rank) => {
+      keptPalette = guide.paletteProposals[rank]!.kind;
+      showSheet(source);
+    },
   });
+}
+
+/** Redraws the sheet alone, from the current inputs. */
+function showSheet(pixels: SourcePixels): BrandGuide {
+  // A first pass lists the proposals of this intent, to find where the kept kind now ranks.
+  // When the intent no longer offers that kind, the first proposal is kept.
+  const { paletteProposals: offered } = generateBrandGuide({ pixels, intent });
+  const palette = offered.findIndex(({ kind }) => kind === keptPalette);
+  const guide = generateBrandGuide({ pixels, intent, keptProposals: { palette } });
+  renderSheet(sheet, guide);
+  return guide;
 }

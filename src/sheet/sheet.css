@@ -58,3 +58,35 @@
   outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
   outline-offset: -1px;
 }
+
+/* The type scale, largest size first: each name is set at its own size. */
+.sheet-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+  margin-bottom: 16px;
+}
+
+.sheet-size-sample {
+  flex-basis: 100%;
+  line-height: 1.2;
+}
+
+.sheet-note { margin: 0; }
+
+/* The spacing scale: each bar is as wide as the space its step holds. */
+.sheet-step {
+  display: grid;
+  grid-template-columns: 96px 3ch 10ch auto;
+  justify-content: start;
+  align-items: center;
+  gap: 0 16px;
+  margin-bottom: 8px;
+}
+
+.sheet-step-bar {
+  justify-self: start;
+  height: 16px;
+  background: var(--guide-text);
+}

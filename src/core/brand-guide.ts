@@ -4,11 +4,18 @@
  */
 
 import { extractColours } from './extract-colours.ts';
+import { completeIntent, type Intent } from './intent.ts';
 import { hexFromLab } from './oklab.ts';
-import { proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
+import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
+import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
+import { deriveTypeScale, type TypeScale } from './type-scale.ts';
 
 export type { Palette, PaletteColour, PaletteKind, PaletteProposal, Role } from './palette.ts';
 export { ROLES } from './palette.ts';
+export type { Axis, Intent } from './intent.ts';
+export { AXES, completeIntent } from './intent.ts';
+export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
+export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 
 /** The decoded source image: `data` holds RGBA bytes, row by row. */
 export interface SourcePixels {
@@ -19,6 +26,11 @@ export interface SourcePixels {
 
 export interface BrandGuideInputs {
   pixels: SourcePixels;
+  /**
+   * The character of the brand, one position from 0 to 1 on each axis. An axis that is
+   * not given sits in the middle; a position beyond a pole is brought back to that pole.
+   */
+  intent?: Partial<Intent>;
   /**
    * The proposals the visitor kept, by their rank in the lists of the brand guide.
    * The first proposal is kept wherever nothing, or something that does not exist, is given.
@@ -34,15 +46,25 @@ export interface BrandGuide {
   paletteProposals: PaletteProposal[];
   /** The kept proposal: the colour of each role, the role it is legible against and the contrast reached. */
   palette: Palette;
+  /** The share of a composition's surface that the accent colour holds, from 0 to 1. */
+  accentShare: number;
+  /** The named sizes of text, smallest first, and the ratio that separates them. */
+  typeScale: TypeScale;
+  /** The named steps of space between elements, smallest first. */
+  spacingScale: SpacingScale;
 }
 
-export function generateBrandGuide({ pixels, keptProposals }: BrandGuideInputs): BrandGuide {
+export function generateBrandGuide({ pixels, intent: givenIntent, keptProposals }: BrandGuideInputs): BrandGuide {
+  const intent = completeIntent(givenIntent);
   const extracted = extractColours(pixels);
-  const paletteProposals = proposePalettes(extracted);
+  const paletteProposals = proposePalettes(extracted, intent);
   return {
     extractedColours: extracted.map(({ lab }) => hexFromLab(lab)),
     paletteProposals,
     palette: kept(paletteProposals, keptProposals?.palette).palette,
+    accentShare: deriveAccentShare(intent),
+    typeScale: deriveTypeScale(intent),
+    spacingScale: deriveSpacingScale(intent),
   };
 }
 

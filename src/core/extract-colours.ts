@@ -19,6 +19,13 @@ const MIN_ALPHA = 128;
  */
 const INDISTINGUISHABLE = 0.02;
 
+/**
+ * Share of the image under which a group of pixels is not a colour of the image but an
+ * accident, such as the pixels blended where two flat shapes meet. A working value, not
+ * a measured one: the smallest meaningful colour seen so far covered about one hundredth.
+ */
+const MIN_SHARE = 0.005;
+
 const MAX_ITERATIONS = 30;
 
 /**
@@ -79,6 +86,8 @@ export function extractColours(pixels: SourcePixels): ExtractedColour[] {
   const total = pixelCount(colours);
   return clusters
     .map((cluster) => ({ lab: mean(cluster), share: pixelCount(cluster) / total }))
+    // The largest group always stays, however the image is made.
+    .filter(({ share }, _, all) => share >= MIN_SHARE || share === Math.max(...all.map((other) => other.share)))
     .sort((p, q) => q.share - p.share || (hexFromLab(p.lab) < hexFromLab(q.lab) ? -1 : 1));
 }
 

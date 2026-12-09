@@ -320,6 +320,16 @@ describe('generateBrandGuide', () => {
     expect(blues.length).toBeLessThan(extractedColours.length);
   });
 
+  it('leaves out the few blended pixels at the edges of flat shapes', () => {
+    // A flat mark in three colours, reduced in size: where two shapes meet, a handful of pixels mix them.
+    const flat: Rgb[] = [...times(1500, [228, 87, 46]), ...times(300, [23, 190, 187]), ...times(150, [45, 48, 71])];
+    const blended: Rgb[] = [[110, 148, 130], [181, 111, 79], [125, 138, 116]];
+
+    const { extractedColours } = generateBrandGuide({ pixels: pixelsOf([...flat, ...blended]) });
+
+    expect(extractedColours).toEqual(['#e4572e', '#17bebb', '#2d3047']);
+  });
+
   it('keeps the dark colours of a very dark image distinct', () => {
     const pixels = pixelsOf([...times(2, [0, 0, 0]), [15, 15, 15]]);
 

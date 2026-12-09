@@ -1,0 +1,43 @@
+/*
+ * arbona — design tokens.
+ * Single source of truth for the brand: colours, type scale, spacing.
+ * Every support (site, charter, invoices, quotes, social cards) imports this file.
+ *
+ * Colours use light-dark(): they follow the `color-scheme` of the element,
+ * so a block can be forced to one mode with .theme-light / .theme-dark.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces and text: one background, one text colour per mode. */
+  --bg: light-dark(#f3f0e6, #060916);
+  --ink: light-dark(#0b1024, #dddac9);
+
+  /* Sand ramp, from the centre of a figure (1, warm) to its edges (6, cold). */
+  --sand-1: light-dark(#e8900c, #e6b455);
+  --sand-2: light-dark(#f0a020, #cf8d3c);
+  --sand-3: light-dark(#6fa8ec, #7391c8);
+  --sand-4: light-dark(#3f7fd6, #4c70b4);
+  --sand-5: light-dark(#2a5fc0, #35559c);
+  --sand-6: light-dark(#1d48a0, #263f82);
+
+  /* Typography: one family, one weight, two sizes (plus the opening title). */
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --size-large: 28px;
+  --size-small: 16px;
+  --size-hero: clamp(42px, 6.6vw, 100px);
+
+  --track-title: 0.012em;
+  --track-statement: -0.02em;
+  --track-wordmark: -0.015em;
+  --track-signature: 0.16em;
+
+  /* Spacing. */
+  --margin: clamp(20px, 6vw, 84px);
+  --gap-signature: 5px;
+  --gap-statements: 26px;
+  --gap-groups: 52px;
+}
+
+.theme-light { color-scheme: light; }
+.theme-dark { color-scheme: dark; }

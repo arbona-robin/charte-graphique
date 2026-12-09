@@ -1,0 +1,65 @@
+/*
+ * arbona — base styles and type roles.
+ * Depends on tokens.css. Shared by every support.
+ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--size-small) / 1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+a:focus-visible, button:focus-visible { outline: 2px solid var(--sand-1); outline-offset: 4px; }
+
+/* Wordmark: the logo is the name alone, in the text colour. */
+.wordmark {
+  font: 400 var(--size-large) / 1.15 var(--font);
+  letter-spacing: var(--track-wordmark);
+  text-transform: lowercase;
+  text-decoration: none;
+}
+
+/* Title: unaccented capitals. The accented reading is carried by aria-label. */
+.title {
+  font: 400 var(--size-large) / 1 var(--font);
+  letter-spacing: var(--track-title);
+  text-transform: uppercase;
+}
+.title--hero { font-size: var(--size-hero); line-height: 0.86; }
+
+/* A title and its signature form one block: the signature spreads over the title width. */
+.title-block { width: max-content; max-width: 100%; }
+.signature {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin-top: var(--gap-signature);
+  font: 400 var(--size-small) / 1.2 var(--font);
+  letter-spacing: var(--track-signature);
+  text-transform: lowercase;
+}
+.signature > span { white-space: nowrap; }
+/* Set by script when the words do not fit under the title. */
+.signature.is-stacked { flex-direction: column; justify-content: flex-start; gap: 2px; }
+
+/* Statement and its detail: the two text sizes of the brand. */
+.statement {
+  font: 400 var(--size-large) / 1.08 var(--font);
+  letter-spacing: var(--track-statement);
+  text-transform: lowercase;
+}
+.statement--proper, .keep-case { text-transform: none; }
+.detail { margin-top: 3px; font: 400 var(--size-small) / 1.5 var(--font); }
+
+/* A link is underlined with a thin line in the text colour: no arrow, no button. */
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }

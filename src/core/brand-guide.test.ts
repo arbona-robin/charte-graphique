@@ -18,6 +18,135 @@ function stack(...rows: ReturnType<typeof pixelsOf>[]) {
 /** `count` pixels of the same colour. */
 const times = (count: number, colour: Rgb): Rgb[] => Array.from({ length: count }, () => colour);
 
+const ROLES = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
+
+/** The [r, g, b] bytes of a "#rrggbb" colour. */
+const rgbOf = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as Rgb;
+
+/** Contrast ratio between two "#rrggbb" colours, as defined by WCAG 2. */
+function contrastBetween(p: string, q: string): number {
+  const luminance = (hex: string) => {
+    const [r, g, b] = rgbOf(hex).map((byte) => {
+      const c = byte / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as Rgb;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [lighter, darker] = [luminance(p), luminance(q)].sort((x, y) => y - x) as [number, number];
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Source images that are hard to turn into a legible palette. */
+const DIFFICULT_IMAGES: Record<string, Rgb[]> = {
+  'a single mid grey': times(4, [128, 128, 128]),
+  'a single saturated red': times(4, [230, 20, 20]),
+  'five mid-tones': [[120, 140, 90], [150, 110, 100], [100, 130, 160], [140, 140, 140], [160, 120, 60]],
+  'close oranges': [[220, 105, 20], [225, 110, 25], [230, 120, 30], [235, 130, 40], [240, 140, 50], [245, 150, 60]],
+  'black and white': [...times(3, [255, 255, 255]), [0, 0, 0]],
+  'a very dark image': [...times(3, [8, 8, 12]), [20, 16, 30], [12, 24, 18]],
+  'pale pastels': [...times(2, [250, 240, 230]), [230, 245, 250], [240, 250, 235], [250, 235, 245]],
+  'vivid primaries': [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255]],
+};
+
+describe('the palette of a brand guide', () => {
+  it('keeps black text on a white background as they are', () => {
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['black and white']!) });
+
+    expect(palette.background.colour).toBe('#ffffff');
+    expect(palette.text.colour).toBe('#000000');
+    expect(palette.text.contrast).toBe(21);
+  });
+
+  describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(colours) });
+
+    it('fills the five roles', () => {
+      for (const role of ROLES) expect(palette[role].colour).toMatch(/^#[0-9a-f]{6}$/);
+    });
+
+    it('makes body text legible on the background', () => {
+      expect(contrastBetween(palette.text.colour, palette.background.colour)).toBeGreaterThanOrEqual(7);
+    });
+
+    it('makes every other colour legible against the role it is paired with', () => {
+      for (const role of ['primary', 'secondary', 'accent'] as const) {
+        const { colour, pairedWith } = palette[role];
+
+        expect(['background', 'text']).toContain(pairedWith);
+        expect(contrastBetween(colour, palette[pairedWith].colour)).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+
+    it('states the contrast reached, never more', () => {
+      for (const role of ROLES) {
+        const { colour, pairedWith, contrast } = palette[role];
+        const measured = contrastBetween(colour, palette[pairedWith].colour);
+
+        expect(contrast).toBeLessThanOrEqual(measured);
+        expect(contrast).toBeGreaterThan(measured - 0.01);
+      }
+    });
+
+    it('gives the five roles five different colours', () => {
+      expect(new Set(ROLES.map((role) => palette[role].colour)).size).toBe(5);
+    });
+  });
+
+  it('fills the five roles from a fully transparent image', () => {
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(times(4, [10, 20, 30]), 0) });
+
+    for (const role of ROLES) expect(palette[role].colour).toMatch(/^#[0-9a-f]{6}$/);
+    expect(contrastBetween(palette.text.colour, palette.background.colour)).toBeGreaterThanOrEqual(7);
+  });
+
+  it('stays grey when the source image has no colour', () => {
+    const greys = [16, 40, 90, 140, 200, 250].map((v): Rgb => [v, v, v]);
+
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(greys) });
+
+    for (const role of ROLES) expect(palette[role].colour).toMatch(/^#(..)\1\1$/);
+  });
+
+  it.each([
+    ['a single mid grey', times(4, [128, 128, 128] as Rgb)],
+    ['a black image', times(4, [0, 0, 0] as Rgb)],
+    ['a white image', times(4, [255, 255, 255] as Rgb)],
+  ])('spreads the greys drawn from %s far enough apart to be told from one another', (_, colours) => {
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(colours) });
+
+    const greys = ROLES.map((role) => palette[role].colour);
+    for (const [i, grey] of greys.entries()) {
+      for (const other of greys.slice(i + 1)) expect(contrastBetween(grey, other)).toBeGreaterThanOrEqual(1.2);
+    }
+  });
+
+  it('gives the accent to the one vivid colour of a mostly black and white image', () => {
+    const pixels = pixelsOf([...times(6, [255, 255, 255]), ...times(3, [0, 0, 0]), [220, 30, 40]]);
+
+    expect(generateBrandGuide({ pixels }).palette.accent.colour).toBe('#dc1e28');
+  });
+
+  it('stays orange when the source image is all close oranges', () => {
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['close oranges']!) });
+
+    for (const role of ROLES) {
+      const [r, g, b] = rgbOf(palette[role].colour);
+      expect(r).toBeGreaterThanOrEqual(g);
+      expect(g).toBeGreaterThanOrEqual(b);
+    }
+  });
+
+  it('keeps the hue of a colour whose lightness it corrects', () => {
+    // A mid blue background cannot carry legible text: it has to move, and stay blue.
+    const { palette } = generateBrandGuide({ pixels: pixelsOf([...times(3, [70, 110, 190]), [90, 130, 200]]) });
+
+    const [r, g, b] = rgbOf(palette.background.colour);
+    expect(palette.background.colour).not.toBe('#466ebe');
+    expect(b).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(r);
+  });
+});
+
 describe('generateBrandGuide', () => {
   it('extracts the single colour of a plain image', () => {
     const guide = generateBrandGuide({ pixels: pixelsOf(times(3, [51, 102, 204])) });

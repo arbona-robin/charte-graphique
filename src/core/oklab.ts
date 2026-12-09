@@ -33,18 +33,61 @@ export function labFromRgb(r: number, g: number, b: number): Lab {
   ];
 }
 
-/** The "#rrggbb" form of an OKLab colour, clipped to what sRGB can show. */
-export function hexFromLab([L, a, b]: Lab): string {
+/** A colour as sRGB bytes. */
+export type Rgb = readonly [r: number, g: number, b: number];
+
+function linearRgbFromLab([L, a, b]: Lab): [number, number, number] {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
 
-  const bytes = [
-    toByte(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    toByte(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    toByte(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ];
-  return '#' + bytes.map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** The sRGB bytes of an OKLab colour, clipped to what sRGB can show. */
+export function rgbFromLab(lab: Lab): Rgb {
+  const [r, g, b] = linearRgbFromLab(lab);
+  return [toByte(r), toByte(g), toByte(b)];
+}
+
+export function hexFromRgb(rgb: Rgb): string {
+  return '#' + rgb.map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** The "#rrggbb" form of an OKLab colour, clipped to what sRGB can show. */
+export function hexFromLab(lab: Lab): string {
+  return hexFromRgb(rgbFromLab(lab));
+}
+
+/** How colourful an OKLab colour is: its distance from the grey of the same lightness. */
+export function chroma([, a, b]: Lab): number {
+  return Math.hypot(a, b);
+}
+
+function isDisplayable(lab: Lab): boolean {
+  return linearRgbFromLab(lab).every((channel) => channel >= -1e-4 && channel <= 1 + 1e-4);
+}
+
+/**
+ * The same hue at another lightness. Very light and very dark colours cannot be
+ * as colourful as mid-tones, so chroma is reduced just enough for sRGB to show the result.
+ */
+export function withLightness([, a, b]: Lab, lightness: number): Lab {
+  const L = Math.min(1, Math.max(0, lightness));
+  if (isDisplayable([L, a, b])) return [L, a, b];
+
+  let displayable = 0;
+  let tooColourful = 1;
+  for (let i = 0; i < 20; i++) {
+    const scale = (displayable + tooColourful) / 2;
+    if (isDisplayable([L, a * scale, b * scale])) displayable = scale;
+    else tooColourful = scale;
+  }
+  return [L, a * displayable, b * displayable];
 }
 
 /** Squared distance between two OKLab colours. */

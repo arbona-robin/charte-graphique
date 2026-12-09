@@ -1,34 +1,60 @@
 /*
  * The sheet: the bounded area where the brand guide is shown under its own rules
  * (docs/adr/0001). Nothing here follows the Arbona brand, and nothing outside
- * this file may style the brand guide.
+ * this file may style the brand guide. Colours come from the brand guide itself,
+ * through custom properties set by the renderer.
  */
 .sheet {
-  color-scheme: light;
-  background: #ffffff;
-  color: #111111;
+  background: var(--guide-background);
+  color: var(--guide-text);
   padding: 48px;
+  font: 400 16px / 1.5 system-ui, sans-serif;
 }
 
 .sheet[hidden] { display: none; }
 
-.sheet-colours {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
+.sheet-heading {
+  margin: 48px 0 16px;
+  font: inherit;
+}
+.sheet-heading:first-child { margin-top: 0; }
+
+.sheet-value {
+  font: 400 16px / 1.5 ui-monospace, Menlo, monospace;
+  user-select: all;
 }
 
-.sheet-colour-chip {
-  width: 160px;
-  height: 160px;
-  /* Keeps a colour close to the sheet's own background visible. */
-  outline: 1px solid rgb(0 0 0 / 0.12);
+.sheet-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.sheet-role {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 200px;
+  padding: 16px;
+  /* Keeps the background role visible on a sheet of the same colour. */
+  outline: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   outline-offset: -1px;
 }
 
-.sheet-colour-value {
-  display: block;
-  margin-top: 12px;
-  font: 400 16px / 1.5 ui-monospace, Menlo, monospace;
-  user-select: all;
+.sheet-extracted {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.sheet-extracted-colour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet-chip {
+  width: 24px;
+  height: 24px;
+  outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
+  outline-offset: -1px;
 }

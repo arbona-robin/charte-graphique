@@ -1,6 +1,12 @@
 import type { SourcePixels } from './brand-guide.ts';
 import { distanceSquared, hexFromLab, labFromRgb, type Lab } from './oklab.ts';
 
+/** A dominant colour of the source image, and the share of its pixels that it stands for. */
+export interface ExtractedColour {
+  lab: Lab;
+  share: number;
+}
+
 /** The most colours drawn from a source image: one per role of the palette. */
 const MAX_COLOURS = 5;
 
@@ -22,11 +28,11 @@ interface WeightedColour {
 }
 
 /**
- * Draws the dominant colours of the source image, most present first, as "#rrggbb".
+ * Draws the dominant colours of the source image, most present first.
  * K-means clustering in OKLab, with nothing left to chance: the same pixels always
  * give the same colours. An image with few distinct colours gives fewer colours.
  */
-export function extractColours(pixels: SourcePixels): string[] {
+export function extractColours(pixels: SourcePixels): ExtractedColour[] {
   const colours = countColours(pixels);
 
   // Every starting centre is one of the colours, so no cluster starts empty.
@@ -41,10 +47,10 @@ export function extractColours(pixels: SourcePixels): string[] {
     if (settled) break;
   }
 
+  const total = totalWeight(colours);
   return clusters
-    .map((cluster) => ({ hex: hexFromLab(mean(cluster)), weight: totalWeight(cluster) }))
-    .sort((p, q) => q.weight - p.weight || (p.hex < q.hex ? -1 : 1))
-    .map(({ hex }) => hex);
+    .map((cluster) => ({ lab: mean(cluster), share: totalWeight(cluster) / total }))
+    .sort((p, q) => q.share - p.share || (hexFromLab(p.lab) < hexFromLab(q.lab) ? -1 : 1));
 }
 
 /**

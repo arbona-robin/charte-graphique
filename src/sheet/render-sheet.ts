@@ -48,7 +48,7 @@ const MESSAGES = {
     },
     specimen: 'spécimen',
     specimenTexts: {
-      figure: 'image',
+      figure: 'image source',
       title: 'La forme suit l’intention.',
       body: 'Cette page applique la palette, la typographie, l’échelle d’espacement et le principe de composition de la charte graphique, tous ensemble.',
       action: 'en savoir plus',
@@ -94,7 +94,7 @@ const MESSAGES = {
     },
     specimen: 'specimen',
     specimenTexts: {
-      figure: 'image',
+      figure: 'source image',
       title: 'Form follows intent.',
       body: 'This page applies the palette, the typography, the spacing scale and the composition principle of the brand guide, all together.',
       action: 'find out more',
@@ -106,8 +106,12 @@ const MESSAGES = {
 
 type Messages = (typeof MESSAGES)['fr'];
 
-/** Draws a brand guide into the sheet. It displays the object and decides nothing. */
-export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
+/**
+ * Draws a brand guide into the sheet. It displays the object and decides nothing.
+ * The source image is not part of the brand guide: its address is handed over for the one
+ * place it is shown, the figure of the specimen.
+ */
+export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?: string): void {
   const messages = document.documentElement.lang.startsWith('en') ? MESSAGES.en : MESSAGES.fr;
   const language = document.documentElement.lang || undefined;
   const decimal = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
@@ -164,7 +168,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
     heading(messages.composition),
     compositionItem(guide.composition, messages),
     heading(messages.specimen),
-    specimenItem(guide, messages),
+    specimenItem(guide, sourceImage, messages),
   );
   sheet.hidden = false;
 }
@@ -272,7 +276,7 @@ function compositionItem({ arrangement, rhythm, columns, form, cornerRadius }: C
  * The specimen: one page on the grid of the composition principle. Each block is put where the
  * brand guide says, in the size, the colours and the typeface it says.
  */
-function specimenItem(guide: BrandGuide, messages: Messages): HTMLElement {
+function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messages: Messages): HTMLElement {
   const { specimen, composition, palette } = guide;
   const { settings, sizes: setAs } = guide.typography;
 
@@ -282,7 +286,7 @@ function specimenItem(guide: BrandGuide, messages: Messages): HTMLElement {
 
   page.append(
     ...specimen.blocks.map((block, rank) => {
-      const drawn = specimenBlock(block, guide, messages);
+      const drawn = specimenBlock(block, guide, sourceImage, messages);
       drawn.classList.add('sheet-specimen-block');
       // One block to a row, from the top of the page down.
       drawn.style.gridRow = String(rank + 1);
@@ -305,16 +309,23 @@ function specimenItem(guide: BrandGuide, messages: Messages): HTMLElement {
 }
 
 /** What one block of the specimen shows, before it is placed. */
-function specimenBlock({ content, size }: SpecimenBlock, guide: BrandGuide, messages: Messages): HTMLElement {
+function specimenBlock({ content, size }: SpecimenBlock, guide: BrandGuide, sourceImage: string | undefined, messages: Messages): HTMLElement {
   const { specimen, composition, logo } = guide;
   const texts = messages.specimenTexts;
   switch (content) {
     case 'logo':
       return logoItem(logo, guide.typography.settings.headings, sizeOf(guide, size ?? 'title'), messages);
     case 'figure': {
-      const figure = element('div', 'sheet-specimen-figure', texts.figure);
+      // The source image, cropped to the form of the brand guide; where there is none, the name of what belongs there.
+      const figure = element('div', 'sheet-specimen-figure', sourceImage ? '' : texts.figure);
       figure.style.width = `${specimen.figure.side * 100}%`;
       figure.style.borderRadius = `${specimen.figure.rounding * 100}%`;
+      if (sourceImage) {
+        const image = document.createElement('img');
+        image.src = sourceImage;
+        image.alt = texts.figure;
+        figure.append(image);
+      }
       return figure;
     }
     case 'action': {

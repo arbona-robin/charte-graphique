@@ -1221,18 +1221,24 @@ describe('the composition principle and the specimen of a brand guide', () => {
     expect(new Set(specimen.blocks.slice(1).map(({ spaceBefore }) => spaceBefore)).size).toBeGreaterThan(1);
   });
 
-  it('draws the figure of the specimen as a disc for an organic intent and as a square for a geometric one', () => {
+  it('crops the figure of the specimen to a disc for an organic intent and to a square for a geometric one', () => {
     expect(guideAt({ organicGeometric: 0 }).specimen.figure.rounding).toBe(0.5);
     expect(guideAt({ organicGeometric: 1 }).specimen.figure.rounding).toBe(0);
   });
 
-  it('gives the accent a larger figure for an energetic intent, as its accent share says', () => {
-    const calm = guideAt({ calmEnergetic: 0 });
-    const energetic = guideAt({ calmEnergetic: 1 });
+  it('gives the accent colour to the action, and to nothing else', () => {
+    const { specimen, palette } = guideAt();
 
-    expect(energetic.accentShare).toBeGreaterThan(calm.accentShare);
-    expect(energetic.specimen.figure.side).toBeGreaterThan(calm.specimen.figure.side);
-    expect(calm.specimen.blocks.find(({ content }) => content === 'figure')).toMatchObject({ surface: 'accent', colour: calm.palette.accent.pairedWith });
+    expect(specimen.blocks.filter(({ surface, colour }) => surface === 'accent' || colour === 'accent').map(({ content }) => content)).toEqual(['action']);
+    expect(specimen.blocks.find(({ content }) => content === 'action')).toMatchObject({ surface: 'accent', colour: palette.accent.pairedWith });
+  });
+
+  it('keeps a place for the source image, which the brand guide itself does not hold', () => {
+    const guide = guideAt();
+
+    expect(guide.specimen.figure.side).toBeGreaterThan(0);
+    expect(guide.specimen.figure.side).toBeLessThanOrEqual(1);
+    expect(JSON.stringify(guide)).not.toMatch(/blob:|data:image/);
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {

@@ -7,7 +7,7 @@ A browser tool that turns a source image and a brand name into a complete, expor
 ### Inputs
 
 **Source image**:
-The image the visitor provides, from which the palette is drawn.
+The image the visitor provides, from which the palette is drawn. It belongs to the inputs: in the sheet it is shown in one place only, the figure of the specimen, and the brand guide object never holds it.
 _Avoid_: Photo, upload, picture
 
 **Brand name**:
@@ -104,7 +104,7 @@ How the elements of a brand guide are arranged and what form they take: centred 
 _Avoid_: Layout, layout rules, grid system
 
 **Specimen**:
-The single example page inside the brand guide that applies all its elements together and makes the composition principle visible.
+The single example page inside the brand guide that applies all its elements together and makes the composition principle visible. Its figure shows the source image, cropped to the form of the composition.
 _Avoid_: Mockup, template, demo
 
 **Derivation rule**:

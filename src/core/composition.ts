@@ -20,6 +20,9 @@ export interface Composition {
 }
 
 /** What a block of the specimen shows. The words come from the renderer, in its language; the logo is that of the brand guide. */
+/** The side of the figure, as a share of the width of the page inside its padding. A working value. */
+const FIGURE_SIDE = 0.45;
+
 export type SpecimenContent = 'logo' | 'figure' | 'title' | 'body' | 'action' | 'caption';
 
 /** One block of the specimen and where it stands. */
@@ -49,11 +52,14 @@ export interface Specimen {
   padding: StepName;
   /** The steps of the spacing scale left inside the action, above and below its text, then on either side of it. */
   actionPadding: { block: StepName; inline: StepName };
-  /** The figure: the place of an image, filled with the accent colour and named as such, which shows the form images are cropped to. */
+  /**
+   * The figure: the place of the source image, the only place it has in a brand guide. The brand
+   * guide does not hold the image: whoever draws the specimen is handed it.
+   */
   figure: {
-    /** Its side, as a share of the width of the page inside its padding. It grows with the accent share: on a square page, the figure would hold that share of the surface. */
+    /** Its side, as a share of the width of the page inside its padding. */
     side: number;
-    /** The radius of its corners, as a share of its side: 0.5 makes it a disc, 0 a square. */
+    /** The radius of the corners the image is cropped to, as a share of its side: 0.5 makes it a disc, 0 a square. */
     rounding: number;
   };
   blocks: SpecimenBlock[];
@@ -132,9 +138,9 @@ const FREEST_MOVES: Record<SpecimenContent, readonly [x: number, y: number, turn
 
 /**
  * Derivation rule of the specimen: one page that applies the composition principle to the logo,
- * the place of an image in the accent colour, a title, running text, an action and a caption.
+ * the source image cropped to the form of the composition, a title, running text, an action and a caption.
  */
-export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale, accentShare: number): Specimen {
+export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale): Specimen {
   const freedom =
     composition.arrangement === 'free' ? LEAST_FREEDOM + (1 - LEAST_FREEDOM) * ((intent.structuredLoose - EDGE_UNTIL) / (1 - EDGE_UNTIL)) : 0;
   const sizes = typeScale.sizes.map(({ name }) => name);
@@ -147,18 +153,19 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   const styles: Record<SpecimenContent, Pick<SpecimenBlock, 'size' | 'colour' | 'surface'>> = {
     // The brand name of the logo is set as a title, whatever the largest size of the scale is.
     logo: { size: 'title' },
-    // The figure says what it stands for, in the role the accent is legible against.
-    figure: { size: smallest, colour: palette.accent.pairedWith, surface: 'accent' },
+    // What shows behind the image while it has none, or through one that is transparent: the secondary colour, and the name of what belongs there.
+    figure: { size: smallest, colour: palette.secondary.pairedWith, surface: 'secondary' },
     title: { size: sizes.at(-1)!, colour: 'text' },
     body: { size: 'body', colour: 'text' },
-    action: { size: 'body', colour: palette.primary.pairedWith, surface: 'primary' },
+    // The action is where the accent colour goes: small, and what the eye is meant to find.
+    action: { size: 'body', colour: palette.accent.pairedWith, surface: 'accent' },
     caption: { size: smallest, colour: onBackground('secondary') },
   };
 
   return {
     padding: 'xl',
     actionPadding: { block: 's', inline: 'm' },
-    figure: { side: Math.round(Math.sqrt(accentShare) * 100) / 100, rounding: Math.round(roundness(intent) * 50) / 100 },
+    figure: { side: FIGURE_SIDE, rounding: Math.round(roundness(intent) * 50) / 100 },
     blocks: CONTENTS.map((content, rank) => {
       const [column, span, align] = PLACES[composition.arrangement][content];
       const [x, y, turn] = FREEST_MOVES[content];

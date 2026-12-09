@@ -222,6 +222,7 @@ function showSheet(pixels: SourcePixels): BrandGuide {
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
   const mark = offered.markProposals.findIndex(({ treatment }) => treatment === keptMark);
   const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark } });
-  renderSheet(sheet, guide);
+  // The source image is shown once more in the specimen, from the same local address as the preview.
+  renderSheet(sheet, guide, preview.src);
   return guide;
 }

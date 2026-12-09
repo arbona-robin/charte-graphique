@@ -58,8 +58,21 @@ const SOFT_DARK_BACKGROUND = 0.3;
 const FEWEST_PROPOSALS = 3;
 const MOST_PROPOSALS = 4;
 
+/**
+ * What sets a palette proposal apart, which is its background: light, dark, the most
+ * present colour of the image, its most colourful colour, another of its colours,
+ * or a softer version of the light or dark one.
+ */
+export type PaletteKind = 'light' | 'dark' | 'dominant' | 'vivid' | 'other' | 'soft';
+
+export interface PaletteProposal {
+  kind: PaletteKind;
+  palette: Palette;
+}
+
 /** Which extracted colour becomes the background, and the lightness it is brought to, if any. */
 interface BackgroundChoice {
+  kind: PaletteKind;
   from: Lab;
   lightness?: number;
 }
@@ -70,14 +83,14 @@ interface BackgroundChoice {
  * There is always a light background and a dark one among them, and the first follows
  * the image: light for a light image, dark for a dark one.
  */
-export function proposePalettes(extracted: ExtractedColour[]): Palette[] {
+export function proposePalettes(extracted: ExtractedColour[]): PaletteProposal[] {
   const weighted = extracted.length > 0 ? extracted : [NEUTRAL];
   const sources = weighted.map(({ lab }) => lab);
 
   const lightest = sources.reduce((best, lab) => (lab[0] > best[0] ? lab : best));
   const darkest = sources.reduce((best, lab) => (lab[0] < best[0] ? lab : best));
-  const light: BackgroundChoice = { from: lightest, lightness: Math.max(lightest[0], LIGHT_BACKGROUND) };
-  const dark: BackgroundChoice = { from: darkest, lightness: Math.min(darkest[0], DARK_BACKGROUND) };
+  const light: BackgroundChoice = { kind: 'light', from: lightest, lightness: Math.max(lightest[0], LIGHT_BACKGROUND) };
+  const dark: BackgroundChoice = { kind: 'dark', from: darkest, lightness: Math.min(darkest[0], DARK_BACKGROUND) };
 
   const meanLightness = weighted.reduce((sum, { lab, share }) => sum + lab[0] * share, 0);
   const [asTheImage, opposite] = meanLightness >= 0.5 ? [light, dark] : [dark, light];
@@ -85,21 +98,27 @@ export function proposePalettes(extracted: ExtractedColour[]): Palette[] {
   const mostPresent = sources[0]!;
   const vivid = mostColourful(sources.filter((lab) => chroma(lab) >= COLOURFUL));
 
-  const preferred: BackgroundChoice[] = [asTheImage, { from: mostPresent }, opposite, ...(vivid ? [{ from: vivid }] : [])];
-  // Tried only when the image is too poor for the preferred choices to give enough different palettes.
+  const preferred: BackgroundChoice[] = [
+    asTheImage,
+    { kind: 'dominant', from: mostPresent },
+    opposite,
+    ...(vivid ? [{ kind: 'vivid' as const, from: vivid }] : []),
+  ];
+  // Tried, one after the other, only until the image has three proposals: the light and
+  // the dark one always differ, so a single filler is ever kept.
   const fillers: BackgroundChoice[] = [
-    ...sources.slice(1).map((from) => ({ from })),
-    { from: asTheImage.from, lightness: asTheImage === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
-    { from: opposite.from, lightness: opposite === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
+    ...sources.slice(1).map((from) => ({ kind: 'other' as const, from })),
+    { kind: 'soft', from: asTheImage.from, lightness: asTheImage === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
+    { kind: 'soft', from: opposite.from, lightness: opposite === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
   ];
 
   // Proposals differ by their background: one whose background looks like another's is not offered.
-  const proposals: Palette[] = [];
+  const proposals: PaletteProposal[] = [];
   const backgrounds: Lab[] = [];
   const offer = (choice: BackgroundChoice) => {
     const { palette, background } = buildPalette(sources, choice);
     if (!looksDifferent(background, backgrounds)) return;
-    proposals.push(palette);
+    proposals.push({ kind: choice.kind, palette });
     backgrounds.push(background);
   };
   for (const choice of preferred) if (proposals.length < MOST_PROPOSALS) offer(choice);

@@ -58,7 +58,7 @@ describe('the palette of a brand guide', () => {
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
-    const proposals = () => generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals;
+    const proposals = () => generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals.map(({ palette }) => palette);
 
     it('offers three or four palette proposals, all different', () => {
       const offered = proposals();
@@ -66,6 +66,22 @@ describe('the palette of a brand guide', () => {
       expect(offered.length).toBeGreaterThanOrEqual(3);
       expect(offered.length).toBeLessThanOrEqual(4);
       expect(new Set(offered.map((palette) => JSON.stringify(palette))).size).toBe(offered.length);
+    });
+
+    it('names each proposal by its kind, among them a light one and a dark one', () => {
+      const kinds = generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals.map(({ kind }) => kind);
+
+      expect(kinds).toContain('light');
+      expect(kinds).toContain('dark');
+      expect(new Set(kinds).size).toBe(kinds.length);
+    });
+
+    it('offers a light background under the name light, and a dark one under the name dark', () => {
+      const offered = generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals;
+      const backgroundOf = (wanted: string) => offered.find(({ kind }) => kind === wanted)!.palette.background.colour;
+
+      expect(contrastBetween(backgroundOf('light'), '#000000')).toBeGreaterThanOrEqual(14);
+      expect(contrastBetween(backgroundOf('dark'), '#ffffff')).toBeGreaterThanOrEqual(14);
     });
 
     it('offers backgrounds that can be told from one another', () => {
@@ -132,7 +148,7 @@ describe('the palette of a brand guide', () => {
   it('keeps the first proposal when none is chosen', () => {
     const guide = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['five mid-tones']!) });
 
-    expect(guide.palette).toEqual(guide.paletteProposals[0]);
+    expect(guide.palette).toEqual(guide.paletteProposals[0]!.palette);
   });
 
   it('keeps the proposal that was chosen, and offers the same proposals', () => {
@@ -141,7 +157,7 @@ describe('the palette of a brand guide', () => {
 
     const guide = generateBrandGuide({ pixels, keptProposals: { palette: 2 } });
 
-    expect(guide.palette).toEqual(byDefault.paletteProposals[2]);
+    expect(guide.palette).toEqual(byDefault.paletteProposals[2]!.palette);
     expect(guide.palette).not.toEqual(byDefault.palette);
     expect(guide.paletteProposals).toEqual(byDefault.paletteProposals);
   });
@@ -151,18 +167,20 @@ describe('the palette of a brand guide', () => {
 
     const guide = generateBrandGuide({ pixels, keptProposals: { palette: chosen } });
 
-    expect(guide.palette).toEqual(guide.paletteProposals[0]);
+    expect(guide.palette).toEqual(guide.paletteProposals[0]!.palette);
   });
 
   it('puts a dark background first for a dark image', () => {
-    const { palette } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['a very dark image']!) });
+    const { palette, paletteProposals } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['a very dark image']!) });
 
+    expect(paletteProposals[0]!.kind).toBe('dark');
     expect(contrastBetween(palette.background.colour, '#ffffff')).toBeGreaterThanOrEqual(14);
   });
 
   it('puts a light background first for a light image', () => {
-    const { palette } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['pale pastels']!) });
+    const { palette, paletteProposals } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['pale pastels']!) });
 
+    expect(paletteProposals[0]!.kind).toBe('light');
     expect(contrastBetween(palette.background.colour, '#000000')).toBeGreaterThanOrEqual(14);
   });
 

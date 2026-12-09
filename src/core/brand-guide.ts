@@ -5,9 +5,9 @@
 
 import { extractColours } from './extract-colours.ts';
 import { hexFromLab } from './oklab.ts';
-import { proposePalettes, type Palette } from './palette.ts';
+import { proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
 
-export type { Palette, PaletteColour, Role } from './palette.ts';
+export type { Palette, PaletteColour, PaletteKind, PaletteProposal, Role } from './palette.ts';
 export { ROLES } from './palette.ts';
 
 /** The decoded source image: `data` holds RGBA bytes, row by row. */
@@ -31,7 +31,7 @@ export interface BrandGuide {
   /** The dominant colours of the source image, most present first, as "#rrggbb". */
   extractedColours: string[];
   /** The palette proposals, best first: the same extracted colours given to the roles in different ways. */
-  paletteProposals: Palette[];
+  paletteProposals: PaletteProposal[];
   /** The kept proposal: the colour of each role, the role it is legible against and the contrast reached. */
   palette: Palette;
 }
@@ -42,7 +42,7 @@ export function generateBrandGuide({ pixels, keptProposals }: BrandGuideInputs):
   return {
     extractedColours: extracted.map(({ lab }) => hexFromLab(lab)),
     paletteProposals,
-    palette: kept(paletteProposals, keptProposals?.palette),
+    palette: kept(paletteProposals, keptProposals?.palette).palette,
   };
 }
 

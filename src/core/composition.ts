@@ -89,8 +89,11 @@ export interface Specimen {
     side: number;
     /** Its width over its height, at the least: a figure that fills its place is as high as the rows it spans. */
     aspect: number;
-    /** The radius of the corners the image is cropped to, as a share of its shorter side: 0.5 rounds it fully, 0 leaves it square. */
-    rounding: number;
+    /**
+     * The radius of the corners the image is cropped to, in CSS pixels, the same across and down:
+     * 0 leaves them square; a radius larger than the figure rounds its shorter sides fully.
+     */
+    cornerRadius: number;
   };
   /** The role the rule under the title takes its colour from, and the role frames and shadows take theirs from. */
   underline: Role;
@@ -120,9 +123,18 @@ const ENERGETIC_FRAME = 3;
 /** The shadow of a modern intent: how far it falls, from calm (none) to energetic, in CSS pixels. Working values. */
 const CALM_SHADOW = 0;
 const ENERGETIC_SHADOW = 12;
-/** How far the softest shadow spreads, as a share of how far it falls, and how much of its colour it keeps. Working values. */
-const SOFTEST_BLUR = 2;
-const SOFTEST_STRENGTH = 0.3;
+/**
+ * A shadow is sharp, and keeps all its colour, only where the form is angular. Elsewhere it is soft:
+ * how far it spreads, as a share of how far it falls, and how much of its colour it keeps, from the
+ * least round form to the roundest. Working values.
+ */
+const LEAST_BLUR = 1.5;
+const SOFTEST_BLUR = 3;
+const LEAST_SOFT_STRENGTH = 0.3;
+const SOFTEST_STRENGTH = 0.18;
+
+/** The corner radius of the figure of the most organic intent, in CSS pixels: more than half of any figure, so that it is fully round. A working value. */
+const ROUNDEST_FIGURE = 400;
 /** The rule under the title: one pixel for a classic intent; for a modern one, from calm to energetic, in CSS pixels. Working values. */
 const CLASSIC_UNDERLINE = 1;
 const CALM_UNDERLINE = 2;
@@ -154,8 +166,8 @@ export function deriveComposition(intent: Intent): Composition {
       frame: modern ? 0 : Math.round(between(CALM_FRAME, ENERGETIC_FRAME, calmEnergetic)),
       shadow: {
         offset: shadow,
-        blur: Math.round(shadow * SOFTEST_BLUR * roundness(intent)),
-        strength: toNearest(between(1, SOFTEST_STRENGTH, roundness(intent)), 100),
+        blur: cornerRadius === 0 ? 0 : Math.round(shadow * between(LEAST_BLUR, SOFTEST_BLUR, roundness(intent))),
+        strength: cornerRadius === 0 ? 1 : toNearest(between(LEAST_SOFT_STRENGTH, SOFTEST_STRENGTH, roundness(intent)), 100),
       },
       titleEmphasis: structuredLoose < VARIED_FROM ? 'underline' : 'highlight',
       underline: modern ? Math.round(between(CALM_UNDERLINE, ENERGETIC_UNDERLINE, calmEnergetic)) : CLASSIC_UNDERLINE,
@@ -259,13 +271,14 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   const places = PLACES[composition.image][composition.arrangement];
   const lastRow = Math.max(...CONTENTS.map((content) => places[content][2] + places[content][3] - 1));
   const expansive = composition.image === 'expansive';
-  const rounding = Math.round(roundness(intent) * 50) / 100;
+  // The figure is as angular as the composition says: square corners exactly when the form is angular.
+  const figureRadius = composition.cornerRadius === 0 ? 0 : Math.max(composition.cornerRadius, Math.round(ROUNDEST_FIGURE * roundness(intent) ** 2));
 
   return {
     padding: 'xl',
     gap: 'l',
     actionPadding: { block: 's', inline: 'm' },
-    figure: expansive ? { side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], rounding } : { ...CONTAINED_FIGURE, rounding },
+    figure: expansive ? { side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], cornerRadius: figureRadius } : { ...CONTAINED_FIGURE, cornerRadius: figureRadius },
     underline: ruleRole,
     outline: 'text',
     blocks: CONTENTS.map((content) => {
@@ -275,7 +288,7 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
       const spaceBefore = row === 1 ? undefined : composition.rhythm === 'regular' ? REGULAR_SPACE : VARIED_SPACES[(row - 2) % VARIED_SPACES.length]!;
       // Only an image with square corners runs to the edges of the page: a rounded one would be cut by them.
       const bleed: Edge[] =
-        content === 'figure' && expansive && rounding === 0
+        content === 'figure' && expansive && figureRadius === 0
           ? [...(row === 1 ? (['top'] as const) : []), ...(column + span - 1 === composition.columns ? (['right'] as const) : []), ...(row + rows - 1 === lastRow ? (['bottom'] as const) : []), ...(column === 1 ? (['left'] as const) : [])]
           : [];
       return {

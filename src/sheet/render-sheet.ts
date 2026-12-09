@@ -317,6 +317,9 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
   const page = element('div', 'sheet-specimen');
   page.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
   page.style.columnGap = `${stepOf(guide, specimen.gap)}px`;
+  // When the image is higher than the text beside it, the last row takes what is left: the text stays together.
+  const lastRow = Math.max(...specimen.blocks.map(({ row, rows }) => row + rows - 1));
+  page.style.gridTemplateRows = `repeat(${lastRow - 1}, auto) 1fr`;
   page.style.padding = `${padding}px`;
 
   page.append(
@@ -359,7 +362,7 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
       figure.style.aspectRatio = String(specimen.figure.aspect);
       // A figure that fills its place is as high as the rows it spans, and never flatter than its proportions.
       if (specimen.figure.side === 1) figure.style.alignSelf = 'stretch';
-      figure.style.borderRadius = `${specimen.figure.rounding * 100}%`;
+      figure.style.borderRadius = `${specimen.figure.cornerRadius}px`;
       // An image that runs to the edge of the page has no edge of its own to set off.
       if (!block.bleed) setOff(figure, guide);
       if (sourceImage) {

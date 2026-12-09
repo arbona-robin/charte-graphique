@@ -123,6 +123,8 @@
 }
 
 .sheet-specimen-block {
+  /* A block is as high as what it holds, at the top of its row: only a figure that fills its place stretches. */
+  align-self: start;
   margin: 0;
   min-width: 0;
 }

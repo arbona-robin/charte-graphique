@@ -1268,9 +1268,22 @@ describe('the composition principle and the specimen of a brand guide', () => {
     expect(new Set(specimen.blocks.flatMap(({ spaceBefore }) => spaceBefore ?? [])).size).toBeGreaterThan(1);
   });
 
-  it('crops the figure of the specimen to a disc for an organic intent and to a square for a geometric one', () => {
-    expect(guideAt({ organicGeometric: 0 }).specimen.figure.rounding).toBe(0.5);
-    expect(guideAt({ organicGeometric: 1 }).specimen.figure.rounding).toBe(0);
+  it('rounds the figure of the specimen fully for an organic intent and leaves its corners square for a geometric one', () => {
+    // A figure is at most a few hundred pixels across: a radius this large rounds it fully.
+    expect(guideAt({ organicGeometric: 0 }).specimen.figure.cornerRadius).toBeGreaterThanOrEqual(400);
+    expect(guideAt({ organicGeometric: 1 }).specimen.figure.cornerRadius).toBe(0);
+  });
+
+  it('rounds the figure in whole pixels, less and less towards geometric, and never less than the other surfaces', () => {
+    const along = POSITIONS.map((organicGeometric) => guideAt({ organicGeometric }));
+    const radii = along.map(({ specimen }) => specimen.figure.cornerRadius);
+
+    expect(radii).toEqual([...radii].sort((one, other) => other - one));
+    for (const { specimen, composition } of along) {
+      expect(Number.isInteger(specimen.figure.cornerRadius)).toBe(true);
+      expect(specimen.figure.cornerRadius).toBeGreaterThanOrEqual(composition.cornerRadius);
+      expect(specimen.figure.cornerRadius === 0).toBe(composition.cornerRadius === 0);
+    }
   });
 
   it('gives the accent colour to the action, and to nothing else', () => {
@@ -1373,6 +1386,15 @@ describe('the composition principle and the specimen of a brand guide', () => {
 
       expect(frame).toBe(0);
       expect(shadow.offset).toBeGreaterThan(0);
+    });
+
+    it('casts a sharp shadow only where the form is angular', () => {
+      for (let step = 0; step <= 20; step++) {
+        const { decoration, form } = guideAt({ classicModern: 1, calmEnergetic: 1, organicGeometric: step / 20 }).composition;
+
+        expect(decoration.shadow.blur === 0).toBe(form === 'angular');
+        expect(decoration.shadow.strength === 1).toBe(form === 'angular');
+      }
     });
 
     it('casts a sharp shadow for a geometric intent and a soft, lighter one for an organic intent', () => {

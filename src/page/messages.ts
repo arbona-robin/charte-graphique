@@ -11,7 +11,7 @@ const MESSAGES = {
     unreadable: 'ce fichier n’est pas une image lisible',
     exampleUnavailable: 'l’image d’exemple n’a pas pu être chargée',
     brandName: 'nom de la marque',
-    notice: 'cette charte graphique est un point de départ généré automatiquement\u00a0: elle peut se tromper et demande une relecture humaine.',
+    notice: 'cette charte graphique est une première intention, générée automatiquement\u00a0: elle peut se tromper. faites appel à un graphiste pour capter l’essence de votre projet.',
   },
   en: {
     sourceImage: 'chosen image',
@@ -21,7 +21,7 @@ const MESSAGES = {
     unreadable: 'this file is not an image that can be read',
     exampleUnavailable: 'the example image could not be loaded',
     brandName: 'brand name',
-    notice: 'this brand guide is a generated starting point: it can be wrong and calls for human review.',
+    notice: 'this brand guide is a first draft, generated automatically: it can be wrong. work with a graphic designer to capture the essence of your project.',
   },
 };
 

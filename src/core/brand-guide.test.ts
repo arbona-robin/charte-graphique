@@ -133,6 +133,7 @@ describe('the palette of a brand guide', () => {
       const [r, g, b] = rgbOf(palette[role].colour);
       expect(r).toBeGreaterThanOrEqual(g);
       expect(g).toBeGreaterThanOrEqual(b);
+      expect(r).toBeGreaterThan(b);
     }
   });
 

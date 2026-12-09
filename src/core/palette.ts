@@ -32,10 +32,13 @@ const OTHER_TEXT_CONTRAST = 4.5;
 const DISTINCT_HUE = 0.04;
 const DISTINCT_CONTRAST = 1.25;
 
-/** OKLab lightness under which a colour is too dark for its hue to show: only lightness tells it apart. */
+/**
+ * OKLab lightness under which a colour is too dark for its hue to show: only lightness
+ * tells it apart. A working value, not a measured one.
+ */
 const HUE_VISIBLE_FROM = 0.25;
 
-/** Chroma above which a colour counts as having a hue of its own. */
+/** Chroma above which a colour counts as having a hue of its own. A working value, not a measured one. */
 const COLOURFUL = 0.04;
 
 /** Step, in OKLab lightness, of the search for a corrected colour. */
@@ -64,7 +67,8 @@ export function buildPalette(extracted: ExtractedColour[]): Palette {
   const accentSource = colourful(others).length > 0 ? mostColourful(others) : undefined;
   const [primarySource, secondarySource] = others.filter((source) => source !== accentSource);
 
-  // Hues to reuse for the roles the image leaves empty: those not yet seen in a role first.
+  // Hues to reuse for the roles the image leaves empty: those of the text and the background
+  // first, since no other role carries them yet, then those of the remaining colours.
   const spare = [...colourful([textSource, backgroundSource]), ...colourful(others), backgroundSource];
   let reused = 0;
   const reuse = () => spare[reused++ % spare.length]!;
@@ -141,7 +145,7 @@ function legiblePair(backgroundSource: Lab, textSource: Lab): [background: Lab, 
       if (contrastBetween(text, background) >= BODY_TEXT_CONTRAST) return [background, text];
     }
   }
-  // Not reachable: white and black are always among the lightnesses tried.
+  // Not expected: the lightnesses tried run close to white and to black, which always suffice.
   return [withLightness(backgroundSource, 1), withLightness(textSource, 0)];
 }
 

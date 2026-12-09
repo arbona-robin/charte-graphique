@@ -25,7 +25,7 @@ type Messages = (typeof MESSAGES)['fr'];
 /** Draws a brand guide into the sheet. It displays the object and decides nothing. */
 export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
   const messages = document.documentElement.lang.startsWith('en') ? MESSAGES.en : MESSAGES.fr;
-  const decimal = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2 });
+  const decimal = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 2 });
 
   // The sheet takes its own colours from the brand guide it shows.
   sheet.style.setProperty('--guide-background', guide.palette.background.colour);

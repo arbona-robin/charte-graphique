@@ -9,7 +9,7 @@ import { hexFromLab } from './oklab.ts';
 import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
 import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
 import { deriveTypeScale, type TypeScale } from './type-scale.ts';
-import { deriveTypography, type Typography } from './typography.ts';
+import { proposeTypographies, type Typography } from './typography.ts';
 
 export type { Palette, PaletteColour, PaletteKind, PaletteProposal, Role } from './palette.ts';
 export { ROLES } from './palette.ts';
@@ -39,7 +39,7 @@ export interface BrandGuideInputs {
    * The proposals the visitor kept, by their rank in the lists of the brand guide.
    * The first proposal is kept wherever nothing, or something that does not exist, is given.
    */
-  keptProposals?: { palette?: number };
+  keptProposals?: { palette?: number; typography?: number };
 }
 
 /** A serialisable description of the brand guide. Renderers draw it and decide nothing. */
@@ -52,7 +52,9 @@ export interface BrandGuide {
   palette: Palette;
   /** The share of a composition's surface that the accent colour holds, from 0 to 1. */
   accentShare: number;
-  /** The family or families, and how the text of each size is set in them. */
+  /** The typography proposals, best first: the families nearest to the intent. */
+  typographyProposals: Typography[];
+  /** The kept proposal: the family or families, and how the text of each size is set in them. */
   typography: Typography;
   /** The named sizes of text, smallest first, and the ratio that separates them. */
   typeScale: TypeScale;
@@ -64,12 +66,14 @@ export function generateBrandGuide({ pixels, intent: givenIntent, keptProposals 
   const intent = completeIntent(givenIntent);
   const extracted = extractColours(pixels);
   const paletteProposals = proposePalettes(extracted, intent);
+  const typographyProposals = proposeTypographies(intent);
   return {
     extractedColours: extracted.map(({ lab }) => hexFromLab(lab)),
     paletteProposals,
     palette: kept(paletteProposals, keptProposals?.palette).palette,
     accentShare: deriveAccentShare(intent),
-    typography: deriveTypography(intent),
+    typographyProposals,
+    typography: kept(typographyProposals, keptProposals?.typography),
     typeScale: deriveTypeScale(intent),
     spacingScale: deriveSpacingScale(intent),
   };

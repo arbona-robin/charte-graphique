@@ -43,7 +43,7 @@
   outline-offset: 4px;
 }
 
-/* A group of proposals, one per line: a number, its grains, its name; the kept one is underlined. */
+/* A group of proposals, one per line: a number, its grains if it has colours, its name; the kept one is underlined. */
 .proposal-group {
   margin: var(--gap-statements) 0 0;
   padding: 0;

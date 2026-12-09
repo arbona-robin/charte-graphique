@@ -44,46 +44,52 @@ const ENERGETIC_HEADING_WEIGHT = 900;
 /** Space between the capitals of a heading told apart by its case, in ems. A working value. */
 const CAPITALS_TRACKING = 0.08;
 
-/**
- * Derivation rule of the typography. Classic–modern and organic–geometric choose the
- * family, as the nearest of the selection. Classic–modern also sets how many families
- * there are and how the hierarchy is carried: towards classic, a heading family paired
- * with a body family, headings heavier than the text; towards modern, a single family,
- * headings in tracked capitals of the weight of the text. Calm–energetic sets the weight.
- */
-export function deriveTypography(intent: Intent): Typography {
-  const modern = intent.classicModern >= 0.5;
-  const hierarchy: Hierarchy = modern ? 'case-and-tracking' : 'size-and-weight';
+/** How many typography proposals a brand guide offers. */
+const PROPOSAL_COUNT = 3;
 
-  const candidates = (use: TypefaceUse[]) => TYPEFACE_SELECTION.filter(({ suits }) => use.every((one) => (suits as readonly TypefaceUse[]).includes(one)));
-  const headingFamily = nearest(candidates(modern ? ['headings', 'body'] : ['headings']), intent);
-  const bodyFamily = modern ? headingFamily : nearest(candidates(['body']).filter((family) => family !== headingFamily), intent);
+/**
+ * Derivation rule of the typography: the proposals for an intent, best first. Classic–modern
+ * and organic–geometric choose the families, as the nearest of the selection: each proposal
+ * sets its headings in another family, from the nearest on. Classic–modern also sets how
+ * many families a proposal holds and how the hierarchy is carried: towards classic, the
+ * heading family is paired with the nearest other family that suits running text, headings
+ * heavier than the text; towards modern, a single family, headings in tracked capitals of
+ * the weight of the text. Calm–energetic sets the weight.
+ */
+export function proposeTypographies(intent: Intent): Typography[] {
+  const modern = intent.classicModern >= 0.5;
+  const suiting = (...uses: TypefaceUse[]) =>
+    nearestFirst(TYPEFACE_SELECTION.filter(({ suits }) => uses.every((use) => (suits as readonly TypefaceUse[]).includes(use))), intent);
 
   const bodyWeight = between(CALM_BODY_WEIGHT, ENERGETIC_BODY_WEIGHT, intent.calmEnergetic);
   const headingWeight = modern ? bodyWeight : between(CALM_HEADING_WEIGHT, ENERGETIC_HEADING_WEIGHT, intent.calmEnergetic);
+  const forBody = suiting('body');
 
   const usedFor = ({ name, licence, source }: Typeface, uses: TypefaceUse[]): UsedTypeface => ({ name, uses, licence, source });
-  return {
-    families: modern ? [usedFor(headingFamily, ['headings', 'body'])] : [usedFor(headingFamily, ['headings']), usedFor(bodyFamily, ['body'])],
-    hierarchy,
-    settings: {
-      headings: {
-        family: headingFamily.name,
-        weight: weightWithin(headingFamily, headingWeight),
-        uppercase: modern,
-        tracking: modern ? CAPITALS_TRACKING : 0,
+  return (modern ? suiting('headings', 'body') : suiting('headings')).slice(0, PROPOSAL_COUNT).map((headingFamily) => {
+    const bodyFamily = modern ? headingFamily : forBody.find((family) => family !== headingFamily)!;
+    return {
+      families: modern ? [usedFor(headingFamily, ['headings', 'body'])] : [usedFor(headingFamily, ['headings']), usedFor(bodyFamily, ['body'])],
+      hierarchy: modern ? 'case-and-tracking' : 'size-and-weight',
+      settings: {
+        headings: {
+          family: headingFamily.name,
+          weight: weightWithin(headingFamily, headingWeight),
+          uppercase: modern,
+          tracking: modern ? CAPITALS_TRACKING : 0,
+        },
+        body: { family: bodyFamily.name, weight: weightWithin(bodyFamily, bodyWeight), uppercase: false, tracking: 0 },
       },
-      body: { family: bodyFamily.name, weight: weightWithin(bodyFamily, bodyWeight), uppercase: false, tracking: 0 },
-    },
-    sizes: SIZES,
-  };
+      sizes: SIZES,
+    };
+  });
 }
 
-/** The family placed nearest to the intent on classic–modern and organic–geometric; the first listed wins a tie. */
-function nearest(families: readonly Typeface[], intent: Intent): Typeface {
+/** The families from the one placed nearest to the intent on classic–modern and organic–geometric; equally near ones stay as listed. */
+function nearestFirst(families: readonly Typeface[], intent: Intent): Typeface[] {
   const distance = (family: Typeface) =>
     Math.hypot(family.classicModern - intent.classicModern, family.organicGeometric - intent.organicGeometric);
-  return families.reduce((best, family) => (distance(family) < distance(best) ? family : best));
+  return [...families].sort((one, other) => distance(one) - distance(other));
 }
 
 /** The whole weight nearest to the one asked for that the family holds. */

@@ -11,6 +11,7 @@ const input = document.querySelector<HTMLInputElement>('#source-image')!;
 const preview = document.querySelector<HTMLImageElement>('#source-preview')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 const paletteProposals = document.querySelector<HTMLElement>('#palette-proposals')!;
+const typographyProposals = document.querySelector<HTMLElement>('#typography-proposals')!;
 const sheet = document.querySelector<HTMLElement>('#sheet')!;
 
 /** What each kind of palette proposal is called in the page. To move into the message catalogue. */
@@ -27,6 +28,8 @@ const PALETTE_KIND_NAMES: Record<PaletteKind, string> = {
 let pixels: SourcePixels | undefined;
 /** The kept palette proposal, by its kind: its rank may change when the intent does. None before a choice. */
 let keptPalette: PaletteKind | undefined;
+/** The kept typography proposal, by the family of its headings, which no two proposals share: its rank may change when the intent does. None before a choice. */
+let keptTypography: string | undefined;
 /** Set by a model reading the source image, later; by the development controls until then. */
 let intent: Intent = completeIntent();
 
@@ -52,6 +55,7 @@ input.addEventListener('change', async () => {
   showSourceImage(file);
   pixels = read;
   keptPalette = undefined;
+  keptTypography = undefined;
   showBrandGuide();
 });
 
@@ -93,15 +97,33 @@ function showBrandGuide(): void {
       showSheet(source);
     },
   });
+
+  renderProposalChoices(typographyProposals, {
+    name: 'typography-proposal',
+    // To move into the message catalogue, with the legend of the palette.
+    legend: 'typographie',
+    proposals: guide.typographyProposals.map((typography) => ({
+      label: typography.families.map(({ name }) => name).join(' + '),
+      // The name of a proposal is set in the family of its headings alone: a family of
+      // running text is fetched only once its proposal is kept and the sheet shows it.
+      typeface: typography.settings.headings.family,
+    })),
+    kept: guide.typographyProposals.indexOf(guide.typography),
+    onKeep: (rank) => {
+      keptTypography = guide.typographyProposals[rank]!.settings.headings.family;
+      showSheet(source);
+    },
+  });
 }
 
 /** Redraws the sheet alone, from the current inputs. */
 function showSheet(pixels: SourcePixels): BrandGuide {
-  // A first pass lists the proposals of this intent, to find where the kept kind now ranks.
-  // When the intent no longer offers that kind, the first proposal is kept.
-  const { paletteProposals: offered } = generateBrandGuide({ pixels, intent });
-  const palette = offered.findIndex(({ kind }) => kind === keptPalette);
-  const guide = generateBrandGuide({ pixels, intent, keptProposals: { palette } });
+  // A first pass lists the proposals of this intent, to find where the kept ones now rank.
+  // When the intent no longer offers a kept proposal, the first one is kept.
+  const offered = generateBrandGuide({ pixels, intent });
+  const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
+  const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
+  const guide = generateBrandGuide({ pixels, intent, keptProposals: { palette, typography } });
   renderSheet(sheet, guide);
   return guide;
 }

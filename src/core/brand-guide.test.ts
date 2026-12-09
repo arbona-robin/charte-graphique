@@ -743,6 +743,74 @@ describe('the typography of a brand guide', () => {
   });
 });
 
+describe('the typography proposals of a brand guide', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  const classic = { classicModern: 0 };
+  const modern = { classicModern: 1 };
+
+  it('offers three proposals, each a single family for a modern intent and a pair for a classic one', () => {
+    const single = generateBrandGuide({ pixels, intent: modern }).typographyProposals;
+    const pairs = generateBrandGuide({ pixels, intent: classic }).typographyProposals;
+
+    expect(single.map(({ families }) => families.length)).toEqual([1, 1, 1]);
+    expect(pairs.map(({ families }) => families.length)).toEqual([2, 2, 2]);
+  });
+
+  it.each([
+    ['classic', classic],
+    ['modern', modern],
+    ['middle', {}],
+  ])('sets the headings of each proposal in another family, for a %s intent', (_, intent) => {
+    const { typographyProposals } = generateBrandGuide({ pixels, intent });
+
+    expect(new Set(typographyProposals.map(({ settings }) => settings.headings.family)).size).toBe(3);
+  });
+
+  it('never pairs a family with itself', () => {
+    for (const { families } of generateBrandGuide({ pixels, intent: classic }).typographyProposals) {
+      expect(families[0]!.name).not.toBe(families[1]!.name);
+    }
+  });
+
+  it('ranks first the family placed nearest to the intent', () => {
+    // The corner where classic–modern and organic–geometric both sit at 1 is where Space Grotesk is placed.
+    const { typographyProposals } = generateBrandGuide({ pixels, intent: { classicModern: 1, organicGeometric: 1 } });
+
+    expect(typographyProposals.map(({ families }) => families[0]!.name)).toEqual(['Space Grotesk', 'Inter', 'Atkinson Hyperlegible Next']);
+  });
+
+  it('keeps the first proposal when none is chosen', () => {
+    const guide = generateBrandGuide({ pixels, intent: classic });
+
+    expect(guide.typography).toEqual(guide.typographyProposals[0]);
+  });
+
+  it('keeps the proposal that was chosen, and offers the same proposals', () => {
+    const byDefault = generateBrandGuide({ pixels, intent: classic });
+
+    const guide = generateBrandGuide({ pixels, intent: classic, keptProposals: { typography: 2 } });
+
+    expect(guide.typography).toEqual(byDefault.typographyProposals[2]);
+    expect(guide.typography).not.toEqual(byDefault.typography);
+    expect(guide.typographyProposals).toEqual(byDefault.typographyProposals);
+  });
+
+  it.each([-1, 3, 1.5, Number.NaN])('keeps the first proposal when asked for proposal %s, which does not exist', (chosen) => {
+    const guide = generateBrandGuide({ pixels, keptProposals: { typography: chosen } });
+
+    expect(guide.typography).toEqual(guide.typographyProposals[0]);
+  });
+
+  it('keeps a typography proposal and a palette proposal independently', () => {
+    const byDefault = generateBrandGuide({ pixels });
+
+    const guide = generateBrandGuide({ pixels, keptProposals: { palette: 1, typography: 1 } });
+
+    expect(guide.palette).toEqual(byDefault.paletteProposals[1]!.palette);
+    expect(guide.typography).toEqual(byDefault.typographyProposals[1]);
+  });
+});
+
 describe('the typeface selection', () => {
   it('holds ten families, each with what the derivation rules and the sheet need', () => {
     expect(new Set(TYPEFACE_SELECTION.map(({ name }) => name)).size).toBe(10);

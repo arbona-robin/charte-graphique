@@ -1,5 +1,9 @@
-import { ROLES, type BrandGuide, type Role, type SpacingStep, type TypeSize } from '../core/brand-guide.ts';
+import { ROLES, type BrandGuide, type Role, type SpacingStep, type TypeSetting, type TypeSize, type Typeface, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
 import './sheet.css';
+import './typefaces.css';
+
+/** What each licence of the typeface selection is called. A licence keeps its name in every language. */
+const LICENCE_NAMES: Record<Typeface['licence'], string> = { 'OFL-1.1': 'SIL Open Font License 1.1' };
 
 /**
  * Text shown inside the brand guide, in the two languages of the tool.
@@ -12,6 +16,11 @@ const MESSAGES = {
     fromImage: 'couleurs de l’image',
     contrast: (ratio: string, role: string) => `${ratio} avec ${role}`,
     accentShare: (share: string) => `${share} de la surface`,
+    typography: 'typographie',
+    uses: { headings: 'titres', body: 'texte courant' },
+    weight: (use: string, weight: number) => `${use}\u00a0: graisse ${weight}`,
+    sample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis. «\u00a0Affiche officielle\u00a0»\u00a0: déjà\u00a0? Où ça\u00a0!',
+    obtain: { before: 'à obtenir sur ', after: (licence: string) => `, sous licence ${licence}` },
     typeScale: 'échelle typographique',
     ratio: (ratio: string) => `rapport entre deux tailles\u00a0: ${ratio}`,
     sizes: {
@@ -31,6 +40,11 @@ const MESSAGES = {
     fromImage: 'colours of the image',
     contrast: (ratio: string, role: string) => `${ratio} with ${role}`,
     accentShare: (share: string) => `${share} of the surface`,
+    typography: 'typography',
+    uses: { headings: 'headings', body: 'body' },
+    weight: (use: string, weight: number) => `${use}: weight ${weight}`,
+    sample: 'Sphinx of black quartz, judge my vow. “Official offices”: déjà vu, façade, naïve, cœur?',
+    obtain: { before: 'available from ', after: (licence: string) => `, under the ${licence}` },
     typeScale: 'type scale',
     ratio: (ratio: string) => `ratio between two sizes: ${ratio}`,
     sizes: {
@@ -60,6 +74,15 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
   sheet.style.setProperty('--guide-background', guide.palette.background.colour);
   sheet.style.setProperty('--guide-text', guide.palette.text.colour);
 
+  // And its own typefaces: running text everywhere, the setting of a heading on its headings.
+  const { settings, sizes: setAs } = guide.typography;
+  setText(sheet, settings.body);
+  const heading = (text: string) => setText(element('h2', 'sheet-heading', text), settings.headings);
+  const titleSize = guide.typeScale.sizes.find(({ name }) => name === 'title')!.size;
+
+  const families = element('ul', 'sheet-families');
+  families.append(...guide.typography.families.map((family) => familyItem(family, settings, titleSize, messages)));
+
   const roles = element('ul', 'sheet-roles');
   // The typefaces of a brand guide hold the ordinary no-break space, not the narrow one.
   const accentShare = percent.format(guide.accentShare).replace('\u202f', '\u00a0');
@@ -72,7 +95,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
   );
 
   const sizes = element('ul', 'sheet-sizes');
-  sizes.append(...[...guide.typeScale.sizes].reverse().map((size) => sizeItem(size, messages)));
+  sizes.append(...[...guide.typeScale.sizes].reverse().map((size) => sizeItem(size, settings[setAs[size.name]], messages)));
 
   const steps = element('ul', 'sheet-steps');
   steps.append(...guide.spacingScale.map((step) => stepItem(step, messages)));
@@ -81,14 +104,16 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
   extracted.append(...guide.extractedColours.map(extractedItem));
 
   sheet.replaceChildren(
-    element('h2', 'sheet-heading', messages.palette),
+    heading(messages.palette),
     roles,
-    element('h2', 'sheet-heading', messages.fromImage),
+    heading(messages.fromImage),
     extracted,
-    element('h2', 'sheet-heading', messages.typeScale),
+    heading(messages.typography),
+    families,
+    heading(messages.typeScale),
     sizes,
     element('p', 'sheet-note', messages.ratio(toThousandths.format(guide.typeScale.ratio))),
-    element('h2', 'sheet-heading', messages.spacingScale),
+    heading(messages.spacingScale),
     steps,
   );
   sheet.hidden = false;
@@ -122,9 +147,39 @@ function extractedItem(colour: string): HTMLElement {
   return item;
 }
 
-/** One size of the type scale: its name set at that size, then its value and what it is used for. */
-function sizeItem({ name, size }: TypeSize, messages: Messages): HTMLElement {
-  const sample = element('span', 'sheet-size-sample', messages.sizes[name].name);
+/**
+ * One family: its name and a sentence set in it, what the brand guide sets in it and
+ * at which weight, then where to obtain it and under which licence.
+ */
+function familyItem({ name, uses, licence, source }: UsedTypeface, settings: Typography['settings'], titleSize: number, messages: Messages): HTMLElement {
+  const title = setText(element('span', 'sheet-family-name', name), settings[uses[0]!]);
+  title.style.fontSize = `${titleSize}px`;
+  // A name is what the visitor will look for: it keeps its own capitals, even where headings are in capitals.
+  title.style.textTransform = 'none';
+  // The sentence shows the accents, ligatures and punctuation of the family, in the setting of its last use.
+  const sample = setText(element('p', 'sheet-family-sample', messages.sample), settings[uses.at(-1)!]);
+
+  const link = element('a', 'sheet-family-source', new URL(source).hostname) as HTMLAnchorElement;
+  link.href = source;
+  // The page keeps nothing: followed in place, the link would lose the brand guide.
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const obtain = element('p', 'sheet-family-obtain');
+  obtain.append(messages.obtain.before, link, messages.obtain.after(LICENCE_NAMES[licence]));
+
+  const item = element('li', 'sheet-family');
+  item.append(
+    title,
+    sample,
+    ...uses.map((use) => element('p', 'sheet-family-use', messages.weight(messages.uses[use], settings[use].weight))),
+    obtain,
+  );
+  return item;
+}
+
+/** One size of the type scale: its name set at that size as the brand guide sets it, then its value and what it is used for. */
+function sizeItem({ name, size }: TypeSize, setting: TypeSetting, messages: Messages): HTMLElement {
+  const sample = setText(element('span', 'sheet-size-sample', messages.sizes[name].name), setting);
   sample.style.fontSize = `${size}px`;
 
   const item = element('li', 'sheet-size');
@@ -140,6 +195,16 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
   const item = element('li', 'sheet-step');
   item.append(bar, element('code', 'sheet-value', name), element('span', 'sheet-step-name', messages.steps[name]), element('code', 'sheet-value', `${size}px`));
   return item;
+}
+
+/** Sets the text of an element as the brand guide sets a size: family, weight, case and tracking. */
+function setText<Target extends HTMLElement>(target: Target, { family, weight, uppercase, tracking }: TypeSetting): Target {
+  // The generic family only shows while the file of the family is on its way.
+  target.style.fontFamily = `'${family}', sans-serif`;
+  target.style.fontWeight = String(weight);
+  target.style.textTransform = uppercase ? 'uppercase' : 'none';
+  target.style.letterSpacing = `${tracking}em`;
+  return target;
 }
 
 function element(tag: string, className: string, text = ''): HTMLElement {

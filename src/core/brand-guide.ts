@@ -9,6 +9,7 @@ import { hexFromLab } from './oklab.ts';
 import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
 import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
 import { deriveTypeScale, type TypeScale } from './type-scale.ts';
+import { deriveTypography, type Typography } from './typography.ts';
 
 export type { Palette, PaletteColour, PaletteKind, PaletteProposal, Role } from './palette.ts';
 export { ROLES } from './palette.ts';
@@ -16,6 +17,9 @@ export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
+export type { Typeface, TypefaceUse } from './typefaces.ts';
+export { TYPEFACE_SELECTION } from './typefaces.ts';
+export type { Hierarchy, TypeSetting, Typography, UsedTypeface } from './typography.ts';
 
 /** The decoded source image: `data` holds RGBA bytes, row by row. */
 export interface SourcePixels {
@@ -48,6 +52,8 @@ export interface BrandGuide {
   palette: Palette;
   /** The share of a composition's surface that the accent colour holds, from 0 to 1. */
   accentShare: number;
+  /** The family or families, and how the text of each size is set in them. */
+  typography: Typography;
   /** The named sizes of text, smallest first, and the ratio that separates them. */
   typeScale: TypeScale;
   /** The named steps of space between elements, smallest first. */
@@ -63,6 +69,7 @@ export function generateBrandGuide({ pixels, intent: givenIntent, keptProposals 
     paletteProposals,
     palette: kept(paletteProposals, keptProposals?.palette).palette,
     accentShare: deriveAccentShare(intent),
+    typography: deriveTypography(intent),
     typeScale: deriveTypeScale(intent),
     spacingScale: deriveSpacingScale(intent),
   };

@@ -57,6 +57,17 @@ _Avoid_: Slot, token, usage
 The share of a composition's surface that the accent colour holds.
 _Avoid_: Accent ratio, accent weight
 
+**Typeface selection**:
+The closed list of ten families a brand guide may use, held as data: each family's placement on classic–modern and organic–geometric, its weight range, what it suits, its licence and where to obtain it. No derivation rule names a family.
+_Avoid_: Font list, font catalogue, font library
+
+**Typography**:
+The family or families of a brand guide and how each size of text is set in them: weight, case and tracking. It holds one family or two.
+_Avoid_: Fonts, font pairing
+
+**Hierarchy**:
+How a brand guide tells a heading from running text: by size and weight, or by case and tracking.
+
 **Type scale**:
 The named sizes of text of a brand guide, each with its use, and the ratio between consecutive sizes. It holds from two sizes to six; running text is always 16 pixels.
 _Avoid_: Font sizes, typographic hierarchy

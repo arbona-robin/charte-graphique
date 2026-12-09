@@ -8,14 +8,16 @@
   background: var(--guide-background);
   color: var(--guide-text);
   padding: 48px;
-  font: 400 16px / 1.5 system-ui, sans-serif;
+  /* Family, weight, case and tracking come from the brand guide, set by the renderer. */
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .sheet[hidden] { display: none; }
 
 .sheet-heading {
   margin: 48px 0 16px;
-  font: inherit;
+  font-size: inherit;
 }
 .sheet-heading:first-child { margin-top: 0; }
 
@@ -58,6 +60,24 @@
   outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
   outline-offset: -1px;
 }
+
+/* The typography: each family shown in itself, with where to obtain it. */
+.sheet-families {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 32px;
+}
+
+.sheet-family p { margin: 0; }
+
+.sheet-family-name {
+  display: block;
+  line-height: 1.2;
+}
+
+.sheet-family .sheet-family-sample { margin: 8px 0 16px; }
+
+.sheet-family-source { color: inherit; }
 
 /* The type scale, largest size first: each name is set at its own size. */
 .sheet-size {

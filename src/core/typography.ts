@@ -1,0 +1,92 @@
+import { between, type Intent } from './intent.ts';
+import { TYPEFACE_SELECTION, type Typeface, type TypefaceUse } from './typefaces.ts';
+import { SIZE_NAMES, type SizeName } from './type-scale.ts';
+
+/** How a brand guide tells a heading from running text. */
+export type Hierarchy = 'size-and-weight' | 'case-and-tracking';
+
+/** A family as a brand guide uses it: its name, its licence and where to obtain it. */
+export interface UsedTypeface extends Pick<Typeface, 'name' | 'licence' | 'source'> {
+  /** What the brand guide sets in it: headings, running text or both. */
+  uses: TypefaceUse[];
+}
+
+/** How headings, or running text, are set. */
+export interface TypeSetting {
+  family: string;
+  /** A weight the family holds. */
+  weight: number;
+  uppercase: boolean;
+  /** Space added between letters, in ems. */
+  tracking: number;
+}
+
+export interface Typography {
+  /** One family or two; when there are two, the family of the headings comes first. */
+  families: UsedTypeface[];
+  hierarchy: Hierarchy;
+  /** How headings are set, and how running text is. */
+  settings: Record<TypefaceUse, TypeSetting>;
+  /** Which of the two each size of the type scale is set as, whether or not the scale holds it. */
+  sizes: Record<SizeName, TypefaceUse>;
+}
+
+/** The sizes set as running text; every size above them is set as a heading. */
+const BODY_SIZES: readonly SizeName[] = ['caption', 'body'];
+const SIZES = Object.fromEntries(SIZE_NAMES.map((name) => [name, BODY_SIZES.includes(name) ? 'body' : 'headings'])) as Record<SizeName, TypefaceUse>;
+
+/** Weights from a calm intent to an energetic one, before a family's range limits them. Working values. */
+const CALM_BODY_WEIGHT = 300;
+const ENERGETIC_BODY_WEIGHT = 500;
+const CALM_HEADING_WEIGHT = 500;
+const ENERGETIC_HEADING_WEIGHT = 900;
+
+/** Space between the capitals of a heading told apart by its case, in ems. A working value. */
+const CAPITALS_TRACKING = 0.08;
+
+/**
+ * Derivation rule of the typography. Classic–modern and organic–geometric choose the
+ * family, as the nearest of the selection. Classic–modern also sets how many families
+ * there are and how the hierarchy is carried: towards classic, a heading family paired
+ * with a body family, headings heavier than the text; towards modern, a single family,
+ * headings in tracked capitals of the weight of the text. Calm–energetic sets the weight.
+ */
+export function deriveTypography(intent: Intent): Typography {
+  const modern = intent.classicModern >= 0.5;
+  const hierarchy: Hierarchy = modern ? 'case-and-tracking' : 'size-and-weight';
+
+  const candidates = (use: TypefaceUse[]) => TYPEFACE_SELECTION.filter(({ suits }) => use.every((one) => (suits as readonly TypefaceUse[]).includes(one)));
+  const headingFamily = nearest(candidates(modern ? ['headings', 'body'] : ['headings']), intent);
+  const bodyFamily = modern ? headingFamily : nearest(candidates(['body']).filter((family) => family !== headingFamily), intent);
+
+  const bodyWeight = between(CALM_BODY_WEIGHT, ENERGETIC_BODY_WEIGHT, intent.calmEnergetic);
+  const headingWeight = modern ? bodyWeight : between(CALM_HEADING_WEIGHT, ENERGETIC_HEADING_WEIGHT, intent.calmEnergetic);
+
+  const usedFor = ({ name, licence, source }: Typeface, uses: TypefaceUse[]): UsedTypeface => ({ name, uses, licence, source });
+  return {
+    families: modern ? [usedFor(headingFamily, ['headings', 'body'])] : [usedFor(headingFamily, ['headings']), usedFor(bodyFamily, ['body'])],
+    hierarchy,
+    settings: {
+      headings: {
+        family: headingFamily.name,
+        weight: weightWithin(headingFamily, headingWeight),
+        uppercase: modern,
+        tracking: modern ? CAPITALS_TRACKING : 0,
+      },
+      body: { family: bodyFamily.name, weight: weightWithin(bodyFamily, bodyWeight), uppercase: false, tracking: 0 },
+    },
+    sizes: SIZES,
+  };
+}
+
+/** The family placed nearest to the intent on classic–modern and organic–geometric; the first listed wins a tie. */
+function nearest(families: readonly Typeface[], intent: Intent): Typeface {
+  const distance = (family: Typeface) =>
+    Math.hypot(family.classicModern - intent.classicModern, family.organicGeometric - intent.organicGeometric);
+  return families.reduce((best, family) => (distance(family) < distance(best) ? family : best));
+}
+
+/** The whole weight nearest to the one asked for that the family holds. */
+function weightWithin({ weights: [lightest, heaviest] }: Typeface, weight: number): number {
+  return Math.min(heaviest, Math.max(lightest, Math.round(weight)));
+}

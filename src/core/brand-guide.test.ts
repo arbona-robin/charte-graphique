@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateBrandGuide } from './brand-guide.ts';
+import { generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
 
 type Rgb = [r: number, g: number, b: number];
 
@@ -624,5 +624,145 @@ describe('the intent of a brand guide', () => {
     const intent = { calmEnergetic: 0.83, classicModern: 0.21, structuredLoose: 0.4, organicGeometric: 0.9 };
 
     expect(generateBrandGuide({ pixels: ANY_IMAGE(), intent })).toEqual(generateBrandGuide({ pixels: ANY_IMAGE(), intent }));
+  });
+});
+
+describe('the typography of a brand guide', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  const typographyAt = (intent: Parameters<typeof generateBrandGuide>[0]['intent']) => generateBrandGuide({ pixels, intent }).typography;
+
+  /** Every intent of a grid of three positions on each axis: both poles and the middle. */
+  const INTENTS = [0, 0.5, 1].flatMap((calmEnergetic) =>
+    [0, 0.5, 1].flatMap((classicModern) =>
+      [0, 0.5, 1].flatMap((structuredLoose) =>
+        [0, 0.5, 1].map((organicGeometric) => ({ calmEnergetic, classicModern, structuredLoose, organicGeometric })),
+      ),
+    ),
+  );
+
+  const inSelection = (name: string) => TYPEFACE_SELECTION.find((family) => family.name === name)!;
+
+  it('pairs a heading family with a different body family for a classic intent', () => {
+    const { families, settings } = typographyAt({ classicModern: 0 });
+
+    expect(families.map(({ uses }) => uses)).toEqual([['headings'], ['body']]);
+    expect(families[0]!.name).not.toBe(families[1]!.name);
+    expect(settings.headings.family).toBe(families[0]!.name);
+    expect(settings.body.family).toBe(families[1]!.name);
+  });
+
+  it('sets headings and running text in the one family of a modern intent', () => {
+    const { families, settings } = typographyAt({ classicModern: 1 });
+
+    expect(families).toHaveLength(1);
+    expect(families[0]!.uses).toEqual(['headings', 'body']);
+    expect(settings.headings.family).toBe(families[0]!.name);
+    expect(settings.body.family).toBe(families[0]!.name);
+  });
+
+  it('carries the hierarchy of a classic intent by weight, and never by case', () => {
+    const { hierarchy, settings } = typographyAt({ classicModern: 0 });
+
+    expect(hierarchy).toBe('size-and-weight');
+    expect(settings.headings.weight).toBeGreaterThan(settings.body.weight);
+    expect(settings.headings.uppercase).toBe(false);
+    expect(settings.headings.tracking).toBe(0);
+  });
+
+  it('carries the hierarchy of a modern intent by tracked capitals of the weight of the text', () => {
+    const { hierarchy, settings } = typographyAt({ classicModern: 1 });
+
+    expect(hierarchy).toBe('case-and-tracking');
+    expect(settings.headings.uppercase).toBe(true);
+    expect(settings.headings.tracking).toBeGreaterThan(0);
+    expect(settings.headings.weight).toBe(settings.body.weight);
+  });
+
+  it('sets running text in lower case with no tracking, and captions as running text, whatever the intent', () => {
+    for (const intent of INTENTS) {
+      const { settings, sizes } = typographyAt(intent);
+
+      expect(settings.body).toMatchObject({ uppercase: false, tracking: 0 });
+      expect(sizes).toEqual({ caption: 'body', body: 'body', subheading: 'headings', heading: 'headings', title: 'headings', display: 'headings' });
+    }
+  });
+
+  it.each([0, 1])('chooses another family for a geometric intent than for an organic one, with classic–modern at %s', (classicModern) => {
+    const organic = typographyAt({ classicModern, organicGeometric: 0 }).families.map(({ name }) => name);
+    const geometric = typographyAt({ classicModern, organicGeometric: 1 }).families.map(({ name }) => name);
+
+    for (const name of organic) expect(geometric).not.toContain(name);
+  });
+
+  it('chooses another family for a modern intent than for a classic one', () => {
+    const classic = typographyAt({ classicModern: 0 }).families.map(({ name }) => name);
+
+    expect(classic).not.toContain(typographyAt({ classicModern: 1 }).families[0]!.name);
+  });
+
+  it('sets a heavier weight for an energetic intent than for a calm one', () => {
+    for (const classicModern of [0, 1]) {
+      const calm = typographyAt({ classicModern, calmEnergetic: 0 }).settings;
+      const energetic = typographyAt({ classicModern, calmEnergetic: 1 }).settings;
+
+      expect(energetic.body.weight).toBeGreaterThan(calm.body.weight);
+      expect(energetic.headings.weight).toBeGreaterThan(calm.headings.weight);
+    }
+  });
+
+  it('only uses families of the selection, for what they suit, at a whole weight they hold', () => {
+    for (const intent of INTENTS) {
+      const { families, settings } = typographyAt(intent);
+
+      for (const { name, uses, licence, source } of families) {
+        const family = inSelection(name);
+        expect(family).toMatchObject({ licence, source });
+        for (const use of uses) expect(family.suits).toContain(use);
+      }
+      for (const { family, weight } of Object.values(settings)) {
+        const [lightest, heaviest] = inSelection(family).weights;
+        expect(Number.isInteger(weight)).toBe(true);
+        expect(weight).toBeGreaterThanOrEqual(lightest);
+        expect(weight).toBeLessThanOrEqual(heaviest);
+      }
+    }
+  });
+
+  it('brings a weight no family holds back to the nearest one it does', () => {
+    // The lightest running text asked for is under what the body family of this intent starts at.
+    const { families, settings } = typographyAt({ classicModern: 0, organicGeometric: 0, calmEnergetic: 0 });
+
+    expect(inSelection(families[1]!.name).weights[0]).toBe(400);
+    expect(settings.body.weight).toBe(400);
+  });
+
+  it('gives the same typography for the same intent', () => {
+    const intent = { calmEnergetic: 0.3, classicModern: 0.2, structuredLoose: 0.9, organicGeometric: 0.6 };
+
+    expect(typographyAt(intent)).toEqual(typographyAt(intent));
+  });
+});
+
+describe('the typeface selection', () => {
+  it('holds ten families, each with what the derivation rules and the sheet need', () => {
+    expect(new Set(TYPEFACE_SELECTION.map(({ name }) => name)).size).toBe(10);
+
+    for (const family of TYPEFACE_SELECTION) {
+      for (const placement of [family.classicModern, family.organicGeometric]) {
+        expect(placement).toBeGreaterThanOrEqual(0);
+        expect(placement).toBeLessThanOrEqual(1);
+      }
+      expect(family.weights[0]).toBeLessThanOrEqual(400);
+      expect(family.weights[1]).toBeGreaterThan(family.weights[0]);
+      expect(family.suits.length).toBeGreaterThan(0);
+      expect(family.source).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('holds the weight ranges the font files have', () => {
+    const range = (name: string) => TYPEFACE_SELECTION.find((family) => family.name === name)!.weights;
+
+    expect(range('EB Garamond')).toEqual([400, 800]);
+    expect(range('Space Grotesk')).toEqual([300, 700]);
   });
 });

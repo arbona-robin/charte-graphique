@@ -54,6 +54,10 @@ function entryMarkup({ intent, guide, failure, brokenRules }: ContactSheetEntry)
   const { background, text } = guide.palette;
   const extracted = guide.extractedColours.map((colour) => `<span class="extracted-colour" style="background:${colour}" title="${colour}"></span>`);
   const sizes = guide.typeScale.sizes.map(({ name, size }) => `<span style="font-size:${size}px">${name} ${size}</span>`);
+  const { hierarchy, settings } = guide.typography;
+  const families = guide.typography.families.map(
+    ({ name, uses }) => `${escape(name)} (${uses.map((use) => `${use} ${settings[use].weight}`).join(', ')})`,
+  );
   const steps = guide.spacingScale.map(
     ({ name, size }) => `<span class="step" style="width:${size}px;background:${text.colour}" title="${name} ${size}px"></span>`,
   );
@@ -65,6 +69,7 @@ ${guide.paletteProposals.map((offered) => proposalMarkup(offered, offered.palett
 <div class="scales" style="color:${text.colour};background:${background.colour}">
 <div class="sizes">${sizes.join('')}</div>
 <div class="steps">${steps.join('')}<span>spacing ${guide.spacingScale.map(({ size }) => size).join(' ')}</span></div>
+<div>${families.join(' + ')}, ${hierarchy}</div>
 <div>type ratio ${guide.typeScale.ratio}, accent share ${Math.round(guide.accentShare * 1000) / 10}%</div>
 </div>
 </article>`;

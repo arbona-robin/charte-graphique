@@ -35,6 +35,46 @@
   outline-offset: 4px;
 }
 
+/* A group of proposals: numbers on one line, each with its grains; the kept one is underlined. */
+.proposal-group {
+  margin: var(--gap-statements) 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.proposal-group[hidden] { display: none; }
+.proposal-group legend { padding: 0; }
+
+.proposals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--gap-statements);
+}
+
+.proposal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.visually-hidden:checked + .proposal .proposal-number {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+/* Sand grains, as in the brand: dashes of 7 by 2 pixels, stacked in one column. */
+.proposal-grains {
+  display: inline-grid;
+  gap: 2px;
+}
+.grain {
+  display: block;
+  width: 7px;
+  height: 2px;
+}
+
 @media (max-width: 720px) {
   .page { grid-template-columns: 1fr; }
 }

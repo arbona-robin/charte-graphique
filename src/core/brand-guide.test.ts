@@ -58,38 +58,112 @@ describe('the palette of a brand guide', () => {
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
-    const { palette } = generateBrandGuide({ pixels: pixelsOf(colours) });
+    const proposals = () => generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals;
 
-    it('fills the five roles', () => {
-      for (const role of ROLES) expect(palette[role].colour).toMatch(/^#[0-9a-f]{6}$/);
+    it('offers three or four palette proposals, all different', () => {
+      const offered = proposals();
+
+      expect(offered.length).toBeGreaterThanOrEqual(3);
+      expect(offered.length).toBeLessThanOrEqual(4);
+      expect(new Set(offered.map((palette) => JSON.stringify(palette))).size).toBe(offered.length);
     });
 
-    it('makes body text legible on the background', () => {
-      expect(contrastBetween(palette.text.colour, palette.background.colour)).toBeGreaterThanOrEqual(7);
-    });
+    it('offers backgrounds that can be told from one another', () => {
+      const backgrounds = proposals().map((palette) => palette.background.colour);
 
-    it('makes every other colour legible against the role it is paired with', () => {
-      for (const role of ['primary', 'secondary', 'accent'] as const) {
-        const { colour, pairedWith } = palette[role];
-
-        expect(['background', 'text']).toContain(pairedWith);
-        expect(contrastBetween(colour, palette[pairedWith].colour)).toBeGreaterThanOrEqual(4.5);
+      for (const [i, background] of backgrounds.entries()) {
+        for (const other of backgrounds.slice(i + 1)) {
+          const sameLightness = contrastBetween(background, other) < 1.2;
+          const sameHue = rgbOf(background).every((byte, channel) => Math.abs(byte - rgbOf(other)[channel]!) < 8);
+          expect(sameLightness && sameHue).toBe(false);
+        }
       }
     });
 
-    it('states the contrast reached, never more', () => {
-      for (const role of ROLES) {
-        const { colour, pairedWith, contrast } = palette[role];
-        const measured = contrastBetween(colour, palette[pairedWith].colour);
+    it('offers at least one light background and one dark background', () => {
+      const backgrounds = proposals().map((palette) => palette.background.colour);
 
-        expect(contrast).toBeLessThanOrEqual(measured);
-        expect(contrast).toBeGreaterThan(measured - 0.01);
+      expect(backgrounds.some((colour) => contrastBetween(colour, '#000000') >= 14)).toBe(true);
+      expect(backgrounds.some((colour) => contrastBetween(colour, '#ffffff') >= 14)).toBe(true);
+    });
+
+    it('fills the five roles of every proposal', () => {
+      for (const palette of proposals()) {
+        for (const role of ROLES) expect(palette[role].colour).toMatch(/^#[0-9a-f]{6}$/);
       }
     });
 
-    it('gives the five roles five different colours', () => {
-      expect(new Set(ROLES.map((role) => palette[role].colour)).size).toBe(5);
+    it('makes body text legible on the background in every proposal', () => {
+      for (const palette of proposals()) {
+        expect(contrastBetween(palette.text.colour, palette.background.colour)).toBeGreaterThanOrEqual(7);
+      }
     });
+
+    it('makes every other colour legible against the role it is paired with, in every proposal', () => {
+      for (const palette of proposals()) {
+        for (const role of ['primary', 'secondary', 'accent'] as const) {
+          const { colour, pairedWith } = palette[role];
+
+          expect(['background', 'text']).toContain(pairedWith);
+          expect(contrastBetween(colour, palette[pairedWith].colour)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+
+    it('states the contrast reached, never more, in every proposal', () => {
+      for (const palette of proposals()) {
+        for (const role of ROLES) {
+          const { colour, pairedWith, contrast } = palette[role];
+          const measured = contrastBetween(colour, palette[pairedWith].colour);
+
+          expect(contrast).toBeLessThanOrEqual(measured);
+          expect(contrast).toBeGreaterThan(measured - 0.01);
+        }
+      }
+    });
+
+    it('gives the five roles five different colours in every proposal', () => {
+      for (const palette of proposals()) {
+        expect(new Set(ROLES.map((role) => palette[role].colour)).size).toBe(5);
+      }
+    });
+  });
+
+  it('keeps the first proposal when none is chosen', () => {
+    const guide = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['five mid-tones']!) });
+
+    expect(guide.palette).toEqual(guide.paletteProposals[0]);
+  });
+
+  it('keeps the proposal that was chosen, and offers the same proposals', () => {
+    const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+    const byDefault = generateBrandGuide({ pixels });
+
+    const guide = generateBrandGuide({ pixels, keptProposals: { palette: 2 } });
+
+    expect(guide.palette).toEqual(byDefault.paletteProposals[2]);
+    expect(guide.palette).not.toEqual(byDefault.palette);
+    expect(guide.paletteProposals).toEqual(byDefault.paletteProposals);
+  });
+
+  it.each([-1, 7, 1.5, Number.NaN])('keeps the first proposal when asked for proposal %s, which does not exist', (chosen) => {
+    const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+
+    const guide = generateBrandGuide({ pixels, keptProposals: { palette: chosen } });
+
+    expect(guide.palette).toEqual(guide.paletteProposals[0]);
+  });
+
+  it('puts a dark background first for a dark image', () => {
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['a very dark image']!) });
+
+    expect(contrastBetween(palette.background.colour, '#ffffff')).toBeGreaterThanOrEqual(14);
+  });
+
+  it('puts a light background first for a light image', () => {
+    const { palette } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['pale pastels']!) });
+
+    expect(contrastBetween(palette.background.colour, '#000000')).toBeGreaterThanOrEqual(14);
   });
 
   it('fills the five roles from a fully transparent image', () => {

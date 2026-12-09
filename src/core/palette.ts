@@ -47,20 +47,81 @@ const LIGHTNESS_STEP = 0.01;
 /** Used when the source image has no visible pixel: there is no hue to draw from. */
 const NEUTRAL: ExtractedColour = { lab: [0.6, 0, 0], share: 1 };
 
-/**
- * Gives each of the five roles a colour. Hues come from the extracted colours;
- * only lightness is corrected, and by the smallest change that makes text legible.
- * When the source image has fewer colours than roles, the hues it has are reused
- * at other lightnesses: no hue is invented.
- */
-export function buildPalette(extracted: ExtractedColour[]): Palette {
-  const sources = (extracted.length > 0 ? extracted : [NEUTRAL]).map(({ lab }) => lab);
+/** OKLab lightness that a light background reaches at least, and a dark one at most. */
+const LIGHT_BACKGROUND = 0.93;
+const DARK_BACKGROUND = 0.2;
 
+/** Backgrounds of the softer proposals that complete the list when the image offers too few. */
+const SOFT_LIGHT_BACKGROUND = 0.85;
+const SOFT_DARK_BACKGROUND = 0.3;
+
+const FEWEST_PROPOSALS = 3;
+const MOST_PROPOSALS = 4;
+
+/** Which extracted colour becomes the background, and the lightness it is brought to, if any. */
+interface BackgroundChoice {
+  from: Lab;
+  lightness?: number;
+}
+
+/**
+ * The palette proposals for a source image, best first: three or four ways of giving
+ * the same extracted colours to the five roles, which differ by their background.
+ * There is always a light background and a dark one among them, and the first follows
+ * the image: light for a light image, dark for a dark one.
+ */
+export function proposePalettes(extracted: ExtractedColour[]): Palette[] {
+  const weighted = extracted.length > 0 ? extracted : [NEUTRAL];
+  const sources = weighted.map(({ lab }) => lab);
+
+  const lightest = sources.reduce((best, lab) => (lab[0] > best[0] ? lab : best));
+  const darkest = sources.reduce((best, lab) => (lab[0] < best[0] ? lab : best));
+  const light: BackgroundChoice = { from: lightest, lightness: Math.max(lightest[0], LIGHT_BACKGROUND) };
+  const dark: BackgroundChoice = { from: darkest, lightness: Math.min(darkest[0], DARK_BACKGROUND) };
+
+  const meanLightness = weighted.reduce((sum, { lab, share }) => sum + lab[0] * share, 0);
+  const [asTheImage, opposite] = meanLightness >= 0.5 ? [light, dark] : [dark, light];
+
+  const mostPresent = sources[0]!;
+  const vivid = mostColourful(sources.filter((lab) => chroma(lab) >= COLOURFUL));
+
+  const preferred: BackgroundChoice[] = [asTheImage, { from: mostPresent }, opposite, ...(vivid ? [{ from: vivid }] : [])];
+  // Tried only when the image is too poor for the preferred choices to give enough different palettes.
+  const fillers: BackgroundChoice[] = [
+    ...sources.slice(1).map((from) => ({ from })),
+    { from: asTheImage.from, lightness: asTheImage === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
+    { from: opposite.from, lightness: opposite === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
+  ];
+
+  // Proposals differ by their background: one whose background looks like another's is not offered.
+  const proposals: Palette[] = [];
+  const backgrounds: Lab[] = [];
+  const offer = (choice: BackgroundChoice) => {
+    const { palette, background } = buildPalette(sources, choice);
+    if (!looksDifferent(background, backgrounds)) return;
+    proposals.push(palette);
+    backgrounds.push(background);
+  };
+  for (const choice of preferred) if (proposals.length < MOST_PROPOSALS) offer(choice);
+  for (const choice of fillers) if (proposals.length < FEWEST_PROPOSALS) offer(choice);
+  return proposals;
+}
+
+/**
+ * Gives each of the five roles a colour, around a chosen background. Hues come from
+ * the extracted colours; only lightness is corrected, and by the smallest change that
+ * makes text legible. When the source image has fewer colours than roles, the hues it
+ * has are reused at other lightnesses: no hue is invented.
+ */
+function buildPalette(sources: Lab[], choice: BackgroundChoice): { palette: Palette; background: Lab } {
   const colourful = (list: Lab[]) => list.filter((lab) => chroma(lab) >= COLOURFUL);
 
-  const backgroundSource = sources[0]!;
-  const textSource = mostContrasting(sources.slice(1), backgroundSource) ?? backgroundSource;
-  const [background, text] = legiblePair(backgroundSource, textSource);
+  const backgroundSource = choice.from;
+  const textSource = mostContrasting(sources.filter((source) => source !== backgroundSource), backgroundSource) ?? backgroundSource;
+  const [background, text] = legiblePair(
+    choice.lightness === undefined ? backgroundSource : withLightness(backgroundSource, choice.lightness),
+    textSource,
+  );
 
   const others = sources.filter((source) => source !== backgroundSource && source !== textSource).slice(0, 3);
   // The accent is the most colourful colour left, if any has a hue of its own.
@@ -92,13 +153,24 @@ export function buildPalette(extracted: ExtractedColour[]): Palette {
   const bestPartner = (role: Role): Role =>
     contrastBetween(colours[role], background) >= contrastBetween(colours[role], text) ? 'background' : 'text';
 
-  return {
+  const palette = {
     background: describe('background', 'text'),
     text: describe('text', 'background'),
     primary: describe('primary', bestPartner('primary')),
     secondary: describe('secondary', bestPartner('secondary')),
     accent: describe('accent', bestPartner('accent')),
   };
+  return { palette, background };
+}
+
+/** Whether a colour can be told from each of the others, by its lightness or by its hue. */
+function looksDifferent(colour: Lab, others: Lab[]): boolean {
+  return others.every(
+    (other) =>
+      contrastBetween(colour, other) >= DISTINCT_CONTRAST ||
+      (Math.min(colour[0], other[0]) >= HUE_VISIBLE_FROM &&
+        Math.hypot(colour[1] - other[1], colour[2] - other[2]) >= DISTINCT_HUE),
+  );
 }
 
 /** Contrast between two colours as they will be displayed, that is, once rounded to sRGB bytes. */
@@ -156,13 +228,7 @@ function legiblePair(backgroundSource: Lab, textSource: Lab): [background: Lab, 
 function legibleAndDistinct(source: Lab, background: Lab, text: Lab, settled: Lab[]): Lab {
   const legible = (colour: Lab) =>
     Math.max(contrastBetween(colour, background), contrastBetween(colour, text)) >= OTHER_TEXT_CONTRAST;
-  const distinct = (colour: Lab) =>
-    settled.every(
-      (other) =>
-        contrastBetween(colour, other) >= DISTINCT_CONTRAST ||
-        (Math.min(colour[0], other[0]) >= HUE_VISIBLE_FROM &&
-          Math.hypot(colour[1] - other[1], colour[2] - other[2]) >= DISTINCT_HUE),
-    );
+  const distinct = (colour: Lab) => looksDifferent(colour, settled);
 
   let fallback: Lab | undefined;
   for (const colour of nearestLightnessFirst(source)) {

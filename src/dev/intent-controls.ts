@@ -20,8 +20,11 @@ export function mountIntentControls(intent: Intent, onChange: (intent: Intent) =
   legend.textContent = 'intent (development only)';
 
   const group = document.createElement('fieldset');
-  // Placement only: the controls sit beside the tool without moving it.
-  group.style.cssText = 'position: fixed; right: 8px; bottom: 8px; margin: 0; background: Canvas; color: CanvasText;';
+  // Placement only: the controls sit beside the tool without moving it, in four columns
+  // (pole, control, pole, position) so that the controls line up and can be compared.
+  group.style.cssText =
+    'position: fixed; right: 8px; bottom: 8px; margin: 0; background: Canvas; color: CanvasText;' +
+    'display: grid; grid-template-columns: auto 160px auto 4ch; gap: 4px 8px; align-items: center;';
   group.append(legend, ...AXES.map((axis) => axisControl(axis, current, onChange)));
   document.body.append(group);
 }
@@ -45,8 +48,16 @@ function axisControl(axis: Axis, current: Intent, onChange: (intent: Intent) => 
     onChange({ ...current });
   });
 
+  const start = document.createElement('span');
+  start.textContent = from;
+  start.style.textAlign = 'right';
+  const end = document.createElement('span');
+  end.textContent = to;
+  range.style.margin = '0';
+
+  // The label lends its children to the grid of the group, one per column.
   const label = document.createElement('label');
-  label.style.display = 'block';
-  label.append(`${from} `, range, ` ${to} `, value);
+  label.style.display = 'contents';
+  label.append(start, range, end, value);
   return label;
 }

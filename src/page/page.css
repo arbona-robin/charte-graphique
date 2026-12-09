@@ -57,12 +57,19 @@
   border-radius: 0;
   background: none;
   color: inherit;
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
 }
-/* In focus, the rule alone thickens and takes the sand colour of the brand: a frame around a field this wide is too much. */
+/*
+ * In focus, the rule alone thickens and takes the sand colour of the brand: a frame around a
+ * field this wide is too much. The second pixel is a shadow, so that nothing moves.
+ */
 .field:focus {
   outline: none;
-  padding-bottom: 3px;
-  border-bottom: 2px solid var(--sand-1);
+  border-bottom-color: var(--sand-1);
+  box-shadow: 0 1px 0 var(--sand-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .field { transition: none; }
 }
 /* The example name that stands in for an empty field: the same ink, lighter. */
 .field::placeholder {

@@ -35,7 +35,7 @@
   outline-offset: 4px;
 }
 
-/* A group of proposals on one line: a number, its grains, its name; the kept one is underlined. */
+/* A group of proposals, one per line: a number, its grains, its name; the kept one is underlined. */
 .proposal-group {
   margin: var(--gap-statements) 0 0;
   padding: 0;
@@ -47,8 +47,9 @@
 
 .proposals {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px var(--gap-statements);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .proposal {

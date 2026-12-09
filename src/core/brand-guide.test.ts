@@ -1105,3 +1105,167 @@ describe('the mark proposals of a brand guide', () => {
     expect(proposalsOf('Rivage', intent)).toEqual(proposalsOf('Rivage', intent));
   });
 });
+
+describe('the composition principle and the specimen of a brand guide', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
+  const guideAt = (intent?: GivenIntent) => generateBrandGuide({ pixels, intent });
+  const POSITIONS = [0, 0.25, 0.5, 0.75, 1];
+  const INTENTS = POSITIONS.flatMap((structuredLoose) =>
+    POSITIONS.flatMap((organicGeometric) => [0, 1].flatMap((calmEnergetic) => [0, 1].map((classicModern) => ({ structuredLoose, organicGeometric, calmEnergetic, classicModern })))),
+  );
+  const CONTENTS = ['logo', 'figure', 'title', 'body', 'action', 'caption'];
+
+  it('centres the elements on an axis, in a regular rhythm, for a structured intent', () => {
+    const { composition } = guideAt({ structuredLoose: 0 });
+
+    expect(composition).toMatchObject({ arrangement: 'axis', rhythm: 'regular' });
+  });
+
+  it('places the elements freely, in a varied rhythm, for a loose intent', () => {
+    const { composition } = guideAt({ structuredLoose: 1 });
+
+    expect(composition).toMatchObject({ arrangement: 'free', rhythm: 'varied' });
+  });
+
+  it('aligns the elements on one edge between the two', () => {
+    expect(guideAt({ structuredLoose: 0.5 }).composition.arrangement).toBe('edge');
+  });
+
+  it('curves the forms and rounds the corners for an organic intent, and keeps them angular and sharp for a geometric one', () => {
+    const organic = guideAt({ organicGeometric: 0 }).composition;
+    const geometric = guideAt({ organicGeometric: 1 }).composition;
+
+    expect(organic.form).toBe('curved');
+    expect(organic.cornerRadius).toBeGreaterThan(0);
+    expect(geometric).toMatchObject({ form: 'angular', cornerRadius: 0 });
+  });
+
+  it('calls angular every form whose corners round to nothing, and no other', () => {
+    for (let step = 0; step <= 100; step++) {
+      const { form, cornerRadius } = guideAt({ organicGeometric: step / 100 }).composition;
+
+      expect(form === 'angular').toBe(cornerRadius === 0);
+    }
+  });
+
+  it('rounds the corners less and less from organic to geometric, in whole pixels', () => {
+    const radii = POSITIONS.map((organicGeometric) => guideAt({ organicGeometric }).composition.cornerRadius);
+
+    expect(radii).toEqual([...radii].sort((one, other) => other - one));
+    for (const radius of radii) expect(Number.isInteger(radius)).toBe(true);
+  });
+
+  it('shows each kind of content once in its one specimen, whatever the intent', () => {
+    for (const intent of INTENTS) {
+      expect(guideAt(intent).specimen.blocks.map(({ content }) => content).sort()).toEqual([...CONTENTS].sort());
+    }
+  });
+
+  it('places every block inside the grid of the composition', () => {
+    for (const intent of INTENTS) {
+      const { composition, specimen } = guideAt(intent);
+
+      for (const { column, span } of specimen.blocks) {
+        expect(Number.isInteger(column) && Number.isInteger(span)).toBe(true);
+        expect(column).toBeGreaterThanOrEqual(1);
+        expect(span).toBeGreaterThanOrEqual(1);
+        expect(column + span - 1).toBeLessThanOrEqual(composition.columns);
+      }
+    }
+  });
+
+  it('only uses sizes of the type scale and steps of the spacing scale', () => {
+    for (const intent of INTENTS) {
+      const { specimen, typeScale, spacingScale } = guideAt(intent);
+      const sizes = typeScale.sizes.map(({ name }) => name);
+      const steps = spacingScale.map(({ name }) => name);
+
+      expect(steps).toContain(specimen.padding);
+      for (const block of specimen.blocks) {
+        if (block.size) expect(sizes).toContain(block.size);
+        if (block.spaceBefore) expect(steps).toContain(block.spaceBefore);
+      }
+    }
+  });
+
+  it('sets the title in the largest size of the type scale, and the running text in the size of running text', () => {
+    for (const intent of INTENTS) {
+      const { specimen, typeScale } = guideAt(intent);
+      const block = (content: string) => specimen.blocks.find((one) => one.content === content)!;
+
+      expect(block('title').size).toBe(typeScale.sizes.at(-1)!.name);
+      expect(block('body').size).toBe('body');
+    }
+  });
+
+  it('centres every block of a structured specimen on the axis, in its place and upright, with the same space between them', () => {
+    const { specimen, composition } = guideAt({ structuredLoose: 0 });
+
+    for (const { column, span, align, shift, turn } of specimen.blocks) {
+      expect(align).toBe('center');
+      // As many columns to the left of the block as to its right.
+      expect(column - 1).toBe(composition.columns - (column + span - 1));
+      expect(shift).toEqual({ x: 0, y: 0 });
+      expect(turn).toBe(0);
+    }
+    expect(new Set(specimen.blocks.slice(1).map(({ spaceBefore }) => spaceBefore)).size).toBe(1);
+  });
+
+  it('starts the blocks of a loose specimen in different columns, moved and turned, with different spaces between them', () => {
+    const { specimen } = guideAt({ structuredLoose: 1 });
+
+    expect(new Set(specimen.blocks.map(({ column }) => column)).size).toBeGreaterThan(2);
+    expect(specimen.blocks.some(({ shift }) => shift.x !== 0 || shift.y !== 0)).toBe(true);
+    expect(specimen.blocks.some(({ turn }) => turn !== 0)).toBe(true);
+    expect(new Set(specimen.blocks.slice(1).map(({ spaceBefore }) => spaceBefore)).size).toBeGreaterThan(1);
+  });
+
+  it('draws the figure of the specimen as a disc for an organic intent and as a square for a geometric one', () => {
+    expect(guideAt({ organicGeometric: 0 }).specimen.figure.rounding).toBe(0.5);
+    expect(guideAt({ organicGeometric: 1 }).specimen.figure.rounding).toBe(0);
+  });
+
+  it('gives the accent a larger figure for an energetic intent, as its accent share says', () => {
+    const calm = guideAt({ calmEnergetic: 0 });
+    const energetic = guideAt({ calmEnergetic: 1 });
+
+    expect(energetic.accentShare).toBeGreaterThan(calm.accentShare);
+    expect(energetic.specimen.figure.side).toBeGreaterThan(calm.specimen.figure.side);
+    expect(calm.specimen.blocks.find(({ content }) => content === 'figure')!.surface).toBe('accent');
+  });
+
+  describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
+    it.each([0, 0.5, 1])('sets every text of the specimen in a role that is legible on the surface it stands on, in every palette proposal, with calm–energetic at %s', (calmEnergetic) => {
+      const intent = { calmEnergetic };
+      const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours), intent });
+
+      paletteProposals.forEach((_proposal, rank) => {
+        const { palette, specimen } = generateBrandGuide({ pixels: pixelsOf(colours), intent, keptProposals: { palette: rank } });
+        for (const { colour, surface } of specimen.blocks) {
+          if (!colour) continue;
+          expect(contrastBetween(palette[colour].colour, palette[surface ?? 'background'].colour)).toBeGreaterThanOrEqual(4.5);
+        }
+      });
+    });
+  });
+
+  it('moves or turns some block of every free specimen, however little past the edge of free it is', () => {
+    const { composition, specimen } = guideAt({ structuredLoose: 0.67 });
+
+    expect(composition.arrangement).toBe('free');
+    expect(specimen.blocks.some(({ shift, turn }) => shift.x !== 0 || shift.y !== 0 || turn !== 0)).toBe(true);
+  });
+
+  it('differs between the poles of structured–loose and between those of organic–geometric', () => {
+    expect(guideAt({ structuredLoose: 0 }).specimen).not.toEqual(guideAt({ structuredLoose: 1 }).specimen);
+    expect(guideAt({ organicGeometric: 0 }).specimen).not.toEqual(guideAt({ organicGeometric: 1 }).specimen);
+  });
+
+  it('gives the same composition and the same specimen for the same inputs', () => {
+    const intent = { calmEnergetic: 0.3, classicModern: 0.7, structuredLoose: 0.9, organicGeometric: 0.4 };
+
+    expect(guideAt(intent).composition).toEqual(guideAt(intent).composition);
+    expect(guideAt(intent).specimen).toEqual(guideAt(intent).specimen);
+  });
+});

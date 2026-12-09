@@ -3,6 +3,7 @@
  * No DOM, no randomness, no clock: the same inputs always give the same brand guide.
  */
 
+import { deriveComposition, deriveSpecimen, type Composition, type Specimen } from './composition.ts';
 import { extractColours } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
 import { nameOrExample, proposeMarks, type Logo, type Mark } from './logo.ts';
@@ -14,6 +15,7 @@ import { proposeTypographies, type Typography } from './typography.ts';
 
 export type { Palette, PaletteColour, PaletteKind, PaletteProposal, Role } from './palette.ts';
 export { ROLES } from './palette.ts';
+export type { Arrangement, Composition, Specimen, SpecimenBlock, SpecimenContent } from './composition.ts';
 export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
@@ -65,6 +67,10 @@ export interface BrandGuide {
   typeScale: TypeScale;
   /** The named steps of space between elements, smallest first. */
   spacingScale: SpacingScale;
+  /** The composition principle: how elements are arranged and what form they take. */
+  composition: Composition;
+  /** The single example page that applies every element of the brand guide together. */
+  specimen: Specimen;
   /** The mark proposals, in the colours of the kept palette: one for each treatment of the drawn character. */
   markProposals: Mark[];
   /** The brand name and the kept mark proposal. */
@@ -79,15 +85,20 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, kep
   const { palette } = kept(paletteProposals, keptProposals?.palette);
   const name = nameOrExample(brandName);
   const markProposals = proposeMarks(name, intent, palette);
+  const accentShare = deriveAccentShare(intent);
+  const typeScale = deriveTypeScale(intent);
+  const composition = deriveComposition(intent);
   return {
     extractedColours: extracted.map(({ lab }) => hexFromLab(lab)),
     paletteProposals,
     palette,
-    accentShare: deriveAccentShare(intent),
+    accentShare,
     typographyProposals,
     typography: kept(typographyProposals, keptProposals?.typography),
-    typeScale: deriveTypeScale(intent),
+    typeScale,
     spacingScale: deriveSpacingScale(intent),
+    composition,
+    specimen: deriveSpecimen(intent, composition, palette, typeScale, accentShare),
     markProposals,
     logo: { brandName: name, mark: kept(markProposals, keptProposals?.mark) },
   };

@@ -105,6 +105,38 @@
   margin-bottom: 8px;
 }
 
+/* The composition principle, in words. */
+.sheet-composition {
+  margin: 0;
+  max-width: 60ch;
+}
+
+/*
+ * The specimen: a page of its own inside the sheet, on the grid of the composition principle.
+ * A rule marks its edge, since it stands on the same background as the sheet.
+ */
+.sheet-specimen {
+  display: grid;
+  align-content: start;
+  outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
+  outline-offset: -1px;
+  overflow: hidden;
+}
+
+.sheet-specimen-block {
+  margin: 0;
+  min-width: 0;
+}
+
+.sheet-specimen-title { line-height: 1.1; }
+
+/* The figure: a shape as wide as the brand guide says, and as high as it is wide. */
+.sheet-specimen-figure {
+  aspect-ratio: 1;
+}
+
+.sheet-specimen-action { display: inline-block; }
+
 /* The logo: the mark beside the brand name. */
 .sheet-logo {
   display: flex;

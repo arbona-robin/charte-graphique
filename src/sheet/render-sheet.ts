@@ -1,4 +1,4 @@
-import { ROLES, type BrandGuide, type Logo, type Role, type SpacingStep, type TypeSetting, type TypeSize, type Typeface, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
+import { ROLES, type BrandGuide, type Composition, type Logo, type Role, type SpecimenBlock, type SpacingStep, type TypeSetting, type TypeSize, type Typeface, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
 import './sheet.css';
 import './typefaces.css';
 
@@ -34,6 +34,25 @@ const MESSAGES = {
     spacingScale: 'échelle d’espacement',
     logo: 'logo',
     markOf: (brandName: string) => `marque dessinée pour ${brandName}`,
+    composition: 'principe de composition',
+    arrangements: {
+      axis: (columns: number) => `Les éléments se centrent sur un même axe, dans une grille de ${columns} colonnes.`,
+      edge: (columns: number) => `Les éléments s’alignent sur un même bord, dans une grille de ${columns} colonnes.`,
+      free: (columns: number) => `Les éléments se placent librement dans une grille de ${columns} colonnes\u00a0: décalés, parfois inclinés, sans axe commun.`,
+    },
+    rhythms: { regular: 'Un même espace sépare tous les éléments.', varied: 'Les espaces entre les éléments varient.' },
+    forms: {
+      curved: (radius: number) => `Les formes sont courbes, les coins arrondis de ${radius}\u00a0px.`,
+      soft: (radius: number) => `Les formes sont adoucies, les coins arrondis de ${radius}\u00a0px.`,
+      angular: () => 'Les formes sont anguleuses, les coins vifs.',
+    },
+    specimen: 'spécimen',
+    specimenTexts: {
+      title: 'La forme suit l’intention.',
+      body: 'Cette page applique la palette, la typographie, l’échelle d’espacement et le principe de composition de la charte graphique, tous ensemble.',
+      action: 'en savoir plus',
+      caption: (brandName: string) => `${brandName}, page spécimen`,
+    },
     steps: { xs: 'très petit', s: 'petit', m: 'moyen', l: 'grand', xl: 'très grand' },
   },
   en: {
@@ -60,6 +79,25 @@ const MESSAGES = {
     spacingScale: 'spacing scale',
     logo: 'logo',
     markOf: (brandName: string) => `mark drawn for ${brandName}`,
+    composition: 'composition principle',
+    arrangements: {
+      axis: (columns: number) => `Elements are centred on one axis, in a grid of ${columns} columns.`,
+      edge: (columns: number) => `Elements are aligned on one edge, in a grid of ${columns} columns.`,
+      free: (columns: number) => `Elements are placed freely in a grid of ${columns} columns: shifted, sometimes tilted, with no shared axis.`,
+    },
+    rhythms: { regular: 'The same space separates all the elements.', varied: 'The spaces between the elements vary.' },
+    forms: {
+      curved: (radius: number) => `Forms are curved, with corners rounded by ${radius}\u00a0px.`,
+      soft: (radius: number) => `Forms are softened, with corners rounded by ${radius}\u00a0px.`,
+      angular: () => 'Forms are angular, with sharp corners.',
+    },
+    specimen: 'specimen',
+    specimenTexts: {
+      title: 'Form follows intent.',
+      body: 'This page applies the palette, the typography, the spacing scale and the composition principle of the brand guide, all together.',
+      action: 'find out more',
+      caption: (brandName: string) => `${brandName}, specimen page`,
+    },
     steps: { xs: 'extra small', s: 'small', m: 'medium', l: 'large', xl: 'extra large' },
   },
 };
@@ -82,7 +120,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
   const { settings, sizes: setAs } = guide.typography;
   setText(sheet, settings.body);
   const heading = (text: string) => setText(element('h2', 'sheet-heading', text), settings.headings);
-  const titleSize = guide.typeScale.sizes.find(({ name }) => name === 'title')!.size;
+  const titleSize = sizeOf(guide, 'title');
 
   const families = element('ul', 'sheet-families');
   families.append(...guide.typography.families.map((family) => familyItem(family, settings, titleSize, messages)));
@@ -121,6 +159,10 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide): void {
     steps,
     heading(messages.logo),
     logoItem(guide.logo, settings.headings, titleSize, messages),
+    heading(messages.composition),
+    compositionItem(guide.composition, messages),
+    heading(messages.specimen),
+    specimenItem(guide, messages),
   );
   sheet.hidden = false;
 }
@@ -217,6 +259,85 @@ function logoItem({ brandName, mark }: Logo, setting: TypeSetting, titleSize: nu
   const logo = element('div', 'sheet-logo');
   logo.append(drawn, name);
   return logo;
+}
+
+/** The composition principle, in words: the arrangement, the rhythm, then the form. */
+function compositionItem({ arrangement, rhythm, columns, form, cornerRadius }: Composition, messages: Messages): HTMLElement {
+  return element('p', 'sheet-composition', [messages.arrangements[arrangement](columns), messages.rhythms[rhythm], messages.forms[form](cornerRadius)].join(' '));
+}
+
+/**
+ * The specimen: one page on the grid of the composition principle. Each block is put where the
+ * brand guide says, in the size, the colours and the typeface it says.
+ */
+function specimenItem(guide: BrandGuide, messages: Messages): HTMLElement {
+  const { specimen, composition, palette } = guide;
+  const { settings, sizes: setAs } = guide.typography;
+
+  const page = element('div', 'sheet-specimen');
+  page.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
+  page.style.padding = `${stepOf(guide, specimen.padding)}px`;
+
+  page.append(
+    ...specimen.blocks.map((block, rank) => {
+      const drawn = specimenBlock(block, guide, messages);
+      drawn.classList.add('sheet-specimen-block');
+      // One block to a row, from the top of the page down.
+      drawn.style.gridRow = String(rank + 1);
+      drawn.style.gridColumn = `${block.column} / span ${block.span}`;
+      drawn.style.justifySelf = block.align;
+      drawn.style.textAlign = block.align;
+      if (block.spaceBefore) drawn.style.marginTop = `${stepOf(guide, block.spaceBefore)}px`;
+      drawn.style.transform = `translate(${block.shift.x}px, ${block.shift.y}px) rotate(${block.turn}deg)`;
+      // The logo sets its own brand name; every other text is the block itself.
+      if (block.size && block.content !== 'logo') {
+        setText(drawn, settings[setAs[block.size]]);
+        drawn.style.fontSize = `${sizeOf(guide, block.size)}px`;
+      }
+      if (block.colour) drawn.style.color = palette[block.colour].colour;
+      if (block.surface) drawn.style.backgroundColor = palette[block.surface].colour;
+      return drawn;
+    }),
+  );
+  return page;
+}
+
+/** What one block of the specimen shows, before it is placed. */
+function specimenBlock({ content, size }: SpecimenBlock, guide: BrandGuide, messages: Messages): HTMLElement {
+  const { specimen, composition, logo } = guide;
+  const texts = messages.specimenTexts;
+  switch (content) {
+    case 'logo':
+      return logoItem(logo, guide.typography.settings.headings, sizeOf(guide, size ?? 'title'), messages);
+    case 'figure': {
+      const figure = element('div', 'sheet-specimen-figure');
+      figure.style.width = `${specimen.figure.side * 100}%`;
+      figure.style.borderRadius = `${specimen.figure.rounding * 100}%`;
+      return figure;
+    }
+    case 'action': {
+      const action = element('span', 'sheet-specimen-action', texts.action);
+      action.style.borderRadius = `${composition.cornerRadius}px`;
+      action.style.padding = `${stepOf(guide, specimen.actionPadding.block)}px ${stepOf(guide, specimen.actionPadding.inline)}px`;
+      return action;
+    }
+    case 'caption':
+      return element('p', 'sheet-specimen-text', texts.caption(logo.brandName));
+    case 'title':
+      return element('p', 'sheet-specimen-title', texts.title);
+    case 'body':
+      return element('p', 'sheet-specimen-text', texts.body);
+  }
+}
+
+/** The space a step of the spacing scale holds, in CSS pixels. */
+function stepOf(guide: BrandGuide, name: SpacingStep['name']): number {
+  return guide.spacingScale.find((step) => step.name === name)!.size;
+}
+
+/** A size of the type scale, in CSS pixels. */
+function sizeOf(guide: BrandGuide, name: TypeSize['name']): number {
+  return guide.typeScale.sizes.find((size) => size.name === name)!.size;
 }
 
 /** Sets the text of an element as the brand guide sets a size: family, weight, case and tracking. */

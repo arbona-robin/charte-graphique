@@ -77,7 +77,7 @@ The named steps of space between elements of a brand guide, each about twice the
 _Avoid_: Margins, gaps, grid
 
 **Brand guide**:
-The document the tool produces: palette, typography, type scale, spacing scale, composition principle and logo. It is fully determined by its inputs: the same source image, brand name, intent and kept proposals always give the same brand guide.
+The document the tool produces: palette, typography, type scale, spacing scale, composition principle, logo and specimen. It is fully determined by its inputs: the same source image, brand name, intent and kept proposals always give the same brand guide.
 _Avoid_: Charter, charte, style guide, brand book, design system
 
 **Logo**:
@@ -98,6 +98,10 @@ _Avoid_: Abstraction, letter presence
 **Proposal**:
 One of a few ranked alternatives the tool offers for the palette, the typography or the mark. The first is kept by default; the visitor may keep another. Choosing among proposals is the visitor's only way to change the brand guide.
 _Avoid_: Variant, option, random seed, suggestion
+
+**Composition principle**:
+How the elements of a brand guide are arranged and what form they take: centred on an axis, aligned on an edge or placed freely; in a regular or a varied rhythm; curved, softened or angular. The brand guide states it in words and the specimen shows it.
+_Avoid_: Layout, layout rules, grid system
 
 **Specimen**:
 The single example page inside the brand guide that applies all its elements together and makes the composition principle visible.

@@ -12,6 +12,9 @@
         <a class="wordmark" href="https://arbona.app/">arbona</a>
 
         <div class="input-group">
+          <!-- The source image in use: bare, with no frame. It belongs to the inputs, never to the sheet. -->
+          <img class="source-preview" id="source-preview" alt="image choisie" hidden />
+
           <!-- The native file control is a button, which the Arbona brand forbids:
                it stays focusable but out of sight, and its label carries the action. -->
           <input class="visually-hidden" type="file" id="source-image" accept="image/*" />

@@ -8,6 +8,7 @@ import { readSourceImage } from './page/read-source-image.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
 
 const input = document.querySelector<HTMLInputElement>('#source-image')!;
+const preview = document.querySelector<HTMLImageElement>('#source-preview')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 const paletteProposals = document.querySelector<HTMLElement>('#palette-proposals')!;
 const sheet = document.querySelector<HTMLElement>('#sheet')!;
@@ -41,8 +42,16 @@ input.addEventListener('change', async () => {
   if (selection !== latestSelection) return;
 
   status.textContent = '';
+  showSourceImage(file);
   showBrandGuide(pixels);
 });
+
+/** Shows the source image in use. It is read from the device through a local address: nothing is sent. */
+function showSourceImage(file: Blob): void {
+  if (preview.src) URL.revokeObjectURL(preview.src);
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+}
 
 /** Shows the brand guide of a new source image, with its first proposals kept. */
 function showBrandGuide(pixels: SourcePixels): void {

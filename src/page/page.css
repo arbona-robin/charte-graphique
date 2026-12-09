@@ -18,6 +18,14 @@
 }
 
 .input-group .link { cursor: pointer; }
+
+.source-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  margin-bottom: var(--gap-statements);
+}
+.source-preview[hidden] { display: none; }
 .input-group .detail:empty { display: none; }
 
 .visually-hidden {

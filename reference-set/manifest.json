@@ -1,0 +1,271 @@
+{
+  "about": "The reference set: source images chosen for their difficulties, against which every brand guide is checked before publication. Each image is in the public domain or under CC0, or was drawn here. Images larger than 1200 pixels on their longest side were reduced to that size. Rights were read on 2026-12-09 from the place named in each entry.",
+  "images": [
+    {
+      "file": "medici-ewer.jpg",
+      "title": "Ewer (Brocca)",
+      "maker": "Medici Porcelain Manufactory",
+      "date": "ca. 1575-87",
+      "source": "https://www.metmuseum.org/art/collection/search/194432",
+      "licence": "Public domain",
+      "rights": "The Met Collection API: isPublicDomain true (Open Access)",
+      "covers": "a small subject on a large shaded background",
+      "example": true
+    },
+    {
+      "file": "saint-gaudens-victory.jpg",
+      "title": "Victory",
+      "maker": "Augustus Saint-Gaudens",
+      "date": "1892-1903, cast 1914 or after",
+      "source": "https://www.metmuseum.org/art/collection/search/12019",
+      "licence": "Public domain",
+      "rights": "The Met Collection API: isPublicDomain true (Open Access)",
+      "covers": "a small subject on a large plain background; a single golden hue"
+    },
+    {
+      "file": "chase-at-the-seaside.jpg",
+      "title": "At the Seaside",
+      "maker": "William Merritt Chase",
+      "date": "ca. 1892",
+      "source": "https://www.metmuseum.org/art/collection/search/10464",
+      "licence": "Public domain",
+      "rights": "The Met Collection API: isPublicDomain true (Open Access)",
+      "covers": "a light painting with small vivid touches"
+    },
+    {
+      "file": "winnipeg-tower.jpg",
+      "title": "360 Main tower in Winnipeg, Manitoba",
+      "maker": "Wikimedia Commons user Ccyyrree",
+      "date": "2012",
+      "source": "https://commons.wikimedia.org/wiki/File:360_Main_tower_in_Winnipeg,_Manitoba_with_Artis_branding.jpg",
+      "licence": "CC0 1.0",
+      "rights": "Wikimedia Commons file page: {{self|cc-zero}}",
+      "covers": "a photograph dominated by a pale sky"
+    },
+    {
+      "file": "kathmandu-street.jpg",
+      "title": "Blue glass and steel tower, downtown Kathmandu, Nepal",
+      "maker": "Flickr user wonderlane",
+      "date": null,
+      "source": "https://www.flickr.com/photos/wonderlane/5500899513",
+      "licence": "CC0 1.0",
+      "rights": "Flickr photo page: 'Public domain', linked to CC0 1.0",
+      "covers": "a busy photograph with many small coloured areas"
+    },
+    {
+      "file": "kathmandu-street-greyscale.jpg",
+      "title": "Blue glass and steel tower, downtown Kathmandu, Nepal, in greyscale",
+      "maker": "Derived here from kathmandu-street.jpg",
+      "date": "2026",
+      "source": "https://www.flickr.com/photos/wonderlane/5500899513",
+      "licence": "CC0 1.0",
+      "rights": "Derived from a CC0 image; the greyscale conversion is released under CC0 1.0",
+      "covers": "a monochrome photograph: no colour at all"
+    },
+    {
+      "file": "wikimedia-misprint-effect.png",
+      "title": "Wikimedia Brand Guidelines - Misprint effect",
+      "maker": "Wikimedia Foundation, after Jasmina El Bouamraoui and Karabo Poppy Moletsane",
+      "date": "2025",
+      "source": "https://commons.wikimedia.org/wiki/File:Wikimedia_Brand_Guidelines_%E2%80%94_Misprint_effect.svg",
+      "licence": "CC0 1.0",
+      "rights": "Wikimedia Commons file page: {{cc-zero}}",
+      "covers": "flat colours on a white ground, as in a logo"
+    },
+    {
+      "file": "croquet-caddy.jpg",
+      "title": "Kourt King croquet game set caddy from Rock Rest Tourist Home",
+      "maker": "Indiana Handle Company",
+      "date": "mid 20th century",
+      "source": "https://nmaahc.si.edu/object/nmaahc_2011.12.32.1",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "few colours: one hue on a pale ground"
+    },
+    {
+      "file": "myers-italians-in-jefferson-park.jpg",
+      "title": "Italians in Jefferson Park",
+      "maker": "Jerome Myers",
+      "date": "1934",
+      "source": "https://americanart.si.edu/artwork/italians-jefferson-park-18152",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'; artwork page: 'This media is in the public domain'",
+      "covers": "a busy painting with many colours"
+    },
+    {
+      "file": "phenakistoscope-disc.jpg",
+      "title": "Phenakistoscope Disc with Geometric Shapes",
+      "maker": "Josef Bermann",
+      "date": "ca. 1840",
+      "source": "https://collection.cooperhewitt.org/view/objects/asitem/id/97520",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access data release of 2026-12-07: media usage 'CC0'",
+      "covers": "a pattern of many small coloured shapes"
+    },
+    {
+      "file": "blackstone-figure-toy.jpg",
+      "title": "Figure Toy",
+      "maker": "Harriet Blackstone",
+      "date": "1922",
+      "source": "https://collection.cooperhewitt.org/view/objects/asitem/id/141062",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access data release of 2026-12-07: media usage 'CC0'",
+      "covers": "a small vivid subject on a white ground"
+    },
+    {
+      "file": "flag-one-hundred-years.jpg",
+      "title": "The Flag That Waved One Hundred Years",
+      "maker": "E.P. & L. Restein; D. C. Fabronius; National Chromo Company",
+      "date": "1876",
+      "source": "https://n2t.net/ark:/65665/ng49ca746a2-dcc6-704b-e053-15f76fa0b4fa",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access data release of 2026-12-07: media usage 'CC0'",
+      "covers": "a single warm hue from light to very dark"
+    },
+    {
+      "file": "cox-classical-statue-sketch.jpg",
+      "title": "Sketchbook Page: Classical Statue",
+      "maker": "Kenyon Cox",
+      "date": "1883",
+      "source": "https://collection.cooperhewitt.org/view/objects/asitem/id/181957",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access data release of 2026-12-07: media usage 'CC0'",
+      "covers": "very pale and nearly colourless: a pencil drawing on paper"
+    },
+    {
+      "file": "church-cotopaxi.jpg",
+      "title": "Cotopaxi",
+      "maker": "Frederic Edwin Church",
+      "date": "1855",
+      "source": "https://americanart.si.edu/collections/search/artwork/?id=4807",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "a landscape with a cool sky over warm ground"
+    },
+    {
+      "file": "mariner-10-spacecraft.jpg",
+      "title": "Spacecraft, Mariner 10, Flight Spare",
+      "maker": "Boeing Aerospace Company",
+      "date": null,
+      "source": "http://n2t.net/ark:/65665/nv9ed15a631-e765-48d2-8456-b21bb3ea9fc5",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "very dark: a subject on a black background"
+    },
+    {
+      "file": "maurer-two-women.jpg",
+      "title": "Two Women",
+      "maker": "Alfred H. Maurer",
+      "date": "ca. 1926",
+      "source": "https://americanart.si.edu/collections/search/artwork/?id=16510",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "a dark painting with one vivid colour"
+    },
+    {
+      "file": "duncanson-romantic-landscape.jpg",
+      "title": "Romantic Landscape",
+      "maker": "Robert S. Duncanson",
+      "date": "1871",
+      "source": "https://americanart.si.edu/collections/search/artwork/?id=7610",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "very dark, in a single warm hue"
+    },
+    {
+      "file": "platt-cornish-landscape.jpg",
+      "title": "Cornish Landscape",
+      "maker": "Charles A. Platt",
+      "date": "1919",
+      "source": "https://americanart.si.edu/collections/search/artwork/?id=114208",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "a single hue: greens of close lightness"
+    },
+    {
+      "file": "dougherty-sun-and-storm.jpg",
+      "title": "Sun and Storm",
+      "maker": "Paul Dougherty",
+      "date": "ca. 1907",
+      "source": "https://americanart.si.edu/collections/search/artwork/?id=6977",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "muted colours of low contrast"
+    },
+    {
+      "file": "elsberg-midnight-sun.jpg",
+      "title": "Midnight Sun",
+      "maker": "Herman A. Elsberg",
+      "date": "1915",
+      "source": "https://collection.cooperhewitt.org/view/objects/asitem/id/60679",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access data release of 2026-12-07: media usage 'CC0'",
+      "covers": "very saturated, with few colours: a red patterned textile"
+    },
+    {
+      "file": "dove-sun.jpg",
+      "title": "Sun",
+      "maker": "Arthur Dove",
+      "date": "1943",
+      "source": "https://americanart.si.edu/collections/search/artwork/?id=31978",
+      "licence": "CC0 1.0",
+      "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
+      "covers": "very saturated, with strongly opposed hues"
+    },
+    {
+      "file": "synthetic-flat-mark-transparent.png",
+      "title": "Flat mark on a transparent ground",
+      "maker": "This repository",
+      "date": "2026",
+      "source": null,
+      "licence": "CC0 1.0",
+      "rights": "Drawn by scripts/make-synthetic-references.mjs in this repository; released under CC0 1.0",
+      "covers": "a logo in three flat colours, most of the image transparent",
+      "synthetic": true
+    },
+    {
+      "file": "synthetic-nearly-white.png",
+      "title": "Nearly white page",
+      "maker": "This repository",
+      "date": "2026",
+      "source": null,
+      "licence": "CC0 1.0",
+      "rights": "Drawn by scripts/make-synthetic-references.mjs in this repository; released under CC0 1.0",
+      "covers": "almost no contrast: off-white paper with faint marks",
+      "synthetic": true
+    },
+    {
+      "file": "synthetic-vivid-bands.png",
+      "title": "Vivid bands",
+      "maker": "This repository",
+      "date": "2026",
+      "source": null,
+      "licence": "CC0 1.0",
+      "rights": "Drawn by scripts/make-synthetic-references.mjs in this repository; released under CC0 1.0",
+      "covers": "fully saturated flat colours of unequal areas",
+      "synthetic": true
+    },
+    {
+      "file": "synthetic-smooth-gradient.png",
+      "title": "Smooth gradient",
+      "maker": "This repository",
+      "date": "2026",
+      "source": null,
+      "licence": "CC0 1.0",
+      "rights": "Drawn by scripts/make-synthetic-references.mjs in this repository; released under CC0 1.0",
+      "covers": "thousands of colours with no natural group",
+      "synthetic": true
+    },
+    {
+      "file": "synthetic-two-hues-one-lightness.png",
+      "title": "Two hues of one lightness",
+      "maker": "This repository",
+      "date": "2026",
+      "source": null,
+      "licence": "CC0 1.0",
+      "rights": "Drawn by scripts/make-synthetic-references.mjs in this repository; released under CC0 1.0",
+      "covers": "two colours that only their hue tells apart",
+      "synthetic": true
+    }
+  ]
+}

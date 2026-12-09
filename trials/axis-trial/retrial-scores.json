@@ -1,0 +1,611 @@
+{
+ "model": "Xenova/siglip-base-patch16-224",
+ "revision": "4649052661e53c7000355844105f8a1792088239",
+ "dtype": "fp32",
+ "images": [
+  {
+   "src": "extra-images/quilt-1880.jpg",
+   "name": "quilt-1880",
+   "expected": "structured"
+  },
+  {
+   "src": "extra-images/wakker-sampler.jpg",
+   "name": "wakker-sampler",
+   "expected": "structured"
+  },
+  {
+   "src": "extra-images/long-sampler-1780.jpg",
+   "name": "long-sampler-1780",
+   "expected": "structured"
+  },
+  {
+   "src": "extra-images/prayer-niche.jpg",
+   "name": "prayer-niche",
+   "expected": "structured"
+  },
+  {
+   "src": "extra-images/synthetic-grid-of-squares.png",
+   "name": "synthetic-grid-of-squares",
+   "expected": "structured"
+  },
+  {
+   "src": "extra-images/synthetic-aligned-bars.png",
+   "name": "synthetic-aligned-bars",
+   "expected": "structured"
+  },
+  {
+   "src": "extra-images/synthetic-symmetric-rows.png",
+   "name": "synthetic-symmetric-rows",
+   "expected": "structured"
+  },
+  {
+   "src": "extra-images/degas-sheet-of-studies.jpg",
+   "name": "degas-sheet-of-studies",
+   "expected": "loose"
+  },
+  {
+   "src": "extra-images/gericault-sheet-of-sketches.jpg",
+   "name": "gericault-sheet-of-sketches",
+   "expected": "loose"
+  },
+  {
+   "src": "extra-images/schwitters-little-dance.jpg",
+   "name": "schwitters-little-dance",
+   "expected": "loose"
+  },
+  {
+   "src": "extra-images/sesshu-splashed-ink.jpg",
+   "name": "sesshu-splashed-ink",
+   "expected": "loose"
+  },
+  {
+   "src": "extra-images/joiner-crazy-quilt.jpg",
+   "name": "joiner-crazy-quilt",
+   "expected": "loose"
+  },
+  {
+   "src": "extra-images/synthetic-scattered-shapes.png",
+   "name": "synthetic-scattered-shapes",
+   "expected": "loose"
+  },
+  {
+   "src": "extra-images/synthetic-tumbled-squares.png",
+   "name": "synthetic-tumbled-squares",
+   "expected": "loose"
+  },
+  {
+   "src": "extra-images/synthetic-off-centre-cluster.png",
+   "name": "synthetic-off-centre-cluster",
+   "expected": "loose"
+  },
+  {
+   "src": "../../reference-set/medici-ewer.jpg",
+   "name": "medici-ewer",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/saint-gaudens-victory.jpg",
+   "name": "saint-gaudens-victory",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/chase-at-the-seaside.jpg",
+   "name": "chase-at-the-seaside",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/winnipeg-tower.jpg",
+   "name": "winnipeg-tower",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/kathmandu-street.jpg",
+   "name": "kathmandu-street",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/kathmandu-street-greyscale.jpg",
+   "name": "kathmandu-street-greyscale",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/wikimedia-misprint-effect.png",
+   "name": "wikimedia-misprint-effect",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/croquet-caddy.jpg",
+   "name": "croquet-caddy",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/myers-italians-in-jefferson-park.jpg",
+   "name": "myers-italians-in-jefferson-park",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/phenakistoscope-disc.jpg",
+   "name": "phenakistoscope-disc",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/blackstone-figure-toy.jpg",
+   "name": "blackstone-figure-toy",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/flag-one-hundred-years.jpg",
+   "name": "flag-one-hundred-years",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/cox-classical-statue-sketch.jpg",
+   "name": "cox-classical-statue-sketch",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/church-cotopaxi.jpg",
+   "name": "church-cotopaxi",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/mariner-10-spacecraft.jpg",
+   "name": "mariner-10-spacecraft",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/maurer-two-women.jpg",
+   "name": "maurer-two-women",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/duncanson-romantic-landscape.jpg",
+   "name": "duncanson-romantic-landscape",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/platt-cornish-landscape.jpg",
+   "name": "platt-cornish-landscape",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/dougherty-sun-and-storm.jpg",
+   "name": "dougherty-sun-and-storm",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/elsberg-midnight-sun.jpg",
+   "name": "elsberg-midnight-sun",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/dove-sun.jpg",
+   "name": "dove-sun",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/synthetic-flat-mark-transparent.png",
+   "name": "synthetic-flat-mark-transparent",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/synthetic-nearly-white.png",
+   "name": "synthetic-nearly-white",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/synthetic-vivid-bands.png",
+   "name": "synthetic-vivid-bands",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/synthetic-smooth-gradient.png",
+   "name": "synthetic-smooth-gradient",
+   "expected": null
+  },
+  {
+   "src": "../../reference-set/synthetic-two-hues-one-lightness.png",
+   "name": "synthetic-two-hues-one-lightness",
+   "expected": null
+  }
+ ],
+ "pairs": [
+  [
+   "a neat grid of rows and columns",
+   "things scattered at random"
+  ],
+  [
+   "a tidy, aligned layout",
+   "a messy, scattered layout"
+  ],
+  [
+   "a symmetrical, centred composition",
+   "an off-centre, asymmetrical composition"
+  ],
+  [
+   "evenly spaced repeated elements",
+   "unevenly spaced elements of different sizes"
+  ],
+  [
+   "a rigid, orderly design",
+   "a spontaneous, free-flowing design"
+  ],
+  [
+   "straight rows in perfect order",
+   "a jumble in disorder"
+  ]
+ ],
+ "rows": [
+  {
+   "label": "“a neat grid of rows and columns” against “things scattered at random”",
+   "scores": [
+    -0.05596041424879322,
+    -0.022974713937847425,
+    -0.03849205257692326,
+    -0.004745759835736833,
+    -0.060688964977522825,
+    -0.055630228370559816,
+    -0.030582954025556205,
+    0.012288179694254737,
+    -0.006534019876212372,
+    0.03214759362043869,
+    -0.008394299481358336,
+    -0.007972554394026686,
+    0.03962421103505325,
+    0.022405796660855536,
+    0.050019876643836544,
+    -0.007710310043517275,
+    0.04213252855139819,
+    0.04129759825165427,
+    -0.013318884954155494,
+    0.047465421091394004,
+    0.04306918125177925,
+    0.02787611251931117,
+    0.02876984670048621,
+    0.025243121568282848,
+    -0.008536576180137274,
+    0.05128922232385649,
+    0.005323798772718807,
+    0.002443884810718798,
+    -0.009130113475447309,
+    0.03750642211089679,
+    0.006014405853290432,
+    0.005148330557093225,
+    -0.028441224820016292,
+    0.003491365845863438,
+    -0.02568958160736589,
+    0.014320947310419838,
+    0.004391941257780627,
+    -0.05068448515295894,
+    0.0005458685248514151,
+    -0.015789637218461487,
+    -0.0686174162365554
+   ],
+   "right": 53,
+   "total": 56
+  },
+  {
+   "label": "“a tidy, aligned layout” against “a messy, scattered layout”",
+   "scores": [
+    -0.005241070422479049,
+    0.0026456428776784565,
+    0.005817302489660456,
+    0.007501383717422455,
+    0.017014609503959686,
+    -0.0023880349760423414,
+    -0.003578048116575354,
+    0.040534905804304085,
+    0.0024926528529096853,
+    0.06641879355371717,
+    -0.00417345735766738,
+    0.05734530182842405,
+    0.05770044074843959,
+    0.07033941108752242,
+    0.04863266702700704,
+    -0.02034255291367791,
+    -0.010946116420732073,
+    0.024944327346538633,
+    -0.015188839335178485,
+    0.02904999631644652,
+    0.018429207334079097,
+    -0.013250536484361376,
+    -0.004825906089975383,
+    0.0075193920241747175,
+    -0.002838882212639303,
+    0.006891864460386789,
+    -0.013742076393904514,
+    -0.012902617433123063,
+    -0.026556638679851426,
+    -0.025964456633297966,
+    0.00795204844533564,
+    -0.0049256142816845525,
+    -0.01605030585296018,
+    0.016574967601135374,
+    0.005803235552212523,
+    -0.0004180564821859214,
+    0.005621780818399473,
+    0.00189029162610959,
+    0.008599699382207126,
+    0.011040624025830028,
+    0.024491055544085597
+   ],
+   "right": 46,
+   "total": 56
+  },
+  {
+   "label": "“a symmetrical, centred composition” against “an off-centre, asymmetrical composition”",
+   "scores": [
+    -0.006810312846266139,
+    0.03127248717581482,
+    0.02274327499172986,
+    -0.010664414565597871,
+    0.002030756746704457,
+    0.03821575935316404,
+    -0.0055600997055110166,
+    0.023294710867383484,
+    0.03138594020129756,
+    0.05641658231315502,
+    0.009506255896100282,
+    0.024770402678261826,
+    0.028087744641389772,
+    0.019965651971715598,
+    0.009785595821910437,
+    0.003635408375629013,
+    0.012931810406831439,
+    0.0269956357343978,
+    0.021418306443790818,
+    0.023345241944710667,
+    0.022841223549324524,
+    -0.0029289686186855686,
+    0.00040055808639832824,
+    0.008605431426129292,
+    -0.04688844765900412,
+    -0.011605842010473575,
+    0.013758177284108273,
+    0.01659757748793593,
+    0.01420798928624063,
+    -0.011106485618222008,
+    0.012193564757801742,
+    0.02352482214326926,
+    0.014356290856835558,
+    0.016469885933841945,
+    -0.004509876785784073,
+    0.01697699486552653,
+    0.043667636583848715,
+    0.02791994226108871,
+    0.0166127517624364,
+    0.0205558284076829,
+    -0.003246480225266815
+   ],
+   "right": 40,
+   "total": 56
+  },
+  {
+   "label": "“evenly spaced repeated elements” against “unevenly spaced elements of different sizes”",
+   "scores": [
+    -0.0038228661769185435,
+    -0.00017235956426493726,
+    0.019629692527903538,
+    0.007248032743039586,
+    -0.009369867773136989,
+    0.0024621016018858827,
+    -0.008517504115439514,
+    0.05454630785207916,
+    0.04020494548561293,
+    0.060436865165415715,
+    0.03432934320615772,
+    0.03064341921552597,
+    0.02936112110639825,
+    0.009271670783628741,
+    0.013254399238147661,
+    0.014205609445712537,
+    0.017323084842864128,
+    0.01850475820670431,
+    -0.0005418099740467988,
+    0.02695667930252025,
+    0.03138089525527957,
+    0.014572720413129556,
+    0.012039511060348038,
+    0.020570783322142124,
+    -0.0013737961348275485,
+    0.01836372851057822,
+    0.010671292738260356,
+    0.04818627155008317,
+    -0.0021306229562252366,
+    0.04324050573509566,
+    0.025331818292558345,
+    0.022195892522073483,
+    0.029510050725968667,
+    0.017802104498178255,
+    -0.014726806350059948,
+    0.0329187058250946,
+    0.01213278049481717,
+    0.016066447115353856,
+    0.01653864600054962,
+    0.021679637657680172,
+    -0.01588913863465171
+   ],
+   "right": 54,
+   "total": 56
+  },
+  {
+   "label": "“a rigid, orderly design” against “a spontaneous, free-flowing design”",
+   "scores": [
+    -0.03567082166033098,
+    -0.0015309079492185507,
+    -0.043558866202653035,
+    -0.03759436708605124,
+    -0.024661460367035894,
+    0.0019765502376963874,
+    -0.020170551732190893,
+    -0.025586252160695197,
+    -0.015624277152275295,
+    -0.006656766371971216,
+    -0.028933642628832225,
+    -0.023571345493672805,
+    0.00123149623900487,
+    0.0039741467856425905,
+    0.005990815128717575,
+    -0.03555849556890202,
+    -0.028098999377935984,
+    -0.017520938279458775,
+    -0.03026737509488715,
+    0.013361944370091992,
+    -0.0029411857649723656,
+    0.006940329332471946,
+    -0.0478563896366095,
+    -0.009882232671308375,
+    -0.06306387714187311,
+    -0.012298230169405303,
+    -0.009984151595295851,
+    -0.036612074278321194,
+    -0.016299649950076614,
+    -0.06043666781731302,
+    -0.04684821054025153,
+    -0.0204302708338384,
+    -0.03816562042103569,
+    -0.05049856838033043,
+    -0.028388596794697966,
+    -0.03615181260363673,
+    -0.00036879174407625226,
+    -0.015205041931914295,
+    -0.021398766033642436,
+    -0.01561865919659562,
+    -0.05051488277658314
+   ],
+   "right": 40,
+   "total": 56
+  },
+  {
+   "label": "“straight rows in perfect order” against “a jumble in disorder”",
+   "scores": [
+    -0.0653419480492827,
+    -0.04454030230090267,
+    -0.04235890962238891,
+    0.016296725029153875,
+    -0.02024985480585082,
+    -0.018751897917802518,
+    -0.02644276989937815,
+    0.009878179868922568,
+    -0.007047597061456988,
+    0.07453759993020521,
+    -0.04950084359113282,
+    0.004668690793239576,
+    0.06119242600335701,
+    0.05944957040275695,
+    0.049935878946005534,
+    -0.000372556191336193,
+    -0.00455323140807494,
+    0.009864530411867148,
+    -0.01106646981654298,
+    0.02961707282177771,
+    0.024212803265961674,
+    0.019240214755646377,
+    -0.008687499020800802,
+    0.02498036086058414,
+    -0.026677873496841763,
+    0.034204727847606656,
+    -0.030894718385719507,
+    0.00007081340476884634,
+    -0.0411313376238056,
+    -0.033338099601301456,
+    -0.007837591963570121,
+    -0.046242071461263606,
+    -0.06312562097889728,
+    -0.017231992037300886,
+    -0.02769939216831763,
+    0.009654028215968002,
+    -0.0026531156619605603,
+    -0.014956497025005108,
+    -0.009264816128986032,
+    -0.006224324451249479,
+    -0.02943031901302559
+   ],
+   "right": 47,
+   "total": 56
+  },
+  {
+   "label": "Mean of the six phrasings",
+   "scores": [
+    -0.028807905567345107,
+    -0.00588335894979005,
+    -0.012703259732111893,
+    -0.003659733332961671,
+    -0.015987463612147063,
+    -0.005685958345276393,
+    -0.01580865459910852,
+    0.019159338654374806,
+    0.007479607408312588,
+    0.047216778035160105,
+    -0.007861107326122127,
+    0.01431398577129199,
+    0.03619957329560712,
+    0.030901041282020304,
+    0.029603205467604133,
+    -0.007690482816015307,
+    0.004798179432391793,
+    0.017347651945283895,
+    -0.008160845455170014,
+    0.028299392641156856,
+    0.022832020815241955,
+    0.00874164531958535,
+    -0.003359979816692184,
+    0.012839476088334125,
+    -0.024896575470887184,
+    0.014474245160424878,
+    -0.004144612929972073,
+    0.002963975923677081,
+    -0.013506728899860926,
+    -0.008349796970690333,
+    -0.0005323275258059158,
+    -0.003454818559058432,
+    -0.01698607174835087,
+    -0.0022320394231020503,
+    -0.01586850302566883,
+    0.0062168011885310554,
+    0.010465371958134864,
+    -0.005828223851221032,
+    0.0019388972512360155,
+    0.0026072448708144187,
+    -0.02386786355699951
+   ],
+   "right": 53,
+   "total": 56
+  }
+ ],
+ "phrasingAgreement": [
+  0.260801393728223,
+  0.06376306620209059,
+  0.4926829268292683,
+  0.3320557491289199,
+  0.7010452961672474,
+  0.3376306620209059,
+  0.17247386759581881,
+  0.33257839721254356,
+  0.5841463414634146,
+  0.3966898954703833,
+  0.4858885017421603,
+  0.21289198606271778,
+  0.021254355400696864,
+  0.34181184668989545,
+  0.4928571428571429
+ ],
+ "againstFirstTrial": [
+  {
+   "axis": "calm–energetic",
+   "spearman": 0.10085470085470086
+  },
+  {
+   "axis": "classic–modern",
+   "spearman": 0.13641025641025642
+  },
+  {
+   "axis": "structured–loose",
+   "spearman": 0.5924786324786325
+  },
+  {
+   "axis": "organic–geometric",
+   "spearman": -0.18700854700854702
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "axis-trial",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway trial for ticket #5: can a zero-shot image-text classifier read the four axes?",
+  "scripts": {
+    "trial": "node axis-trial.mjs",
+    "retrial": "node structured-loose-retrial.mjs",
+    "extra-images": "node make-extra-images.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "sharp": "0.35.4"
+  }
+}

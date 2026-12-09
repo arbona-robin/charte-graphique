@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Structured–loose: second trial</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 2rem; background: #fff; color: #111; }
+  h2 { margin-top: 3rem; }
+  .poles { display: flex; justify-content: space-between; margin: 0.5rem 0; }
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  figure { margin: 0; padding: 4px; border: 3px solid transparent; }
+  figure.structured { border-style: solid; border-color: #111; }
+  figure.loose { border-style: dashed; border-color: #111; }
+  img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #ddd; display: block; }
+  figcaption { font-size: 11px; overflow-wrap: anywhere; }
+  b { font-weight: inherit; background: #111; color: #fff; padding: 0 3px; }
+</style>
+<h1>Structured–loose: second trial</h1>
+<p>Xenova/siglip-base-patch16-224 at revision 4649052, fp32. 41 images: the reference set
+plus 15 images whose arrangement was fixed in advance, marked
+<b>S</b> with a solid frame (expected structured) or <b>L</b> with a dashed frame (expected loose).
+Each strip runs from structured to loose. If the axis is readable, solid frames come first and dashed
+frames last.</p>
+<p>“Pairs in the expected order” counts, among every pairing of one S image with one L image, those
+the model orders S before L. Half of them would be chance. It is a count on fifteen images, not an accuracy.</p>
+<section><h2>“a neat grid of rows and columns” against “things scattered at random”</h2>
+<p>Pairs in the expected order: 53 of 56.</p>
+<p class="poles"><span>structured</span><span>loose</span></p>
+<div class="strip"><figure class="unknown"><img src="../../reference-set/synthetic-two-hues-one-lightness.png" alt="" loading="lazy"><figcaption>-0.069<br>synthetic-two-hues-one-lightness</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-grid-of-squares.png" alt="" loading="lazy"><figcaption><b>S</b> -0.061<br>synthetic-grid-of-squares</figcaption></figure>
+<figure class="structured"><img src="extra-images/quilt-1880.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.056<br>quilt-1880</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-aligned-bars.png" alt="" loading="lazy"><figcaption><b>S</b> -0.056<br>synthetic-aligned-bars</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-nearly-white.png" alt="" loading="lazy"><figcaption>-0.051<br>synthetic-nearly-white</figcaption></figure>
+<figure class="structured"><img src="extra-images/long-sampler-1780.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.038<br>long-sampler-1780</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-symmetric-rows.png" alt="" loading="lazy"><figcaption><b>S</b> -0.031<br>synthetic-symmetric-rows</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/platt-cornish-landscape.jpg" alt="" loading="lazy"><figcaption>-0.028<br>platt-cornish-landscape</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/elsberg-midnight-sun.jpg" alt="" loading="lazy"><figcaption>-0.026<br>elsberg-midnight-sun</figcaption></figure>
+<figure class="structured"><img src="extra-images/wakker-sampler.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.023<br>wakker-sampler</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-smooth-gradient.png" alt="" loading="lazy"><figcaption>-0.016<br>synthetic-smooth-gradient</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/winnipeg-tower.jpg" alt="" loading="lazy"><figcaption>-0.013<br>winnipeg-tower</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/church-cotopaxi.jpg" alt="" loading="lazy"><figcaption>-0.009<br>church-cotopaxi</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/phenakistoscope-disc.jpg" alt="" loading="lazy"><figcaption>-0.009<br>phenakistoscope-disc</figcaption></figure>
+<figure class="loose"><img src="extra-images/sesshu-splashed-ink.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.008<br>sesshu-splashed-ink</figcaption></figure>
+<figure class="loose"><img src="extra-images/joiner-crazy-quilt.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.008<br>joiner-crazy-quilt</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/medici-ewer.jpg" alt="" loading="lazy"><figcaption>-0.008<br>medici-ewer</figcaption></figure>
+<figure class="loose"><img src="extra-images/gericault-sheet-of-sketches.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.007<br>gericault-sheet-of-sketches</figcaption></figure>
+<figure class="structured"><img src="extra-images/prayer-niche.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.005<br>prayer-niche</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-vivid-bands.png" alt="" loading="lazy"><figcaption>+0.001<br>synthetic-vivid-bands</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/cox-classical-statue-sketch.jpg" alt="" loading="lazy"><figcaption>+0.002<br>cox-classical-statue-sketch</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dougherty-sun-and-storm.jpg" alt="" loading="lazy"><figcaption>+0.003<br>dougherty-sun-and-storm</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-flat-mark-transparent.png" alt="" loading="lazy"><figcaption>+0.004<br>synthetic-flat-mark-transparent</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/duncanson-romantic-landscape.jpg" alt="" loading="lazy"><figcaption>+0.005<br>duncanson-romantic-landscape</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/flag-one-hundred-years.jpg" alt="" loading="lazy"><figcaption>+0.005<br>flag-one-hundred-years</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/maurer-two-women.jpg" alt="" loading="lazy"><figcaption>+0.006<br>maurer-two-women</figcaption></figure>
+<figure class="loose"><img src="extra-images/degas-sheet-of-studies.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.012<br>degas-sheet-of-studies</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dove-sun.jpg" alt="" loading="lazy"><figcaption>+0.014<br>dove-sun</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-tumbled-squares.png" alt="" loading="lazy"><figcaption><b>L</b> +0.022<br>synthetic-tumbled-squares</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/myers-italians-in-jefferson-park.jpg" alt="" loading="lazy"><figcaption>+0.025<br>myers-italians-in-jefferson-park</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/wikimedia-misprint-effect.png" alt="" loading="lazy"><figcaption>+0.028<br>wikimedia-misprint-effect</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/croquet-caddy.jpg" alt="" loading="lazy"><figcaption>+0.029<br>croquet-caddy</figcaption></figure>
+<figure class="loose"><img src="extra-images/schwitters-little-dance.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.032<br>schwitters-little-dance</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/mariner-10-spacecraft.jpg" alt="" loading="lazy"><figcaption>+0.038<br>mariner-10-spacecraft</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-scattered-shapes.png" alt="" loading="lazy"><figcaption><b>L</b> +0.040<br>synthetic-scattered-shapes</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/chase-at-the-seaside.jpg" alt="" loading="lazy"><figcaption>+0.041<br>chase-at-the-seaside</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/saint-gaudens-victory.jpg" alt="" loading="lazy"><figcaption>+0.042<br>saint-gaudens-victory</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street-greyscale.jpg" alt="" loading="lazy"><figcaption>+0.043<br>kathmandu-street-greyscale</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street.jpg" alt="" loading="lazy"><figcaption>+0.047<br>kathmandu-street</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-off-centre-cluster.png" alt="" loading="lazy"><figcaption><b>L</b> +0.050<br>synthetic-off-centre-cluster</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/blackstone-figure-toy.jpg" alt="" loading="lazy"><figcaption>+0.051<br>blackstone-figure-toy</figcaption></figure></div></section>
+<section><h2>“a tidy, aligned layout” against “a messy, scattered layout”</h2>
+<p>Pairs in the expected order: 46 of 56.</p>
+<p class="poles"><span>structured</span><span>loose</span></p>
+<div class="strip"><figure class="unknown"><img src="../../reference-set/church-cotopaxi.jpg" alt="" loading="lazy"><figcaption>-0.027<br>church-cotopaxi</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/mariner-10-spacecraft.jpg" alt="" loading="lazy"><figcaption>-0.026<br>mariner-10-spacecraft</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/medici-ewer.jpg" alt="" loading="lazy"><figcaption>-0.020<br>medici-ewer</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/platt-cornish-landscape.jpg" alt="" loading="lazy"><figcaption>-0.016<br>platt-cornish-landscape</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/winnipeg-tower.jpg" alt="" loading="lazy"><figcaption>-0.015<br>winnipeg-tower</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/flag-one-hundred-years.jpg" alt="" loading="lazy"><figcaption>-0.014<br>flag-one-hundred-years</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/wikimedia-misprint-effect.png" alt="" loading="lazy"><figcaption>-0.013<br>wikimedia-misprint-effect</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/cox-classical-statue-sketch.jpg" alt="" loading="lazy"><figcaption>-0.013<br>cox-classical-statue-sketch</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/saint-gaudens-victory.jpg" alt="" loading="lazy"><figcaption>-0.011<br>saint-gaudens-victory</figcaption></figure>
+<figure class="structured"><img src="extra-images/quilt-1880.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.005<br>quilt-1880</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/duncanson-romantic-landscape.jpg" alt="" loading="lazy"><figcaption>-0.005<br>duncanson-romantic-landscape</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/croquet-caddy.jpg" alt="" loading="lazy"><figcaption>-0.005<br>croquet-caddy</figcaption></figure>
+<figure class="loose"><img src="extra-images/sesshu-splashed-ink.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.004<br>sesshu-splashed-ink</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-symmetric-rows.png" alt="" loading="lazy"><figcaption><b>S</b> -0.004<br>synthetic-symmetric-rows</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/phenakistoscope-disc.jpg" alt="" loading="lazy"><figcaption>-0.003<br>phenakistoscope-disc</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-aligned-bars.png" alt="" loading="lazy"><figcaption><b>S</b> -0.002<br>synthetic-aligned-bars</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dove-sun.jpg" alt="" loading="lazy"><figcaption>-0.000<br>dove-sun</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-nearly-white.png" alt="" loading="lazy"><figcaption>+0.002<br>synthetic-nearly-white</figcaption></figure>
+<figure class="loose"><img src="extra-images/gericault-sheet-of-sketches.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.002<br>gericault-sheet-of-sketches</figcaption></figure>
+<figure class="structured"><img src="extra-images/wakker-sampler.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.003<br>wakker-sampler</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-flat-mark-transparent.png" alt="" loading="lazy"><figcaption>+0.006<br>synthetic-flat-mark-transparent</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/elsberg-midnight-sun.jpg" alt="" loading="lazy"><figcaption>+0.006<br>elsberg-midnight-sun</figcaption></figure>
+<figure class="structured"><img src="extra-images/long-sampler-1780.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.006<br>long-sampler-1780</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/blackstone-figure-toy.jpg" alt="" loading="lazy"><figcaption>+0.007<br>blackstone-figure-toy</figcaption></figure>
+<figure class="structured"><img src="extra-images/prayer-niche.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.008<br>prayer-niche</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/myers-italians-in-jefferson-park.jpg" alt="" loading="lazy"><figcaption>+0.008<br>myers-italians-in-jefferson-park</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/maurer-two-women.jpg" alt="" loading="lazy"><figcaption>+0.008<br>maurer-two-women</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-vivid-bands.png" alt="" loading="lazy"><figcaption>+0.009<br>synthetic-vivid-bands</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-smooth-gradient.png" alt="" loading="lazy"><figcaption>+0.011<br>synthetic-smooth-gradient</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dougherty-sun-and-storm.jpg" alt="" loading="lazy"><figcaption>+0.017<br>dougherty-sun-and-storm</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-grid-of-squares.png" alt="" loading="lazy"><figcaption><b>S</b> +0.017<br>synthetic-grid-of-squares</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street-greyscale.jpg" alt="" loading="lazy"><figcaption>+0.018<br>kathmandu-street-greyscale</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-two-hues-one-lightness.png" alt="" loading="lazy"><figcaption>+0.024<br>synthetic-two-hues-one-lightness</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/chase-at-the-seaside.jpg" alt="" loading="lazy"><figcaption>+0.025<br>chase-at-the-seaside</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street.jpg" alt="" loading="lazy"><figcaption>+0.029<br>kathmandu-street</figcaption></figure>
+<figure class="loose"><img src="extra-images/degas-sheet-of-studies.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.041<br>degas-sheet-of-studies</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-off-centre-cluster.png" alt="" loading="lazy"><figcaption><b>L</b> +0.049<br>synthetic-off-centre-cluster</figcaption></figure>
+<figure class="loose"><img src="extra-images/joiner-crazy-quilt.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.057<br>joiner-crazy-quilt</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-scattered-shapes.png" alt="" loading="lazy"><figcaption><b>L</b> +0.058<br>synthetic-scattered-shapes</figcaption></figure>
+<figure class="loose"><img src="extra-images/schwitters-little-dance.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.066<br>schwitters-little-dance</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-tumbled-squares.png" alt="" loading="lazy"><figcaption><b>L</b> +0.070<br>synthetic-tumbled-squares</figcaption></figure></div></section>
+<section><h2>“a symmetrical, centred composition” against “an off-centre, asymmetrical composition”</h2>
+<p>Pairs in the expected order: 40 of 56.</p>
+<p class="poles"><span>structured</span><span>loose</span></p>
+<div class="strip"><figure class="unknown"><img src="../../reference-set/phenakistoscope-disc.jpg" alt="" loading="lazy"><figcaption>-0.047<br>phenakistoscope-disc</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/blackstone-figure-toy.jpg" alt="" loading="lazy"><figcaption>-0.012<br>blackstone-figure-toy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/mariner-10-spacecraft.jpg" alt="" loading="lazy"><figcaption>-0.011<br>mariner-10-spacecraft</figcaption></figure>
+<figure class="structured"><img src="extra-images/prayer-niche.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.011<br>prayer-niche</figcaption></figure>
+<figure class="structured"><img src="extra-images/quilt-1880.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.007<br>quilt-1880</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-symmetric-rows.png" alt="" loading="lazy"><figcaption><b>S</b> -0.006<br>synthetic-symmetric-rows</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/elsberg-midnight-sun.jpg" alt="" loading="lazy"><figcaption>-0.005<br>elsberg-midnight-sun</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-two-hues-one-lightness.png" alt="" loading="lazy"><figcaption>-0.003<br>synthetic-two-hues-one-lightness</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/wikimedia-misprint-effect.png" alt="" loading="lazy"><figcaption>-0.003<br>wikimedia-misprint-effect</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/croquet-caddy.jpg" alt="" loading="lazy"><figcaption>+0.000<br>croquet-caddy</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-grid-of-squares.png" alt="" loading="lazy"><figcaption><b>S</b> +0.002<br>synthetic-grid-of-squares</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/medici-ewer.jpg" alt="" loading="lazy"><figcaption>+0.004<br>medici-ewer</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/myers-italians-in-jefferson-park.jpg" alt="" loading="lazy"><figcaption>+0.009<br>myers-italians-in-jefferson-park</figcaption></figure>
+<figure class="loose"><img src="extra-images/sesshu-splashed-ink.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.010<br>sesshu-splashed-ink</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-off-centre-cluster.png" alt="" loading="lazy"><figcaption><b>L</b> +0.010<br>synthetic-off-centre-cluster</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/maurer-two-women.jpg" alt="" loading="lazy"><figcaption>+0.012<br>maurer-two-women</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/saint-gaudens-victory.jpg" alt="" loading="lazy"><figcaption>+0.013<br>saint-gaudens-victory</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/flag-one-hundred-years.jpg" alt="" loading="lazy"><figcaption>+0.014<br>flag-one-hundred-years</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/church-cotopaxi.jpg" alt="" loading="lazy"><figcaption>+0.014<br>church-cotopaxi</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/platt-cornish-landscape.jpg" alt="" loading="lazy"><figcaption>+0.014<br>platt-cornish-landscape</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dougherty-sun-and-storm.jpg" alt="" loading="lazy"><figcaption>+0.016<br>dougherty-sun-and-storm</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/cox-classical-statue-sketch.jpg" alt="" loading="lazy"><figcaption>+0.017<br>cox-classical-statue-sketch</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-vivid-bands.png" alt="" loading="lazy"><figcaption>+0.017<br>synthetic-vivid-bands</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dove-sun.jpg" alt="" loading="lazy"><figcaption>+0.017<br>dove-sun</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-tumbled-squares.png" alt="" loading="lazy"><figcaption><b>L</b> +0.020<br>synthetic-tumbled-squares</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-smooth-gradient.png" alt="" loading="lazy"><figcaption>+0.021<br>synthetic-smooth-gradient</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/winnipeg-tower.jpg" alt="" loading="lazy"><figcaption>+0.021<br>winnipeg-tower</figcaption></figure>
+<figure class="structured"><img src="extra-images/long-sampler-1780.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.023<br>long-sampler-1780</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street-greyscale.jpg" alt="" loading="lazy"><figcaption>+0.023<br>kathmandu-street-greyscale</figcaption></figure>
+<figure class="loose"><img src="extra-images/degas-sheet-of-studies.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.023<br>degas-sheet-of-studies</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street.jpg" alt="" loading="lazy"><figcaption>+0.023<br>kathmandu-street</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/duncanson-romantic-landscape.jpg" alt="" loading="lazy"><figcaption>+0.024<br>duncanson-romantic-landscape</figcaption></figure>
+<figure class="loose"><img src="extra-images/joiner-crazy-quilt.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.025<br>joiner-crazy-quilt</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/chase-at-the-seaside.jpg" alt="" loading="lazy"><figcaption>+0.027<br>chase-at-the-seaside</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-nearly-white.png" alt="" loading="lazy"><figcaption>+0.028<br>synthetic-nearly-white</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-scattered-shapes.png" alt="" loading="lazy"><figcaption><b>L</b> +0.028<br>synthetic-scattered-shapes</figcaption></figure>
+<figure class="structured"><img src="extra-images/wakker-sampler.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.031<br>wakker-sampler</figcaption></figure>
+<figure class="loose"><img src="extra-images/gericault-sheet-of-sketches.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.031<br>gericault-sheet-of-sketches</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-aligned-bars.png" alt="" loading="lazy"><figcaption><b>S</b> +0.038<br>synthetic-aligned-bars</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-flat-mark-transparent.png" alt="" loading="lazy"><figcaption>+0.044<br>synthetic-flat-mark-transparent</figcaption></figure>
+<figure class="loose"><img src="extra-images/schwitters-little-dance.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.056<br>schwitters-little-dance</figcaption></figure></div></section>
+<section><h2>“evenly spaced repeated elements” against “unevenly spaced elements of different sizes”</h2>
+<p>Pairs in the expected order: 54 of 56.</p>
+<p class="poles"><span>structured</span><span>loose</span></p>
+<div class="strip"><figure class="unknown"><img src="../../reference-set/synthetic-two-hues-one-lightness.png" alt="" loading="lazy"><figcaption>-0.016<br>synthetic-two-hues-one-lightness</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/elsberg-midnight-sun.jpg" alt="" loading="lazy"><figcaption>-0.015<br>elsberg-midnight-sun</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-grid-of-squares.png" alt="" loading="lazy"><figcaption><b>S</b> -0.009<br>synthetic-grid-of-squares</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-symmetric-rows.png" alt="" loading="lazy"><figcaption><b>S</b> -0.009<br>synthetic-symmetric-rows</figcaption></figure>
+<figure class="structured"><img src="extra-images/quilt-1880.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.004<br>quilt-1880</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/church-cotopaxi.jpg" alt="" loading="lazy"><figcaption>-0.002<br>church-cotopaxi</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/phenakistoscope-disc.jpg" alt="" loading="lazy"><figcaption>-0.001<br>phenakistoscope-disc</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/winnipeg-tower.jpg" alt="" loading="lazy"><figcaption>-0.001<br>winnipeg-tower</figcaption></figure>
+<figure class="structured"><img src="extra-images/wakker-sampler.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.000<br>wakker-sampler</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-aligned-bars.png" alt="" loading="lazy"><figcaption><b>S</b> +0.002<br>synthetic-aligned-bars</figcaption></figure>
+<figure class="structured"><img src="extra-images/prayer-niche.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.007<br>prayer-niche</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-tumbled-squares.png" alt="" loading="lazy"><figcaption><b>L</b> +0.009<br>synthetic-tumbled-squares</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/flag-one-hundred-years.jpg" alt="" loading="lazy"><figcaption>+0.011<br>flag-one-hundred-years</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/croquet-caddy.jpg" alt="" loading="lazy"><figcaption>+0.012<br>croquet-caddy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-flat-mark-transparent.png" alt="" loading="lazy"><figcaption>+0.012<br>synthetic-flat-mark-transparent</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-off-centre-cluster.png" alt="" loading="lazy"><figcaption><b>L</b> +0.013<br>synthetic-off-centre-cluster</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/medici-ewer.jpg" alt="" loading="lazy"><figcaption>+0.014<br>medici-ewer</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/wikimedia-misprint-effect.png" alt="" loading="lazy"><figcaption>+0.015<br>wikimedia-misprint-effect</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-nearly-white.png" alt="" loading="lazy"><figcaption>+0.016<br>synthetic-nearly-white</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-vivid-bands.png" alt="" loading="lazy"><figcaption>+0.017<br>synthetic-vivid-bands</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/saint-gaudens-victory.jpg" alt="" loading="lazy"><figcaption>+0.017<br>saint-gaudens-victory</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dougherty-sun-and-storm.jpg" alt="" loading="lazy"><figcaption>+0.018<br>dougherty-sun-and-storm</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/blackstone-figure-toy.jpg" alt="" loading="lazy"><figcaption>+0.018<br>blackstone-figure-toy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/chase-at-the-seaside.jpg" alt="" loading="lazy"><figcaption>+0.019<br>chase-at-the-seaside</figcaption></figure>
+<figure class="structured"><img src="extra-images/long-sampler-1780.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.020<br>long-sampler-1780</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/myers-italians-in-jefferson-park.jpg" alt="" loading="lazy"><figcaption>+0.021<br>myers-italians-in-jefferson-park</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-smooth-gradient.png" alt="" loading="lazy"><figcaption>+0.022<br>synthetic-smooth-gradient</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/duncanson-romantic-landscape.jpg" alt="" loading="lazy"><figcaption>+0.022<br>duncanson-romantic-landscape</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/maurer-two-women.jpg" alt="" loading="lazy"><figcaption>+0.025<br>maurer-two-women</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street.jpg" alt="" loading="lazy"><figcaption>+0.027<br>kathmandu-street</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-scattered-shapes.png" alt="" loading="lazy"><figcaption><b>L</b> +0.029<br>synthetic-scattered-shapes</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/platt-cornish-landscape.jpg" alt="" loading="lazy"><figcaption>+0.030<br>platt-cornish-landscape</figcaption></figure>
+<figure class="loose"><img src="extra-images/joiner-crazy-quilt.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.031<br>joiner-crazy-quilt</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street-greyscale.jpg" alt="" loading="lazy"><figcaption>+0.031<br>kathmandu-street-greyscale</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dove-sun.jpg" alt="" loading="lazy"><figcaption>+0.033<br>dove-sun</figcaption></figure>
+<figure class="loose"><img src="extra-images/sesshu-splashed-ink.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.034<br>sesshu-splashed-ink</figcaption></figure>
+<figure class="loose"><img src="extra-images/gericault-sheet-of-sketches.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.040<br>gericault-sheet-of-sketches</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/mariner-10-spacecraft.jpg" alt="" loading="lazy"><figcaption>+0.043<br>mariner-10-spacecraft</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/cox-classical-statue-sketch.jpg" alt="" loading="lazy"><figcaption>+0.048<br>cox-classical-statue-sketch</figcaption></figure>
+<figure class="loose"><img src="extra-images/degas-sheet-of-studies.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.055<br>degas-sheet-of-studies</figcaption></figure>
+<figure class="loose"><img src="extra-images/schwitters-little-dance.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.060<br>schwitters-little-dance</figcaption></figure></div></section>
+<section><h2>“a rigid, orderly design” against “a spontaneous, free-flowing design”</h2>
+<p>Pairs in the expected order: 40 of 56.</p>
+<p class="poles"><span>structured</span><span>loose</span></p>
+<div class="strip"><figure class="unknown"><img src="../../reference-set/phenakistoscope-disc.jpg" alt="" loading="lazy"><figcaption>-0.063<br>phenakistoscope-disc</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/mariner-10-spacecraft.jpg" alt="" loading="lazy"><figcaption>-0.060<br>mariner-10-spacecraft</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-two-hues-one-lightness.png" alt="" loading="lazy"><figcaption>-0.051<br>synthetic-two-hues-one-lightness</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dougherty-sun-and-storm.jpg" alt="" loading="lazy"><figcaption>-0.050<br>dougherty-sun-and-storm</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/croquet-caddy.jpg" alt="" loading="lazy"><figcaption>-0.048<br>croquet-caddy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/maurer-two-women.jpg" alt="" loading="lazy"><figcaption>-0.047<br>maurer-two-women</figcaption></figure>
+<figure class="structured"><img src="extra-images/long-sampler-1780.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.044<br>long-sampler-1780</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/platt-cornish-landscape.jpg" alt="" loading="lazy"><figcaption>-0.038<br>platt-cornish-landscape</figcaption></figure>
+<figure class="structured"><img src="extra-images/prayer-niche.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.038<br>prayer-niche</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/cox-classical-statue-sketch.jpg" alt="" loading="lazy"><figcaption>-0.037<br>cox-classical-statue-sketch</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dove-sun.jpg" alt="" loading="lazy"><figcaption>-0.036<br>dove-sun</figcaption></figure>
+<figure class="structured"><img src="extra-images/quilt-1880.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.036<br>quilt-1880</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/medici-ewer.jpg" alt="" loading="lazy"><figcaption>-0.036<br>medici-ewer</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/winnipeg-tower.jpg" alt="" loading="lazy"><figcaption>-0.030<br>winnipeg-tower</figcaption></figure>
+<figure class="loose"><img src="extra-images/sesshu-splashed-ink.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.029<br>sesshu-splashed-ink</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/elsberg-midnight-sun.jpg" alt="" loading="lazy"><figcaption>-0.028<br>elsberg-midnight-sun</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/saint-gaudens-victory.jpg" alt="" loading="lazy"><figcaption>-0.028<br>saint-gaudens-victory</figcaption></figure>
+<figure class="loose"><img src="extra-images/degas-sheet-of-studies.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.026<br>degas-sheet-of-studies</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-grid-of-squares.png" alt="" loading="lazy"><figcaption><b>S</b> -0.025<br>synthetic-grid-of-squares</figcaption></figure>
+<figure class="loose"><img src="extra-images/joiner-crazy-quilt.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.024<br>joiner-crazy-quilt</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-vivid-bands.png" alt="" loading="lazy"><figcaption>-0.021<br>synthetic-vivid-bands</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/duncanson-romantic-landscape.jpg" alt="" loading="lazy"><figcaption>-0.020<br>duncanson-romantic-landscape</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-symmetric-rows.png" alt="" loading="lazy"><figcaption><b>S</b> -0.020<br>synthetic-symmetric-rows</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/chase-at-the-seaside.jpg" alt="" loading="lazy"><figcaption>-0.018<br>chase-at-the-seaside</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/church-cotopaxi.jpg" alt="" loading="lazy"><figcaption>-0.016<br>church-cotopaxi</figcaption></figure>
+<figure class="loose"><img src="extra-images/gericault-sheet-of-sketches.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.016<br>gericault-sheet-of-sketches</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-smooth-gradient.png" alt="" loading="lazy"><figcaption>-0.016<br>synthetic-smooth-gradient</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-nearly-white.png" alt="" loading="lazy"><figcaption>-0.015<br>synthetic-nearly-white</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/blackstone-figure-toy.jpg" alt="" loading="lazy"><figcaption>-0.012<br>blackstone-figure-toy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/flag-one-hundred-years.jpg" alt="" loading="lazy"><figcaption>-0.010<br>flag-one-hundred-years</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/myers-italians-in-jefferson-park.jpg" alt="" loading="lazy"><figcaption>-0.010<br>myers-italians-in-jefferson-park</figcaption></figure>
+<figure class="loose"><img src="extra-images/schwitters-little-dance.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.007<br>schwitters-little-dance</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street-greyscale.jpg" alt="" loading="lazy"><figcaption>-0.003<br>kathmandu-street-greyscale</figcaption></figure>
+<figure class="structured"><img src="extra-images/wakker-sampler.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.002<br>wakker-sampler</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-flat-mark-transparent.png" alt="" loading="lazy"><figcaption>-0.000<br>synthetic-flat-mark-transparent</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-scattered-shapes.png" alt="" loading="lazy"><figcaption><b>L</b> +0.001<br>synthetic-scattered-shapes</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-aligned-bars.png" alt="" loading="lazy"><figcaption><b>S</b> +0.002<br>synthetic-aligned-bars</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-tumbled-squares.png" alt="" loading="lazy"><figcaption><b>L</b> +0.004<br>synthetic-tumbled-squares</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-off-centre-cluster.png" alt="" loading="lazy"><figcaption><b>L</b> +0.006<br>synthetic-off-centre-cluster</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/wikimedia-misprint-effect.png" alt="" loading="lazy"><figcaption>+0.007<br>wikimedia-misprint-effect</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street.jpg" alt="" loading="lazy"><figcaption>+0.013<br>kathmandu-street</figcaption></figure></div></section>
+<section><h2>“straight rows in perfect order” against “a jumble in disorder”</h2>
+<p>Pairs in the expected order: 47 of 56.</p>
+<p class="poles"><span>structured</span><span>loose</span></p>
+<div class="strip"><figure class="structured"><img src="extra-images/quilt-1880.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.065<br>quilt-1880</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/platt-cornish-landscape.jpg" alt="" loading="lazy"><figcaption>-0.063<br>platt-cornish-landscape</figcaption></figure>
+<figure class="loose"><img src="extra-images/sesshu-splashed-ink.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.050<br>sesshu-splashed-ink</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/duncanson-romantic-landscape.jpg" alt="" loading="lazy"><figcaption>-0.046<br>duncanson-romantic-landscape</figcaption></figure>
+<figure class="structured"><img src="extra-images/wakker-sampler.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.045<br>wakker-sampler</figcaption></figure>
+<figure class="structured"><img src="extra-images/long-sampler-1780.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.042<br>long-sampler-1780</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/church-cotopaxi.jpg" alt="" loading="lazy"><figcaption>-0.041<br>church-cotopaxi</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/mariner-10-spacecraft.jpg" alt="" loading="lazy"><figcaption>-0.033<br>mariner-10-spacecraft</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/flag-one-hundred-years.jpg" alt="" loading="lazy"><figcaption>-0.031<br>flag-one-hundred-years</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-two-hues-one-lightness.png" alt="" loading="lazy"><figcaption>-0.029<br>synthetic-two-hues-one-lightness</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/elsberg-midnight-sun.jpg" alt="" loading="lazy"><figcaption>-0.028<br>elsberg-midnight-sun</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/phenakistoscope-disc.jpg" alt="" loading="lazy"><figcaption>-0.027<br>phenakistoscope-disc</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-symmetric-rows.png" alt="" loading="lazy"><figcaption><b>S</b> -0.026<br>synthetic-symmetric-rows</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-grid-of-squares.png" alt="" loading="lazy"><figcaption><b>S</b> -0.020<br>synthetic-grid-of-squares</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-aligned-bars.png" alt="" loading="lazy"><figcaption><b>S</b> -0.019<br>synthetic-aligned-bars</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dougherty-sun-and-storm.jpg" alt="" loading="lazy"><figcaption>-0.017<br>dougherty-sun-and-storm</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-nearly-white.png" alt="" loading="lazy"><figcaption>-0.015<br>synthetic-nearly-white</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/winnipeg-tower.jpg" alt="" loading="lazy"><figcaption>-0.011<br>winnipeg-tower</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-vivid-bands.png" alt="" loading="lazy"><figcaption>-0.009<br>synthetic-vivid-bands</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/croquet-caddy.jpg" alt="" loading="lazy"><figcaption>-0.009<br>croquet-caddy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/maurer-two-women.jpg" alt="" loading="lazy"><figcaption>-0.008<br>maurer-two-women</figcaption></figure>
+<figure class="loose"><img src="extra-images/gericault-sheet-of-sketches.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.007<br>gericault-sheet-of-sketches</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-smooth-gradient.png" alt="" loading="lazy"><figcaption>-0.006<br>synthetic-smooth-gradient</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/saint-gaudens-victory.jpg" alt="" loading="lazy"><figcaption>-0.005<br>saint-gaudens-victory</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-flat-mark-transparent.png" alt="" loading="lazy"><figcaption>-0.003<br>synthetic-flat-mark-transparent</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/medici-ewer.jpg" alt="" loading="lazy"><figcaption>-0.000<br>medici-ewer</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/cox-classical-statue-sketch.jpg" alt="" loading="lazy"><figcaption>+0.000<br>cox-classical-statue-sketch</figcaption></figure>
+<figure class="loose"><img src="extra-images/joiner-crazy-quilt.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.005<br>joiner-crazy-quilt</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dove-sun.jpg" alt="" loading="lazy"><figcaption>+0.010<br>dove-sun</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/chase-at-the-seaside.jpg" alt="" loading="lazy"><figcaption>+0.010<br>chase-at-the-seaside</figcaption></figure>
+<figure class="loose"><img src="extra-images/degas-sheet-of-studies.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.010<br>degas-sheet-of-studies</figcaption></figure>
+<figure class="structured"><img src="extra-images/prayer-niche.jpg" alt="" loading="lazy"><figcaption><b>S</b> +0.016<br>prayer-niche</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/wikimedia-misprint-effect.png" alt="" loading="lazy"><figcaption>+0.019<br>wikimedia-misprint-effect</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street-greyscale.jpg" alt="" loading="lazy"><figcaption>+0.024<br>kathmandu-street-greyscale</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/myers-italians-in-jefferson-park.jpg" alt="" loading="lazy"><figcaption>+0.025<br>myers-italians-in-jefferson-park</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street.jpg" alt="" loading="lazy"><figcaption>+0.030<br>kathmandu-street</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/blackstone-figure-toy.jpg" alt="" loading="lazy"><figcaption>+0.034<br>blackstone-figure-toy</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-off-centre-cluster.png" alt="" loading="lazy"><figcaption><b>L</b> +0.050<br>synthetic-off-centre-cluster</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-tumbled-squares.png" alt="" loading="lazy"><figcaption><b>L</b> +0.059<br>synthetic-tumbled-squares</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-scattered-shapes.png" alt="" loading="lazy"><figcaption><b>L</b> +0.061<br>synthetic-scattered-shapes</figcaption></figure>
+<figure class="loose"><img src="extra-images/schwitters-little-dance.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.075<br>schwitters-little-dance</figcaption></figure></div></section>
+<section><h2>Mean of the six phrasings</h2>
+<p>Pairs in the expected order: 53 of 56.</p>
+<p class="poles"><span>structured</span><span>loose</span></p>
+<div class="strip"><figure class="structured"><img src="extra-images/quilt-1880.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.029<br>quilt-1880</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/phenakistoscope-disc.jpg" alt="" loading="lazy"><figcaption>-0.025<br>phenakistoscope-disc</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-two-hues-one-lightness.png" alt="" loading="lazy"><figcaption>-0.024<br>synthetic-two-hues-one-lightness</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/platt-cornish-landscape.jpg" alt="" loading="lazy"><figcaption>-0.017<br>platt-cornish-landscape</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-grid-of-squares.png" alt="" loading="lazy"><figcaption><b>S</b> -0.016<br>synthetic-grid-of-squares</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/elsberg-midnight-sun.jpg" alt="" loading="lazy"><figcaption>-0.016<br>elsberg-midnight-sun</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-symmetric-rows.png" alt="" loading="lazy"><figcaption><b>S</b> -0.016<br>synthetic-symmetric-rows</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/church-cotopaxi.jpg" alt="" loading="lazy"><figcaption>-0.014<br>church-cotopaxi</figcaption></figure>
+<figure class="structured"><img src="extra-images/long-sampler-1780.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.013<br>long-sampler-1780</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/mariner-10-spacecraft.jpg" alt="" loading="lazy"><figcaption>-0.008<br>mariner-10-spacecraft</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/winnipeg-tower.jpg" alt="" loading="lazy"><figcaption>-0.008<br>winnipeg-tower</figcaption></figure>
+<figure class="loose"><img src="extra-images/sesshu-splashed-ink.jpg" alt="" loading="lazy"><figcaption><b>L</b> -0.008<br>sesshu-splashed-ink</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/medici-ewer.jpg" alt="" loading="lazy"><figcaption>-0.008<br>medici-ewer</figcaption></figure>
+<figure class="structured"><img src="extra-images/wakker-sampler.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.006<br>wakker-sampler</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-nearly-white.png" alt="" loading="lazy"><figcaption>-0.006<br>synthetic-nearly-white</figcaption></figure>
+<figure class="structured"><img src="extra-images/synthetic-aligned-bars.png" alt="" loading="lazy"><figcaption><b>S</b> -0.006<br>synthetic-aligned-bars</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/flag-one-hundred-years.jpg" alt="" loading="lazy"><figcaption>-0.004<br>flag-one-hundred-years</figcaption></figure>
+<figure class="structured"><img src="extra-images/prayer-niche.jpg" alt="" loading="lazy"><figcaption><b>S</b> -0.004<br>prayer-niche</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/duncanson-romantic-landscape.jpg" alt="" loading="lazy"><figcaption>-0.003<br>duncanson-romantic-landscape</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/croquet-caddy.jpg" alt="" loading="lazy"><figcaption>-0.003<br>croquet-caddy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dougherty-sun-and-storm.jpg" alt="" loading="lazy"><figcaption>-0.002<br>dougherty-sun-and-storm</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/maurer-two-women.jpg" alt="" loading="lazy"><figcaption>-0.001<br>maurer-two-women</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-vivid-bands.png" alt="" loading="lazy"><figcaption>+0.002<br>synthetic-vivid-bands</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-smooth-gradient.png" alt="" loading="lazy"><figcaption>+0.003<br>synthetic-smooth-gradient</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/cox-classical-statue-sketch.jpg" alt="" loading="lazy"><figcaption>+0.003<br>cox-classical-statue-sketch</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/saint-gaudens-victory.jpg" alt="" loading="lazy"><figcaption>+0.005<br>saint-gaudens-victory</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/dove-sun.jpg" alt="" loading="lazy"><figcaption>+0.006<br>dove-sun</figcaption></figure>
+<figure class="loose"><img src="extra-images/gericault-sheet-of-sketches.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.007<br>gericault-sheet-of-sketches</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/wikimedia-misprint-effect.png" alt="" loading="lazy"><figcaption>+0.009<br>wikimedia-misprint-effect</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/synthetic-flat-mark-transparent.png" alt="" loading="lazy"><figcaption>+0.010<br>synthetic-flat-mark-transparent</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/myers-italians-in-jefferson-park.jpg" alt="" loading="lazy"><figcaption>+0.013<br>myers-italians-in-jefferson-park</figcaption></figure>
+<figure class="loose"><img src="extra-images/joiner-crazy-quilt.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.014<br>joiner-crazy-quilt</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/blackstone-figure-toy.jpg" alt="" loading="lazy"><figcaption>+0.014<br>blackstone-figure-toy</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/chase-at-the-seaside.jpg" alt="" loading="lazy"><figcaption>+0.017<br>chase-at-the-seaside</figcaption></figure>
+<figure class="loose"><img src="extra-images/degas-sheet-of-studies.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.019<br>degas-sheet-of-studies</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street-greyscale.jpg" alt="" loading="lazy"><figcaption>+0.023<br>kathmandu-street-greyscale</figcaption></figure>
+<figure class="unknown"><img src="../../reference-set/kathmandu-street.jpg" alt="" loading="lazy"><figcaption>+0.028<br>kathmandu-street</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-off-centre-cluster.png" alt="" loading="lazy"><figcaption><b>L</b> +0.030<br>synthetic-off-centre-cluster</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-tumbled-squares.png" alt="" loading="lazy"><figcaption><b>L</b> +0.031<br>synthetic-tumbled-squares</figcaption></figure>
+<figure class="loose"><img src="extra-images/synthetic-scattered-shapes.png" alt="" loading="lazy"><figcaption><b>L</b> +0.036<br>synthetic-scattered-shapes</figcaption></figure>
+<figure class="loose"><img src="extra-images/schwitters-little-dance.jpg" alt="" loading="lazy"><figcaption><b>L</b> +0.047<br>schwitters-little-dance</figcaption></figure></div></section>
+</html>

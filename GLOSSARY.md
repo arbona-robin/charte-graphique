@@ -29,10 +29,10 @@ The axis of intensity: how much colour, contrast, weight and density the brand g
 _Avoid_: Sober–expressive, minimal–rich, light–heavy
 
 **Classic–modern**:
-The axis of era: which typographic tradition the brand guide draws on, from several typefaces and many sizes to a single typeface with few sizes, where case carries the hierarchy.
+The axis of era: which typographic tradition the brand guide draws on, from several typefaces and many sizes to a single typeface with few sizes, where case carries the hierarchy. It is read from the source image as the era of its subject and medium.
 
 **Structured–loose**:
-The axis of arrangement: where elements are placed, from a strict grid to free placement.
+The axis of arrangement: where elements are placed, from a strict grid to free placement. It is read from the arrangement of the source image itself.
 _Avoid_: Ordered–chaotic
 
 **Organic–geometric**:

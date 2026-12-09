@@ -41,6 +41,10 @@ _Avoid_: Organic–artificial, natural–synthetic
 
 ### Outputs
 
+**Extracted colour**:
+A dominant colour drawn from the source image, before any role is given to it. There are at most five.
+_Avoid_: Swatch, cluster
+
 **Palette**:
 The set of colours of a brand guide. Hues are drawn from the source image; lightness may be corrected for legibility.
 _Avoid_: Colour scheme, theme, swatches

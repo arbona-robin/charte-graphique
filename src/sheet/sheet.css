@@ -12,12 +12,22 @@
 
 .sheet[hidden] { display: none; }
 
-.sheet-swatch {
-  width: 160px;
-  height: 160px;
+.sheet-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
 }
 
-.sheet-value {
+.sheet-colour-chip {
+  width: 160px;
+  height: 160px;
+  /* Keeps a colour close to the sheet's own background visible. */
+  outline: 1px solid rgb(0 0 0 / 0.12);
+  outline-offset: -1px;
+}
+
+.sheet-colour-value {
+  display: block;
   margin-top: 12px;
   font: 400 16px / 1.5 ui-monospace, Menlo, monospace;
   user-select: all;

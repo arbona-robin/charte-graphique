@@ -58,9 +58,11 @@
   background: none;
   color: inherit;
 }
-.field:focus-visible {
-  outline: 2px solid var(--sand-1);
-  outline-offset: 4px;
+/* In focus, the rule alone thickens and takes the sand colour of the brand: a frame around a field this wide is too much. */
+.field:focus {
+  outline: none;
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--sand-1);
 }
 /* The example name that stands in for an empty field: the same ink, lighter. */
 .field::placeholder {

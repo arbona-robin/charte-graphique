@@ -18,11 +18,11 @@ const MESSAGES = {
     accentShare: (share: string) => `${share} de la surface`,
     typography: 'typographie',
     uses: { headings: 'titres', body: 'texte courant' },
-    weight: (use: string, weight: number) => `${use}\u00a0: graisse ${weight}`,
+    weight: (use: string, weight: number, leading: string, tracking: string) => `${use}\u00a0: graisse ${weight}, interligne ${leading}, interlettrage ${tracking}\u00a0em`,
     sample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis. «\u00a0Affiche officielle\u00a0»\u00a0: déjà\u00a0? Où ça\u00a0!',
     obtain: { before: 'à obtenir sur ', after: (licence: string) => `, sous licence ${licence}` },
     typeScale: 'échelle typographique',
-    ratio: (ratio: string) => `rapport entre deux tailles\u00a0: ${ratio}`,
+    ratio: (ratio: string) => `rapport entre deux tailles voisines de l’échelle complète\u00a0: ${ratio}`,
     sizes: {
       caption: { name: 'légende', use: 'notes, légendes et mentions' },
       body: { name: 'texte courant', use: 'paragraphes' },
@@ -41,6 +41,18 @@ const MESSAGES = {
       free: (columns: number) => `Les éléments se placent librement dans une grille de ${columns} colonnes\u00a0: décalés, parfois inclinés, sans axe commun.`,
     },
     rhythms: { regular: 'Un même espace sépare tous les éléments.', varied: 'Les espaces entre les éléments varient.' },
+    images: {
+      contained: 'L’image tient dans les marges, parmi les autres éléments.',
+      expansive: 'L’image prend toute la place que la page lui laisse\u00a0: toute la largeur, ou toute la hauteur à côté du texte.',
+    },
+    frame: (width: number) => `Les surfaces sont encadrées d’un filet de ${width}\u00a0px.`,
+    shadows: {
+      sharp: (offset: number) => `Les surfaces portent une ombre nette, décalée de ${offset}\u00a0px.`,
+      soft: (offset: number) => `Les surfaces portent une ombre douce, décalée de ${offset}\u00a0px.`,
+    },
+    bare: 'Les surfaces sont nues\u00a0: ni filet, ni ombre.',
+    underline: (thickness: number) => `Le titre est souligné d’un filet de ${thickness}\u00a0px.`,
+    highlight: 'Le titre est surligné d’une bande de couleur.',
     forms: {
       curved: (radius: number) => `Les formes sont courbes, les coins arrondis de ${radius}\u00a0px.`,
       soft: (radius: number) => `Les formes sont adoucies, les coins arrondis de ${radius}\u00a0px.`,
@@ -64,11 +76,11 @@ const MESSAGES = {
     accentShare: (share: string) => `${share} of the surface`,
     typography: 'typography',
     uses: { headings: 'headings', body: 'body' },
-    weight: (use: string, weight: number) => `${use}: weight ${weight}`,
+    weight: (use: string, weight: number, leading: string, tracking: string) => `${use}: weight ${weight}, line height ${leading}, letter spacing ${tracking}\u00a0em`,
     sample: 'Sphinx of black quartz, judge my vow. “Official offices”: déjà vu, façade, naïve, cœur?',
     obtain: { before: 'available from ', after: (licence: string) => `, under the ${licence}` },
     typeScale: 'type scale',
-    ratio: (ratio: string) => `ratio between two sizes: ${ratio}`,
+    ratio: (ratio: string) => `ratio between two neighbouring sizes of the full scale: ${ratio}`,
     sizes: {
       caption: { name: 'caption', use: 'notes, captions and small print' },
       body: { name: 'body', use: 'paragraphs' },
@@ -87,6 +99,18 @@ const MESSAGES = {
       free: (columns: number) => `Elements are placed freely in a grid of ${columns} columns: shifted, sometimes tilted, with no shared axis.`,
     },
     rhythms: { regular: 'The same space separates all the elements.', varied: 'The spaces between the elements vary.' },
+    images: {
+      contained: 'The image is held within the margins, among the other elements.',
+      expansive: 'The image takes all the room the page allows: the whole width, or the whole height beside the text.',
+    },
+    frame: (width: number) => `Surfaces are framed by a rule of ${width}\u00a0px.`,
+    shadows: {
+      sharp: (offset: number) => `Surfaces cast a sharp shadow, offset by ${offset}\u00a0px.`,
+      soft: (offset: number) => `Surfaces cast a soft shadow, offset by ${offset}\u00a0px.`,
+    },
+    bare: 'Surfaces are bare: no rule and no shadow.',
+    underline: (thickness: number) => `The title is underlined by a rule of ${thickness}\u00a0px.`,
+    highlight: 'The title is highlighted by a band of colour.',
     forms: {
       curved: (radius: number) => `Forms are curved, with corners rounded by ${radius}\u00a0px.`,
       soft: (radius: number) => `Forms are softened, with corners rounded by ${radius}\u00a0px.`,
@@ -129,7 +153,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   const titleSize = sizeOf(guide, 'title');
 
   const families = element('ul', 'sheet-families');
-  families.append(...guide.typography.families.map((family) => familyItem(family, settings, titleSize, messages)));
+  families.append(...guide.typography.families.map((family) => familyItem(family, settings, titleSize, messages, decimal)));
 
   const roles = element('ul', 'sheet-roles');
   // The typefaces of a brand guide hold the ordinary no-break space, not the narrow one.
@@ -205,7 +229,7 @@ function extractedItem(colour: string): HTMLElement {
  * One family: its name and a sentence set in it, what the brand guide sets in it and
  * at which weight, then where to obtain it and under which licence.
  */
-function familyItem({ name, uses, licence, source }: UsedTypeface, settings: Typography['settings'], titleSize: number, messages: Messages): HTMLElement {
+function familyItem({ name, uses, licence, source }: UsedTypeface, settings: Typography['settings'], titleSize: number, messages: Messages, decimal: Intl.NumberFormat): HTMLElement {
   const title = setText(element('span', 'sheet-family-name', name), settings[uses[0]!]);
   title.style.fontSize = `${titleSize}px`;
   // A name is what the visitor will look for: it keeps its own capitals, even where headings are in capitals.
@@ -225,7 +249,7 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, settings: Typ
   item.append(
     title,
     sample,
-    ...uses.map((use) => element('p', 'sheet-family-use', messages.weight(messages.uses[use], settings[use].weight))),
+    ...uses.map((use) => element('p', 'sheet-family-use', messages.weight(messages.uses[use], settings[use].weight, decimal.format(settings[use].leading), decimal.format(settings[use].tracking)))),
     obtain,
   );
   return item;
@@ -267,9 +291,18 @@ function logoItem({ brandName, mark }: Logo, setting: TypeSetting, titleSize: nu
   return logo;
 }
 
-/** The composition principle, in words: the arrangement, the rhythm, then the form. */
-function compositionItem({ arrangement, rhythm, columns, form, cornerRadius }: Composition, messages: Messages): HTMLElement {
-  return element('p', 'sheet-composition', [messages.arrangements[arrangement](columns), messages.rhythms[rhythm], messages.forms[form](cornerRadius)].join(' '));
+/** The composition principle, in words: the arrangement, the rhythm and the room of the image; then the form and the decoration. */
+function compositionItem({ arrangement, rhythm, columns, image, form, cornerRadius, decoration }: Composition, messages: Messages): HTMLElement {
+  const { frame, shadow, underline, titleEmphasis } = decoration;
+  const surfaces =
+    frame > 0 ? messages.frame(frame) : shadow.offset > 0 ? messages.shadows[shadow.blur > 0 ? 'soft' : 'sharp'](shadow.offset) : messages.bare;
+
+  const principle = element('div', 'sheet-composition');
+  principle.append(
+    element('p', '', [messages.arrangements[arrangement](columns), messages.rhythms[rhythm], messages.images[image]].join(' ')),
+    element('p', '', [messages.forms[form](cornerRadius), surfaces, titleEmphasis === 'highlight' ? messages.highlight : messages.underline(underline)].join(' ')),
+  );
+  return principle;
 }
 
 /**
@@ -279,21 +312,24 @@ function compositionItem({ arrangement, rhythm, columns, form, cornerRadius }: C
 function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messages: Messages): HTMLElement {
   const { specimen, composition, palette } = guide;
   const { settings, sizes: setAs } = guide.typography;
+  const padding = stepOf(guide, specimen.padding);
 
   const page = element('div', 'sheet-specimen');
   page.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
-  page.style.padding = `${stepOf(guide, specimen.padding)}px`;
+  page.style.columnGap = `${stepOf(guide, specimen.gap)}px`;
+  page.style.padding = `${padding}px`;
 
   page.append(
-    ...specimen.blocks.map((block, rank) => {
+    ...specimen.blocks.map((block) => {
       const drawn = specimenBlock(block, guide, sourceImage, messages);
       drawn.classList.add('sheet-specimen-block');
-      // One block to a row, from the top of the page down.
-      drawn.style.gridRow = String(rank + 1);
       drawn.style.gridColumn = `${block.column} / span ${block.span}`;
+      drawn.style.gridRow = `${block.row} / span ${block.rows}`;
       drawn.style.justifySelf = block.align;
       drawn.style.textAlign = block.align;
       if (block.spaceBefore) drawn.style.marginTop = `${stepOf(guide, block.spaceBefore)}px`;
+      // A block that runs to an edge of the page crosses the padding of the page on that side.
+      for (const edge of block.bleed ?? []) drawn.style.setProperty(`margin-${edge}`, `${-padding}px`);
       drawn.style.transform = `translate(${block.shift.x}px, ${block.shift.y}px) rotate(${block.turn}deg)`;
       // The logo sets its own brand name; every other text is the block itself.
       if (block.size && block.content !== 'logo') {
@@ -301,7 +337,8 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
         drawn.style.fontSize = `${sizeOf(guide, block.size)}px`;
       }
       if (block.colour) drawn.style.color = palette[block.colour].colour;
-      if (block.surface) drawn.style.backgroundColor = palette[block.surface].colour;
+      // The band behind a highlighted title follows its lines, not the block: the title draws it itself.
+      if (block.surface && block.content !== 'title') drawn.style.backgroundColor = palette[block.surface].colour;
       return drawn;
     }),
   );
@@ -309,17 +346,22 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
 }
 
 /** What one block of the specimen shows, before it is placed. */
-function specimenBlock({ content, size }: SpecimenBlock, guide: BrandGuide, sourceImage: string | undefined, messages: Messages): HTMLElement {
-  const { specimen, composition, logo } = guide;
+function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: string | undefined, messages: Messages): HTMLElement {
+  const { specimen, composition, palette, logo } = guide;
   const texts = messages.specimenTexts;
-  switch (content) {
+  switch (block.content) {
     case 'logo':
-      return logoItem(logo, guide.typography.settings.headings, sizeOf(guide, size ?? 'title'), messages);
+      return logoItem(logo, guide.typography.settings.headings, sizeOf(guide, block.size ?? 'title'), messages);
     case 'figure': {
       // The source image, cropped to the form of the brand guide; where there is none, the name of what belongs there.
       const figure = element('div', 'sheet-specimen-figure', sourceImage ? '' : texts.figure);
       figure.style.width = `${specimen.figure.side * 100}%`;
+      figure.style.aspectRatio = String(specimen.figure.aspect);
+      // A figure that fills its place is as high as the rows it spans, and never flatter than its proportions.
+      if (specimen.figure.side === 1) figure.style.alignSelf = 'stretch';
       figure.style.borderRadius = `${specimen.figure.rounding * 100}%`;
+      // An image that runs to the edge of the page has no edge of its own to set off.
+      if (!block.bleed) setOff(figure, guide);
       if (sourceImage) {
         const image = document.createElement('img');
         image.src = sourceImage;
@@ -332,14 +374,33 @@ function specimenBlock({ content, size }: SpecimenBlock, guide: BrandGuide, sour
       const action = element('span', 'sheet-specimen-action', texts.action);
       action.style.borderRadius = `${composition.cornerRadius}px`;
       action.style.padding = `${stepOf(guide, specimen.actionPadding.block)}px ${stepOf(guide, specimen.actionPadding.inline)}px`;
+      setOff(action, guide);
       return action;
     }
     case 'caption':
       return element('p', 'sheet-specimen-text', texts.caption(logo.brandName));
-    case 'title':
-      return element('p', 'sheet-specimen-title', texts.title);
+    case 'title': {
+      const title = element('p', 'sheet-specimen-title');
+      const words = element('span', 'sheet-specimen-title-words', texts.title);
+      if (block.surface) {
+        words.classList.add('is-highlighted');
+        words.style.backgroundColor = palette[block.surface].colour;
+      } else title.style.borderBottom = `${composition.decoration.underline}px solid ${palette[specimen.underline].colour}`;
+      title.append(words);
+      return title;
+    }
     case 'body':
       return element('p', 'sheet-specimen-text', texts.body);
+  }
+}
+
+/** Sets a surface off as the composition principle says: a rule around it, or a shadow under it. */
+function setOff(surface: HTMLElement, guide: BrandGuide): void {
+  const { frame, shadow } = guide.composition.decoration;
+  const colour = guide.palette[guide.specimen.outline].colour;
+  if (frame > 0) surface.style.border = `${frame}px solid ${colour}`;
+  if (shadow.offset > 0) {
+    surface.style.boxShadow = `${shadow.offset}px ${shadow.offset}px ${shadow.blur}px color-mix(in srgb, ${colour} ${shadow.strength * 100}%, transparent)`;
   }
 }
 
@@ -354,12 +415,13 @@ function sizeOf(guide: BrandGuide, name: TypeSize['name']): number {
 }
 
 /** Sets the text of an element as the brand guide sets a size: family, weight, case and tracking. */
-function setText<Target extends HTMLElement>(target: Target, { family, weight, uppercase, tracking }: TypeSetting): Target {
+function setText<Target extends HTMLElement>(target: Target, { family, weight, uppercase, tracking, leading }: TypeSetting): Target {
   // The generic family only shows while the file of the family is on its way.
   target.style.fontFamily = `'${family}', sans-serif`;
   target.style.fontWeight = String(weight);
   target.style.textTransform = uppercase ? 'uppercase' : 'none';
   target.style.letterSpacing = `${tracking}em`;
+  target.style.lineHeight = String(leading);
   return target;
 }
 

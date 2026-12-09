@@ -62,14 +62,14 @@ The closed list of ten families a brand guide may use, held as data: each family
 _Avoid_: Font list, font catalogue, font library
 
 **Typography**:
-The family or families of a brand guide and how each size of text is set in them: weight, case and tracking. It holds one family or two.
+The family or families of a brand guide and how each size of text is set in them: weight, case, tracking and leading. It holds one family or two.
 _Avoid_: Fonts, font pairing
 
 **Hierarchy**:
 How a brand guide tells a heading from running text: by size and weight, or by case and tracking.
 
 **Type scale**:
-The named sizes of text of a brand guide, each with its use, and the ratio between consecutive sizes. It holds from two sizes to six; running text is always 16 pixels.
+The named sizes of text of a brand guide, each with its use, and the ratio between consecutive sizes of the longest scale. It holds from two sizes to six, each at the value it has in the longest scale: a shorter scale holds sizes further apart. Running text is always 16 pixels.
 _Avoid_: Font sizes, typographic hierarchy
 
 **Spacing scale**:
@@ -100,8 +100,12 @@ One of a few ranked alternatives the tool offers for the palette, the typography
 _Avoid_: Variant, option, random seed, suggestion
 
 **Composition principle**:
-How the elements of a brand guide are arranged and what form they take: centred on an axis, aligned on an edge or placed freely; in a regular or a varied rhythm; curved, softened or angular. The brand guide states it in words and the specimen shows it.
+How the elements of a brand guide are arranged, what form they take and how they are set off: centred on an axis, aligned on an edge or placed freely; in a regular or a varied rhythm; the image held within the margins or given all the room the page allows; curved, softened or angular; with its decoration. The brand guide states it in words and the specimen shows it.
 _Avoid_: Layout, layout rules, grid system
+
+**Decoration**:
+The part of the composition principle that sets surfaces and titles off: a rule around a surface or a shadow under it, soft or sharp, and a title that is underlined or highlighted.
+_Avoid_: Effects, ornaments, styling
 
 **Specimen**:
 The single example page inside the brand guide that applies all its elements together and makes the composition principle visible. Its figure shows the source image, cropped to the form of the composition.

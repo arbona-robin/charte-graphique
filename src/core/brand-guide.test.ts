@@ -454,11 +454,22 @@ describe('the type scale of a brand guide', () => {
     for (const [i, title] of titles.slice(1).entries()) expect(title).toBeGreaterThan(titles[i]!);
   });
 
-  it('separates the sizes by the ratio it states', () => {
-    const { ratio, sizes } = scaleAt({ calmEnergetic: 1, classicModern: 1 });
+  it('separates the sizes of the longest scale by the ratio it states', () => {
+    const { ratio, sizes } = scaleAt({ calmEnergetic: 1, classicModern: 0 });
 
     expect(ratio).toBe(1.5);
-    expect(sizes).toEqual([{ name: 'body', size: 16 }, { name: 'title', size: 24 }]);
+    expect(sizes.map(({ size }) => size)).toEqual([12, 16, 24, 36, 54, 81]);
+  });
+
+  it('keeps for each size the value it has in the longest scale, so that a shorter scale holds sizes further apart', () => {
+    for (const calmEnergetic of [0, 0.5, 1]) {
+      const longest = scaleAt({ calmEnergetic, classicModern: 0 }).sizes;
+
+      for (const classicModern of [0.25, 0.5, 0.75, 1]) {
+        for (const size of scaleAt({ calmEnergetic, classicModern }).sizes) expect(longest).toContainEqual(size);
+      }
+    }
+    expect(scaleAt({ calmEnergetic: 1, classicModern: 1 }).sizes).toEqual([{ name: 'body', size: 16 }, { name: 'title', size: 54 }]);
   });
 
   it('never sets text under 12 pixels', () => {
@@ -666,7 +677,7 @@ describe('the typography of a brand guide', () => {
     expect(hierarchy).toBe('size-and-weight');
     expect(settings.headings.weight).toBeGreaterThan(settings.body.weight);
     expect(settings.headings.uppercase).toBe(false);
-    expect(settings.headings.tracking).toBe(0);
+    expect(settings.headings.tracking).toBeLessThanOrEqual(0);
   });
 
   it('carries the hierarchy of a modern intent by tracked capitals of the weight of the text', () => {
@@ -685,6 +696,41 @@ describe('the typography of a brand guide', () => {
       expect(settings.body).toMatchObject({ uppercase: false, tracking: 0 });
       expect(sizes).toEqual({ caption: 'body', body: 'body', subheading: 'headings', heading: 'headings', title: 'headings', display: 'headings' });
     }
+  });
+
+  it('sets running text on more open lines than headings, and both on more open lines for a calm intent', () => {
+    for (const classicModern of [0, 1]) {
+      const calm = typographyAt({ classicModern, calmEnergetic: 0 }).settings;
+      const energetic = typographyAt({ classicModern, calmEnergetic: 1 }).settings;
+
+      for (const settings of [calm, energetic]) expect(settings.body.leading).toBeGreaterThan(settings.headings.leading);
+      expect(calm.body.leading).toBeGreaterThan(energetic.body.leading);
+      expect(calm.headings.leading).toBeGreaterThan(energetic.headings.leading);
+    }
+  });
+
+  it('keeps every leading where text stays readable', () => {
+    for (const intent of INTENTS) {
+      const { headings, body } = typographyAt(intent).settings;
+
+      expect(headings.leading).toBeGreaterThanOrEqual(1);
+      expect(headings.leading).toBeLessThanOrEqual(1.4);
+      expect(body.leading).toBeGreaterThanOrEqual(1.35);
+      expect(body.leading).toBeLessThanOrEqual(1.8);
+    }
+  });
+
+  it('tightens the letters of lower-case headings for an energetic intent, and leaves them as they are for a calm one', () => {
+    expect(typographyAt({ classicModern: 0, calmEnergetic: 0 }).settings.headings.tracking).toBe(0);
+    expect(typographyAt({ classicModern: 0, calmEnergetic: 1 }).settings.headings.tracking).toBeLessThan(0);
+  });
+
+  it('spaces the capitals of headings wider for a calm intent than for an energetic one', () => {
+    const calm = typographyAt({ classicModern: 1, calmEnergetic: 0 }).settings.headings.tracking;
+    const energetic = typographyAt({ classicModern: 1, calmEnergetic: 1 }).settings.headings.tracking;
+
+    expect(calm).toBeGreaterThan(energetic);
+    expect(energetic).toBeGreaterThan(0);
   });
 
   it.each([0, 1])('chooses another family for a geometric intent than for an organic one, with classic–modern at %s', (classicModern) => {
@@ -1182,6 +1228,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
       const steps = spacingScale.map(({ name }) => name);
 
       expect(steps).toContain(specimen.padding);
+      expect(steps).toContain(specimen.gap);
       for (const block of specimen.blocks) {
         if (block.size) expect(sizes).toContain(block.size);
         if (block.spaceBefore) expect(steps).toContain(block.spaceBefore);
@@ -1209,7 +1256,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
       expect(shift).toEqual({ x: 0, y: 0 });
       expect(turn).toBe(0);
     }
-    expect(new Set(specimen.blocks.slice(1).map(({ spaceBefore }) => spaceBefore)).size).toBe(1);
+    expect(new Set(specimen.blocks.flatMap(({ spaceBefore }) => spaceBefore ?? [])).size).toBe(1);
   });
 
   it('starts the blocks of a loose specimen in different columns, moved and turned, with different spaces between them', () => {
@@ -1218,7 +1265,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
     expect(new Set(specimen.blocks.map(({ column }) => column)).size).toBeGreaterThan(2);
     expect(specimen.blocks.some(({ shift }) => shift.x !== 0 || shift.y !== 0)).toBe(true);
     expect(specimen.blocks.some(({ turn }) => turn !== 0)).toBe(true);
-    expect(new Set(specimen.blocks.slice(1).map(({ spaceBefore }) => spaceBefore)).size).toBeGreaterThan(1);
+    expect(new Set(specimen.blocks.flatMap(({ spaceBefore }) => spaceBefore ?? [])).size).toBeGreaterThan(1);
   });
 
   it('crops the figure of the specimen to a disc for an organic intent and to a square for a geometric one', () => {
@@ -1234,11 +1281,163 @@ describe('the composition principle and the specimen of a brand guide', () => {
   });
 
   it('keeps a place for the source image, which the brand guide itself does not hold', () => {
-    const guide = guideAt();
+    for (const intent of INTENTS) {
+      const guide = guideAt(intent);
 
-    expect(guide.specimen.figure.side).toBeGreaterThan(0);
-    expect(guide.specimen.figure.side).toBeLessThanOrEqual(1);
-    expect(JSON.stringify(guide)).not.toMatch(/blob:|data:image/);
+      expect(guide.specimen.figure.side).toBeGreaterThan(0);
+      expect(guide.specimen.figure.side).toBeLessThanOrEqual(1);
+      expect(guide.specimen.figure.aspect).toBeGreaterThan(0);
+      expect(JSON.stringify(guide)).not.toMatch(/blob:|data:image/);
+    }
+  });
+
+  it('gives every block cells of its own: no two blocks share a cell of the grid', () => {
+    for (const intent of INTENTS) {
+      const taken = new Set<string>();
+      for (const { column, span, row, rows } of guideAt(intent).specimen.blocks) {
+        expect(row).toBeGreaterThanOrEqual(1);
+        expect(rows).toBeGreaterThanOrEqual(1);
+        for (let across = column; across < column + span; across++) {
+          for (let down = row; down < row + rows; down++) {
+            expect(taken).not.toContain(`${across},${down}`);
+            taken.add(`${across},${down}`);
+          }
+        }
+      }
+    }
+  });
+
+  it('holds the image within the margins, one block under the other, for a classic intent', () => {
+    const { composition, specimen } = guideAt({ classicModern: 0 });
+
+    expect(composition.image).toBe('contained');
+    expect(specimen.blocks.map(({ row }) => row).sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const block of specimen.blocks) expect(block.bleed ?? []).toEqual([]);
+  });
+
+  it('gives the image all the room the page allows for a modern intent: the whole width, or the whole height beside the text', () => {
+    for (const structuredLoose of [0, 0.5, 1]) {
+      const { composition, specimen } = guideAt({ classicModern: 1, structuredLoose });
+      const figure = specimen.blocks.find(({ content }) => content === 'figure')!;
+
+      expect(composition.image).toBe('expansive');
+      expect(specimen.figure.side).toBe(1);
+      expect(figure.span === composition.columns || figure.rows > 1).toBe(true);
+    }
+  });
+
+  it('runs an angular image to the edges of the page it touches for a modern intent, and never a rounded one', () => {
+    const angular = guideAt({ classicModern: 1, organicGeometric: 1, structuredLoose: 0.5 });
+    const rounded = guideAt({ classicModern: 1, organicGeometric: 0, structuredLoose: 0.5 });
+    const bleedOf = ({ specimen }: typeof angular) => specimen.blocks.find(({ content }) => content === 'figure')!.bleed ?? [];
+
+    expect(bleedOf(angular)).toEqual(['top', 'right', 'bottom']);
+    expect(bleedOf(rounded)).toEqual([]);
+  });
+
+  it('only runs to an edge of the page a block that touches that edge', () => {
+    for (const intent of INTENTS) {
+      const { composition, specimen } = guideAt(intent);
+      const lastRow = Math.max(...specimen.blocks.map(({ row, rows }) => row + rows - 1));
+
+      for (const { column, span, row, rows, bleed = [] } of specimen.blocks) {
+        if (bleed.includes('left')) expect(column).toBe(1);
+        if (bleed.includes('right')) expect(column + span - 1).toBe(composition.columns);
+        if (bleed.includes('top')) expect(row).toBe(1);
+        if (bleed.includes('bottom')) expect(row + rows - 1).toBe(lastRow);
+      }
+    }
+  });
+
+  it('never moves or turns an image that fills its place', () => {
+    for (const intent of INTENTS) {
+      const { specimen } = guideAt(intent);
+      const figure = specimen.blocks.find(({ content }) => content === 'figure')!;
+
+      if (specimen.figure.side === 1) expect(figure).toMatchObject({ shift: { x: 0, y: 0 }, turn: 0 });
+    }
+  });
+
+  describe('the decoration', () => {
+    const decorationAt = (intent: GivenIntent) => guideAt(intent).composition.decoration;
+
+    it('frames surfaces with a rule for a classic intent, and gives them no shadow', () => {
+      const { frame, shadow } = decorationAt({ classicModern: 0 });
+
+      expect(frame).toBeGreaterThan(0);
+      expect(shadow.offset).toBe(0);
+    });
+
+    it('gives surfaces a shadow and no frame for a modern intent that is not calm', () => {
+      const { frame, shadow } = decorationAt({ classicModern: 1, calmEnergetic: 1 });
+
+      expect(frame).toBe(0);
+      expect(shadow.offset).toBeGreaterThan(0);
+    });
+
+    it('casts a sharp shadow for a geometric intent and a soft, lighter one for an organic intent', () => {
+      const geometric = decorationAt({ classicModern: 1, calmEnergetic: 1, organicGeometric: 1 }).shadow;
+      const organic = decorationAt({ classicModern: 1, calmEnergetic: 1, organicGeometric: 0 }).shadow;
+
+      expect(geometric).toMatchObject({ blur: 0, strength: 1 });
+      expect(organic.blur).toBeGreaterThan(0);
+      expect(organic.strength).toBeLessThan(1);
+    });
+
+    it('leaves a calm modern intent bare: no frame and no shadow', () => {
+      expect(decorationAt({ classicModern: 1, calmEnergetic: 0 })).toMatchObject({ frame: 0, shadow: { offset: 0 } });
+    });
+
+    it('underlines the title in every brand guide, more heavily for an energetic intent', () => {
+      for (const classicModern of [0, 1]) {
+        const calm = decorationAt({ classicModern, calmEnergetic: 0 }).underline;
+        const energetic = decorationAt({ classicModern, calmEnergetic: 1 }).underline;
+
+        expect(calm).toBeGreaterThanOrEqual(1);
+        expect(energetic).toBeGreaterThanOrEqual(calm);
+      }
+      expect(decorationAt({ classicModern: 1, calmEnergetic: 1 }).underline).toBeGreaterThan(decorationAt({ classicModern: 1, calmEnergetic: 0 }).underline);
+    });
+
+    it('underlines the title for a structured intent and highlights it for a loose one', () => {
+      expect(decorationAt({ structuredLoose: 0 }).titleEmphasis).toBe('underline');
+      expect(decorationAt({ structuredLoose: 1 }).titleEmphasis).toBe('highlight');
+    });
+
+    it('sets a highlighted title on the primary colour, in the role legible against it, and an underlined one on the background', () => {
+      const titleOf = (structuredLoose: number) => {
+        const guide = guideAt({ structuredLoose });
+        return { title: guide.specimen.blocks.find(({ content }) => content === 'title')!, palette: guide.palette };
+      };
+      const highlighted = titleOf(1);
+      const underlined = titleOf(0);
+
+      expect(highlighted.title).toMatchObject({ surface: 'primary', colour: highlighted.palette.primary.pairedWith });
+      expect(underlined.title.surface).toBeUndefined();
+      expect(underlined.title.colour).toBe('text');
+    });
+
+    it('gives every measure in whole pixels', () => {
+      for (const intent of INTENTS) {
+        const { frame, shadow, underline } = decorationAt(intent);
+
+        for (const measure of [frame, shadow.offset, shadow.blur, underline]) expect(Number.isInteger(measure) && measure >= 0).toBe(true);
+      }
+    });
+  });
+
+  describe.each(Object.entries(DIFFICULT_IMAGES))('the decoration from %s', (_, colours) => {
+    it('draws its rules in roles that can be told from the background, in every palette proposal', () => {
+      const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours) });
+
+      paletteProposals.forEach((_proposal, rank) => {
+        const { palette, specimen } = generateBrandGuide({ pixels: pixelsOf(colours), keptProposals: { palette: rank } });
+
+        for (const role of [specimen.underline, specimen.outline]) {
+          expect(contrastBetween(palette[role].colour, palette.background.colour)).toBeGreaterThanOrEqual(3);
+        }
+      });
+    });
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {

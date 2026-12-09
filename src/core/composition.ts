@@ -1,4 +1,4 @@
-import type { Intent } from './intent.ts';
+import { between, type Intent } from './intent.ts';
 import type { Palette, Role } from './palette.ts';
 import type { StepName } from './spacing-scale.ts';
 import type { SizeName, TypeScale } from './type-scale.ts';
@@ -6,24 +6,46 @@ import type { SizeName, TypeScale } from './type-scale.ts';
 /** Where the elements of a composition are placed: centred on one axis, aligned on one edge, or freely. */
 export type Arrangement = 'axis' | 'edge' | 'free';
 
-/** The composition principle of a brand guide: how its elements are arranged and what form they take. */
+/** How surfaces and titles are set off: a rule around them, a shadow under them, a rule under the title. */
+export interface Decoration {
+  /** The width of the rule drawn around surfaces, in CSS pixels; none at 0. */
+  frame: number;
+  /** The shadow cast by surfaces. */
+  shadow: {
+    /** How far it falls, to the right and down, in CSS pixels; none at 0. */
+    offset: number;
+    /** How far it spreads, in CSS pixels: sharp at 0. */
+    blur: number;
+    /** How much of its colour it keeps, from 0 to 1: a sharp shadow keeps it all, a soft one is lighter. */
+    strength: number;
+  };
+  /** How the title is set off: a rule under it, or a band of colour behind its lines. */
+  titleEmphasis: 'underline' | 'highlight';
+  /** The thickness of the rule under an underlined title, in CSS pixels. */
+  underline: number;
+}
+
+/** The composition principle of a brand guide: how its elements are arranged, what form they take and how they are set off. */
 export interface Composition {
   arrangement: Arrangement;
   /** Whether the same space separates all the elements, or the spaces vary. */
   rhythm: 'regular' | 'varied';
   /** The columns of the grid the elements are placed on. */
   columns: number;
+  /** The room the image takes: held within the margins among the other elements, or all that the page allows. */
+  image: 'contained' | 'expansive';
   /** The form of surfaces and shapes: curved, softened or angular. */
   form: 'curved' | 'soft' | 'angular';
   /** The radius of the corners of a surface, in CSS pixels, a whole number; none when the form is angular. */
   cornerRadius: number;
+  decoration: Decoration;
 }
 
 /** What a block of the specimen shows. The words come from the renderer, in its language; the logo is that of the brand guide. */
-/** The side of the figure, as a share of the width of the page inside its padding. A working value. */
-const FIGURE_SIDE = 0.45;
-
 export type SpecimenContent = 'logo' | 'figure' | 'title' | 'body' | 'action' | 'caption';
+
+/** An edge of the page. */
+export type Edge = 'top' | 'right' | 'bottom' | 'left';
 
 /** One block of the specimen and where it stands. */
 export interface SpecimenBlock {
@@ -31,9 +53,12 @@ export interface SpecimenBlock {
   /** The first column of the grid the block holds, counted from 1, and how many it spans. */
   column: number;
   span: number;
+  /** The first row the block holds, counted from 1, and how many it spans. */
+  row: number;
+  rows: number;
   /** Where the block stands in the columns it spans. */
   align: 'start' | 'center' | 'end';
-  /** The step of the spacing scale left above the block; none above the first. */
+  /** The step of the spacing scale left above the block; none above a block of the first row. */
   spaceBefore?: StepName;
   /** How far the block is moved from its place, in CSS pixels, and turned, in degrees. */
   shift: { x: number; y: number };
@@ -44,12 +69,15 @@ export interface SpecimenBlock {
   colour?: Role;
   /** The role the block is filled with; a block with none stands on the background. */
   surface?: Role;
+  /** The edges of the page the block runs to, through the padding of the page. */
+  bleed?: Edge[];
 }
 
 /** The single example page of a brand guide: its content and where each block stands. The sheet draws it and decides nothing. */
 export interface Specimen {
-  /** The step of the spacing scale left around the page. */
+  /** The step of the spacing scale left around the page, and the one left between two columns. */
   padding: StepName;
+  gap: StepName;
   /** The steps of the spacing scale left inside the action, above and below its text, then on either side of it. */
   actionPadding: { block: StepName; inline: StepName };
   /**
@@ -57,11 +85,16 @@ export interface Specimen {
    * guide does not hold the image: whoever draws the specimen is handed it.
    */
   figure: {
-    /** Its side, as a share of the width of the page inside its padding. */
+    /** Its width, as a share of the columns it spans: at 1 it fills its place, across and down. */
     side: number;
-    /** The radius of the corners the image is cropped to, as a share of its side: 0.5 makes it a disc, 0 a square. */
+    /** Its width over its height, at the least: a figure that fills its place is as high as the rows it spans. */
+    aspect: number;
+    /** The radius of the corners the image is cropped to, as a share of its shorter side: 0.5 rounds it fully, 0 leaves it square. */
     rounding: number;
   };
+  /** The role the rule under the title takes its colour from, and the role frames and shadows take theirs from. */
+  underline: Role;
+  outline: Role;
   blocks: SpecimenBlock[];
 }
 
@@ -71,29 +104,62 @@ const COLUMNS = 6;
 /** Up to where on structured–loose the elements are centred on an axis, then aligned on an edge; beyond, they are placed freely. Working values. */
 const AXIS_UNTIL = 1 / 3;
 const EDGE_UNTIL = 2 / 3;
-/** From where on structured–loose the rhythm varies. A working value. */
+/** From where on structured–loose the rhythm varies, and the title is highlighted in place of underlined. A working value. */
 const VARIED_FROM = 0.5;
+/** From where on classic–modern the image takes all the room the page allows, and surfaces a shadow in place of a frame. A working value. */
+const EXPANSIVE_FROM = 0.5;
 
 /** The corner radius of the most organic intent, in CSS pixels, and from where on organic–geometric the form is angular, with no radius at all. Working values. */
 const ROUNDEST_CORNER = 24;
 const SOFT_FROM = 1 / 3;
 const ANGULAR_FROM = 2 / 3;
 
+/** The frame of a classic intent, from calm to energetic, in CSS pixels. Working values. */
+const CALM_FRAME = 1;
+const ENERGETIC_FRAME = 3;
+/** The shadow of a modern intent: how far it falls, from calm (none) to energetic, in CSS pixels. Working values. */
+const CALM_SHADOW = 0;
+const ENERGETIC_SHADOW = 12;
+/** How far the softest shadow spreads, as a share of how far it falls, and how much of its colour it keeps. Working values. */
+const SOFTEST_BLUR = 2;
+const SOFTEST_STRENGTH = 0.3;
+/** The rule under the title: one pixel for a classic intent; for a modern one, from calm to energetic, in CSS pixels. Working values. */
+const CLASSIC_UNDERLINE = 1;
+const CALM_UNDERLINE = 2;
+const ENERGETIC_UNDERLINE = 8;
+
 /**
  * Derivation rule of the composition principle. Structured–loose sets the arrangement, from
  * elements centred on an axis to elements placed freely, and the regularity of the rhythm.
- * Organic–geometric sets the form, from curves and round corners to angles and sharp ones.
+ * Organic–geometric sets the form, from curves and round corners to angles and sharp ones, and
+ * whether a shadow is soft or sharp. Classic–modern sets the room the image takes and how
+ * surfaces are set off: framed towards classic, with a shadow towards modern. Calm–energetic
+ * sets how heavy frame, shadow and underline are. A title is underlined when the arrangement
+ * is regular, highlighted when it is not.
  */
 export function deriveComposition(intent: Intent): Composition {
-  const { structuredLoose, organicGeometric } = intent;
+  const { structuredLoose, organicGeometric, classicModern, calmEnergetic } = intent;
   const cornerRadius = Math.round(ROUNDEST_CORNER * roundness(intent));
+  const modern = classicModern >= EXPANSIVE_FROM;
+  const shadow = modern ? Math.round(between(CALM_SHADOW, ENERGETIC_SHADOW, calmEnergetic)) : 0;
   return {
     arrangement: structuredLoose < AXIS_UNTIL ? 'axis' : structuredLoose < EDGE_UNTIL ? 'edge' : 'free',
     rhythm: structuredLoose < VARIED_FROM ? 'regular' : 'varied',
     columns: COLUMNS,
+    image: modern ? 'expansive' : 'contained',
     // A form whose corners round to nothing is angular, so that the words never name a radius of no pixel.
     form: cornerRadius === 0 ? 'angular' : organicGeometric < SOFT_FROM ? 'curved' : 'soft',
     cornerRadius,
+    decoration: {
+      frame: modern ? 0 : Math.round(between(CALM_FRAME, ENERGETIC_FRAME, calmEnergetic)),
+      shadow: {
+        offset: shadow,
+        blur: Math.round(shadow * SOFTEST_BLUR * roundness(intent)),
+        strength: toNearest(between(1, SOFTEST_STRENGTH, roundness(intent)), 100),
+      },
+      titleEmphasis: structuredLoose < VARIED_FROM ? 'underline' : 'highlight',
+      underline: modern ? Math.round(between(CALM_UNDERLINE, ENERGETIC_UNDERLINE, calmEnergetic)) : CLASSIC_UNDERLINE,
+    },
   };
 }
 
@@ -107,19 +173,38 @@ function roundness(intent: Intent): number {
   return Math.max(0, 1 - intent.organicGeometric / ANGULAR_FROM);
 }
 
-/** Where each block of the specimen stands in each arrangement: its first column, its span and its alignment. */
-const PLACES: Record<Arrangement, Record<SpecimenContent, readonly [column: number, span: number, align: SpecimenBlock['align']]>> = {
-  axis: { logo: [2, 4, 'center'], figure: [1, 6, 'center'], title: [1, 6, 'center'], body: [2, 4, 'center'], action: [3, 2, 'center'], caption: [2, 4, 'center'] },
-  edge: { logo: [1, 4, 'start'], figure: [1, 6, 'start'], title: [1, 6, 'start'], body: [1, 4, 'start'], action: [1, 2, 'start'], caption: [1, 4, 'start'] },
-  free: { logo: [1, 3, 'start'], figure: [1, 6, 'end'], title: [2, 5, 'start'], body: [1, 4, 'start'], action: [4, 2, 'start'], caption: [3, 4, 'start'] },
+/** Where a block stands: its first column, its span, its first row, the rows it spans and its alignment. */
+type Place = readonly [column: number, span: number, row: number, rows: number, align: SpecimenBlock['align']];
+
+/**
+ * Where each block of the specimen stands, for each room the image takes and each arrangement.
+ * A contained image is one block among the others, one under the other. An expansive one holds
+ * the whole width above the text, or the whole height beside it.
+ */
+const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenContent, Place>>> = {
+  contained: {
+    axis: { logo: [2, 4, 1, 1, 'center'], figure: [1, 6, 2, 1, 'center'], title: [1, 6, 3, 1, 'center'], body: [2, 4, 4, 1, 'center'], action: [3, 2, 5, 1, 'center'], caption: [2, 4, 6, 1, 'center'] },
+    edge: { logo: [1, 4, 1, 1, 'start'], figure: [1, 6, 2, 1, 'start'], title: [1, 6, 3, 1, 'start'], body: [1, 4, 4, 1, 'start'], action: [1, 2, 5, 1, 'start'], caption: [1, 4, 6, 1, 'start'] },
+    free: { logo: [1, 3, 1, 1, 'start'], figure: [1, 6, 2, 1, 'end'], title: [2, 5, 3, 1, 'start'], body: [1, 4, 4, 1, 'start'], action: [4, 2, 5, 1, 'start'], caption: [3, 4, 6, 1, 'start'] },
+  },
+  expansive: {
+    axis: { figure: [1, 6, 1, 1, 'center'], logo: [2, 4, 2, 1, 'center'], title: [1, 6, 3, 1, 'center'], body: [2, 4, 4, 1, 'center'], action: [3, 2, 5, 1, 'center'], caption: [2, 4, 6, 1, 'center'] },
+    edge: { figure: [5, 2, 1, 5, 'start'], logo: [1, 4, 1, 1, 'start'], title: [1, 4, 2, 1, 'start'], body: [1, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 4, 5, 1, 'start'] },
+    free: { figure: [4, 3, 1, 2, 'start'], logo: [1, 3, 1, 1, 'start'], body: [1, 3, 2, 1, 'start'], title: [1, 6, 3, 1, 'start'], caption: [1, 3, 4, 1, 'start'], action: [5, 2, 4, 1, 'start'] },
+  },
 };
 
-/** The blocks of the specimen, from the top of the page down. */
+/** The blocks of the specimen. */
 const CONTENTS: readonly SpecimenContent[] = ['logo', 'figure', 'title', 'body', 'action', 'caption'];
 
-/** The space above each block after the first: one step for a regular rhythm, a different one each time for a varied one. */
+/** The figure of a contained image: its width as a share of the page, and its proportions, a square. Working values. */
+const CONTAINED_FIGURE = { side: 0.45, aspect: 1 };
+/** The least proportions of an expansive image, width over height, in each arrangement: a band above the text, a strip beside it, a block in a corner. Working values. */
+const EXPANSIVE_ASPECTS: Record<Arrangement, number> = { axis: 2.4, edge: 0.5, free: 1.2 };
+
+/** The space above a block below the first row: one step for a regular rhythm, a different one from row to row for a varied one. */
 const REGULAR_SPACE: StepName = 'l';
-const VARIED_SPACES: readonly StepName[] = ['s', 'xl', 'm', 'l', 'xl'];
+const VARIED_SPACES: readonly StepName[] = ['s', 'xl', 'l', 'm', 'xl'];
 
 /**
  * How far the freest arrangement moves each block, in CSS pixels across and down, and turns it, in
@@ -136,6 +221,9 @@ const FREEST_MOVES: Record<SpecimenContent, readonly [x: number, y: number, turn
   caption: [-8, 0, -1],
 };
 
+/** The contrast a rule needs against the background to be told from it, as WCAG 2 defines it for a graphic. */
+const GRAPHIC_CONTRAST = 3;
+
 /**
  * Derivation rule of the specimen: one page that applies the composition principle to the logo,
  * the source image cropped to the form of the composition, a title, running text, an action and a caption.
@@ -146,6 +234,8 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   const sizes = typeScale.sizes.map(({ name }) => name);
   // A role may colour text on the background only when the background is what it is legible against.
   const onBackground = (role: Role): Role => (palette[role].pairedWith === 'background' ? role : 'text');
+  // A rule needs less contrast than text: the accent when the background lets it be seen, the text colour otherwise.
+  const ruleRole: Role = palette.accent.pairedWith === 'background' && palette.accent.contrast >= GRAPHIC_CONTRAST ? 'accent' : 'text';
 
   /** The size of small print: the caption size when the type scale holds it, the size of running text otherwise. */
   const smallest: SizeName = sizes.includes('caption') ? 'caption' : 'body';
@@ -155,30 +245,51 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
     logo: { size: 'title' },
     // What shows behind the image while it has none, or through one that is transparent: the secondary colour, and the name of what belongs there.
     figure: { size: smallest, colour: palette.secondary.pairedWith, surface: 'secondary' },
-    title: { size: sizes.at(-1)!, colour: 'text' },
+    // A highlighted title stands on a band of the primary colour, in the role legible against it.
+    title:
+      composition.decoration.titleEmphasis === 'highlight'
+        ? { size: sizes.at(-1)!, colour: palette.primary.pairedWith, surface: 'primary' }
+        : { size: sizes.at(-1)!, colour: 'text' },
     body: { size: 'body', colour: 'text' },
     // The action is where the accent colour goes: small, and what the eye is meant to find.
     action: { size: 'body', colour: palette.accent.pairedWith, surface: 'accent' },
     caption: { size: smallest, colour: onBackground('secondary') },
   };
 
+  const places = PLACES[composition.image][composition.arrangement];
+  const lastRow = Math.max(...CONTENTS.map((content) => places[content][2] + places[content][3] - 1));
+  const expansive = composition.image === 'expansive';
+  const rounding = Math.round(roundness(intent) * 50) / 100;
+
   return {
     padding: 'xl',
+    gap: 'l',
     actionPadding: { block: 's', inline: 'm' },
-    figure: { side: FIGURE_SIDE, rounding: Math.round(roundness(intent) * 50) / 100 },
-    blocks: CONTENTS.map((content, rank) => {
-      const [column, span, align] = PLACES[composition.arrangement][content];
-      const [x, y, turn] = FREEST_MOVES[content];
-      const spaceBefore = rank === 0 ? undefined : composition.rhythm === 'regular' ? REGULAR_SPACE : VARIED_SPACES[(rank - 1) % VARIED_SPACES.length]!;
+    figure: expansive ? { side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], rounding } : { ...CONTAINED_FIGURE, rounding },
+    underline: ruleRole,
+    outline: 'text',
+    blocks: CONTENTS.map((content) => {
+      const [column, span, row, rows, align] = places[content];
+      // An image that fills its place stays where it is: moved or turned, it would leave a gap at the edge it runs to.
+      const [x, y, turn] = content === 'figure' && expansive ? [0, 0, 0] : FREEST_MOVES[content];
+      const spaceBefore = row === 1 ? undefined : composition.rhythm === 'regular' ? REGULAR_SPACE : VARIED_SPACES[(row - 2) % VARIED_SPACES.length]!;
+      // Only an image with square corners runs to the edges of the page: a rounded one would be cut by them.
+      const bleed: Edge[] =
+        content === 'figure' && expansive && rounding === 0
+          ? [...(row === 1 ? (['top'] as const) : []), ...(column + span - 1 === composition.columns ? (['right'] as const) : []), ...(row + rows - 1 === lastRow ? (['bottom'] as const) : []), ...(column === 1 ? (['left'] as const) : [])]
+          : [];
       return {
         content,
         column,
         span,
+        row,
+        rows,
         align,
         ...(spaceBefore && { spaceBefore }),
         shift: { x: toNearest(x * freedom, 1), y: toNearest(y * freedom, 1) },
         turn: toNearest(turn * freedom, 10),
         ...styles[content],
+        ...(bleed.length > 0 && { bleed }),
       };
     }),
   };

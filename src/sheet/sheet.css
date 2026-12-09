@@ -106,10 +106,9 @@
 }
 
 /* The composition principle, in words. */
-.sheet-composition {
-  margin: 0;
-  max-width: 60ch;
-}
+.sheet-composition { max-width: 60ch; }
+.sheet-composition p { margin: 0; }
+.sheet-composition p + p { margin-top: 8px; }
 
 /*
  * The specimen: a page of its own inside the sheet, on the grid of the composition principle.
@@ -128,14 +127,27 @@
   min-width: 0;
 }
 
-.sheet-specimen-title { line-height: 1.1; }
+.sheet-specimen-title {
+  /* The rule under the title sits a little below its text, and no long word leaves its columns. */
+  padding-bottom: 0.15em;
+  overflow-wrap: anywhere;
+}
+/* The band of a highlighted title: behind each line of its words, a little wider than them. */
+.sheet-specimen-title-words.is-highlighted {
+  /* Lines open enough for the band of one never to cover the letters of the line above. */
+  line-height: 1.4;
+  padding: 0.05em 0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
 /* The figure, the place of the source image: as wide as the brand guide says, as high as it is wide, cropped to its corners. */
 .sheet-specimen-figure {
   display: grid;
   place-items: center;
   position: relative;
-  aspect-ratio: 1;
+  /* Width, proportions, corners, frame and shadow come from the brand guide. */
+  box-sizing: border-box;
   overflow: hidden;
 }
 /* The image fills the figure exactly and is cropped around its own centre: out of the flow, so that its own height cannot stretch the figure's row. */

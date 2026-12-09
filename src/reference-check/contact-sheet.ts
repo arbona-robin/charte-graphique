@@ -71,7 +71,7 @@ ${guide.paletteProposals.map((offered) => proposalMarkup(offered, offered.palett
 <div class="steps">${steps.join('')}<span>spacing ${guide.spacingScale.map(({ size }) => size).join(' ')}</span></div>
 <div>${families.join(' + ')}, ${hierarchy}</div>
 <div class="logo">${guide.markProposals.map(({ svg }) => svg).join('')}<span>${escape(guide.logo.brandName)}, repetition ${guide.logo.mark.repetition}; ${guide.markProposals.map(({ treatment }) => treatment).join(', ')}; kept: ${guide.logo.mark.treatment}</span></div>
-<div>composition: ${guide.composition.arrangement}, ${guide.composition.rhythm}, ${guide.composition.form}, corners ${guide.composition.cornerRadius}px</div>
+<div>composition: ${guide.composition.arrangement}, ${guide.composition.rhythm}, image ${guide.composition.image}, ${guide.composition.form}, corners ${guide.composition.cornerRadius}px; frame ${guide.composition.decoration.frame}px, shadow ${guide.composition.decoration.shadow.offset}px blur ${guide.composition.decoration.shadow.blur}px, title ${guide.composition.decoration.titleEmphasis}</div>
 <div>type ratio ${guide.typeScale.ratio}, accent share ${Math.round(guide.accentShare * 1000) / 10}%</div>
 </div>
 </article>`;

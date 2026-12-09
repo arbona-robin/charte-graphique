@@ -17,8 +17,10 @@ export interface TypeSetting {
   /** A weight the family holds. */
   weight: number;
   uppercase: boolean;
-  /** Space added between letters, in ems. */
+  /** Space added between letters, in ems; under 0, the letters are brought closer. */
   tracking: number;
+  /** The height of a line, as a multiple of the size of the text. */
+  leading: number;
 }
 
 export interface Typography {
@@ -41,8 +43,18 @@ const ENERGETIC_BODY_WEIGHT = 500;
 const CALM_HEADING_WEIGHT = 500;
 const ENERGETIC_HEADING_WEIGHT = 900;
 
-/** Space between the capitals of a heading told apart by its case, in ems. A working value. */
-const CAPITALS_TRACKING = 0.08;
+/** Space between the capitals of a heading told apart by its case, in ems, from a calm intent (wide and airy) to an energetic one. Working values. */
+const CALM_CAPITALS_TRACKING = 0.16;
+const ENERGETIC_CAPITALS_TRACKING = 0.04;
+/** Space between the letters of a lower-case heading, in ems: as drawn for a calm intent, brought closer for an energetic one. Working values. */
+const CALM_HEADING_TRACKING = 0;
+const ENERGETIC_HEADING_TRACKING = -0.03;
+
+/** The height of a line, as a multiple of the size of the text, from a calm intent (open) to an energetic one (tight). Working values. */
+const CALM_BODY_LEADING = 1.7;
+const ENERGETIC_BODY_LEADING = 1.4;
+const CALM_HEADING_LEADING = 1.3;
+const ENERGETIC_HEADING_LEADING = 1.02;
 
 /** How many typography proposals a brand guide offers. */
 const PROPOSAL_COUNT = 3;
@@ -54,7 +66,8 @@ const PROPOSAL_COUNT = 3;
  * many families a proposal holds and how the hierarchy is carried: towards classic, the
  * heading family is paired with the nearest other family that suits running text, headings
  * heavier than the text; towards modern, a single family, headings in tracked capitals of
- * the weight of the text. Calm–energetic sets the weight.
+ * the weight of the text. Calm–energetic sets the weight, how close the letters of headings
+ * are and how tight the lines.
  */
 export function proposeTypographies(intent: Intent): Typography[] {
   const modern = intent.classicModern >= 0.5;
@@ -64,6 +77,10 @@ export function proposeTypographies(intent: Intent): Typography[] {
   const bodyWeight = between(CALM_BODY_WEIGHT, ENERGETIC_BODY_WEIGHT, intent.calmEnergetic);
   const headingWeight = modern ? bodyWeight : between(CALM_HEADING_WEIGHT, ENERGETIC_HEADING_WEIGHT, intent.calmEnergetic);
   const forBody = suiting('body');
+  const hundredth = (value: number) => Math.round(value * 100) / 100;
+  const headingTracking = modern
+    ? between(CALM_CAPITALS_TRACKING, ENERGETIC_CAPITALS_TRACKING, intent.calmEnergetic)
+    : between(CALM_HEADING_TRACKING, ENERGETIC_HEADING_TRACKING, intent.calmEnergetic);
 
   const usedFor = ({ name, licence, source }: Typeface, uses: TypefaceUse[]): UsedTypeface => ({ name, uses, licence, source });
   return (modern ? suiting('headings', 'body') : suiting('headings')).slice(0, PROPOSAL_COUNT).map((headingFamily) => {
@@ -76,9 +93,16 @@ export function proposeTypographies(intent: Intent): Typography[] {
           family: headingFamily.name,
           weight: weightWithin(headingFamily, headingWeight),
           uppercase: modern,
-          tracking: modern ? CAPITALS_TRACKING : 0,
+          tracking: hundredth(headingTracking),
+          leading: hundredth(between(CALM_HEADING_LEADING, ENERGETIC_HEADING_LEADING, intent.calmEnergetic)),
         },
-        body: { family: bodyFamily.name, weight: weightWithin(bodyFamily, bodyWeight), uppercase: false, tracking: 0 },
+        body: {
+          family: bodyFamily.name,
+          weight: weightWithin(bodyFamily, bodyWeight),
+          uppercase: false,
+          tracking: 0,
+          leading: hundredth(between(CALM_BODY_LEADING, ENERGETIC_BODY_LEADING, intent.calmEnergetic)),
+        },
       },
       sizes: SIZES,
     };

@@ -17,8 +17,9 @@ export interface TypeSize {
 
 export interface TypeScale {
   /**
-   * The ratio between two consecutive sizes, before they are rounded to whole pixels.
-   * The smallest size may sit closer to the next: text is never set under 12 pixels.
+   * The ratio between two consecutive sizes of the longest scale, before they are rounded to
+   * whole pixels. A shorter scale keeps some of those sizes, each at its value: its sizes are
+   * further apart. The smallest size may sit closer to the next: text is never set under 12 pixels.
    */
   ratio: number;
   /** The sizes, smallest first. */
@@ -42,18 +43,19 @@ const MOST_SIZES = 6;
 const FEWEST_SIZES = 2;
 
 /**
- * Derivation rule of the type scale. Calm–energetic sets how far apart consecutive
- * sizes are; classic–modern sets how many there are, from six (classic) to two (modern).
+ * Derivation rule of the type scale. Calm–energetic sets how far apart consecutive sizes
+ * of the longest scale are; classic–modern sets how many of them are kept, from six (classic)
+ * to two (modern). A size keeps its value whatever the others: with few sizes, the title
+ * stands far above the running text.
  */
 export function deriveTypeScale(intent: Intent): TypeScale {
   const ratio = Math.round(between(CALM_RATIO, ENERGETIC_RATIO, intent.calmEnergetic) * 1000) / 1000;
   const count = Math.round(between(MOST_SIZES, FEWEST_SIZES, intent.classicModern));
 
-  const names = SIZE_NAMES.filter((name) => KEPT_FIRST.indexOf(name) < count);
-  const body = names.indexOf('body');
-  const sizes = names.map((name, rank) => ({
+  const body = SIZE_NAMES.indexOf('body');
+  const sizes = SIZE_NAMES.map((name, rank) => ({
     name,
     size: Math.max(SMALLEST_SIZE, Math.round(BODY_SIZE * ratio ** (rank - body))),
-  }));
+  })).filter(({ name }) => KEPT_FIRST.indexOf(name) < count);
   return { ratio, sizes };
 }

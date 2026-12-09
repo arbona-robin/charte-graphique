@@ -1,9 +1,7 @@
 import { between, type Intent } from './intent.ts';
-import { markRole } from './logo.ts';
 import type { Palette, Role } from './palette.ts';
 import type { StepName } from './spacing-scale.ts';
 import type { SizeName, TypeScale } from './type-scale.ts';
-import { veilOpacity } from './veil.ts';
 
 /** Where the elements of a composition are placed: centred on one axis, aligned on one edge, or freely. */
 export type Arrangement = 'axis' | 'edge' | 'free';
@@ -101,12 +99,14 @@ export interface Specimen {
      */
     cornerRadius: number;
     /**
-     * The veil laid over an image that is the backdrop of the page: the role it takes its colour
-     * from, and its opacity, from 0 to 1, the least that keeps legible what stands on the image.
+     * What is done to an image that is the backdrop of the page so that text can stand on it: a
+     * light veil, in the colour of a role and at an opacity from 0 to 1, and a blur of the image, in
+     * CSS pixels. A designer's hand, not a guarantee: over some images the text will want more.
      */
     veil?: {
       role: Role;
       opacity: number;
+      blur: number;
       /**
        * Where the veil starts to fade, as a share of the width of the page from its start: it is
        * whole up to there, under every column that holds text, and gone at the far edge. A veil
@@ -264,21 +264,20 @@ const FREEST_MOVES: Record<SpecimenContent, readonly [x: number, y: number, turn
   caption: [-8, 0, -1],
 };
 
-/** The contrast a rule needs against the background to be told from it, as WCAG 2 defines it for a graphic, and the one a text needs on a veiled image. */
+/** The contrast a rule needs against the background to be told from it, as WCAG 2 defines it for a graphic. */
 const GRAPHIC_CONTRAST = 3;
-const VEILED_TEXT_CONTRAST = 4.5;
+
+/** The veil of a backdrop, from a calm intent (more veil, more blur) to an energetic one: its opacity, and the blur of the image in CSS pixels. Working values. */
+const CALM_VEIL = 0.55;
+const ENERGETIC_VEIL = 0.35;
+const CALM_BLUR = 6;
+const ENERGETIC_BLUR = 2;
 
 /**
  * Derivation rule of the specimen: one page that applies the composition principle to the logo,
  * the source image cropped to the form of the composition, a title, running text, an action and a caption.
  */
-export function deriveSpecimen(
-  intent: Intent,
-  composition: Composition,
-  palette: Palette,
-  typeScale: TypeScale,
-  pixels: { width: number; height: number; data: Uint8ClampedArray },
-): Specimen {
+export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale): Specimen {
   const freedom =
     composition.arrangement === 'free' ? LEAST_FREEDOM + (1 - LEAST_FREEDOM) * ((intent.structuredLoose - EDGE_UNTIL) / (1 - EDGE_UNTIL)) : 0;
   const sizes = typeScale.sizes.map(({ name }) => name);
@@ -314,15 +313,6 @@ export function deriveSpecimen(
   // The figure is as angular as the composition says: square corners exactly when the form is angular.
   const figureRadius = composition.cornerRadius === 0 ? 0 : Math.max(composition.cornerRadius, Math.round(ROUNDEST_FIGURE * roundness(intent) ** 2));
 
-  /** The opacity of the veil of a backdrop: what the texts, the mark and the rule under the title need over this very image. */
-  function veilOver(): number {
-    const texts = [styles.title, styles.body, styles.caption].filter(({ surface }) => !surface).map(({ colour }) => colour!);
-    return veilOpacity(pixels, palette.background.colour, palette[styles.figure.surface!].colour, [
-      ...texts.map((role) => ({ colour: palette[role].colour, contrast: VEILED_TEXT_CONTRAST })),
-      ...[markRole(palette), ruleRole].map((role) => ({ colour: palette[role].colour, contrast: GRAPHIC_CONTRAST })),
-    ]);
-  }
-
   /** Text aligned on one edge leaves the other side of the page free: there the veil fades and the image shows as it is. */
   function fade(): { fadeFrom?: number } {
     if (composition.arrangement !== 'edge') return {};
@@ -334,8 +324,18 @@ export function deriveSpecimen(
     composition.image === 'contained'
       ? { ...CONTAINED_FIGURE, cornerRadius: figureRadius }
       : backdrop
-        ? // A backdrop has the corners of the page, and a veil of the background colour that keeps legible what stands on it.
-          { side: 1, aspect: BACKDROP_ASPECT, cornerRadius: 0, veil: { role: 'background', opacity: veilOver(), ...fade() } }
+        ? // A backdrop has the corners of the page, a light veil of the background colour and a little blur.
+          {
+            side: 1,
+            aspect: BACKDROP_ASPECT,
+            cornerRadius: 0,
+            veil: {
+              role: 'background',
+              opacity: toNearest(between(CALM_VEIL, ENERGETIC_VEIL, intent.calmEnergetic), 100),
+              blur: Math.round(between(CALM_BLUR, ENERGETIC_BLUR, intent.calmEnergetic)),
+              ...fade(),
+            },
+          }
         : { side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], cornerRadius: figureRadius };
 
   return {

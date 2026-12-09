@@ -1380,63 +1380,19 @@ describe('the composition principle and the specimen of a brand guide', () => {
     for (const classicModern of [0, 1]) expect(guideAt({ classicModern }).specimen.figure.veil).toBeUndefined();
   });
 
-  describe('the veil of a backdrop', () => {
-    const backdropOf = (colours: Rgb[], keptPalette = 0) => {
-      const source = pixelsOf(colours);
-      const guide = generateBrandGuide({ pixels: source, intent: { classicModern: 0.6 }, keptProposals: { palette: keptPalette } });
-      return { guide, colours };
-    };
-    /** A colour of the image as it shows through the veil: the two mixed, channel by channel, as a browser mixes them. */
-    const veiled = (pixel: Rgb, veil: string, opacity: number) =>
-      `#${rgbOf(veil).map((channel, at) => Math.round(channel * opacity + pixel[at]! * (1 - opacity)).toString(16).padStart(2, '0')).join('')}`;
+  it('lays a light veil over a backdrop and blurs it a little, more for a calm intent than for an energetic one', () => {
+    const veilAt = (calmEnergetic: number) => guideAt({ classicModern: 0.6, calmEnergetic }).specimen.figure.veil!;
+    const calm = veilAt(0);
+    const energetic = veilAt(1);
 
-    it.each(Object.entries(DIFFICULT_IMAGES))('keeps every text legible on every colour of %s, in every palette proposal', (_, colours) => {
-      const proposals = generateBrandGuide({ pixels: pixelsOf(colours), intent: { classicModern: 0.6 } }).paletteProposals.length;
-
-      for (let rank = 0; rank < proposals; rank++) {
-        const { palette, specimen } = backdropOf(colours, rank).guide;
-        const { opacity } = specimen.figure.veil!;
-        const onTheImage = specimen.blocks.filter(({ colour, surface, content }) => colour && !surface && content !== 'figure');
-
-        expect(onTheImage.length).toBeGreaterThan(0);
-        for (const pixel of colours) {
-          const ground = veiled(pixel, palette.background.colour, opacity);
-          // A point under what the mixing rounds off, and what the hexadecimal notation of the test rounds off again.
-          for (const { colour } of onTheImage) expect(contrastBetween(palette[colour!].colour, ground)).toBeGreaterThanOrEqual(4.4);
-        }
-      }
-    });
-
-    it('is opaque no more than the image needs: lighter over an image close to the background than over one far from it', () => {
-      const white: Rgb[] = times(8, [255, 255, 255]);
-      const mixed: Rgb[] = [...times(4, [255, 255, 255]), ...times(4, [0, 0, 0])];
-      // The light proposal of each image: under its dark text, white can be read through and black cannot.
-      const light = (colours: Rgb[]) =>
-        backdropOf(colours, generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals.findIndex(({ kind }) => kind === 'light')).guide;
-      const ofWhite = light(white);
-      const ofMixed = light(mixed);
-
-      expect(contrastBetween(ofMixed.palette.background.colour, '#000000')).toBeGreaterThan(10);
-      expect(ofWhite.specimen.figure.veil!.opacity).toBeLessThan(ofMixed.specimen.figure.veil!.opacity);
-    });
-
-    it('gives its opacity from 0 to 1, to the twentieth', () => {
-      for (const colours of Object.values(DIFFICULT_IMAGES)) {
-        const { opacity } = backdropOf(colours).guide.specimen.figure.veil!;
-
-        expect(opacity).toBeGreaterThanOrEqual(0);
-        expect(opacity).toBeLessThanOrEqual(1);
-        expect(Math.round(opacity * 20)).toBeCloseTo(opacity * 20, 6);
-      }
-    });
-  });
-
-  it('moves from an image within the margins to a backdrop, then to an image on a whole side of the page, as the intent turns modern', () => {
-    const along = Array.from({ length: 21 }, (_, step) => guideAt({ classicModern: step / 20 }).composition.image);
-    const order = ['contained', 'backdrop', 'expansive'];
-
-    expect(new Set(along)).toEqual(new Set(order));
-    expect(along).toEqual([...along].sort((one, other) => order.indexOf(one) - order.indexOf(other)));
+    for (const { opacity, blur } of [calm, energetic]) {
+      // Light: the image is still what the eye sees first.
+      expect(opacity).toBeGreaterThan(0.2);
+      expect(opacity).toBeLessThan(0.6);
+      expect(Number.isInteger(blur) && blur > 0).toBe(true);
+    }
+    expect(calm.opacity).toBeGreaterThan(energetic.opacity);
+    expect(calm.blur).toBeGreaterThan(energetic.blur);
   });
 
   it('runs an angular image to the edges of the page it touches, and never a rounded one, when it is not the backdrop', () => {

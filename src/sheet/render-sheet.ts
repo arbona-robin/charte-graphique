@@ -44,7 +44,7 @@ const MESSAGES = {
     images: {
       contained: 'L’image tient dans les marges, parmi les autres éléments.',
       expansive: 'L’image prend tout un côté de la page\u00a0: toute la largeur, ou toute la hauteur à côté du texte.',
-      backdrop: 'L’image occupe tout le fond de la page, sous un voile de la couleur de fond qui garde le texte lisible et s’efface là où il n’y a rien à lire.',
+      backdrop: 'L’image occupe tout le fond de la page, légèrement floutée, sous un voile léger de la couleur de fond.',
     },
     frame: (width: number) => `Les surfaces sont encadrées d’un filet de ${width}\u00a0px.`,
     shadows: {
@@ -103,7 +103,7 @@ const MESSAGES = {
     images: {
       contained: 'The image is held within the margins, among the other elements.',
       expansive: 'The image takes a whole side of the page: the whole width, or the whole height beside the text.',
-      backdrop: 'The image is the backdrop of the whole page, under a veil of the background colour that keeps the text legible and fades where there is nothing to read.',
+      backdrop: 'The image is the backdrop of the whole page, slightly blurred, under a light veil of the background colour.',
     },
     frame: (width: number) => `Surfaces are framed by a rule of ${width}\u00a0px.`,
     shadows: {
@@ -372,6 +372,13 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
         const image = document.createElement('img');
         image.src = sourceImage;
         image.alt = texts.figure;
+        if (specimen.figure.veil) {
+          // Blurred, and a little larger than the figure, so that the blur has no soft edge to show.
+          const { blur } = specimen.figure.veil;
+          image.style.filter = `blur(${blur}px)`;
+          image.style.inset = `${-2 * blur}px`;
+          image.style.width = image.style.height = `calc(100% + ${4 * blur}px)`;
+        }
         figure.append(image);
       }
       if (specimen.figure.veil) {

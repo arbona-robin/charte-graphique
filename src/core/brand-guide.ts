@@ -98,7 +98,7 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, kep
     typeScale,
     spacingScale: deriveSpacingScale(intent),
     composition,
-    specimen: deriveSpecimen(intent, composition, palette, typeScale),
+    specimen: deriveSpecimen(intent, composition, palette, typeScale, pixels),
     markProposals,
     logo: { brandName: name, mark: kept(markProposals, keptProposals?.mark) },
   };

@@ -1270,12 +1270,14 @@ describe('the composition principle and the specimen of a brand guide', () => {
 
   it('rounds the figure of the specimen fully for an organic intent and leaves its corners square for a geometric one', () => {
     // A figure is at most a few hundred pixels across: a radius this large rounds it fully.
-    expect(guideAt({ organicGeometric: 0 }).specimen.figure.cornerRadius).toBeGreaterThanOrEqual(400);
-    expect(guideAt({ organicGeometric: 1 }).specimen.figure.cornerRadius).toBe(0);
+    for (const classicModern of [0, 1]) {
+      expect(guideAt({ classicModern, organicGeometric: 0 }).specimen.figure.cornerRadius).toBeGreaterThanOrEqual(400);
+      expect(guideAt({ classicModern, organicGeometric: 1 }).specimen.figure.cornerRadius).toBe(0);
+    }
   });
 
   it('rounds the figure in whole pixels, less and less towards geometric, and never less than the other surfaces', () => {
-    const along = POSITIONS.map((organicGeometric) => guideAt({ organicGeometric }));
+    const along = POSITIONS.map((organicGeometric) => guideAt({ classicModern: 0, organicGeometric }));
     const radii = along.map(({ specimen }) => specimen.figure.cornerRadius);
 
     expect(radii).toEqual([...radii].sort((one, other) => other - one));
@@ -1307,7 +1309,10 @@ describe('the composition principle and the specimen of a brand guide', () => {
   it('gives every block cells of its own: no two blocks share a cell of the grid', () => {
     for (const intent of INTENTS) {
       const taken = new Set<string>();
-      for (const { column, span, row, rows } of guideAt(intent).specimen.blocks) {
+      const { composition, specimen } = guideAt(intent);
+      // An image that is the backdrop of the page lies under every other block.
+      const apart = specimen.blocks.filter(({ content }) => !(content === 'figure' && composition.image === 'backdrop'));
+      for (const { column, span, row, rows } of apart) {
         expect(row).toBeGreaterThanOrEqual(1);
         expect(rows).toBeGreaterThanOrEqual(1);
         for (let across = column; across < column + span; across++) {
@@ -1328,7 +1333,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
     for (const block of specimen.blocks) expect(block.bleed ?? []).toEqual([]);
   });
 
-  it('gives the image all the room the page allows for a modern intent: the whole width, or the whole height beside the text', () => {
+  it('gives the image a whole side of the page for a modern intent: the whole width, or the whole height beside the text', () => {
     for (const structuredLoose of [0, 0.5, 1]) {
       const { composition, specimen } = guideAt({ classicModern: 1, structuredLoose });
       const figure = specimen.blocks.find(({ content }) => content === 'figure')!;
@@ -1339,7 +1344,102 @@ describe('the composition principle and the specimen of a brand guide', () => {
     }
   });
 
-  it('runs an angular image to the edges of the page it touches for a modern intent, and never a rounded one', () => {
+  it('makes the image the backdrop of the whole page between the middle and modern, under a veil of the background colour', () => {
+    for (const structuredLoose of [0, 0.5, 1]) {
+      for (const organicGeometric of [0, 1]) {
+        const { composition, specimen } = guideAt({ classicModern: 0.6, structuredLoose, organicGeometric });
+        const figure = specimen.blocks.find(({ content }) => content === 'figure')!;
+        const lastRow = Math.max(...specimen.blocks.map(({ row, rows }) => row + rows - 1));
+
+        expect(composition.image).toBe('backdrop');
+        expect(figure).toMatchObject({ column: 1, span: composition.columns, row: 1, rows: lastRow, bleed: ['top', 'right', 'bottom', 'left'] });
+        expect(specimen.figure).toMatchObject({ side: 1, cornerRadius: 0 });
+        expect(specimen.figure.veil).toMatchObject({ role: 'background' });
+        // Running text, the caption and the logo stand on the veiled image itself, with no surface of their own.
+        for (const content of ['logo', 'body', 'caption']) expect(specimen.blocks.find((block) => block.content === content)!.surface).toBeUndefined();
+      }
+    }
+  });
+
+  it('lets the veil fade away beside the text when the text is aligned on one edge, and only then', () => {
+    const veilAt = (structuredLoose: number) => {
+      const { specimen, composition } = guideAt({ classicModern: 0.6, structuredLoose });
+      const texts = specimen.blocks.filter(({ content }) => content !== 'figure');
+      return { veil: specimen.figure.veil!, textColumns: Math.max(...texts.map(({ column, span }) => column + span - 1)) / composition.columns };
+    };
+
+    const edge = veilAt(0.5);
+    // The veil is whole under every column that holds text, and gone at the far edge of the page.
+    expect(edge.veil.fadeFrom).toBe(Math.round(edge.textColumns * 100) / 100);
+    expect(edge.veil.fadeFrom).toBeLessThan(0.8);
+    expect(veilAt(0).veil.fadeFrom).toBeUndefined();
+    expect(veilAt(1).veil.fadeFrom).toBeUndefined();
+  });
+
+  it('veils no image that is not the backdrop', () => {
+    for (const classicModern of [0, 1]) expect(guideAt({ classicModern }).specimen.figure.veil).toBeUndefined();
+  });
+
+  describe('the veil of a backdrop', () => {
+    const backdropOf = (colours: Rgb[], keptPalette = 0) => {
+      const source = pixelsOf(colours);
+      const guide = generateBrandGuide({ pixels: source, intent: { classicModern: 0.6 }, keptProposals: { palette: keptPalette } });
+      return { guide, colours };
+    };
+    /** A colour of the image as it shows through the veil: the two mixed, channel by channel, as a browser mixes them. */
+    const veiled = (pixel: Rgb, veil: string, opacity: number) =>
+      `#${rgbOf(veil).map((channel, at) => Math.round(channel * opacity + pixel[at]! * (1 - opacity)).toString(16).padStart(2, '0')).join('')}`;
+
+    it.each(Object.entries(DIFFICULT_IMAGES))('keeps every text legible on every colour of %s, in every palette proposal', (_, colours) => {
+      const proposals = generateBrandGuide({ pixels: pixelsOf(colours), intent: { classicModern: 0.6 } }).paletteProposals.length;
+
+      for (let rank = 0; rank < proposals; rank++) {
+        const { palette, specimen } = backdropOf(colours, rank).guide;
+        const { opacity } = specimen.figure.veil!;
+        const onTheImage = specimen.blocks.filter(({ colour, surface, content }) => colour && !surface && content !== 'figure');
+
+        expect(onTheImage.length).toBeGreaterThan(0);
+        for (const pixel of colours) {
+          const ground = veiled(pixel, palette.background.colour, opacity);
+          // A point under what the mixing rounds off, and what the hexadecimal notation of the test rounds off again.
+          for (const { colour } of onTheImage) expect(contrastBetween(palette[colour!].colour, ground)).toBeGreaterThanOrEqual(4.4);
+        }
+      }
+    });
+
+    it('is opaque no more than the image needs: lighter over an image close to the background than over one far from it', () => {
+      const white: Rgb[] = times(8, [255, 255, 255]);
+      const mixed: Rgb[] = [...times(4, [255, 255, 255]), ...times(4, [0, 0, 0])];
+      // The light proposal of each image: under its dark text, white can be read through and black cannot.
+      const light = (colours: Rgb[]) =>
+        backdropOf(colours, generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals.findIndex(({ kind }) => kind === 'light')).guide;
+      const ofWhite = light(white);
+      const ofMixed = light(mixed);
+
+      expect(contrastBetween(ofMixed.palette.background.colour, '#000000')).toBeGreaterThan(10);
+      expect(ofWhite.specimen.figure.veil!.opacity).toBeLessThan(ofMixed.specimen.figure.veil!.opacity);
+    });
+
+    it('gives its opacity from 0 to 1, to the twentieth', () => {
+      for (const colours of Object.values(DIFFICULT_IMAGES)) {
+        const { opacity } = backdropOf(colours).guide.specimen.figure.veil!;
+
+        expect(opacity).toBeGreaterThanOrEqual(0);
+        expect(opacity).toBeLessThanOrEqual(1);
+        expect(Math.round(opacity * 20)).toBeCloseTo(opacity * 20, 6);
+      }
+    });
+  });
+
+  it('moves from an image within the margins to a backdrop, then to an image on a whole side of the page, as the intent turns modern', () => {
+    const along = Array.from({ length: 21 }, (_, step) => guideAt({ classicModern: step / 20 }).composition.image);
+    const order = ['contained', 'backdrop', 'expansive'];
+
+    expect(new Set(along)).toEqual(new Set(order));
+    expect(along).toEqual([...along].sort((one, other) => order.indexOf(one) - order.indexOf(other)));
+  });
+
+  it('runs an angular image to the edges of the page it touches, and never a rounded one, when it is not the backdrop', () => {
     const angular = guideAt({ classicModern: 1, organicGeometric: 1, structuredLoose: 0.5 });
     const rounded = guideAt({ classicModern: 1, organicGeometric: 0, structuredLoose: 0.5 });
     const bleedOf = ({ specimen }: typeof angular) => specimen.blocks.find(({ content }) => content === 'figure')!.bleed ?? [];
@@ -1428,7 +1528,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
 
     it('sets a highlighted title on the primary colour, in the role legible against it, and an underlined one on the background', () => {
       const titleOf = (structuredLoose: number) => {
-        const guide = guideAt({ structuredLoose });
+        const guide = guideAt({ classicModern: 0, structuredLoose });
         return { title: guide.specimen.blocks.find(({ content }) => content === 'title')!, palette: guide.palette };
       };
       const highlighted = titleOf(1);
@@ -1485,8 +1585,15 @@ describe('the composition principle and the specimen of a brand guide', () => {
   });
 
   it('differs between the poles of structured–loose and between those of organic–geometric', () => {
-    expect(guideAt({ structuredLoose: 0 }).specimen).not.toEqual(guideAt({ structuredLoose: 1 }).specimen);
-    expect(guideAt({ organicGeometric: 0 }).specimen).not.toEqual(guideAt({ organicGeometric: 1 }).specimen);
+    for (const classicModern of [0, 0.6, 1]) {
+      const at = (intent: GivenIntent) => {
+        const { composition, specimen } = guideAt({ classicModern, ...intent });
+        return { composition, specimen };
+      };
+
+      expect(at({ structuredLoose: 0 })).not.toEqual(at({ structuredLoose: 1 }));
+      expect(at({ organicGeometric: 0 })).not.toEqual(at({ organicGeometric: 1 }));
+    }
   });
 
   it('gives the same composition and the same specimen for the same inputs', () => {

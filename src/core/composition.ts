@@ -1,7 +1,9 @@
 import { between, type Intent } from './intent.ts';
+import { markRole } from './logo.ts';
 import type { Palette, Role } from './palette.ts';
 import type { StepName } from './spacing-scale.ts';
 import type { SizeName, TypeScale } from './type-scale.ts';
+import { veilOpacity } from './veil.ts';
 
 /** Where the elements of a composition are placed: centred on one axis, aligned on one edge, or freely. */
 export type Arrangement = 'axis' | 'edge' | 'free';
@@ -32,8 +34,12 @@ export interface Composition {
   rhythm: 'regular' | 'varied';
   /** The columns of the grid the elements are placed on. */
   columns: number;
-  /** The room the image takes: held within the margins among the other elements, or all that the page allows. */
-  image: 'contained' | 'expansive';
+  /**
+   * The room the image takes, from classic to modern: held within the margins among the other
+   * elements; the whole page, as the backdrop of everything else; or a whole side of the page,
+   * the whole width or the whole height beside the text.
+   */
+  image: 'contained' | 'backdrop' | 'expansive';
   /** The form of surfaces and shapes: curved, softened or angular. */
   form: 'curved' | 'soft' | 'angular';
   /** The radius of the corners of a surface, in CSS pixels, a whole number; none when the form is angular. */
@@ -78,8 +84,8 @@ export interface Specimen {
   /** The step of the spacing scale left around the page, and the one left between two columns. */
   padding: StepName;
   gap: StepName;
-  /** The steps of the spacing scale left inside the action, above and below its text, then on either side of it. */
-  actionPadding: { block: StepName; inline: StepName };
+  /** The steps of the spacing scale left inside a block that has a surface, above and below its text, then on either side of it. */
+  surfacePadding: { block: StepName; inline: StepName };
   /**
    * The figure: the place of the source image, the only place it has in a brand guide. The brand
    * guide does not hold the image: whoever draws the specimen is handed it.
@@ -94,6 +100,20 @@ export interface Specimen {
      * 0 leaves them square; a radius larger than the figure rounds its shorter sides fully.
      */
     cornerRadius: number;
+    /**
+     * The veil laid over an image that is the backdrop of the page: the role it takes its colour
+     * from, and its opacity, from 0 to 1, the least that keeps legible what stands on the image.
+     */
+    veil?: {
+      role: Role;
+      opacity: number;
+      /**
+       * Where the veil starts to fade, as a share of the width of the page from its start: it is
+       * whole up to there, under every column that holds text, and gone at the far edge. A veil
+       * without it is whole all over the page.
+       */
+      fadeFrom?: number;
+    };
   };
   /** The role the rule under the title takes its colour from, and the role frames and shadows take theirs from. */
   underline: Role;
@@ -109,8 +129,11 @@ const AXIS_UNTIL = 1 / 3;
 const EDGE_UNTIL = 2 / 3;
 /** From where on structured–loose the rhythm varies, and the title is highlighted in place of underlined. A working value. */
 const VARIED_FROM = 0.5;
-/** From where on classic–modern the image takes all the room the page allows, and surfaces a shadow in place of a frame. A working value. */
-const EXPANSIVE_FROM = 0.5;
+/** Up to where on classic–modern the image is held within the margins, then made the backdrop of the page; beyond, it is given a whole side of the page. Working values. */
+const CONTAINED_UNTIL = 0.5;
+const BACKDROP_UNTIL = 0.75;
+/** From where on classic–modern surfaces cast a shadow in place of a frame. A working value. */
+const SHADOW_FROM = 0.5;
 
 /** The corner radius of the most organic intent, in CSS pixels, and from where on organic–geometric the form is angular, with no radius at all. Working values. */
 const ROUNDEST_CORNER = 24;
@@ -152,13 +175,13 @@ const ENERGETIC_UNDERLINE = 8;
 export function deriveComposition(intent: Intent): Composition {
   const { structuredLoose, organicGeometric, classicModern, calmEnergetic } = intent;
   const cornerRadius = Math.round(ROUNDEST_CORNER * roundness(intent));
-  const modern = classicModern >= EXPANSIVE_FROM;
+  const modern = classicModern >= SHADOW_FROM;
   const shadow = modern ? Math.round(between(CALM_SHADOW, ENERGETIC_SHADOW, calmEnergetic)) : 0;
   return {
     arrangement: structuredLoose < AXIS_UNTIL ? 'axis' : structuredLoose < EDGE_UNTIL ? 'edge' : 'free',
     rhythm: structuredLoose < VARIED_FROM ? 'regular' : 'varied',
     columns: COLUMNS,
-    image: modern ? 'expansive' : 'contained',
+    image: classicModern < CONTAINED_UNTIL ? 'contained' : classicModern < BACKDROP_UNTIL ? 'backdrop' : 'expansive',
     // A form whose corners round to nothing is angular, so that the words never name a radius of no pixel.
     form: cornerRadius === 0 ? 'angular' : organicGeometric < SOFT_FROM ? 'curved' : 'soft',
     cornerRadius,
@@ -191,7 +214,8 @@ type Place = readonly [column: number, span: number, row: number, rows: number, 
 /**
  * Where each block of the specimen stands, for each room the image takes and each arrangement.
  * A contained image is one block among the others, one under the other. An expansive one holds
- * the whole width above the text, or the whole height beside it.
+ * the whole width above the text, or the whole height beside it. A backdrop lies under all the
+ * other blocks, which keep the places of their arrangement.
  */
 const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenContent, Place>>> = {
   contained: {
@@ -204,6 +228,11 @@ const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenCo
     edge: { figure: [5, 2, 1, 5, 'start'], logo: [1, 4, 1, 1, 'start'], title: [1, 4, 2, 1, 'start'], body: [1, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 4, 5, 1, 'start'] },
     free: { figure: [4, 3, 1, 2, 'start'], logo: [1, 3, 1, 1, 'start'], body: [1, 3, 2, 1, 'start'], title: [1, 6, 3, 1, 'start'], caption: [1, 3, 4, 1, 'start'], action: [5, 2, 4, 1, 'start'] },
   },
+  backdrop: {
+    axis: { figure: [1, 6, 1, 5, 'center'], logo: [2, 4, 1, 1, 'center'], title: [1, 6, 2, 1, 'center'], body: [2, 4, 3, 1, 'center'], action: [3, 2, 4, 1, 'center'], caption: [2, 4, 5, 1, 'center'] },
+    edge: { figure: [1, 6, 1, 5, 'start'], logo: [1, 4, 1, 1, 'start'], title: [1, 4, 2, 1, 'start'], body: [1, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 4, 5, 1, 'start'] },
+    free: { figure: [1, 6, 1, 5, 'start'], logo: [1, 3, 1, 1, 'start'], title: [2, 5, 2, 1, 'start'], body: [3, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [4, 3, 5, 1, 'start'] },
+  },
 };
 
 /** The blocks of the specimen. */
@@ -213,6 +242,8 @@ const CONTENTS: readonly SpecimenContent[] = ['logo', 'figure', 'title', 'body',
 const CONTAINED_FIGURE = { side: 0.45, aspect: 1 };
 /** The least proportions of an expansive image, width over height, in each arrangement: a band above the text, a strip beside it, a block in a corner. Working values. */
 const EXPANSIVE_ASPECTS: Record<Arrangement, number> = { axis: 2.4, edge: 0.5, free: 1.2 };
+/** The least proportions of a page whose backdrop is the image, width over height. A working value. */
+const BACKDROP_ASPECT = 1.5;
 
 /** The space above a block below the first row: one step for a regular rhythm, a different one from row to row for a varied one. */
 const REGULAR_SPACE: StepName = 'l';
@@ -233,14 +264,21 @@ const FREEST_MOVES: Record<SpecimenContent, readonly [x: number, y: number, turn
   caption: [-8, 0, -1],
 };
 
-/** The contrast a rule needs against the background to be told from it, as WCAG 2 defines it for a graphic. */
+/** The contrast a rule needs against the background to be told from it, as WCAG 2 defines it for a graphic, and the one a text needs on a veiled image. */
 const GRAPHIC_CONTRAST = 3;
+const VEILED_TEXT_CONTRAST = 4.5;
 
 /**
  * Derivation rule of the specimen: one page that applies the composition principle to the logo,
  * the source image cropped to the form of the composition, a title, running text, an action and a caption.
  */
-export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale): Specimen {
+export function deriveSpecimen(
+  intent: Intent,
+  composition: Composition,
+  palette: Palette,
+  typeScale: TypeScale,
+  pixels: { width: number; height: number; data: Uint8ClampedArray },
+): Specimen {
   const freedom =
     composition.arrangement === 'free' ? LEAST_FREEDOM + (1 - LEAST_FREEDOM) * ((intent.structuredLoose - EDGE_UNTIL) / (1 - EDGE_UNTIL)) : 0;
   const sizes = typeScale.sizes.map(({ name }) => name);
@@ -251,6 +289,8 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
 
   /** The size of small print: the caption size when the type scale holds it, the size of running text otherwise. */
   const smallest: SizeName = sizes.includes('caption') ? 'caption' : 'body';
+
+  const backdrop = composition.image === 'backdrop';
 
   const styles: Record<SpecimenContent, Pick<SpecimenBlock, 'size' | 'colour' | 'surface'>> = {
     // The brand name of the logo is set as a title, whatever the largest size of the scale is.
@@ -270,25 +310,49 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
 
   const places = PLACES[composition.image][composition.arrangement];
   const lastRow = Math.max(...CONTENTS.map((content) => places[content][2] + places[content][3] - 1));
-  const expansive = composition.image === 'expansive';
+  // An image that fills its place: a whole side of the page, or the page itself.
   // The figure is as angular as the composition says: square corners exactly when the form is angular.
   const figureRadius = composition.cornerRadius === 0 ? 0 : Math.max(composition.cornerRadius, Math.round(ROUNDEST_FIGURE * roundness(intent) ** 2));
+
+  /** The opacity of the veil of a backdrop: what the texts, the mark and the rule under the title need over this very image. */
+  function veilOver(): number {
+    const texts = [styles.title, styles.body, styles.caption].filter(({ surface }) => !surface).map(({ colour }) => colour!);
+    return veilOpacity(pixels, palette.background.colour, palette[styles.figure.surface!].colour, [
+      ...texts.map((role) => ({ colour: palette[role].colour, contrast: VEILED_TEXT_CONTRAST })),
+      ...[markRole(palette), ruleRole].map((role) => ({ colour: palette[role].colour, contrast: GRAPHIC_CONTRAST })),
+    ]);
+  }
+
+  /** Text aligned on one edge leaves the other side of the page free: there the veil fades and the image shows as it is. */
+  function fade(): { fadeFrom?: number } {
+    if (composition.arrangement !== 'edge') return {};
+    const textColumns = Math.max(...CONTENTS.filter((content) => content !== 'figure').map((content) => places[content][0] + places[content][1] - 1));
+    return { fadeFrom: Math.round((textColumns / composition.columns) * 100) / 100 };
+  }
+
+  const figure: Specimen['figure'] =
+    composition.image === 'contained'
+      ? { ...CONTAINED_FIGURE, cornerRadius: figureRadius }
+      : backdrop
+        ? // A backdrop has the corners of the page, and a veil of the background colour that keeps legible what stands on it.
+          { side: 1, aspect: BACKDROP_ASPECT, cornerRadius: 0, veil: { role: 'background', opacity: veilOver(), ...fade() } }
+        : { side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], cornerRadius: figureRadius };
 
   return {
     padding: 'xl',
     gap: 'l',
-    actionPadding: { block: 's', inline: 'm' },
-    figure: expansive ? { side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], cornerRadius: figureRadius } : { ...CONTAINED_FIGURE, cornerRadius: figureRadius },
+    surfacePadding: { block: 's', inline: 'm' },
+    figure,
     underline: ruleRole,
     outline: 'text',
     blocks: CONTENTS.map((content) => {
       const [column, span, row, rows, align] = places[content];
       // An image that fills its place stays where it is: moved or turned, it would leave a gap at the edge it runs to.
-      const [x, y, turn] = content === 'figure' && expansive ? [0, 0, 0] : FREEST_MOVES[content];
+      const [x, y, turn] = content === 'figure' && figure.side === 1 ? [0, 0, 0] : FREEST_MOVES[content];
       const spaceBefore = row === 1 ? undefined : composition.rhythm === 'regular' ? REGULAR_SPACE : VARIED_SPACES[(row - 2) % VARIED_SPACES.length]!;
       // Only an image with square corners runs to the edges of the page: a rounded one would be cut by them.
       const bleed: Edge[] =
-        content === 'figure' && expansive && figureRadius === 0
+        content === 'figure' && figure.side === 1 && figure.cornerRadius === 0
           ? [...(row === 1 ? (['top'] as const) : []), ...(column + span - 1 === composition.columns ? (['right'] as const) : []), ...(row + rows - 1 === lastRow ? (['bottom'] as const) : []), ...(column === 1 ? (['left'] as const) : [])]
           : [];
       return {

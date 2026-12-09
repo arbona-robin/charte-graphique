@@ -120,7 +120,7 @@ export function proposeMarks(brandName: string, intent: Intent, palette: Palette
   const skeleton = character ? SKELETONS[character]! : NO_CHARACTER;
   const repetition: Repetition = intent.classicModern < THREE_COPIES_FROM ? 1 : intent.classicModern < FOUR_COPIES_FROM ? 3 : 4;
 
-  const role = MARK_ROLES.find((candidate) => palette[candidate].pairedWith === 'background' && palette[candidate].contrast >= GRAPHIC_CONTRAST) ?? 'text';
+  const role = markRole(palette);
   const colours: MarkColours = {
     main: palette[role].colour,
     background: palette.background.colour,
@@ -140,6 +140,11 @@ export function proposeMarks(brandName: string, intent: Intent, palette: Palette
     character,
     repetition,
   }));
+}
+
+/** The role a mark takes the colour it is read by from: the first that can be told from the background, the text colour when none can. */
+export function markRole(palette: Palette): Role {
+  return MARK_ROLES.find((candidate) => palette[candidate].pairedWith === 'background' && palette[candidate].contrast >= GRAPHIC_CONTRAST) ?? 'text';
 }
 
 /** The colours a mark is drawn in: the one it is read by, legible on the background; the background; and one for a detail. */

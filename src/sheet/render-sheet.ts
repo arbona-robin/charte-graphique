@@ -43,7 +43,8 @@ const MESSAGES = {
     rhythms: { regular: 'Un même espace sépare tous les éléments.', varied: 'Les espaces entre les éléments varient.' },
     images: {
       contained: 'L’image tient dans les marges, parmi les autres éléments.',
-      expansive: 'L’image prend toute la place que la page lui laisse\u00a0: toute la largeur, ou toute la hauteur à côté du texte.',
+      expansive: 'L’image prend tout un côté de la page\u00a0: toute la largeur, ou toute la hauteur à côté du texte.',
+      backdrop: 'L’image occupe tout le fond de la page, sous un voile de la couleur de fond qui garde le texte lisible et s’efface là où il n’y a rien à lire.',
     },
     frame: (width: number) => `Les surfaces sont encadrées d’un filet de ${width}\u00a0px.`,
     shadows: {
@@ -101,7 +102,8 @@ const MESSAGES = {
     rhythms: { regular: 'The same space separates all the elements.', varied: 'The spaces between the elements vary.' },
     images: {
       contained: 'The image is held within the margins, among the other elements.',
-      expansive: 'The image takes all the room the page allows: the whole width, or the whole height beside the text.',
+      expansive: 'The image takes a whole side of the page: the whole width, or the whole height beside the text.',
+      backdrop: 'The image is the backdrop of the whole page, under a veil of the background colour that keeps the text legible and fades where there is nothing to read.',
     },
     frame: (width: number) => `Surfaces are framed by a rule of ${width}\u00a0px.`,
     shadows: {
@@ -328,7 +330,8 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
       drawn.classList.add('sheet-specimen-block');
       drawn.style.gridColumn = `${block.column} / span ${block.span}`;
       drawn.style.gridRow = `${block.row} / span ${block.rows}`;
-      drawn.style.justifySelf = block.align;
+      // A figure that fills its place takes all its columns, and what it runs to beyond them; any other block stands where it is aligned.
+      drawn.style.justifySelf = block.content === 'figure' && specimen.figure.side === 1 ? 'stretch' : block.align;
       drawn.style.textAlign = block.align;
       if (block.spaceBefore) drawn.style.marginTop = `${stepOf(guide, block.spaceBefore)}px`;
       // A block that runs to an edge of the page crosses the padding of the page on that side.
@@ -358,10 +361,10 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
     case 'figure': {
       // The source image, cropped to the form of the brand guide; where there is none, the name of what belongs there.
       const figure = element('div', 'sheet-specimen-figure', sourceImage ? '' : texts.figure);
-      figure.style.width = `${specimen.figure.side * 100}%`;
       figure.style.aspectRatio = String(specimen.figure.aspect);
       // A figure that fills its place is as high as the rows it spans, and never flatter than its proportions.
       if (specimen.figure.side === 1) figure.style.alignSelf = 'stretch';
+      else figure.style.width = `${specimen.figure.side * 100}%`;
       figure.style.borderRadius = `${specimen.figure.cornerRadius}px`;
       // An image that runs to the edge of the page has no edge of its own to set off.
       if (!block.bleed) setOff(figure, guide);
@@ -371,12 +374,24 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
         image.alt = texts.figure;
         figure.append(image);
       }
+      if (specimen.figure.veil) {
+        const veil = element('div', 'sheet-specimen-veil');
+        veil.style.backgroundColor = palette[specimen.figure.veil.role].colour;
+        veil.style.opacity = String(specimen.figure.veil.opacity);
+        if (specimen.figure.veil.fadeFrom !== undefined) {
+          // Whole under the text, then thinner and thinner to the far edge of the page.
+          const fading = `linear-gradient(to right, #000 ${specimen.figure.veil.fadeFrom * 100}%, transparent)`;
+          veil.style.setProperty('-webkit-mask-image', fading);
+          veil.style.setProperty('mask-image', fading);
+        }
+        figure.append(veil);
+      }
       return figure;
     }
     case 'action': {
       const action = element('span', 'sheet-specimen-action', texts.action);
       action.style.borderRadius = `${composition.cornerRadius}px`;
-      action.style.padding = `${stepOf(guide, specimen.actionPadding.block)}px ${stepOf(guide, specimen.actionPadding.inline)}px`;
+      action.style.padding = `${stepOf(guide, specimen.surfacePadding.block)}px ${stepOf(guide, specimen.surfacePadding.inline)}px`;
       setOff(action, guide);
       return action;
     }

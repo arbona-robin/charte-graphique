@@ -126,6 +126,9 @@
   /* A block is as high as what it holds, at the top of its row: only a figure that fills its place stretches. */
   align-self: start;
   margin: 0;
+  /* Above an image that is the backdrop of the page. */
+  position: relative;
+  z-index: 1;
   min-width: 0;
 }
 
@@ -148,6 +151,7 @@
   display: grid;
   place-items: center;
   position: relative;
+  z-index: 0;
   /* Width, proportions, corners, frame and shadow come from the brand guide. */
   box-sizing: border-box;
   overflow: hidden;
@@ -160,6 +164,12 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+}
+
+/* The veil of a backdrop: over the whole image, under everything else. */
+.sheet-specimen-veil {
+  position: absolute;
+  inset: 0;
 }
 
 .sheet-specimen-action { display: inline-block; }

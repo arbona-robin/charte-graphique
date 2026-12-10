@@ -39,7 +39,7 @@ for (const entry of intents.images) {
     sheet.className = 'sheet';
     column.append(sheet);
     row.append(column);
-    renderSheet(sheet, generateBrandGuide({ pixels, intent }), address);
+    renderSheet(sheet, generateBrandGuide({ pixels, intent }), 'fr', address);
   }
 }
 

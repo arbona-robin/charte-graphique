@@ -1,139 +1,10 @@
 import { LICENCE_NAMES, ROLES, type BrandGuide, type Composition, type Logo, type Role, type SpecimenBlock, type Specimen, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
+import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
+import { formatsFor, type Formats } from '../messages/formats.ts';
 import './sheet.css';
 import './typefaces.css';
 
-/**
- * Text shown inside the brand guide, in the two languages of the tool.
- * To be moved into the shared message catalogue when it exists.
- */
-const MESSAGES = {
-  fr: {
-    guide: 'charte graphique',
-    roles: { background: 'fond', text: 'texte', primary: 'principale', secondary: 'secondaire', accent: 'accent' },
-    palette: 'palette',
-    contrast: (ratio: string, role: string) => `${ratio} avec ${role}`,
-    accentShare: (share: string) => `${share} de la surface`,
-    typography: 'typographie',
-    uses: { headings: 'titres', body: 'texte courant' },
-    weight: (use: string, weight: number, tracking: string) => `${use}\u00a0: graisse ${weight}, interlettrage ${tracking}\u00a0em`,
-    leading: (leading: string) => `interligne ${leading}`,
-    sample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis. «\u00a0Affiche officielle\u00a0»\u00a0: déjà\u00a0? Où ça\u00a0!',
-    obtain: { before: 'à obtenir sur ', after: (licence: string) => `, sous licence ${licence}` },
-    typeScale: 'échelle typographique',
-    ratio: (ratio: string) => `rapport entre deux tailles voisines de l’échelle complète\u00a0: ${ratio}`,
-    sizes: {
-      caption: { name: 'légende', use: 'notes, légendes et mentions' },
-      body: { name: 'texte courant', use: 'paragraphes' },
-      subheading: { name: 'intertitre', use: 'titres à l’intérieur d’une section' },
-      heading: { name: 'titre de section', use: 'ouverture d’une section' },
-      title: { name: 'titre', use: 'titre d’une page' },
-      display: { name: 'grand titre', use: 'quelques mots en très grand, sur une couverture ou une affiche' },
-    },
-    spacingScale: 'échelle d’espacement',
-    logo: 'logo',
-    markOf: (brandName: string) => `marque dessinée pour ${brandName}`,
-    composition: 'principe de composition',
-    notes: { arrangement: 'disposition', image: 'image', forms: 'formes' },
-    arrangements: {
-      axis: (columns: number) => `Les éléments se centrent sur un même axe, au milieu de la hauteur, dans une grille de ${columns} colonnes.`,
-      axisUnderImage: (columns: number) => `Les éléments se centrent sur un même axe, sous l’image qui prend toute la hauteur libre, dans une grille de ${columns} colonnes.`,
-      edge: (columns: number) => `Les éléments s’alignent sur un même bord, le logo en haut et le reste en bas, dans une grille de ${columns} colonnes.`,
-      free: (columns: number) => `Les éléments se placent librement dans une grille de ${columns} colonnes, sur toute la hauteur\u00a0: décalés, parfois inclinés, sans axe commun.`,
-    },
-    rhythms: { regular: 'Un même espace sépare tous les éléments.', varied: 'Les espaces entre les éléments varient.' },
-    images: {
-      contained: 'L’image tient dans les marges, à côté du texte.',
-      expansive: 'L’image prend tout un côté de la page\u00a0: toute la largeur, ou toute la hauteur à côté du texte.',
-      backdrop: 'L’image occupe tout le fond de la page, légèrement floutée, sous un voile léger de la couleur de fond.',
-    },
-    frame: (width: number) => `Les surfaces sont encadrées d’un filet de ${width}\u00a0px.`,
-    shadows: {
-      sharp: (offset: number) => `Les surfaces portent une ombre nette, décalée de ${offset}\u00a0px.`,
-      soft: (offset: number) => `Les surfaces portent une ombre douce, décalée de ${offset}\u00a0px.`,
-    },
-    bare: 'Les surfaces sont nues\u00a0: ni filet, ni ombre.',
-    underline: (thickness: number) => `Le titre est souligné d’un filet de ${thickness}\u00a0px.`,
-    highlight: 'Le titre est surligné d’une bande de couleur.',
-    forms: {
-      curved: (radius: number) => `Les formes sont courbes, les coins arrondis de ${radius}\u00a0px.`,
-      soft: (radius: number) => `Les formes sont adoucies, les coins arrondis de ${radius}\u00a0px.`,
-      angular: () => 'Les formes sont anguleuses, les coins vifs.',
-    },
-    specimen: 'spécimen',
-    specimenTexts: {
-      figure: 'image source',
-      title: 'La forme suit l’intention.',
-      body: 'Cette page applique la palette, la typographie, l’échelle d’espacement et le principe de composition de la charte graphique, tous ensemble.',
-      action: 'en savoir plus',
-      caption: (brandName: string) => `${brandName}, page spécimen`,
-    },
-    steps: { xs: 'très petit', s: 'petit', m: 'moyen', l: 'grand', xl: 'très grand' },
-  },
-  en: {
-    guide: 'brand guide',
-    roles: { background: 'background', text: 'text', primary: 'primary', secondary: 'secondary', accent: 'accent' },
-    palette: 'palette',
-    contrast: (ratio: string, role: string) => `${ratio} with ${role}`,
-    accentShare: (share: string) => `${share} of the surface`,
-    typography: 'typography',
-    uses: { headings: 'headings', body: 'body' },
-    weight: (use: string, weight: number, tracking: string) => `${use}: weight ${weight}, letter spacing ${tracking}\u00a0em`,
-    leading: (leading: string) => `line height ${leading}`,
-    sample: 'Sphinx of black quartz, judge my vow. “Official offices”: déjà vu, façade, naïve, cœur?',
-    obtain: { before: 'available from ', after: (licence: string) => `, under the ${licence}` },
-    typeScale: 'type scale',
-    ratio: (ratio: string) => `ratio between two neighbouring sizes of the full scale: ${ratio}`,
-    sizes: {
-      caption: { name: 'caption', use: 'notes, captions and small print' },
-      body: { name: 'body', use: 'paragraphs' },
-      subheading: { name: 'subheading', use: 'headings inside a section' },
-      heading: { name: 'heading', use: 'the opening of a section' },
-      title: { name: 'title', use: 'the title of a page' },
-      display: { name: 'display', use: 'a few words set very large, on a cover or a poster' },
-    },
-    spacingScale: 'spacing scale',
-    logo: 'logo',
-    markOf: (brandName: string) => `mark drawn for ${brandName}`,
-    composition: 'composition principle',
-    notes: { arrangement: 'arrangement', image: 'image', forms: 'forms' },
-    arrangements: {
-      axis: (columns: number) => `Elements are centred on one axis, in the middle of the height, in a grid of ${columns} columns.`,
-      axisUnderImage: (columns: number) => `Elements are centred on one axis, under the image, which takes all the free height, in a grid of ${columns} columns.`,
-      edge: (columns: number) => `Elements are aligned on one edge, the logo at the top and the rest at the bottom, in a grid of ${columns} columns.`,
-      free: (columns: number) => `Elements are placed freely in a grid of ${columns} columns, over the whole height: shifted, sometimes tilted, with no shared axis.`,
-    },
-    rhythms: { regular: 'The same space separates all the elements.', varied: 'The spaces between the elements vary.' },
-    images: {
-      contained: 'The image is held within the margins, beside the text.',
-      expansive: 'The image takes a whole side of the page: the whole width, or the whole height beside the text.',
-      backdrop: 'The image is the backdrop of the whole page, slightly blurred, under a light veil of the background colour.',
-    },
-    frame: (width: number) => `Surfaces are framed by a rule of ${width}\u00a0px.`,
-    shadows: {
-      sharp: (offset: number) => `Surfaces cast a sharp shadow, offset by ${offset}\u00a0px.`,
-      soft: (offset: number) => `Surfaces cast a soft shadow, offset by ${offset}\u00a0px.`,
-    },
-    bare: 'Surfaces are bare: no rule and no shadow.',
-    underline: (thickness: number) => `The title is underlined by a rule of ${thickness}\u00a0px.`,
-    highlight: 'The title is highlighted by a band of colour.',
-    forms: {
-      curved: (radius: number) => `Forms are curved, with corners rounded by ${radius}\u00a0px.`,
-      soft: (radius: number) => `Forms are softened, with corners rounded by ${radius}\u00a0px.`,
-      angular: () => 'Forms are angular, with sharp corners.',
-    },
-    specimen: 'specimen',
-    specimenTexts: {
-      figure: 'source image',
-      title: 'Form follows intent.',
-      body: 'This page applies the palette, the typography, the spacing scale and the composition principle of the brand guide, all together.',
-      action: 'find out more',
-      caption: (brandName: string) => `${brandName}, specimen page`,
-    },
-    steps: { xs: 'extra small', s: 'small', m: 'medium', l: 'large', xl: 'extra large' },
-  },
-};
 
-type Messages = (typeof MESSAGES)['fr'];
 
 /**
  * A sheet page is laid out at this width, in CSS pixels: A4 in landscape, 297 mm at 96 pixels
@@ -161,12 +32,9 @@ function fitSheetPages(sheet: HTMLElement): void {
  * The source image is not part of the brand guide: its address is handed over for the one
  * place it is shown, the figure of the specimen.
  */
-export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?: string): void {
-  const messages = document.documentElement.lang.startsWith('en') ? MESSAGES.en : MESSAGES.fr;
-  const language = document.documentElement.lang || undefined;
-  const decimal = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
-  const toThousandths = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
-  const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
+export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Language, sourceImage?: string): void {
+  const messages = CATALOGUE[language].sheet;
+  const formats = formatsFor(language);
 
   // The sheet pages take their own colours from the brand guide they show.
   sheet.style.setProperty('--guide-background', guide.palette.background.colour);
@@ -203,7 +71,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   };
 
   const families = element('ul', 'sheet-families');
-  families.append(...guide.typography.families.map((family) => familyItem(family, guide, messages, decimal)));
+  families.append(...guide.typography.families.map((family) => familyItem(family, guide, messages, formats)));
 
   const roles = element('ul', 'sheet-roles');
   // The accent is as wide as its share of a surface, and never too narrow to read; the other roles share the rest.
@@ -211,18 +79,17 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
     // In hundredths: tracks whose shares add up to less than one would leave a part of the width empty.
     role === 'accent' ? `minmax(150px, ${guide.accentShare * 100}fr)` : `minmax(0, ${((1 - guide.accentShare) * 100) / (ROLES.length - 1)}fr)`,
   ).join(' ');
-  // The typefaces of a brand guide hold the ordinary no-break space, not the narrow one.
-  const accentShare = percent.format(guide.accentShare).replace('\u202f', '\u00a0');
+  const accentShare = formats.percent(guide.accentShare);
   roles.append(
     ...ROLES.map((role) => {
-      const item = roleItem(guide, role, messages, decimal);
+      const item = roleItem(guide, role, messages, formats);
       if (role === 'accent') item.append(element('span', 'sheet-role-share', messages.accentShare(accentShare)));
       return item;
     }),
   );
 
   const sizes = element('ul', 'sheet-sizes');
-  sizes.append(...[...guide.typeScale.sizes].reverse().map((size) => sizeItem(size, settings[setAs[size.name]], messages, decimal)));
+  sizes.append(...[...guide.typeScale.sizes].reverse().map((size) => sizeItem(size, settings[setAs[size.name]], messages, formats)));
 
   const steps = element('ul', 'sheet-steps');
   steps.append(...guide.spacingScale.map((step) => stepItem(step, messages)));
@@ -236,7 +103,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   const coverTitle = heading(messages.guide);
   coverTitle.style.fontSize = `${largestSize}px`;
   coverTitle.style.lineHeight = String(largest.leading);
-  const made = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date());
+  const made = formats.monthYear(new Date());
   const opening = element('div', 'sheet-cover-title');
   opening.append(coverTitle, element('p', 'sheet-note', `${logo.brandName} · ${made}`));
   const coverContent = element('div', 'sheet-page-content');
@@ -269,21 +136,20 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
     sheetPage('logo', messages.logo, [largeLogo, markSizes]),
     sheetPage('palette', messages.palette, [roles]),
     sheetPage('typography', messages.typography, [families]),
-    sheetPage('type-scale', messages.typeScale, [sizes, element('p', 'sheet-note', messages.ratio(toThousandths.format(guide.typeScale.ratio)))]),
+    sheetPage('type-scale', messages.typeScale, [sizes, element('p', 'sheet-note', messages.ratio(formats.thousandths(guide.typeScale.ratio)))]),
     sheetPage('composition', messages.composition, [compositionSchema(guide), spacing, compositionItem(guide.composition, messages)]),
     sheetPage('specimen', messages.specimen, [specimenItem(guide, sourceImage, messages)], true),
   ];
 
   // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover and a bare one have none.
   // Said once by the cover and by the order of the sheet pages: it is kept from assistive technology.
-  const numbered = new Intl.NumberFormat(language, { minimumIntegerDigits: 2 });
   pages.forEach((drawn, rank) => {
     if (drawn === cover || drawn.classList.contains('is-bare')) return;
     const foot = element('p', 'sheet-page-foot');
     foot.setAttribute('aria-hidden', 'true');
     foot.append(
       element('span', '', `${logo.brandName} · ${messages.guide}`),
-      element('span', '', `${numbered.format(rank + 1)} / ${numbered.format(pages.length)}`),
+      element('span', '', `${formats.twoDigits(rank + 1)} / ${formats.twoDigits(pages.length)}`),
     );
     drawn.firstElementChild!.append(foot);
   });
@@ -297,7 +163,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
  * One role: a surface of its colour carrying, in the colour it is paired with,
  * its name, its value and the contrast between the two. The text is its own proof.
  */
-function roleItem(guide: BrandGuide, role: Role, messages: Messages, decimal: Intl.NumberFormat): HTMLElement {
+function roleItem(guide: BrandGuide, role: Role, messages: Messages, formats: Formats): HTMLElement {
   const { colour, pairedWith, contrast } = guide.palette[role];
 
   const item = element('li', 'sheet-role');
@@ -306,7 +172,7 @@ function roleItem(guide: BrandGuide, role: Role, messages: Messages, decimal: In
   item.append(
     element('span', 'sheet-role-name', messages.roles[role]),
     element('code', 'sheet-value', colour),
-    element('span', 'sheet-role-contrast', messages.contrast(`${decimal.format(contrast)}:1`, messages.roles[pairedWith])),
+    element('span', 'sheet-role-contrast', messages.contrast(`${formats.decimal(contrast)}:1`, messages.roles[pairedWith])),
   );
   return item;
 }
@@ -315,7 +181,7 @@ function roleItem(guide: BrandGuide, role: Role, messages: Messages, decimal: In
  * One family: two letters of it set very large, its name and a sentence set in it, what the
  * brand guide sets in it and at which weight, then where to obtain it and under which licence.
  */
-function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandGuide, messages: Messages, decimal: Intl.NumberFormat): HTMLElement {
+function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandGuide, messages: Messages, formats: Formats): HTMLElement {
   const { settings } = guide.typography;
   // The letters show the drawing of the family, a capital and a lower case: they are no text to read,
   // and stand alone, without the leading of a line of text.
@@ -342,7 +208,7 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandG
   details.append(
     title,
     sample,
-    ...uses.map((use) => element('p', 'sheet-family-use', messages.weight(messages.uses[use], settings[use].weight, decimal.format(settings[use].tracking)))),
+    ...uses.map((use) => element('p', 'sheet-family-use', messages.weight(messages.uses[use], settings[use].weight, formats.decimal(settings[use].tracking)))),
     obtain,
   );
   item.append(letters, details);
@@ -350,7 +216,7 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandG
 }
 
 /** One size of the type scale: its name set at that size as the brand guide sets it, then its value, its leading and what it is used for. */
-function sizeItem({ name, size, leading }: TypeSize, setting: TypeSetting, messages: Messages, decimal: Intl.NumberFormat): HTMLElement {
+function sizeItem({ name, size, leading }: TypeSize, setting: TypeSetting, messages: Messages, formats: Formats): HTMLElement {
   const sample = setText(element('span', 'sheet-size-sample', messages.sizes[name].name), setting, leading);
   sample.style.fontSize = `${size}px`;
 
@@ -358,7 +224,7 @@ function sizeItem({ name, size, leading }: TypeSize, setting: TypeSetting, messa
   item.append(
     sample,
     element('code', 'sheet-value', `${size}px`),
-    element('span', 'sheet-size-leading', messages.leading(decimal.format(leading))),
+    element('span', 'sheet-size-leading', messages.leading(formats.decimal(leading))),
     element('span', 'sheet-size-use', messages.sizes[name].use),
   );
   return item;

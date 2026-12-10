@@ -4,9 +4,9 @@ import './page/page.css';
 
 import { completeIntent, EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels, type Treatment } from './core/brand-guide.ts';
 import { exportTokens } from './export/token-export.ts';
+import { CATALOGUE, chooseLanguage, LANGUAGES, type Language, type PageMessages } from './messages/catalogue.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
 import { fontFilesOf } from './page/font-files.ts';
-import { pageMessages } from './page/messages.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { readSourceImage } from './page/read-source-image.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
@@ -17,7 +17,6 @@ const status = document.querySelector<HTMLElement>('#status')!;
 const useExample = document.querySelector<HTMLAnchorElement>('#use-example')!;
 const brandNameField = document.querySelector<HTMLInputElement>('#brand-name')!;
 
-const messages = pageMessages();
 const paletteProposals = document.querySelector<HTMLElement>('#palette-proposals')!;
 const typographyProposals = document.querySelector<HTMLElement>('#typography-proposals')!;
 const markProposals = document.querySelector<HTMLElement>('#mark-proposals')!;
@@ -26,24 +25,17 @@ const exportLinks = document.querySelector<HTMLElement>('#export-links')!;
 const tokenExport = document.querySelector<HTMLAnchorElement>('#token-export')!;
 const printLink = document.querySelector<HTMLAnchorElement>('#print-sheet')!;
 const logoExport = document.querySelector<HTMLAnchorElement>('#logo-export')!;
+const languageSwitch = document.querySelector<HTMLAnchorElement>('#language-switch')!;
 
-/** What each kind of palette proposal is called in the page. To move into the message catalogue. */
-const PALETTE_KIND_NAMES: Record<PaletteKind, string> = {
-  light: 'claire',
-  dark: 'sombre',
-  dominant: 'dominante',
-  vivid: 'vive',
-  other: 'autre',
-  soft: 'douce',
-};
+/** The language of the page and of the brand guide: the browser's preference until the visitor switches. Nothing is stored. */
+let language: Language = chooseLanguage(navigator.languages);
+/** The text of the page, in its language. */
+const messages = (): PageMessages => CATALOGUE[language].page;
 
-/** What each treatment of the mark is called in the page. To move into the message catalogue. */
-const TREATMENT_NAMES: Record<Treatment, string> = {
-  strokes: 'au trait',
-  inline: 'filetée',
-  'cut-out': 'en creux',
-  pixels: 'en pixels',
-};
+/** What the status line can say, by its entry in the catalogue. */
+type Status = keyof PageMessages['status'];
+/** What the status line says, if anything: kept by its entry, so that it is said again in another language. */
+let shownStatus: Status | undefined;
 
 /** What the brand guide on display is made from. Nothing is shown before a source image is chosen. */
 let pixels: SourcePixels | undefined;
@@ -59,15 +51,7 @@ let intent: Intent = completeIntent();
 /** Counts selections, so that a slow decode cannot overwrite a newer brand guide. */
 let latestSelection = 0;
 
-// The text of the inputs, in the language of the document.
-preview.alt = messages.sourceImage;
-document.querySelector('#choose-image')!.textContent = messages.chooseImage;
-document.querySelector('#brand-name-label')!.textContent = messages.brandName;
-document.querySelector('#notice')!.textContent = messages.notice;
-useExample.textContent = messages.useExample;
-tokenExport.textContent = messages.tokenExport;
-logoExport.textContent = messages.logoExport;
-printLink.textContent = messages.printSheet;
+applyLanguage();
 useExample.href = EXAMPLE_IMAGE.address;
 brandNameField.placeholder = EXAMPLE_BRAND_NAME;
 
@@ -86,7 +70,7 @@ useExample.addEventListener('click', (event) => {
       if (!response.ok) throw new Error(`The example image answered ${response.status}`);
       return response.blob();
     }),
-    messages.exampleUnavailable,
+    'exampleUnavailable',
   );
 });
 
@@ -95,17 +79,17 @@ const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Fil
 // The elements of the page the dragged file is over, one inside the other: it has left the page when none is left.
 let draggedOver = 0;
 /** What the status said before the file came over the page: it says so again if the file leaves without being dropped. */
-let statusBeforeDrag = '';
+let statusBeforeDrag: Status | undefined;
 document.addEventListener('dragenter', (event) => {
   if (!holdsFiles(event)) return;
   if (draggedOver++ > 0) return;
-  statusBeforeDrag = status.textContent ?? '';
-  status.textContent = messages.dropHere;
+  statusBeforeDrag = shownStatus;
+  showStatus('dropHere');
 });
 document.addEventListener('dragleave', (event) => {
   if (!holdsFiles(event)) return;
   draggedOver = Math.max(0, draggedOver - 1);
-  if (draggedOver === 0 && status.textContent === messages.dropHere) status.textContent = statusBeforeDrag;
+  if (draggedOver === 0 && shownStatus === 'dropHere') showStatus(statusBeforeDrag);
 });
 // Without this the browser refuses the drop.
 document.addEventListener('dragover', (event) => {
@@ -115,7 +99,7 @@ document.addEventListener('drop', (event) => {
   if (!holdsFiles(event)) return;
   event.preventDefault();
   draggedOver = 0;
-  status.textContent = '';
+  showStatus(undefined);
   const file = event.dataTransfer?.files[0];
   if (file) void useSourceImage(file);
 });
@@ -149,9 +133,16 @@ logoExport.addEventListener('click', (event) => {
       logoExport.click();
     })
     .catch((error: unknown) => {
-      status.textContent = messages.logoUnavailable;
+      showStatus('logoUnavailable');
       console.error(error);
     });
+});
+
+// The other language replaces this one in place: the source image, the kept proposals and the keyboard focus stay.
+languageSwitch.addEventListener('click', (event) => {
+  event.preventDefault();
+  language = otherLanguage();
+  applyLanguage();
 });
 
 brandNameField.addEventListener('input', () => {
@@ -162,7 +153,7 @@ brandNameField.addEventListener('input', () => {
  * Makes an image the source image, whatever way it came. When it cannot be read, a message
  * says so and the previous brand guide, if any, stays in place.
  */
-async function useSourceImage(image: Blob | Promise<Blob>, failure = messages.unreadable): Promise<void> {
+async function useSourceImage(image: Blob | Promise<Blob>, failure: Status = 'unreadable'): Promise<void> {
   const selection = ++latestSelection;
 
   let blob, read;
@@ -170,12 +161,12 @@ async function useSourceImage(image: Blob | Promise<Blob>, failure = messages.un
     blob = await image;
     read = await readSourceImage(blob);
   } catch {
-    if (selection === latestSelection) status.textContent = failure;
+    if (selection === latestSelection) showStatus(failure);
     return;
   }
   if (selection !== latestSelection) return;
 
-  status.textContent = '';
+  showStatus(undefined);
   showSourceImage(blob);
   pixels = read;
   keptPalette = undefined;
@@ -210,9 +201,9 @@ function showBrandGuide(): void {
 
   renderProposalChoices(paletteProposals, {
     name: 'palette-proposal',
-    legend: 'palette',
+    legend: messages().legends.palette,
     proposals: guide.paletteProposals.map(({ kind, palette }) => ({
-      label: PALETTE_KIND_NAMES[kind],
+      label: messages().paletteKinds[kind],
       colours: ROLES.map((role) => palette[role].colour),
     })),
     kept: guide.paletteProposals.findIndex(({ palette }) => palette === guide.palette),
@@ -225,8 +216,7 @@ function showBrandGuide(): void {
 
   renderProposalChoices(typographyProposals, {
     name: 'typography-proposal',
-    // To move into the message catalogue, with the legend of the palette.
-    legend: 'typographie',
+    legend: messages().legends.typography,
     proposals: guide.typographyProposals.map((typography) => ({
       label: typography.families.map(({ name }) => name).join(' + '),
       // The name of a proposal is set in the family of its headings alone: a family of
@@ -243,9 +233,8 @@ function showBrandGuide(): void {
   // A mark proposal goes by its name alone: a small drawing beside it would be an icon, which the Arbona brand forbids.
   renderProposalChoices(markProposals, {
     name: 'mark-proposal',
-    // To move into the message catalogue, with the other legends.
-    legend: 'marque',
-    proposals: guide.markProposals.map(({ treatment }) => ({ label: TREATMENT_NAMES[treatment] })),
+    legend: messages().legends.mark,
+    proposals: guide.markProposals.map(({ treatment }) => ({ label: messages().treatments[treatment] })),
     kept: guide.markProposals.indexOf(guide.logo.mark),
     onKeep: (rank) => {
       keptMark = guide.markProposals[rank]!.treatment;
@@ -266,7 +255,7 @@ function showSheet(pixels: SourcePixels): BrandGuide {
   const mark = offered.markProposals.findIndex(({ treatment }) => treatment === keptMark);
   const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark } });
   // The source image is shown once more in the specimen, from the same local address as the preview.
-  renderSheet(sheet, guide, preview.src);
+  renderSheet(sheet, guide, language, preview.src);
   offerExports(guide);
   return guide;
 }
@@ -288,4 +277,40 @@ function offerExports(guide: BrandGuide): void {
 function setExportAddress(link: HTMLAnchorElement, file: Blob | undefined): void {
   if (link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
   link.href = file ? URL.createObjectURL(file) : '#sheet';
+}
+
+/** The language the switch leads to. */
+function otherLanguage(): Language {
+  return LANGUAGES.find((candidate) => candidate !== language)!;
+}
+
+/** Writes the page in its language, and the brand guide on display with it. */
+function applyLanguage(): void {
+  const text = messages();
+  document.documentElement.lang = language;
+  document.title = text.title;
+  sheet.setAttribute('aria-label', text.sheetLabel);
+  preview.alt = text.sourceImage;
+  document.querySelector('#choose-image')!.textContent = text.chooseImage;
+  document.querySelector('#brand-name-label')!.textContent = text.brandName;
+  document.querySelector('#notice')!.textContent = text.notice;
+  useExample.textContent = text.useExample;
+  printLink.textContent = text.printSheet;
+  tokenExport.textContent = text.tokenExport;
+  logoExport.textContent = text.logoExport;
+
+  // The switch is written in the language it leads to, and says so.
+  const other = otherLanguage();
+  languageSwitch.textContent = CATALOGUE[other].languageName;
+  languageSwitch.lang = other;
+  languageSwitch.hreflang = other;
+
+  showStatus(shownStatus);
+  showBrandGuide();
+}
+
+/** Has the status line say something, or nothing. */
+function showStatus(said: Status | undefined): void {
+  shownStatus = said;
+  status.textContent = said ? messages().status[said] : '';
 }

@@ -12,6 +12,14 @@
   padding: var(--margin);
 }
 
+/* The wordmark, and the link to the other language at the end of its line. */
+.inputs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--gap-inputs);
+}
+
 .inputs {
   /* The inputs are many for one column: the space between two of them is tighter than between two statements of the brand. */
   --gap-inputs: 16px;

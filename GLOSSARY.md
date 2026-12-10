@@ -147,6 +147,10 @@ _Avoid_: Design tokens, variables file, theme file
 The SVG file of the logo the visitor downloads: the kept mark beside the brand name, as the sheet sets them, in the colours of the palette on no background. The brand name is drawn as outlines of the heading typeface, so that the file needs no typeface installed; a name that typeface cannot draw whole is set as text, and the file names the typeface it needs.
 _Avoid_: Logo file, SVG export
 
+**Message catalogue**:
+Every text the tool shows, the page and the brand guide alike, in French and in English, with the same entries in both. The interface and the brand guide on display always speak the same language.
+_Avoid_: Translations, strings, locale files
+
 **Sheet**:
 The bounded area of the page where the brand guide is displayed under its own rules, as the sheet pages of the document the visitor will export. Everything outside it follows the Arbona brand.
 _Avoid_: Preview, canvas, card, frame

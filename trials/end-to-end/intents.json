@@ -1,0 +1,572 @@
+{
+ "model": "Xenova/siglip-base-patch16-224",
+ "revision": "4649052661e53c7000355844105f8a1792088239",
+ "dtype": "q8",
+ "msPerImage": 52,
+ "bounds": {
+  "calmEnergetic": {
+   "lowest": -0.04700559891806535,
+   "highest": 0.027394563005531187
+  },
+  "classicModern": {
+   "lowest": -0.05218055078216638,
+   "highest": 0.02518281587327137
+  },
+  "structuredLoose": {
+   "lowest": -0.02036993827546663,
+   "highest": 0.027875551941292678
+  },
+  "organicGeometric": {
+   "lowest": -0.05662658445105967,
+   "highest": 0.017736534402606433
+  }
+ },
+ "images": [
+  {
+   "file": "medici-ewer.jpg",
+   "scores": {
+    "calmEnergetic": -0.02339284140707457,
+    "classicModern": -0.008119910542658827,
+    "structuredLoose": 0.00202060312806506,
+    "organicGeometric": -0.02646308232446711
+   },
+   "rank": {
+    "calmEnergetic": 0.28,
+    "classicModern": 0.44,
+    "structuredLoose": 0.44,
+    "organicGeometric": 0.32
+   },
+   "bounds": {
+    "calmEnergetic": 0.32,
+    "classicModern": 0.57,
+    "structuredLoose": 0.46,
+    "organicGeometric": 0.41
+   }
+  },
+  {
+   "file": "saint-gaudens-victory.jpg",
+   "scores": {
+    "calmEnergetic": -0.020304927962600965,
+    "classicModern": -0.037855207074887286,
+    "structuredLoose": 0.009561706110309279,
+    "organicGeometric": 0.004553358382506628
+   },
+   "rank": {
+    "calmEnergetic": 0.4,
+    "classicModern": 0.04,
+    "structuredLoose": 0.76,
+    "organicGeometric": 0.84
+   },
+   "bounds": {
+    "calmEnergetic": 0.36,
+    "classicModern": 0.19,
+    "structuredLoose": 0.62,
+    "organicGeometric": 0.82
+   }
+  },
+  {
+   "file": "chase-at-the-seaside.jpg",
+   "scores": {
+    "calmEnergetic": -0.02409369384593732,
+    "classicModern": -0.03361133738708666,
+    "structuredLoose": 0.027875551941292678,
+    "organicGeometric": -0.0025152088536442227
+   },
+   "rank": {
+    "calmEnergetic": 0.24,
+    "classicModern": 0.12,
+    "structuredLoose": 1,
+    "organicGeometric": 0.72
+   },
+   "bounds": {
+    "calmEnergetic": 0.31,
+    "classicModern": 0.24,
+    "structuredLoose": 1,
+    "organicGeometric": 0.73
+   }
+  },
+  {
+   "file": "winnipeg-tower.jpg",
+   "scores": {
+    "calmEnergetic": 0.007178693716178938,
+    "classicModern": 0.017081807397646042,
+    "structuredLoose": -0.006701403170494664,
+    "organicGeometric": 0.008505965526374228
+   },
+   "rank": {
+    "calmEnergetic": 0.84,
+    "classicModern": 0.92,
+    "structuredLoose": 0.16,
+    "organicGeometric": 0.88
+   },
+   "bounds": {
+    "calmEnergetic": 0.73,
+    "classicModern": 0.9,
+    "structuredLoose": 0.28,
+    "organicGeometric": 0.88
+   }
+  },
+  {
+   "file": "kathmandu-street.jpg",
+   "scores": {
+    "calmEnergetic": 0.009231434882214546,
+    "classicModern": 0.02349024961810534,
+    "structuredLoose": 0.02307535662904019,
+    "organicGeometric": -0.012917577550086254
+   },
+   "rank": {
+    "calmEnergetic": 0.92,
+    "classicModern": 0.96,
+    "structuredLoose": 0.92,
+    "organicGeometric": 0.56
+   },
+   "bounds": {
+    "calmEnergetic": 0.76,
+    "classicModern": 0.98,
+    "structuredLoose": 0.9,
+    "organicGeometric": 0.59
+   }
+  },
+  {
+   "file": "kathmandu-street-greyscale.jpg",
+   "scores": {
+    "calmEnergetic": -0.013313752330012363,
+    "classicModern": 0.01475418623894234,
+    "structuredLoose": 0.01552556419413037,
+    "organicGeometric": -0.02268557682132522
+   },
+   "rank": {
+    "calmEnergetic": 0.44,
+    "classicModern": 0.84,
+    "structuredLoose": 0.88,
+    "organicGeometric": 0.36
+   },
+   "bounds": {
+    "calmEnergetic": 0.45,
+    "classicModern": 0.87,
+    "structuredLoose": 0.74,
+    "organicGeometric": 0.46
+   }
+  },
+  {
+   "file": "wikimedia-misprint-effect.png",
+   "scores": {
+    "calmEnergetic": -0.010183062957780539,
+    "classicModern": 0.002951976339360668,
+    "structuredLoose": 0.005989001933600656,
+    "organicGeometric": -0.04293161249614159
+   },
+   "rank": {
+    "calmEnergetic": 0.52,
+    "classicModern": 0.6,
+    "structuredLoose": 0.56,
+    "organicGeometric": 0.12
+   },
+   "bounds": {
+    "calmEnergetic": 0.49,
+    "classicModern": 0.71,
+    "structuredLoose": 0.55,
+    "organicGeometric": 0.18
+   }
+  },
+  {
+   "file": "croquet-caddy.jpg",
+   "scores": {
+    "calmEnergetic": -0.01120091667564834,
+    "classicModern": 0.02518281587327137,
+    "structuredLoose": -0.002413595030609349,
+    "organicGeometric": -0.0012442384275651297
+   },
+   "rank": {
+    "calmEnergetic": 0.48,
+    "classicModern": 1,
+    "structuredLoose": 0.36,
+    "organicGeometric": 0.76
+   },
+   "bounds": {
+    "calmEnergetic": 0.48,
+    "classicModern": 1,
+    "structuredLoose": 0.37,
+    "organicGeometric": 0.74
+   }
+  },
+  {
+   "file": "myers-italians-in-jefferson-park.jpg",
+   "scores": {
+    "calmEnergetic": -0.006472265683750872,
+    "classicModern": -0.05218055078216638,
+    "structuredLoose": 0.010916707349041611,
+    "organicGeometric": -0.019624279487275256
+   },
+   "rank": {
+    "calmEnergetic": 0.6,
+    "classicModern": 0,
+    "structuredLoose": 0.84,
+    "organicGeometric": 0.44
+   },
+   "bounds": {
+    "calmEnergetic": 0.54,
+    "classicModern": 0,
+    "structuredLoose": 0.65,
+    "organicGeometric": 0.5
+   }
+  },
+  {
+   "file": "phenakistoscope-disc.jpg",
+   "scores": {
+    "calmEnergetic": 0.0010129089490406977,
+    "classicModern": -0.007907332477393352,
+    "structuredLoose": -0.015146227465505447,
+    "organicGeometric": 0.015070557058831363
+   },
+   "rank": {
+    "calmEnergetic": 0.8,
+    "classicModern": 0.48,
+    "structuredLoose": 0.04,
+    "organicGeometric": 0.96
+   },
+   "bounds": {
+    "calmEnergetic": 0.65,
+    "classicModern": 0.57,
+    "structuredLoose": 0.11,
+    "organicGeometric": 0.96
+   }
+  },
+  {
+   "file": "blackstone-figure-toy.jpg",
+   "scores": {
+    "calmEnergetic": -0.03530046696203227,
+    "classicModern": -0.024925829610788597,
+    "structuredLoose": 0.024522305520838505,
+    "organicGeometric": -0.01940068663751404
+   },
+   "rank": {
+    "calmEnergetic": 0.12,
+    "classicModern": 0.32,
+    "structuredLoose": 0.96,
+    "organicGeometric": 0.48
+   },
+   "bounds": {
+    "calmEnergetic": 0.16,
+    "classicModern": 0.35,
+    "structuredLoose": 0.93,
+    "organicGeometric": 0.5
+   }
+  },
+  {
+   "file": "flag-one-hundred-years.jpg",
+   "scores": {
+    "calmEnergetic": -0.008864710025449102,
+    "classicModern": -0.024992012192570755,
+    "structuredLoose": -0.0018285367656020624,
+    "organicGeometric": 0.014460931654114462
+   },
+   "rank": {
+    "calmEnergetic": 0.56,
+    "classicModern": 0.28,
+    "structuredLoose": 0.4,
+    "organicGeometric": 0.92
+   },
+   "bounds": {
+    "calmEnergetic": 0.51,
+    "classicModern": 0.35,
+    "structuredLoose": 0.38,
+    "organicGeometric": 0.96
+   }
+  },
+  {
+   "file": "cox-classical-statue-sketch.jpg",
+   "scores": {
+    "calmEnergetic": -0.04357042311690495,
+    "classicModern": -0.01661841048078057,
+    "structuredLoose": 0.009980011153125122,
+    "organicGeometric": -0.05662658445105967
+   },
+   "rank": {
+    "calmEnergetic": 0.08,
+    "classicModern": 0.4,
+    "structuredLoose": 0.8,
+    "organicGeometric": 0
+   },
+   "bounds": {
+    "calmEnergetic": 0.05,
+    "classicModern": 0.46,
+    "structuredLoose": 0.63,
+    "organicGeometric": 0
+   }
+  },
+  {
+   "file": "church-cotopaxi.jpg",
+   "scores": {
+    "calmEnergetic": -0.02144481765824596,
+    "classicModern": -0.032266760310456145,
+    "structuredLoose": -0.011205784142860114,
+    "organicGeometric": 0.0012662652594735608
+   },
+   "rank": {
+    "calmEnergetic": 0.36,
+    "classicModern": 0.2,
+    "structuredLoose": 0.12,
+    "organicGeometric": 0.8
+   },
+   "bounds": {
+    "calmEnergetic": 0.34,
+    "classicModern": 0.26,
+    "structuredLoose": 0.19,
+    "organicGeometric": 0.78
+   }
+  },
+  {
+   "file": "mariner-10-spacecraft.jpg",
+   "scores": {
+    "calmEnergetic": -0.0015812882544794873,
+    "classicModern": 0.013743333771962988,
+    "structuredLoose": -0.0035527258479941676,
+    "organicGeometric": 0.017736534402606433
+   },
+   "rank": {
+    "calmEnergetic": 0.72,
+    "classicModern": 0.76,
+    "structuredLoose": 0.28,
+    "organicGeometric": 1
+   },
+   "bounds": {
+    "calmEnergetic": 0.61,
+    "classicModern": 0.85,
+    "structuredLoose": 0.35,
+    "organicGeometric": 1
+   }
+  },
+  {
+   "file": "maurer-two-women.jpg",
+   "scores": {
+    "calmEnergetic": -0.04700559891806535,
+    "classicModern": -0.019294485081105574,
+    "structuredLoose": 0.008998518666133111,
+    "organicGeometric": -0.031910854683028046
+   },
+   "rank": {
+    "calmEnergetic": 0,
+    "classicModern": 0.36,
+    "structuredLoose": 0.68,
+    "organicGeometric": 0.2
+   },
+   "bounds": {
+    "calmEnergetic": 0,
+    "classicModern": 0.43,
+    "structuredLoose": 0.61,
+    "organicGeometric": 0.33
+   }
+  },
+  {
+   "file": "duncanson-romantic-landscape.jpg",
+   "scores": {
+    "calmEnergetic": -0.0285289925617815,
+    "classicModern": -0.03337956703163356,
+    "structuredLoose": 0.002165873377456116,
+    "organicGeometric": -0.03252911805774972
+   },
+   "rank": {
+    "calmEnergetic": 0.2,
+    "classicModern": 0.16,
+    "structuredLoose": 0.48,
+    "organicGeometric": 0.16
+   },
+   "bounds": {
+    "calmEnergetic": 0.25,
+    "classicModern": 0.24,
+    "structuredLoose": 0.47,
+    "organicGeometric": 0.32
+   }
+  },
+  {
+   "file": "platt-cornish-landscape.jpg",
+   "scores": {
+    "calmEnergetic": -0.045965818732563085,
+    "classicModern": -0.03690555798688596,
+    "structuredLoose": -0.01157608901776106,
+    "organicGeometric": -0.031209903190515767
+   },
+   "rank": {
+    "calmEnergetic": 0.04,
+    "classicModern": 0.08,
+    "structuredLoose": 0.08,
+    "organicGeometric": 0.24
+   },
+   "bounds": {
+    "calmEnergetic": 0.01,
+    "classicModern": 0.2,
+    "structuredLoose": 0.18,
+    "organicGeometric": 0.34
+   }
+  },
+  {
+   "file": "dougherty-sun-and-storm.jpg",
+   "scores": {
+    "calmEnergetic": -0.02241626320486174,
+    "classicModern": -0.029131246746158346,
+    "structuredLoose": 0.005171435614456978,
+    "organicGeometric": -0.0181349588289492
+   },
+   "rank": {
+    "calmEnergetic": 0.32,
+    "classicModern": 0.24,
+    "structuredLoose": 0.52,
+    "organicGeometric": 0.52
+   },
+   "bounds": {
+    "calmEnergetic": 0.33,
+    "classicModern": 0.3,
+    "structuredLoose": 0.53,
+    "organicGeometric": 0.52
+   }
+  },
+  {
+   "file": "elsberg-midnight-sun.jpg",
+   "scores": {
+    "calmEnergetic": 0.00876843522158303,
+    "classicModern": 0.006716309185493273,
+    "structuredLoose": -0.004698414377472621,
+    "organicGeometric": -0.02153822508699944
+   },
+   "rank": {
+    "calmEnergetic": 0.88,
+    "classicModern": 0.72,
+    "structuredLoose": 0.2,
+    "organicGeometric": 0.4
+   },
+   "bounds": {
+    "calmEnergetic": 0.75,
+    "classicModern": 0.76,
+    "structuredLoose": 0.32,
+    "organicGeometric": 0.47
+   }
+  },
+  {
+   "file": "dove-sun.jpg",
+   "scores": {
+    "calmEnergetic": -0.0015978345481526546,
+    "classicModern": -0.003711285769799004,
+    "structuredLoose": 0.00637293036154071,
+    "organicGeometric": -0.047511923796537375
+   },
+   "rank": {
+    "calmEnergetic": 0.68,
+    "classicModern": 0.52,
+    "structuredLoose": 0.6,
+    "organicGeometric": 0.08
+   },
+   "bounds": {
+    "calmEnergetic": 0.61,
+    "classicModern": 0.63,
+    "structuredLoose": 0.55,
+    "organicGeometric": 0.12
+   }
+  },
+  {
+   "file": "synthetic-flat-mark-transparent.png",
+   "scores": {
+    "calmEnergetic": 0.02671739275550203,
+    "classicModern": 0.016619858608831212,
+    "structuredLoose": 0.009538659544601287,
+    "organicGeometric": -0.009510635639034426
+   },
+   "rank": {
+    "calmEnergetic": 0.96,
+    "classicModern": 0.88,
+    "structuredLoose": 0.72,
+    "organicGeometric": 0.64
+   },
+   "bounds": {
+    "calmEnergetic": 0.99,
+    "classicModern": 0.89,
+    "structuredLoose": 0.62,
+    "organicGeometric": 0.63
+   }
+  },
+  {
+   "file": "synthetic-nearly-white.png",
+   "scores": {
+    "calmEnergetic": -0.028866783667747354,
+    "classicModern": 0.004754517751005543,
+    "structuredLoose": -0.0035712162691885333,
+    "organicGeometric": -0.028812960181198926
+   },
+   "rank": {
+    "calmEnergetic": 0.16,
+    "classicModern": 0.64,
+    "structuredLoose": 0.24,
+    "organicGeometric": 0.28
+   },
+   "bounds": {
+    "calmEnergetic": 0.24,
+    "classicModern": 0.74,
+    "structuredLoose": 0.35,
+    "organicGeometric": 0.37
+   }
+  },
+  {
+   "file": "synthetic-vivid-bands.png",
+   "scores": {
+    "calmEnergetic": 0.027394563005531187,
+    "classicModern": 0.005510263299314997,
+    "structuredLoose": -0.003158340841933664,
+    "organicGeometric": -0.008395406475777047
+   },
+   "rank": {
+    "calmEnergetic": 1,
+    "classicModern": 0.68,
+    "structuredLoose": 0.32,
+    "organicGeometric": 0.68
+   },
+   "bounds": {
+    "calmEnergetic": 1,
+    "classicModern": 0.75,
+    "structuredLoose": 0.36,
+    "organicGeometric": 0.65
+   }
+  },
+  {
+   "file": "synthetic-smooth-gradient.png",
+   "scores": {
+    "calmEnergetic": -0.0022796665177463988,
+    "classicModern": 0.014236527775011614,
+    "structuredLoose": 0.006533735007515581,
+    "organicGeometric": -0.049038020213724214
+   },
+   "rank": {
+    "calmEnergetic": 0.64,
+    "classicModern": 0.8,
+    "structuredLoose": 0.64,
+    "organicGeometric": 0.04
+   },
+   "bounds": {
+    "calmEnergetic": 0.6,
+    "classicModern": 0.86,
+    "structuredLoose": 0.56,
+    "organicGeometric": 0.1
+   }
+  },
+  {
+   "file": "synthetic-two-hues-one-lightness.png",
+   "scores": {
+    "calmEnergetic": -0.0012602051462649727,
+    "classicModern": -0.0028492588245910178,
+    "structuredLoose": -0.02036993827546663,
+    "organicGeometric": -0.01094397162742678
+   },
+   "rank": {
+    "calmEnergetic": 0.76,
+    "classicModern": 0.56,
+    "structuredLoose": 0,
+    "organicGeometric": 0.6
+   },
+   "bounds": {
+    "calmEnergetic": 0.61,
+    "classicModern": 0.64,
+    "structuredLoose": 0,
+    "organicGeometric": 0.61
+   }
+  }
+ ]
+}

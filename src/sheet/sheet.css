@@ -11,6 +11,12 @@
 
 .sheet[hidden] { display: none; }
 
+/* Sizes inside the sheet include padding and borders, whatever the page around it sets. */
+.sheet,
+.sheet *,
+.sheet *::before,
+.sheet *::after { box-sizing: border-box; }
+
 /*
  * A sheet page: A4 in landscape, a surface in the colours of the brand guide. It takes the
  * width the sheet has and keeps its proportions; what it holds is laid out at its true size,

@@ -14,6 +14,8 @@ export interface UsedTypeface extends Pick<Typeface, 'name' | 'licence' | 'sourc
 /** How headings, or running text, are set. */
 export interface TypeSetting {
   family: string;
+  /** The generic family that stands in for the family where it is missing. */
+  generic: Typeface['generic'];
   /** A weight the family holds. */
   weight: number;
   uppercase: boolean;
@@ -91,6 +93,7 @@ export function proposeTypographies(intent: Intent): Typography[] {
       settings: {
         headings: {
           family: headingFamily.name,
+          generic: headingFamily.generic,
           weight: weightWithin(headingFamily, headingWeight),
           uppercase: modern,
           tracking: hundredth(headingTracking),
@@ -98,6 +101,7 @@ export function proposeTypographies(intent: Intent): Typography[] {
         },
         body: {
           family: bodyFamily.name,
+          generic: bodyFamily.generic,
           weight: weightWithin(bodyFamily, bodyWeight),
           uppercase: false,
           tracking: 0,

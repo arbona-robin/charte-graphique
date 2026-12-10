@@ -5,25 +5,30 @@ import { LICENCE_NAMES, ROLES, TYPEFACE_USES, type BrandGuide, type TypefaceUse 
  * custom properties. It writes the object down and decides nothing.
  *
  * A property is named after the CSS property it feeds, in the spelling of CSS: "color",
- * "font-size". A family is named alone, with no fallback: the brand guide holds none.
- * Comments name the brand and, for each typeface, its licence and where to obtain it;
+ * "font-size". A family is followed by its generic family, for a device that does not hold it.
+ * Comments name the brand, the licence of each typeface and where to obtain it, and which
+ * sizes are set as headings and which as running text;
  * the file holds no font and fetches nothing.
  */
 export function exportTokens(guide: BrandGuide): string {
-  const { settings } = guide.typography;
+  const { settings, sizes: setAs } = guide.typography;
+  const sizeNames = guide.typeScale.sizes.map(({ name }) => name);
   /** One declaration for headings and one for running text. */
   const forEachUse = (property: string, value: (use: TypefaceUse) => string | number) => TYPEFACE_USES.map((use) => declaration(`${property}-${use}`, value(use)));
 
   const declarations = [
     ROLES.map((role) => declaration(`color-${role}`, guide.palette[role].colour)),
     [
-      ...forEachUse('font', (use) => `'${settings[use].family}'`),
+      ...forEachUse('font', (use) => `'${settings[use].family}', ${settings[use].generic}`),
       ...forEachUse('font-weight', (use) => settings[use].weight),
       ...forEachUse('line-height', (use) => settings[use].leading),
       ...forEachUse('letter-spacing', (use) => `${settings[use].tracking}em`),
       ...forEachUse('text-transform', (use) => (settings[use].uppercase ? 'uppercase' : 'none')),
     ],
-    guide.typeScale.sizes.map(({ name, size }) => declaration(`font-size-${name}`, `${size}px`)),
+    [
+      `  ${comment(TYPEFACE_USES.map((use) => `Set as ${use}: ${sizeNames.filter((name) => setAs[name] === use).join(', ')}.`).join(' '))}`,
+      ...guide.typeScale.sizes.map(({ name, size }) => declaration(`font-size-${name}`, `${size}px`)),
+    ],
     guide.spacingScale.map(({ name, size }) => declaration(`space-${name}`, `${size}px`)),
   ];
   const comments = [

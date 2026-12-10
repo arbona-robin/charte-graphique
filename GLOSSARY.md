@@ -58,7 +58,7 @@ The share of a composition's surface that the accent colour holds.
 _Avoid_: Accent ratio, accent weight
 
 **Typeface selection**:
-The closed list of ten families a brand guide may use, held as data: each family's placement on classic–modern and organic–geometric, its weight range, what it suits, its licence and where to obtain it. No derivation rule names a family.
+The closed list of ten families a brand guide may use, held as data: each family's placement on classic–modern and organic–geometric, its generic family, its weight range, what it suits, its licence and where to obtain it. No derivation rule names a family.
 _Avoid_: Font list, font catalogue, font library
 
 **Typography**:

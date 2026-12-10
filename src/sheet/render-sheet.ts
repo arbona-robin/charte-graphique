@@ -437,9 +437,9 @@ function sizeOf(guide: BrandGuide, name: TypeSize['name']): number {
 }
 
 /** Sets the text of an element as the brand guide sets a size: family, weight, case, tracking and leading. */
-function setText<Target extends HTMLElement>(target: Target, { family, weight, uppercase, tracking, leading }: TypeSetting): Target {
+function setText<Target extends HTMLElement>(target: Target, { family, generic, weight, uppercase, tracking, leading }: TypeSetting): Target {
   // The generic family only shows while the file of the family is on its way.
-  target.style.fontFamily = `'${family}', sans-serif`;
+  target.style.fontFamily = `'${family}', ${generic}`;
   target.style.fontWeight = String(weight);
   target.style.textTransform = uppercase ? 'uppercase' : 'none';
   target.style.letterSpacing = `${tracking}em`;

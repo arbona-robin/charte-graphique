@@ -37,8 +37,8 @@ describe('the token export of a brand guide', () => {
     const properties = propertiesOf(exportTokens(classic));
 
     expect(headings.family).not.toBe(body.family);
-    expect(properties['--font-headings']).toBe(`'${headings.family}'`);
-    expect(properties['--font-body']).toBe(`'${body.family}'`);
+    expect(properties['--font-headings']).toMatch(new RegExp(`^'${headings.family}', (serif|sans-serif)$`));
+    expect(properties['--font-body']).toMatch(new RegExp(`^'${body.family}', (serif|sans-serif)$`));
     expect(properties['--font-weight-headings']).toBe(String(headings.weight));
     expect(properties['--font-weight-body']).toBe(String(body.weight));
     expect(properties['--font-weight-body']).toBe('500');
@@ -94,6 +94,46 @@ describe('the token export of a brand guide', () => {
     ]);
   });
 
+  it('follows each family with its generic family, for a device that does not hold it', () => {
+    const generics: Record<string, string> = {
+      'EB Garamond': 'serif',
+      Fraunces: 'serif',
+      Literata: 'serif',
+      'Libre Franklin': 'sans-serif',
+      Jost: 'sans-serif',
+      'Atkinson Hyperlegible Next': 'sans-serif',
+      Nunito: 'sans-serif',
+      'Bricolage Grotesque': 'sans-serif',
+      Inter: 'sans-serif',
+      'Space Grotesk': 'sans-serif',
+    };
+    const seen = new Set<string>();
+
+    for (const classicModern of [0, 1]) {
+      for (const organicGeometric of [0, 1]) {
+        for (const typography of [0, 1, 2]) {
+          const guide = guideOf({ intent: { classicModern, organicGeometric }, keptProposals: { typography } });
+          const properties = propertiesOf(exportTokens(guide));
+          for (const use of ['headings', 'body'] as const) {
+            const { family } = guide.typography.settings[use];
+            seen.add(generics[family]!);
+            expect(properties[`--font-${use}`]).toBe(`'${family}', ${generics[family]}`);
+          }
+        }
+      }
+    }
+    expect(seen).toEqual(new Set(['serif', 'sans-serif']));
+  });
+
+  it('says, in a comment, which sizes are set as headings and which as running text', () => {
+    expect(exportTokens(guideOf({ intent: { classicModern: 0 } }))).toContain(
+      '  /* Set as headings: subheading, heading, title, display. Set as body: caption, body. */\n  --font-size-caption:',
+    );
+    expect(exportTokens(guideOf({ intent: { classicModern: 1 } }))).toContain(
+      '  /* Set as headings: title. Set as body: body. */\n  --font-size-body:',
+    );
+  });
+
   it('names, in a comment, the source and the licence of each typeface', () => {
     const classic = guideOf({ intent: { classicModern: 0 } });
     const [headings, body] = classic.typography.families;
@@ -133,7 +173,7 @@ describe('the token export of a brand guide', () => {
     expect(other.typography.settings.headings.family).not.toBe(first.typography.settings.headings.family);
     expect(exportTokens(guideOf())).toBe(exportTokens(first));
     expect(propertiesOf(exportTokens(other))['--color-background']).toBe(other.palette.background.colour);
-    expect(propertiesOf(exportTokens(other))['--font-headings']).toBe(`'${other.typography.settings.headings.family}'`);
+    expect(propertiesOf(exportTokens(other))['--font-headings']).toContain(`'${other.typography.settings.headings.family}'`);
     expect(exportTokens(other)).not.toBe(exportTokens(first));
   });
 });

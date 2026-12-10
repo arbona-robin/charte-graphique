@@ -101,6 +101,12 @@ export interface Specimen {
     /** Its width, as a share of the columns it spans; 1 when it fills its place. */
     side: number;
     /**
+     * Whether a contained figure is as high as its row, which takes the height the page leaves, its
+     * width following from its proportions within its columns: beside the logo of text aligned on an
+     * edge, so that the text below runs across the page and the whole fits it.
+     */
+    fitsRow: boolean;
+    /**
      * Its width over its height. A contained figure takes those of what it shows, the subject of the
      * source image or all of it, within bounds. A figure that fills its place is as high as the rows it
      * spans: these proportions are what it would take with room to spare; on a full page it gives up height to the text.
@@ -245,14 +251,15 @@ type Place = readonly [column: number, span: number, row: number, rows: number, 
 /**
  * Where each block of the specimen stands, for each room the image takes and each arrangement.
  * A contained image stands beside the text, in the columns it leaves: one under the other, they
- * would not fit the height of a page in landscape. An expansive one holds
+ * would not fit the height of a page in landscape. On an edge it stands beside the logo, and the
+ * text runs across the page under both. An expansive one holds
  * the whole width above the text, or the whole height beside it. A backdrop lies under all the
  * other blocks, which keep the places of their arrangement.
  */
 const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenContent, Place>>> = {
   contained: {
     axis: { logo: [1, 3, 1, 1, 'center'], figure: [4, 3, 1, 5, 'center'], title: [1, 3, 2, 1, 'center'], body: [1, 3, 3, 1, 'center'], action: [1, 3, 4, 1, 'center'], caption: [1, 3, 5, 1, 'center'] },
-    edge: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 5, 'center'], title: [1, 3, 2, 1, 'start'], body: [1, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 3, 5, 1, 'start'] },
+    edge: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 1, 'center'], title: [1, 6, 2, 1, 'start'], body: [1, 4, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 4, 5, 1, 'start'] },
     free: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 3, 'end'], body: [1, 3, 2, 1, 'start'], title: [1, 6, 4, 1, 'start'], caption: [1, 3, 5, 1, 'start'], action: [4, 2, 5, 1, 'start'] },
   },
   expansive: {
@@ -382,7 +389,9 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   const rowAt = (row: number) => 2 * row - 1;
   const freeHeight = Array.from({ length: 2 * lastRow + 1 }, () => 0);
   const imageRows = Array.from({ length: lastRow }, (_, rank) => rank + 1).filter((row) => !textRows.includes(row));
-  if (imageRows.length > 0) for (const row of imageRows) freeHeight[rowAt(row)] = 1 / imageRows.length;
+  const fitsRow = composition.image === 'contained' && composition.arrangement === 'edge';
+  if (fitsRow) freeHeight[rowAt(places.figure[2])] = 1;
+  else if (imageRows.length > 0) for (const row of imageRows) freeHeight[rowAt(row)] = 1 / imageRows.length;
   else if (composition.arrangement === 'axis') {
     freeHeight[gapAbove(firstText)] = 0.5;
     freeHeight[gapAbove(lastText + 1)] = 0.5;
@@ -392,11 +401,13 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   const figure: Specimen['figure'] =
     composition.image === 'contained'
       ? // Never wider nor higher than the square it would be: a figure in portrait is narrower.
-        { fills: false, side: toNearest(CONTAINED_SIDE * Math.min(1, containedAspect), 1000), aspect: containedAspect, ...corners(containedAspect, true), focus }
+        // A figure as high as its row may be narrowed by its columns: it is not known to be square.
+        { fills: false, fitsRow, side: toNearest(CONTAINED_SIDE * Math.min(1, containedAspect), 1000), aspect: containedAspect, ...corners(containedAspect, !fitsRow), focus }
       : backdrop
         ? // A backdrop has the corners of the page, a light veil of the background colour and a little blur.
           {
             fills: true,
+            fitsRow: false,
             side: 1,
             aspect: BACKDROP_ASPECT,
             cornerShare: 0,
@@ -410,7 +421,7 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
             },
           }
         : // An image that fills its place is as high as its rows: it is never known to be square.
-          { fills: true, side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], ...corners(EXPANSIVE_ASPECTS[composition.arrangement], false), focus };
+          { fills: true, fitsRow: false, side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], ...corners(EXPANSIVE_ASPECTS[composition.arrangement], false), focus };
 
   return {
     padding: 'xl',

@@ -1298,7 +1298,8 @@ describe('the composition principle and the specimen of a brand guide', () => {
   });
 
   it('rounds a square figure fully for an organic intent, and leaves the corners of every figure square for a geometric one', () => {
-    expect(guideAt({ classicModern: 0, organicGeometric: 0 }).specimen.figure).toMatchObject({ aspect: 1, cornerShare: 0.5 });
+    // Centred on an axis: a contained figure keeps its own height, so a square one stays square.
+    expect(guideAt({ classicModern: 0, organicGeometric: 0, structuredLoose: 0 }).specimen.figure).toMatchObject({ aspect: 1, cornerShare: 0.5 });
     for (const classicModern of [0, 0.6, 1]) expect(guideAt({ classicModern, organicGeometric: 1 }).specimen.figure).toMatchObject({ cornerRadius: 0, cornerShare: 0 });
   });
 
@@ -1316,7 +1317,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
   });
 
   it('rounds the figure less and less towards geometric, and never less than the other surfaces', () => {
-    const along = POSITIONS.map((organicGeometric) => guideAt({ classicModern: 0, organicGeometric }));
+    const along = POSITIONS.map((organicGeometric) => guideAt({ classicModern: 0, organicGeometric, structuredLoose: 0 }));
     const shares = along.map(({ specimen }) => specimen.figure.cornerShare);
 
     expect(shares).toEqual([...shares].sort((one, other) => other - one));
@@ -1441,9 +1442,9 @@ describe('the composition principle and the specimen of a brand guide', () => {
       expect(composition.image).toBe('contained');
       expect(specimen.figure.fills).toBe(false);
       for (const block of specimen.blocks) expect(block.bleed ?? []).toEqual([]);
-      // Beside: the image shares its rows with text, in other columns; the first row of text is one of them.
+      // Beside: the image shares its first row with text, in other columns, and never stands above the text.
       expect(figure.row).toBe(Math.min(...texts.map(({ row }) => row)));
-      expect(texts.some(({ row }) => row > figure.row && row < figure.row + figure.rows)).toBe(true);
+      expect(texts.some(({ row, column, span }) => row === figure.row && (column + span <= figure.column || column >= figure.column + figure.span))).toBe(true);
       // Held in the middle of the columns it takes, except where the elements are placed freely.
       if (structuredLoose < 1) expect(figure.align).toBe('center');
     }
@@ -1579,8 +1580,32 @@ describe('the composition principle and the specimen of a brand guide', () => {
     }
   });
 
+  it('on an edge, sets a contained image beside the logo, as high as the height left, and the text under both across the page', () => {
+    const guide = guideAt({ structuredLoose: 0.5, classicModern: 0 });
+    const { specimen, composition } = guide;
+    const block = (content: string) => specimen.blocks.find((one) => one.content === content)!;
+    const expected = specimen.freeHeight.map(() => 0);
+    expected[rowAt(rowOf(guide, 'figure'))] = 1;
+
+    expect(block('figure')).toMatchObject({ row: block('logo').row, rows: 1, align: 'center' });
+    expect(specimen.figure.fitsRow).toBe(true);
+    expect(specimen.freeHeight).toEqual(expected);
+    // The title across the page; running text narrower, for lines that stay readable.
+    expect(block('title').span).toBe(composition.columns);
+    expect(block('body').span).toBe(4);
+    for (const content of ['title', 'body', 'action', 'caption']) expect(block(content).row).toBeGreaterThan(block('figure').row);
+  });
+
+  it('gives a figure the height of its row only where it stands beside the logo on an edge', () => {
+    for (const intent of INTENTS) {
+      const { specimen, composition } = guideAt(intent);
+
+      expect(specimen.figure.fitsRow).toBe(composition.image === 'contained' && composition.arrangement === 'edge');
+    }
+  });
+
   it('keeps the logo at the top and sets the rest at the bottom when the elements are aligned on one edge', () => {
-    for (const classicModern of [0, 0.6, 1]) {
+    for (const classicModern of [0.6, 1]) {
       const guide = guideAt({ structuredLoose: 0.5, classicModern });
       const expected = guide.specimen.freeHeight.map(() => 0);
       expected[gapAbove(rowOf(guide, 'logo') + 1)] = 1;

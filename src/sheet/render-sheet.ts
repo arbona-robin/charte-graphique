@@ -424,7 +424,8 @@ function compositionSchema(guide: BrandGuide): HTMLElement {
       if (block.content === 'figure') {
         if (specimen.figure.fills) bar.style.placeSelf = 'stretch';
         else {
-          bar.style.width = `${specimen.figure.side * 100}%`;
+          if (specimen.figure.fitsRow) fitRow(bar, specimen.figure.side);
+          else bar.style.width = `${specimen.figure.side * 100}%`;
           bar.style.justifySelf = block.align;
         }
         bar.style.aspectRatio = String(specimen.figure.aspect);
@@ -539,6 +540,7 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
       figure.style.aspectRatio = String(specimen.figure.aspect);
       // A figure that fills its place is as high as the rows it spans; when the page is full, it gives up height to the text (sheet.css).
       if (specimen.figure.fills) figure.style.alignSelf = 'stretch';
+      else if (specimen.figure.fitsRow) fitRow(figure, specimen.figure.side);
       else figure.style.width = `${specimen.figure.side * 100}%`;
       setCorners(figure, specimen.figure.cornerRadius, specimen.figure.cornerShare);
       if (block.surface) surface.style.backgroundColor = palette[block.surface].colour;
@@ -594,6 +596,16 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
     case 'body':
       return element('p', 'sheet-specimen-text', texts.body);
   }
+}
+
+/**
+ * Makes a figure as high as its row, its width following from its proportions, and no wider than the
+ * share of its columns the brand guide gives it.
+ */
+function fitRow(figure: HTMLElement, side: number): void {
+  figure.style.alignSelf = 'stretch';
+  figure.style.width = 'auto';
+  figure.style.maxWidth = `${side * 100}%`;
 }
 
 /**

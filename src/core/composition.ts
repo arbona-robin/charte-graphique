@@ -2,7 +2,7 @@ import type { Focus } from './focus.ts';
 import { between, type Intent } from './intent.ts';
 import { GRAPHIC_CONTRAST } from './logo.ts';
 import type { Palette, Role } from './palette.ts';
-import type { StepName } from './spacing-scale.ts';
+import { STEP_NAMES, type StepName } from './spacing-scale.ts';
 import type { SizeName, TypeScale } from './type-scale.ts';
 
 /** Where the elements of a composition are placed: centred on one axis, aligned on one edge, or freely. */
@@ -184,13 +184,10 @@ const SOFTEST_STRENGTH = 0.09;
 
 /**
  * The corners of the figure. A square one rounds towards a circle as the intent turns organic, by a
- * share of its side. Any figure has a radius a little larger than the other surfaces, as the larger
- * of two surfaces one inside the other should; no larger than design systems give their largest
- * surfaces, so that an oblong figure never turns into a pill. Working values.
+ * share of its side. Any other takes the radius of the other surfaces: larger, on a figure this big, it
+ * reads as a pill. A working value.
  */
 const ROUNDEST_FIGURE = 0.5;
-const FIGURE_RADIUS_SCALE = 1.5;
-const LARGEST_FIGURE_RADIUS = 36;
 /** The rule under the title: one pixel for a classic intent; for a modern one, from calm to energetic, in CSS pixels. Working values. */
 const CLASSIC_UNDERLINE = 1;
 const CALM_UNDERLINE = 2;
@@ -255,7 +252,7 @@ type Place = readonly [column: number, span: number, row: number, rows: number, 
 const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenContent, Place>>> = {
   contained: {
     axis: { logo: [1, 3, 1, 1, 'center'], figure: [4, 3, 1, 5, 'center'], title: [1, 3, 2, 1, 'center'], body: [1, 3, 3, 1, 'center'], action: [1, 3, 4, 1, 'center'], caption: [1, 3, 5, 1, 'center'] },
-    edge: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 5, 'start'], title: [1, 3, 2, 1, 'start'], body: [1, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 3, 5, 1, 'start'] },
+    edge: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 5, 'center'], title: [1, 3, 2, 1, 'start'], body: [1, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 3, 5, 1, 'start'] },
     free: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 3, 'end'], body: [1, 3, 2, 1, 'start'], title: [1, 6, 4, 1, 'start'], caption: [1, 3, 5, 1, 'start'], action: [4, 2, 5, 1, 'start'] },
   },
   expansive: {
@@ -358,7 +355,7 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
     const fullyRound = square && Math.abs(aspect - 1) <= SQUARE_ENOUGH;
     return {
       cornerShare: fullyRound ? toNearest(ROUNDEST_FIGURE * roundness(intent) ** 2, 10000) : 0,
-      cornerRadius: Math.min(LARGEST_FIGURE_RADIUS, Math.round(composition.cornerRadius * FIGURE_RADIUS_SCALE)),
+      cornerRadius: composition.cornerRadius,
     };
   }
   // A contained figure takes the proportions of what it shows: the subject of the image, or all of it.
@@ -427,7 +424,9 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
       const [column, span, row, rows, align] = places[content];
       // An image that fills its place stays where it is: moved or turned, it would leave a gap at the edge it runs to.
       const [x, y, turn] = content === 'figure' && figure.fills ? [0, 0, 0] : FREEST_MOVES[content];
-      const spaceBefore = row === 1 ? undefined : composition.rhythm === 'regular' ? REGULAR_SPACE : VARIED_SPACES[(row - 2) % VARIED_SPACES.length]!;
+      const spaced = row === 1 ? undefined : composition.rhythm === 'regular' ? REGULAR_SPACE : VARIED_SPACES[(row - 2) % VARIED_SPACES.length]!;
+      // Under a band of image, the text is one step tighter: the band takes the height it gives up.
+      const spaceBefore = spaced && imageRows.length > 0 && content !== 'figure' ? STEP_NAMES[Math.max(0, STEP_NAMES.indexOf(spaced) - 1)]! : spaced;
       // Only an image with square corners runs to the edges of the page: a rounded one would be cut by them.
       const bleed: Edge[] =
         content === 'figure' && figure.fills && figure.cornerRadius === 0

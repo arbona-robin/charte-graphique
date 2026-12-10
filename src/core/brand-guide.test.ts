@@ -1302,7 +1302,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
     for (const classicModern of [0, 0.6, 1]) expect(guideAt({ classicModern, organicGeometric: 1 }).specimen.figure).toMatchObject({ cornerRadius: 0, cornerShare: 0 });
   });
 
-  it('never rounds a figure that is not square into a pill: it takes a radius in pixels, a little larger than that of the other surfaces, and never above 36', () => {
+  it('never rounds a figure that is not square into a pill: it takes the radius of the other surfaces', () => {
     const notSquare = [guideAt({ classicModern: 0, organicGeometric: 0 }, shaped(30, 10)), guideAt({ classicModern: 0, organicGeometric: 0 }, shaped(10, 30))];
     // An image that fills its place is as high as the rows it spans: it is never known to be square.
     for (const structuredLoose of [0, 0.5, 1]) notSquare.push(guideAt({ classicModern: 1, organicGeometric: 0, structuredLoose }));
@@ -1310,8 +1310,8 @@ describe('the composition principle and the specimen of a brand guide', () => {
     for (const { specimen, composition } of notSquare) {
       expect(specimen.figure.aspect === 1 && !specimen.figure.fills).toBe(false);
       expect(specimen.figure.cornerShare).toBe(0);
-      expect(specimen.figure.cornerRadius).toBe(Math.min(36, Math.round(composition.cornerRadius * 1.5)));
-      expect(specimen.figure.cornerRadius).toBeGreaterThan(composition.cornerRadius);
+      expect(specimen.figure.cornerRadius).toBe(composition.cornerRadius);
+      expect(specimen.figure.cornerRadius).toBeLessThanOrEqual(24);
     }
   });
 
@@ -1321,10 +1321,8 @@ describe('the composition principle and the specimen of a brand guide', () => {
 
     expect(shares).toEqual([...shares].sort((one, other) => other - one));
     for (const { specimen, composition } of along) {
-      // The least radius, in whole pixels: a little larger than that of the other surfaces it holds, and no larger than 36.
-      expect(Number.isInteger(specimen.figure.cornerRadius)).toBe(true);
-      expect(specimen.figure.cornerRadius).toBeGreaterThanOrEqual(composition.cornerRadius);
-      expect(specimen.figure.cornerRadius).toBeLessThanOrEqual(36);
+      // The least radius, in whole pixels: that of the other surfaces.
+      expect(specimen.figure.cornerRadius).toBe(composition.cornerRadius);
       expect(specimen.figure.cornerShare === 0).toBe(composition.cornerRadius === 0);
     }
   });
@@ -1446,6 +1444,8 @@ describe('the composition principle and the specimen of a brand guide', () => {
       // Beside: the image shares its rows with text, in other columns; the first row of text is one of them.
       expect(figure.row).toBe(Math.min(...texts.map(({ row }) => row)));
       expect(texts.some(({ row }) => row > figure.row && row < figure.row + figure.rows)).toBe(true);
+      // Held in the middle of the columns it takes, except where the elements are placed freely.
+      if (structuredLoose < 1) expect(figure.align).toBe('center');
     }
   });
 
@@ -1598,6 +1598,18 @@ describe('the composition principle and the specimen of a brand guide', () => {
       for (let row = first + 1; row <= last; row++) expected[gapAbove(row)] = 1 / (last - first);
 
       guide.specimen.freeHeight.forEach((share, at) => expect(share).toBeCloseTo(expected[at]!, 10));
+    }
+  });
+
+  it('sets the text under a band of image one step tighter, so that the band keeps its height on a full page', () => {
+    const steps = ['xs', 's', 'm', 'l', 'xl'];
+    // A band: the image alone in the first row, above text centred on an axis.
+    for (const structuredLoose of [0, 0.2]) {
+      const under = guideAt({ structuredLoose, classicModern: 1 }).specimen;
+      const beside = guideAt({ structuredLoose, classicModern: 0.6 }).specimen;
+      const spaceOf = (specimen: typeof under, content: string) => steps.indexOf(specimen.blocks.find((block) => block.content === content)!.spaceBefore!);
+
+      for (const content of ['title', 'body', 'action', 'caption']) expect(spaceOf(under, content)).toBe(spaceOf(beside, content) - 1);
     }
   });
 

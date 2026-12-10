@@ -139,6 +139,10 @@ _Avoid_: Demo image, default image
 The visual identity of arbona.app, which dresses the tool itself. It is taken from the portfolio and never generated.
 _Avoid_: Charter, charte, theme, house style
 
+**Token export**:
+The CSS file the visitor downloads: the values of the brand guide (the colour of each role, the typography, the type scale and the spacing scale) written as custom properties, ready to apply to a site. "Token" names this file only; a palette colour holds a role.
+_Avoid_: Design tokens, variables file, theme file
+
 **Sheet**:
 The bounded area of the page where the brand guide is displayed under its own rules. Everything outside it follows the Arbona brand.
 _Avoid_: Preview, canvas, card, frame

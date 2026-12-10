@@ -77,6 +77,7 @@
   opacity: 0.6;
 }
 
+.export-links,
 .notice { margin-top: var(--gap-statements); }
 
 /* A group of proposals, one per line: a number, its grains if it has colours, its name; the number of the kept one is underlined. */

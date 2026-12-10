@@ -23,7 +23,7 @@ export type { Logo, Mark, Repetition, Treatment } from './logo.ts';
 export { EXAMPLE_BRAND_NAME, TREATMENTS } from './logo.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 export type { Typeface, TypefaceUse } from './typefaces.ts';
-export { TYPEFACE_SELECTION } from './typefaces.ts';
+export { LICENCE_NAMES, TYPEFACE_SELECTION, TYPEFACE_USES } from './typefaces.ts';
 export type { Hierarchy, TypeSetting, Typography, UsedTypeface } from './typography.ts';
 
 /** The decoded source image: `data` holds RGBA bytes, row by row. */

@@ -1,9 +1,6 @@
-import { ROLES, type BrandGuide, type Composition, type Logo, type Role, type SpecimenBlock, type SpacingStep, type TypeSetting, type TypeSize, type Typeface, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
+import { LICENCE_NAMES, ROLES, type BrandGuide, type Composition, type Logo, type Role, type SpecimenBlock, type SpacingStep, type TypeSetting, type TypeSize, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
 import './sheet.css';
 import './typefaces.css';
-
-/** What each licence of the typeface selection is called. A licence keeps its name in every language. */
-const LICENCE_NAMES: Record<Typeface['licence'], string> = { 'OFL-1.1': 'SIL Open Font License 1.1' };
 
 /**
  * Text shown inside the brand guide, in the two languages of the tool.

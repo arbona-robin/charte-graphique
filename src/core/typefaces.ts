@@ -5,8 +5,10 @@
  * font package and the font-face rules of the sheet (src/sheet/typefaces.css).
  */
 
-/** What a family may be set as in a brand guide. */
-export type TypefaceUse = 'headings' | 'body';
+/** What a family may be set as in a brand guide, headings first. */
+export const TYPEFACE_USES = ['headings', 'body'] as const;
+
+export type TypefaceUse = (typeof TYPEFACE_USES)[number];
 
 export interface Typeface {
   /** The name of the family, as its licence gives it and as a visitor would install it. */
@@ -24,6 +26,9 @@ export interface Typeface {
   /** Where to obtain the family. */
   source: string;
 }
+
+/** What each licence of the typeface selection is called. A licence keeps its name in every language. */
+export const LICENCE_NAMES: Record<Typeface['licence'], string> = { 'OFL-1.1': 'SIL Open Font License 1.1' };
 
 /** Weight ranges are those of the Fontsource variable packages, read from their metadata. */
 export const TYPEFACE_SELECTION = [

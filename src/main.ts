@@ -3,6 +3,7 @@ import './brand/base.css';
 import './page/page.css';
 
 import { completeIntent, EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels, type Treatment } from './core/brand-guide.ts';
+import { exportTokens } from './export/token-export.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
 import { pageMessages } from './page/messages.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
@@ -20,6 +21,8 @@ const paletteProposals = document.querySelector<HTMLElement>('#palette-proposals
 const typographyProposals = document.querySelector<HTMLElement>('#typography-proposals')!;
 const markProposals = document.querySelector<HTMLElement>('#mark-proposals')!;
 const sheet = document.querySelector<HTMLElement>('#sheet')!;
+const exportLinks = document.querySelector<HTMLElement>('#export-links')!;
+const tokenExport = document.querySelector<HTMLAnchorElement>('#token-export')!;
 
 /** What each kind of palette proposal is called in the page. To move into the message catalogue. */
 const PALETTE_KIND_NAMES: Record<PaletteKind, string> = {
@@ -59,6 +62,7 @@ document.querySelector('#choose-image')!.textContent = messages.chooseImage;
 document.querySelector('#brand-name-label')!.textContent = messages.brandName;
 document.querySelector('#notice')!.textContent = messages.notice;
 useExample.textContent = messages.useExample;
+tokenExport.textContent = messages.tokenExport;
 useExample.href = EXAMPLE_IMAGE.address;
 brandNameField.placeholder = EXAMPLE_BRAND_NAME;
 
@@ -224,5 +228,16 @@ function showSheet(pixels: SourcePixels): BrandGuide {
   const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark } });
   // The source image is shown once more in the specimen, from the same local address as the preview.
   renderSheet(sheet, guide, preview.src);
+  offerTokenExport(guide);
   return guide;
+}
+
+/**
+ * Points the download link at the token export of the brand guide on display. The file is
+ * made in the page and kept at a local address: following the link saves it, and sends nothing.
+ */
+function offerTokenExport(guide: BrandGuide): void {
+  if (tokenExport.href) URL.revokeObjectURL(tokenExport.href);
+  tokenExport.href = URL.createObjectURL(new Blob([exportTokens(guide)], { type: 'text/css' }));
+  exportLinks.hidden = false;
 }

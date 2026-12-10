@@ -1318,6 +1318,40 @@ describe('the composition principle and the specimen of a brand guide', () => {
     }
   });
 
+  /** An image `across` by `down` of one plain colour, holding a block of another colour. */
+  const onPlainGround = (across: number, down: number, block: { x: number; y: number; width: number; height: number }) => {
+    const ground: Rgb = [242, 242, 242];
+    const rows = Array.from({ length: down }, (_, y) =>
+      pixelsOf(Array.from({ length: across }, (_, x): Rgb => (x >= block.x && x < block.x + block.width && y >= block.y && y < block.y + block.height ? [40, 90, 200] : ground))),
+    );
+    return stack(...rows);
+  };
+
+  it('frames the subject of an image on a plain ground: the figure shows the part of the image that differs from its edges', () => {
+    const { focus } = guideAt({}, onPlainGround(40, 20, { x: 16, y: 7, width: 8, height: 6 })).specimen.figure;
+
+    // The block, and a little of the ground around it.
+    expect(focus.x).toBeLessThanOrEqual(16 / 40);
+    expect(focus.x).toBeGreaterThan(0.3);
+    expect(focus.y).toBeLessThanOrEqual(7 / 20);
+    expect(focus.x + focus.width).toBeGreaterThanOrEqual(24 / 40);
+    expect(focus.x + focus.width).toBeLessThan(0.7);
+    expect(focus.y + focus.height).toBeGreaterThanOrEqual(13 / 20);
+  });
+
+  it('shows the whole of an image that has no plain ground, and never a part beyond its edges', () => {
+    // The five mid-tones repeated: no colour dominates the edges.
+    expect(guideAt({}, shaped(30, 20)).specimen.figure.focus).toEqual({ x: 0, y: 0, width: 1, height: 1 });
+    for (const block of [{ x: 0, y: 0, width: 5, height: 5 }, { x: 35, y: 15, width: 5, height: 5 }]) {
+      const { x, y, width, height } = guideAt({}, onPlainGround(40, 20, block)).specimen.figure.focus;
+
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(x + width).toBeLessThanOrEqual(1 + 1e-9);
+      expect(y + height).toBeLessThanOrEqual(1 + 1e-9);
+    }
+  });
+
   it('gives a contained image the proportions of the source image, within bounds, and never a larger place than a square', () => {
     const aspectOf = (source: ReturnType<typeof shaped>) => guideAt({ classicModern: 0 }, source).specimen.figure;
 

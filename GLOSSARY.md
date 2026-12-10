@@ -108,7 +108,7 @@ The part of the composition principle that sets surfaces and titles off: a rule 
 _Avoid_: Effects, ornaments, styling
 
 **Specimen**:
-The single example page inside the brand guide that applies all its elements together and makes the composition principle visible. Its figure shows the source image, cropped to the form of the composition: a contained image keeps the proportions of the source image, within bounds, and only a square figure may be rounded fully.
+The single example page inside the brand guide that applies all its elements together and makes the composition principle visible. Its figure shows the source image, cropped to the form of the composition and around its subject when the image has a plain ground: a contained image keeps the proportions of what it shows, within bounds, and only a square figure may be rounded fully.
 _Avoid_: Mockup, template, demo
 
 **Derivation rule**:

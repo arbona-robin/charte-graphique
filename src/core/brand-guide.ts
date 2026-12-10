@@ -3,6 +3,7 @@
  * No DOM, no randomness, no clock: the same inputs always give the same brand guide.
  */
 
+import { findFocus } from './focus.ts';
 import { deriveComposition, deriveSpecimen, type Composition, type Specimen } from './composition.ts';
 import { extractColours } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
@@ -99,7 +100,7 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, kep
     spacingScale: deriveSpacingScale(intent),
     composition,
     // The proportions of the source image shape the figure; the image itself stays out of the brand guide.
-    specimen: deriveSpecimen(intent, composition, palette, typeScale, pixels.width / pixels.height),
+    specimen: deriveSpecimen(intent, composition, palette, typeScale, pixels.width / pixels.height, findFocus(pixels)),
     markProposals,
     logo: { brandName: name, mark: kept(markProposals, keptProposals?.mark) },
   };

@@ -545,6 +545,7 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
         const image = document.createElement('img');
         image.src = sourceImage;
         image.alt = texts.figure;
+        if (!specimen.figure.veil) frameAround(image, specimen.figure.focus);
         if (specimen.figure.veil) {
           // Blurred, and a little larger than the figure, so that the blur has no soft edge to show.
           const { blur } = specimen.figure.veil;
@@ -590,6 +591,21 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
     case 'body':
       return element('p', 'sheet-specimen-text', texts.body);
   }
+}
+
+/**
+ * Crops the image around the part the brand guide shows: that part fills the figure, centred, and the
+ * image never ends inside it. The style sheet does the arithmetic from the size of the figure; it
+ * needs the proportions of the image, known once it is decoded. Until then the image fills the figure from its centre.
+ */
+function frameAround(image: HTMLImageElement, { x, y, width, height }: Specimen['figure']['focus']): void {
+  for (const [name, value] of Object.entries({ x, y, width, height })) image.style.setProperty(`--focus-${name}`, String(value));
+  const framed = () => {
+    image.style.setProperty('--image-aspect', String(image.naturalWidth / image.naturalHeight));
+    image.classList.add('is-framed');
+  };
+  if (image.complete && image.naturalWidth > 0) framed();
+  else image.addEventListener('load', framed, { once: true });
 }
 
 /**

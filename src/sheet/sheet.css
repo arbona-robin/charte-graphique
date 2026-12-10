@@ -342,6 +342,22 @@
   object-position: center;
 }
 
+/*
+ * An image cropped around the part the brand guide shows: as large as that part needs to cover the
+ * figure, centred on it, and held so that it still covers the figure where that part lies near an edge.
+ * The figure is the container: 100cqw and 100cqh are its width and its height.
+ */
+.sheet-specimen-figure img.is-framed {
+  --image-width: max(calc(100cqw / var(--focus-width)), calc(100cqh * var(--image-aspect) / var(--focus-height)));
+  --image-height: calc(var(--image-width) / var(--image-aspect));
+  inset: auto;
+  width: var(--image-width);
+  height: var(--image-height);
+  max-width: none;
+  left: clamp(calc(100cqw - var(--image-width)), calc(50cqw - var(--image-width) * (var(--focus-x) + var(--focus-width) / 2)), 0px);
+  top: clamp(calc(100cqh - var(--image-height)), calc(50cqh - var(--image-height) * (var(--focus-y) + var(--focus-height) / 2)), 0px);
+}
+
 /* The veil of a backdrop: over the whole image, under everything else. */
 .sheet-specimen-veil {
   position: absolute;

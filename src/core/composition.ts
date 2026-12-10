@@ -1,3 +1,4 @@
+import type { Focus } from './focus.ts';
 import { between, type Intent } from './intent.ts';
 import { GRAPHIC_CONTRAST } from './logo.ts';
 import type { Palette, Role } from './palette.ts';
@@ -112,6 +113,8 @@ export interface Specimen {
      */
     cornerShare: number;
     cornerRadius: number;
+    /** The part of the source image the figure is cropped around: its subject when it stands on a plain ground, the whole image otherwise. */
+    focus: Focus;
     /**
      * What is done to an image that is the backdrop of the page so that text can stand on it: a
      * light veil, in the colour of a role and at an opacity from 0 to 1, and a blur of the image, in
@@ -314,7 +317,7 @@ const ENERGETIC_BLUR = 2;
  * Derivation rule of the specimen: one page that applies the composition principle to the logo,
  * the source image cropped to the form of the composition, a title, running text, an action and a caption.
  */
-export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale, sourceAspect: number): Specimen {
+export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale, sourceAspect: number, focus: Focus): Specimen {
   const freedom =
     composition.arrangement === 'free' ? LEAST_FREEDOM + (1 - LEAST_FREEDOM) * ((intent.structuredLoose - EDGE_UNTIL) / (1 - EDGE_UNTIL)) : 0;
   const sizes = typeScale.sizes.map(({ name }) => name);
@@ -358,7 +361,9 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
       cornerRadius: Math.min(LARGEST_FIGURE_RADIUS, Math.round(composition.cornerRadius * FIGURE_RADIUS_SCALE)),
     };
   }
-  const containedAspect = toNearest(Math.min(CONTAINED_ASPECTS.most, Math.max(CONTAINED_ASPECTS.least, sourceAspect)), 100);
+  // A contained figure takes the proportions of what it shows: the subject of the image, or all of it.
+  const shownAspect = (sourceAspect * focus.width) / focus.height;
+  const containedAspect = toNearest(Math.min(CONTAINED_ASPECTS.most, Math.max(CONTAINED_ASPECTS.least, shownAspect)), 100);
 
   /** Text aligned on one edge leaves the other side of the page free: there the veil fades and the image shows as it is. */
   function fade(): { fadeFrom?: number } {
@@ -390,7 +395,7 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   const figure: Specimen['figure'] =
     composition.image === 'contained'
       ? // Never wider nor higher than the square it would be: a figure in portrait is narrower.
-        { fills: false, side: toNearest(CONTAINED_SIDE * Math.min(1, containedAspect), 1000), aspect: containedAspect, ...corners(containedAspect, true) }
+        { fills: false, side: toNearest(CONTAINED_SIDE * Math.min(1, containedAspect), 1000), aspect: containedAspect, ...corners(containedAspect, true), focus }
       : backdrop
         ? // A backdrop has the corners of the page, a light veil of the background colour and a little blur.
           {
@@ -399,6 +404,7 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
             aspect: BACKDROP_ASPECT,
             cornerShare: 0,
             cornerRadius: 0,
+            focus,
             veil: {
               role: 'background',
               opacity: toNearest(between(CALM_VEIL, ENERGETIC_VEIL, intent.calmEnergetic), 100),
@@ -407,7 +413,7 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
             },
           }
         : // An image that fills its place is as high as its rows: it is never known to be square.
-          { fills: true, side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], ...corners(EXPANSIVE_ASPECTS[composition.arrangement], false) };
+          { fills: true, side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], ...corners(EXPANSIVE_ASPECTS[composition.arrangement], false), focus };
 
   return {
     padding: 'xl',

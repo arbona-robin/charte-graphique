@@ -23,6 +23,7 @@ const markProposals = document.querySelector<HTMLElement>('#mark-proposals')!;
 const sheet = document.querySelector<HTMLElement>('#sheet')!;
 const exportLinks = document.querySelector<HTMLElement>('#export-links')!;
 const tokenExport = document.querySelector<HTMLAnchorElement>('#token-export')!;
+const printLink = document.querySelector<HTMLAnchorElement>('#print-sheet')!;
 
 /** What each kind of palette proposal is called in the page. To move into the message catalogue. */
 const PALETTE_KIND_NAMES: Record<PaletteKind, string> = {
@@ -63,6 +64,7 @@ document.querySelector('#brand-name-label')!.textContent = messages.brandName;
 document.querySelector('#notice')!.textContent = messages.notice;
 useExample.textContent = messages.useExample;
 tokenExport.textContent = messages.tokenExport;
+printLink.textContent = messages.printSheet;
 useExample.href = EXAMPLE_IMAGE.address;
 brandNameField.placeholder = EXAMPLE_BRAND_NAME;
 
@@ -113,6 +115,15 @@ document.addEventListener('drop', (event) => {
   status.textContent = '';
   const file = event.dataTransfer?.files[0];
   if (file) void useSourceImage(file);
+});
+
+// The PDF is made by the browser: its print dialog saves the sheet, with the typefaces in it. Nothing is sent, and no library is needed.
+printLink.addEventListener('click', (event) => {
+  event.preventDefault();
+  // At once when it can be: a browser may refuse a print dialog that does not open in the click itself.
+  // A typeface still on its way would be printed as its stand-in: only then does the dialog wait for it.
+  if (document.fonts.status === 'loaded') window.print();
+  else void document.fonts.ready.then(() => window.print());
 });
 
 brandNameField.addEventListener('input', () => {

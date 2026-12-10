@@ -20,6 +20,9 @@ export function mountIntentControls(intent: Intent, onChange: (intent: Intent) =
     'display: grid; grid-template-columns: auto 160px auto 4ch; gap: 4px 8px; align-items: center;';
   group.append(legend, ...AXES.map((axis) => axisControl(axis, current, onChange)));
   document.body.append(group);
+  // A development instrument is no part of the printed sheet.
+  window.addEventListener('beforeprint', () => (group.style.display = 'none'));
+  window.addEventListener('afterprint', () => (group.style.display = 'grid'));
 }
 
 function axisControl(axis: Axis, current: Intent, onChange: (intent: Intent) => void): HTMLElement {

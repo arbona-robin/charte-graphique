@@ -177,4 +177,7 @@
   }
   .inputs { display: none; }
   .sheet { display: block; }
+  /* No colour of the Arbona brand on paper: where a sheet page ends, the paper shows. */
+  html,
+  body { background: none; }
 }

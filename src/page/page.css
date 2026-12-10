@@ -1,20 +1,48 @@
 /*
  * The tool's own page, dressed in the Arbona brand.
- * Inputs hold the left quarter, bottom-aligned; the sheet holds the right three quarters.
+ * Inputs hold the left quarter, bottom-aligned when they have room to spare; the sheet holds the right three quarters.
  */
 .page {
   display: grid;
   grid-template-columns: 1fr 3fr;
   gap: var(--margin);
   min-height: 100vh;
+  min-height: 100dvh;
   padding: var(--margin);
 }
 
 .inputs {
+  /* The inputs are many for one column: the space between two of them is tighter than between two statements of the brand. */
+  --gap-inputs: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: var(--gap-groups);
+}
+
+/*
+ * On a wide screen the inputs hold the height of the window and stay in place while the
+ * sheet scrolls beside them. When they are taller than the window they scroll on their own,
+ * so that every control stays reachable.
+ */
+@media (width > 720px) {
+  .inputs {
+    /* Above and below, the inputs keep the smallest margin of the brand, to fit in the window: they reach into the margin of the page. */
+    --inset: 20px;
+    /* A scrolling box clips what is drawn past its edge: this much room around the inputs keeps the focus outlines whole (2px wide, 4px away). */
+    --focus-room: 8px;
+    position: sticky;
+    top: calc(var(--inset) - var(--focus-room));
+    align-self: start;
+    height: calc(100vh - 2 * (var(--inset) - var(--focus-room)));
+    height: calc(100dvh - 2 * (var(--inset) - var(--focus-room)));
+    /* The negative margins give back what the height takes, so that the inputs alone never make the page taller than the window. */
+    margin: calc(var(--inset) - var(--margin) - var(--focus-room)) calc(-1 * var(--focus-room));
+    padding: var(--focus-room);
+    overflow-y: auto;
+    /* The focus of a proposal is on its hidden control, a single pixel at the top of its label: the scroll that follows the focus brings the whole label and its outline into view. */
+    scroll-padding-block: 48px;
+  }
 }
 
 .input-group .link { cursor: pointer; }
@@ -22,8 +50,8 @@
 .source-preview {
   display: block;
   max-width: 100%;
-  max-height: 180px;
-  margin-bottom: var(--gap-statements);
+  max-height: 96px;
+  margin-bottom: var(--gap-inputs);
 }
 .source-preview[hidden] { display: none; }
 .input-group .detail:empty { display: none; }
@@ -46,7 +74,7 @@
 /* The brand name: text of the page with a rule under it, and nothing around it. */
 .field-label {
   display: block;
-  margin-top: var(--gap-statements);
+  margin-top: var(--gap-inputs);
 }
 .field {
   display: block;
@@ -78,11 +106,11 @@
 }
 
 .export-links,
-.notice { margin-top: var(--gap-statements); }
+.notice { margin-top: var(--gap-inputs); }
 
-/* A group of proposals, one per line: a number, its grains if it has colours, its name; the number of the kept one is underlined. */
+/* A group of proposals, side by side on as many lines as they need: a number, its grains if it has colours, its name; the number of the kept one is underlined. */
 .proposal-group {
-  margin: var(--gap-statements) 0 0;
+  margin: var(--gap-inputs) 0 0;
   padding: 0;
   border: 0;
   min-width: 0;
@@ -92,9 +120,8 @@
 
 .proposals {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 6px 16px;
 }
 
 .proposal {

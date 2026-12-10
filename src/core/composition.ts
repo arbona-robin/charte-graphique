@@ -17,8 +17,13 @@ export interface Decoration {
     offset: number;
     /** How far it spreads, in CSS pixels: sharp at 0. */
     blur: number;
-    /** How much of its colour it keeps, from 0 to 1: a sharp shadow keeps it all, a soft one is lighter. */
+    /** How much of its colour each layer keeps, from 0 to 1: a sharp shadow keeps it all, a soft one is light. */
     strength: number;
+    /**
+     * How many shadows it is drawn as, one over the other: one for a sharp shadow; two for a soft
+     * one, the nearer falling and spreading a third as far as the other, as light near the surface does.
+     */
+    layers: number;
   };
   /** How the title is set off: a rule under it, or a band of colour behind its lines. */
   titleEmphasis: 'underline' | 'highlight';
@@ -95,14 +100,17 @@ export interface Specimen {
     /** Its width, as a share of the columns it spans; 1 when it fills its place. */
     side: number;
     /**
-     * Its width over its height. A figure that fills its place is as high as the rows it spans:
-     * these proportions only keep it from being flatter when those rows hold little.
+     * Its width over its height. A contained figure takes those of the source image, within bounds.
+     * A figure that fills its place is as high as the rows it spans: these proportions only keep it
+     * from being flatter when those rows hold little.
      */
     aspect: number;
     /**
-     * The radius of the corners the image is cropped to, in CSS pixels, the same across and down:
-     * 0 leaves them square; a radius larger than the figure rounds its shorter sides fully.
+     * The corners the image is cropped to: a share of the shorter side of the figure, from 0 to 0.5
+     * (a square figure rounded into a circle), and never less than a radius in CSS pixels. Only a
+     * figure known to be square takes a share: on any other, half its shorter side would make a pill.
      */
+    cornerShare: number;
     cornerRadius: number;
     /**
      * What is done to an image that is the backdrop of the page so that text can stand on it: a
@@ -122,10 +130,12 @@ export interface Specimen {
     };
   };
   /**
-   * How the height the blocks leave on the page is shared out: a share above the first row, then
-   * one under each row, adding up to 1. Where it goes says the arrangement in the height of the
-   * page: around the text centred on an axis, under the logo of text aligned on one edge, between
-   * the rows of text placed freely. Each row is otherwise as high as what it holds.
+   * How the height the blocks leave on the page is shared out, top to bottom: a share for the gap
+   * above the first row, then for each row and the gap under it, adding up to 1. A row that holds
+   * nothing but an image filling its place takes it all, so that the image is never squeezed thin.
+   * Otherwise it goes where the arrangement says: around the text centred on an axis, under the
+   * logo of text aligned on one edge, between the rows of text placed freely. Each row is
+   * otherwise as high as what it holds.
    */
   freeHeight: number[];
   /** The role the rule under the title takes its colour from, and the role frames and shadows take theirs from. */
@@ -160,17 +170,24 @@ const ENERGETIC_FRAME = 3;
 const CALM_SHADOW = 0;
 const ENERGETIC_SHADOW = 12;
 /**
- * A shadow is sharp, and keeps all its colour, only where the form is angular. Elsewhere it is soft:
- * how far it spreads, as a share of how far it falls, and how much of its colour it keeps, from the
- * least round form to the roundest. Working values.
+ * A shadow is sharp, and keeps all its colour, only where the form is angular. Elsewhere it is soft,
+ * in two layers: it spreads twice as far as it falls, and each layer keeps a little of its colour,
+ * from the least round form to the roundest. Working values, in the range design systems use.
  */
-const LEAST_BLUR = 1.5;
-const SOFTEST_BLUR = 3;
-const LEAST_SOFT_STRENGTH = 0.3;
-const SOFTEST_STRENGTH = 0.18;
+const SOFT_BLUR = 2;
+const SOFT_LAYERS = 2;
+const LEAST_SOFT_STRENGTH = 0.14;
+const SOFTEST_STRENGTH = 0.09;
 
-/** The corner radius of the figure of the most organic intent, in CSS pixels: more than half of any figure, so that it is fully round. A working value. */
-const ROUNDEST_FIGURE = 400;
+/**
+ * The corners of the figure. A square one rounds towards a circle as the intent turns organic, by a
+ * share of its side. Any figure has a radius a little larger than the other surfaces, as the larger
+ * of two surfaces one inside the other should; no larger than design systems give their largest
+ * surfaces, so that an oblong figure never turns into a pill. Working values.
+ */
+const ROUNDEST_FIGURE = 0.5;
+const FIGURE_RADIUS_SCALE = 1.5;
+const LARGEST_FIGURE_RADIUS = 36;
 /** The rule under the title: one pixel for a classic intent; for a modern one, from calm to energetic, in CSS pixels. Working values. */
 const CLASSIC_UNDERLINE = 1;
 const CALM_UNDERLINE = 2;
@@ -202,8 +219,9 @@ export function deriveComposition(intent: Intent): Composition {
       frame: modern ? 0 : Math.round(between(CALM_FRAME, ENERGETIC_FRAME, calmEnergetic)),
       shadow: {
         offset: shadow,
-        blur: cornerRadius === 0 ? 0 : Math.round(shadow * between(LEAST_BLUR, SOFTEST_BLUR, roundness(intent))),
+        blur: cornerRadius === 0 ? 0 : SOFT_BLUR * shadow,
         strength: cornerRadius === 0 ? 1 : toNearest(between(LEAST_SOFT_STRENGTH, SOFTEST_STRENGTH, roundness(intent)), 100),
+        layers: cornerRadius === 0 ? 1 : SOFT_LAYERS,
       },
       titleEmphasis: structuredLoose < VARIED_FROM ? 'underline' : 'highlight',
       underline: modern ? Math.round(between(CALM_UNDERLINE, ENERGETIC_UNDERLINE, calmEnergetic)) : CLASSIC_UNDERLINE,
@@ -252,8 +270,15 @@ const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenCo
 /** The blocks of the specimen. */
 const CONTENTS: readonly SpecimenContent[] = ['logo', 'figure', 'title', 'body', 'action', 'caption'];
 
-/** The figure of a contained image: its width as a share of the columns it spans, and its proportions, a square. Working values. */
-const CONTAINED_FIGURE = { side: 0.8, aspect: 1 };
+/**
+ * The figure of a contained image: at most this share of the columns it spans, across and down, as
+ * a square would be; and the bounds of its proportions, within which those of the source image are
+ * kept: beyond them a panorama or a tall strip is cropped. Working values.
+ */
+const CONTAINED_SIDE = 0.8;
+const CONTAINED_ASPECTS = { least: 0.75, most: 1.6 };
+/** How far from square proportions a figure may be and still be rounded fully. A working value. */
+const SQUARE_ENOUGH = 0.05;
 /** The least proportions of an expansive image, width over height, in each arrangement: a band above the text, a strip beside it, a block in a corner. Working values. */
 const EXPANSIVE_ASPECTS: Record<Arrangement, number> = { axis: 2.4, edge: 0.5, free: 1.2 };
 /** The least proportions of a page whose backdrop is the image, width over height. A working value. */
@@ -289,7 +314,7 @@ const ENERGETIC_BLUR = 2;
  * Derivation rule of the specimen: one page that applies the composition principle to the logo,
  * the source image cropped to the form of the composition, a title, running text, an action and a caption.
  */
-export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale): Specimen {
+export function deriveSpecimen(intent: Intent, composition: Composition, palette: Palette, typeScale: TypeScale, sourceAspect: number): Specimen {
   const freedom =
     composition.arrangement === 'free' ? LEAST_FREEDOM + (1 - LEAST_FREEDOM) * ((intent.structuredLoose - EDGE_UNTIL) / (1 - EDGE_UNTIL)) : 0;
   const sizes = typeScale.sizes.map(({ name }) => name);
@@ -321,8 +346,19 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
 
   const places = PLACES[composition.image][composition.arrangement];
   const lastRow = Math.max(...CONTENTS.map((content) => places[content][2] + places[content][3] - 1));
-  // The figure is as angular as the composition says: square corners exactly when the form is angular.
-  const figureRadius = composition.cornerRadius === 0 ? 0 : Math.max(composition.cornerRadius, Math.round(ROUNDEST_FIGURE * roundness(intent) ** 2));
+  /**
+   * The corners of a figure of these proportions: as angular as the composition says, square exactly
+   * when the form is angular, and rounded fully only when the figure is square.
+   */
+  function corners(aspect: number, square: boolean): Pick<Specimen['figure'], 'cornerShare' | 'cornerRadius'> {
+    if (composition.cornerRadius === 0) return { cornerShare: 0, cornerRadius: 0 };
+    const fullyRound = square && Math.abs(aspect - 1) <= SQUARE_ENOUGH;
+    return {
+      cornerShare: fullyRound ? toNearest(ROUNDEST_FIGURE * roundness(intent) ** 2, 10000) : 0,
+      cornerRadius: Math.min(LARGEST_FIGURE_RADIUS, Math.round(composition.cornerRadius * FIGURE_RADIUS_SCALE)),
+    };
+  }
+  const containedAspect = toNearest(Math.min(CONTAINED_ASPECTS.most, Math.max(CONTAINED_ASPECTS.least, sourceAspect)), 100);
 
   /** Text aligned on one edge leaves the other side of the page free: there the veil fades and the image shows as it is. */
   function fade(): { fadeFrom?: number } {
@@ -339,22 +375,29 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
   });
   const firstText = Math.min(...textRows);
   const lastText = Math.max(...textRows);
-  const freeHeight = Array.from({ length: lastRow + 1 }, () => 0);
-  if (composition.arrangement === 'axis') {
-    freeHeight[firstText - 1] = 0.5;
-    freeHeight[lastText] = 0.5;
-  } else if (composition.arrangement === 'edge') freeHeight[places.logo[2]] = 1;
-  else for (let under = firstText; under < lastText; under++) freeHeight[under] = 1 / (lastText - firstText);
+  // The gap above row n, and row n, among the shares of the free height.
+  const gapAbove = (row: number) => 2 * row - 2;
+  const rowAt = (row: number) => 2 * row - 1;
+  const freeHeight = Array.from({ length: 2 * lastRow + 1 }, () => 0);
+  const imageRows = Array.from({ length: lastRow }, (_, rank) => rank + 1).filter((row) => !textRows.includes(row));
+  if (imageRows.length > 0) for (const row of imageRows) freeHeight[rowAt(row)] = 1 / imageRows.length;
+  else if (composition.arrangement === 'axis') {
+    freeHeight[gapAbove(firstText)] = 0.5;
+    freeHeight[gapAbove(lastText + 1)] = 0.5;
+  } else if (composition.arrangement === 'edge') freeHeight[gapAbove(places.logo[2] + 1)] = 1;
+  else for (let row = firstText + 1; row <= lastText; row++) freeHeight[gapAbove(row)] = 1 / (lastText - firstText);
 
   const figure: Specimen['figure'] =
     composition.image === 'contained'
-      ? { fills: false, ...CONTAINED_FIGURE, cornerRadius: figureRadius }
+      ? // Never wider nor higher than the square it would be: a figure in portrait is narrower.
+        { fills: false, side: toNearest(CONTAINED_SIDE * Math.min(1, containedAspect), 1000), aspect: containedAspect, ...corners(containedAspect, true) }
       : backdrop
         ? // A backdrop has the corners of the page, a light veil of the background colour and a little blur.
           {
             fills: true,
             side: 1,
             aspect: BACKDROP_ASPECT,
+            cornerShare: 0,
             cornerRadius: 0,
             veil: {
               role: 'background',
@@ -363,7 +406,8 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
               ...fade(),
             },
           }
-        : { fills: true, side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], cornerRadius: figureRadius };
+        : // An image that fills its place is as high as its rows: it is never known to be square.
+          { fills: true, side: 1, aspect: EXPANSIVE_ASPECTS[composition.arrangement], ...corners(EXPANSIVE_ASPECTS[composition.arrangement], false) };
 
   return {
     padding: 'xl',

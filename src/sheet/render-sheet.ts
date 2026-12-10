@@ -415,6 +415,7 @@ function compositionSchema(guide: BrandGuide): HTMLElement {
           bar.style.justifySelf = block.align;
         }
         bar.style.aspectRatio = String(specimen.figure.aspect);
+        setCorners(bar, specimen.figure.cornerRadius * SCHEMA_SCALE, specimen.figure.cornerShare);
       } else bar.style.justifySelf = block.align;
       if (block.spaceBefore) bar.style.marginTop = scaled(stepOf(guide, block.spaceBefore));
       for (const edge of block.bleed ?? []) bar.style.setProperty(`margin-${edge}`, scaled(-padding));
@@ -479,8 +480,8 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
         drawn.style.fontSize = `${sizeOf(guide, block.size)}px`;
       }
       if (block.colour) drawn.style.color = palette[block.colour].colour;
-      // The band behind a highlighted title follows its lines, not the block: the title draws it itself.
-      if (block.surface && block.content !== 'title') drawn.style.backgroundColor = palette[block.surface].colour;
+      // The band behind a highlighted title follows its lines, not the block, and the figure shows its colour on its own surface: each draws it itself.
+      if (block.surface && block.content !== 'title' && block.content !== 'figure') drawn.style.backgroundColor = palette[block.surface].colour;
       return drawn;
     }),
   );
@@ -488,22 +489,22 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
 }
 
 /**
- * The rows of the grid of the specimen: each row of the brand guide, as high as what it holds,
- * with a track before the first and after each one that takes the share of the free height the
- * brand guide gives it. The shares are counted in hundredths: tracks whose shares add up to less
- * than one would leave a part of the height to no one.
+ * The rows of the grid of the specimen: a track for each gap and each row of the brand guide, top to
+ * bottom, the gap above the first row first. A gap is no higher than its share of the free height;
+ * a row is as high as what it holds, and grows by its share. The shares are counted in hundredths:
+ * tracks whose shares add up to less than one would leave a part of the height to no one.
  */
 function specimenRows({ freeHeight }: Specimen): string {
-  return freeHeight.map((share, under) => `${under === 0 ? '' : 'auto '}minmax(0, ${share * 100}fr)`).join(' ');
+  return freeHeight.map((share, at) => (at % 2 === 0 ? `minmax(0, ${share * 100}fr)` : share > 0 ? `minmax(auto, ${share * 100}fr)` : 'auto')).join(' ');
 }
 
 /**
- * Where a block stands in those rows: row `n` of the brand guide is track `2n`, between two free
- * tracks. A block that runs to the top or the bottom edge of the page runs over the free track there too.
+ * Where a block stands in those rows: row `n` of the brand guide is track `2n`, between two gaps. A
+ * block that runs to the top or the bottom edge of the page runs over the gap there too.
  */
 function specimenRow({ row, rows, bleed = [] }: SpecimenBlock, { freeHeight }: Specimen): string {
   const start = bleed.includes('top') ? 1 : 2 * row;
-  const end = bleed.includes('bottom') ? 2 * freeHeight.length : 2 * (row + rows - 1) + 1;
+  const end = bleed.includes('bottom') ? freeHeight.length + 1 : 2 * (row + rows - 1) + 1;
   return `${start} / ${end}`;
 }
 
@@ -517,14 +518,18 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
     case 'figure': {
       // The source image, cropped to the form of the brand guide; where there is none, the name of what belongs there,
       // unless the figure is the backdrop of the page: the name would lie under the text.
-      const figure = element('div', 'sheet-specimen-figure', sourceImage || specimen.figure.veil ? '' : texts.figure);
+      // The figure is the place; its surface, inside it, is what shows: rounded, framed, holding the image.
+      const figure = element('div', 'sheet-specimen-figure');
+      const surface = element('div', 'sheet-specimen-figure-surface', sourceImage || specimen.figure.veil ? '' : texts.figure);
+      figure.append(surface);
       figure.style.aspectRatio = String(specimen.figure.aspect);
       // A figure that fills its place is as high as the rows it spans, and never flatter than its proportions.
       if (specimen.figure.fills) figure.style.alignSelf = 'stretch';
       else figure.style.width = `${specimen.figure.side * 100}%`;
-      figure.style.borderRadius = `${specimen.figure.cornerRadius}px`;
+      setCorners(figure, specimen.figure.cornerRadius, specimen.figure.cornerShare);
+      if (block.surface) surface.style.backgroundColor = palette[block.surface].colour;
       // An image that runs to an edge of the page has no edge of its own there to frame or to cast a shadow.
-      if (!block.bleed) setOff(figure, guide);
+      if (!block.bleed) setOff(surface, guide);
       if (sourceImage) {
         const image = document.createElement('img');
         image.src = sourceImage;
@@ -536,7 +541,7 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
           image.style.inset = `${-2 * blur}px`;
           image.style.width = image.style.height = `calc(100% + ${4 * blur}px)`;
         }
-        figure.append(image);
+        surface.append(image);
       }
       if (specimen.figure.veil) {
         const veil = element('div', 'sheet-specimen-veil');
@@ -548,7 +553,7 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
           veil.style.setProperty('-webkit-mask-image', fading);
           veil.style.setProperty('mask-image', fading);
         }
-        figure.append(veil);
+        surface.append(veil);
       }
       return figure;
     }
@@ -576,13 +581,28 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
   }
 }
 
+/**
+ * Gives a figure the corners of the brand guide: a share of its shorter side, never less than a
+ * radius in pixels. Only the page knows the size of a figure that fills its place: the style sheet
+ * reads the two values from the figure, measured as a container.
+ */
+function setCorners(figure: HTMLElement, radius: number, share: number): void {
+  figure.style.setProperty('--corner-radius', `${radius}px`);
+  figure.style.setProperty('--corner-share', String(share));
+}
+
 /** Sets a surface off as the composition principle says: a rule around it, or a shadow under it. */
 function setOff(surface: HTMLElement, guide: BrandGuide): void {
   const { frame, shadow } = guide.composition.decoration;
   const colour = guide.palette[guide.specimen.outline].colour;
   if (frame > 0) surface.style.border = `${frame}px solid ${colour}`;
   if (shadow.offset > 0) {
-    surface.style.boxShadow = `${shadow.offset}px ${shadow.offset}px ${shadow.blur}px color-mix(in srgb, ${colour} ${shadow.strength * 100}%, transparent)`;
+    // The farthest layer as the brand guide states it; each nearer one a third as far and as spread.
+    const tint = `color-mix(in srgb, ${colour} ${shadow.strength * 100}%, transparent)`;
+    surface.style.boxShadow = Array.from({ length: shadow.layers }, (_, nearer) => {
+      const share = 1 / 3 ** nearer;
+      return `${shadow.offset * share}px ${shadow.offset * share}px ${shadow.blur * share}px ${tint}`;
+    }).join(', ');
   }
 }
 

@@ -1153,9 +1153,14 @@ describe('the mark proposals of a brand guide', () => {
 });
 
 describe('the composition principle and the specimen of a brand guide', () => {
-  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  /** The five mid-tones, as an image of the given proportions: each row repeats them, as many times as the width asks. */
+  const shaped = (across: number, down: number) => {
+    const row = pixelsOf(Array.from({ length: across }, (_, rank) => DIFFICULT_IMAGES['five mid-tones']![rank % 5]!));
+    return stack(...Array.from({ length: down }, () => row));
+  };
+  const pixels = shaped(10, 10);
   type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
-  const guideAt = (intent?: GivenIntent) => generateBrandGuide({ pixels, intent });
+  const guideAt = (intent?: GivenIntent, source = pixels) => generateBrandGuide({ pixels: source, intent });
   const POSITIONS = [0, 0.25, 0.5, 0.75, 1];
   const INTENTS = POSITIONS.flatMap((structuredLoose) =>
     // Classic–modern at its poles and where the image is the backdrop of the page.
@@ -1269,23 +1274,52 @@ describe('the composition principle and the specimen of a brand guide', () => {
     expect(new Set(specimen.blocks.flatMap(({ spaceBefore }) => spaceBefore ?? [])).size).toBeGreaterThan(1);
   });
 
-  it('rounds the figure of the specimen fully for an organic intent and leaves its corners square for a geometric one', () => {
-    // A figure is at most a few hundred pixels across: a radius this large rounds it fully.
-    for (const classicModern of [0, 1]) {
-      expect(guideAt({ classicModern, organicGeometric: 0 }).specimen.figure.cornerRadius).toBeGreaterThanOrEqual(400);
-      expect(guideAt({ classicModern, organicGeometric: 1 }).specimen.figure.cornerRadius).toBe(0);
+  it('rounds a square figure fully for an organic intent, and leaves the corners of every figure square for a geometric one', () => {
+    expect(guideAt({ classicModern: 0, organicGeometric: 0 }).specimen.figure).toMatchObject({ aspect: 1, cornerShare: 0.5 });
+    for (const classicModern of [0, 0.6, 1]) expect(guideAt({ classicModern, organicGeometric: 1 }).specimen.figure).toMatchObject({ cornerRadius: 0, cornerShare: 0 });
+  });
+
+  it('never rounds a figure that is not square into a pill: it takes a radius in pixels, a little larger than that of the other surfaces, and never above 36', () => {
+    const notSquare = [guideAt({ classicModern: 0, organicGeometric: 0 }, shaped(30, 10)), guideAt({ classicModern: 0, organicGeometric: 0 }, shaped(10, 30))];
+    // An image that fills its place is as high as the rows it spans: it is never known to be square.
+    for (const structuredLoose of [0, 0.5, 1]) notSquare.push(guideAt({ classicModern: 1, organicGeometric: 0, structuredLoose }));
+
+    for (const { specimen, composition } of notSquare) {
+      expect(specimen.figure.aspect === 1 && !specimen.figure.fills).toBe(false);
+      expect(specimen.figure.cornerShare).toBe(0);
+      expect(specimen.figure.cornerRadius).toBe(Math.min(36, Math.round(composition.cornerRadius * 1.5)));
+      expect(specimen.figure.cornerRadius).toBeGreaterThan(composition.cornerRadius);
     }
   });
 
-  it('rounds the figure in whole pixels, less and less towards geometric, and never less than the other surfaces', () => {
+  it('rounds the figure less and less towards geometric, and never less than the other surfaces', () => {
     const along = POSITIONS.map((organicGeometric) => guideAt({ classicModern: 0, organicGeometric }));
-    const radii = along.map(({ specimen }) => specimen.figure.cornerRadius);
+    const shares = along.map(({ specimen }) => specimen.figure.cornerShare);
 
-    expect(radii).toEqual([...radii].sort((one, other) => other - one));
+    expect(shares).toEqual([...shares].sort((one, other) => other - one));
     for (const { specimen, composition } of along) {
+      // The least radius, in whole pixels: a little larger than that of the other surfaces it holds, and no larger than 36.
       expect(Number.isInteger(specimen.figure.cornerRadius)).toBe(true);
       expect(specimen.figure.cornerRadius).toBeGreaterThanOrEqual(composition.cornerRadius);
-      expect(specimen.figure.cornerRadius === 0).toBe(composition.cornerRadius === 0);
+      expect(specimen.figure.cornerRadius).toBeLessThanOrEqual(36);
+      expect(specimen.figure.cornerShare === 0).toBe(composition.cornerRadius === 0);
+    }
+  });
+
+  it('gives a contained image the proportions of the source image, within bounds, and never a larger place than a square', () => {
+    const aspectOf = (source: ReturnType<typeof shaped>) => guideAt({ classicModern: 0 }, source).specimen.figure;
+
+    expect(aspectOf(shaped(10, 10)).aspect).toBe(1);
+    expect(aspectOf(shaped(12, 10)).aspect).toBe(1.2);
+    expect(aspectOf(shaped(10, 12)).aspect).toBeCloseTo(0.83, 2);
+    // A panorama or a tall strip is cropped to the bounds.
+    expect(aspectOf(shaped(40, 10)).aspect).toBe(1.6);
+    expect(aspectOf(shaped(10, 40)).aspect).toBe(0.75);
+    for (const source of [shaped(40, 10), shaped(10, 10), shaped(10, 40)]) {
+      const { side, aspect } = aspectOf(source);
+      // Neither wider nor higher than the square of 0.8 of its columns it used to be.
+      expect(side).toBeLessThanOrEqual(0.8);
+      expect(side / aspect).toBeLessThanOrEqual(0.8 + 1e-9);
     }
   });
 
@@ -1433,25 +1467,39 @@ describe('the composition principle and the specimen of a brand guide', () => {
   };
   const rowOf = ({ specimen }: ReturnType<typeof guideAt>, content: string) => specimen.blocks.find((block) => block.content === content)!.row;
 
-  it('shares out the height the blocks leave above the first row and under each row, in shares that add up to one', () => {
+  /** Where the share of a gap and of a row stand among the shares of the free height: the gap above row `n` is at `2n - 2`, row `n` at `2n - 1`. */
+  const gapAbove = (row: number) => 2 * row - 2;
+  const rowAt = (row: number) => 2 * row - 1;
+
+  it('shares out the height the blocks leave among the gaps and the rows, top to bottom, in shares that add up to one', () => {
     for (const intent of INTENTS) {
       const { specimen } = guideAt(intent);
       const lastRow = Math.max(...specimen.blocks.map(({ row, rows }) => row + rows - 1));
 
-      expect(specimen.freeHeight).toHaveLength(lastRow + 1);
+      expect(specimen.freeHeight).toHaveLength(2 * lastRow + 1);
       for (const share of specimen.freeHeight) expect(share).toBeGreaterThanOrEqual(0);
       expect(specimen.freeHeight.reduce((sum, share) => sum + share, 0)).toBeCloseTo(1, 10);
       expect(specimen.figure.fills).toBe(specimen.figure.side === 1);
     }
   });
 
+  it('gives all the free height to a row that holds nothing but an image filling its place, so that the image is never squeezed thin', () => {
+    // A band above the text: the image alone in the first row.
+    const guide = guideAt({ structuredLoose: 0, classicModern: 1 });
+    const expected = guide.specimen.freeHeight.map(() => 0);
+    expected[rowAt(rowOf(guide, 'figure'))] = 1;
+
+    expect(textRows(guide).first).toBeGreaterThan(rowOf(guide, 'figure'));
+    expect(guide.specimen.freeHeight).toEqual(expected);
+  });
+
   it('centres the text in the height of the page when the elements are centred on an axis', () => {
-    for (const classicModern of [0, 0.6, 1]) {
+    for (const classicModern of [0, 0.6]) {
       const guide = guideAt({ structuredLoose: 0, classicModern });
       const { first, last } = textRows(guide);
       const expected = guide.specimen.freeHeight.map(() => 0);
-      expected[first - 1] = 0.5;
-      expected[last] = 0.5;
+      expected[gapAbove(first)] = 0.5;
+      expected[gapAbove(last + 1)] = 0.5;
 
       expect(guide.specimen.freeHeight).toEqual(expected);
     }
@@ -1461,7 +1509,7 @@ describe('the composition principle and the specimen of a brand guide', () => {
     for (const classicModern of [0, 0.6, 1]) {
       const guide = guideAt({ structuredLoose: 0.5, classicModern });
       const expected = guide.specimen.freeHeight.map(() => 0);
-      expected[rowOf(guide, 'logo')] = 1;
+      expected[gapAbove(rowOf(guide, 'logo') + 1)] = 1;
 
       expect(textRows(guide).first).toBe(rowOf(guide, 'logo'));
       expect(guide.specimen.freeHeight).toEqual(expected);
@@ -1472,9 +1520,10 @@ describe('the composition principle and the specimen of a brand guide', () => {
     for (const classicModern of [0, 0.6, 1]) {
       const guide = guideAt({ structuredLoose: 1, classicModern });
       const { first, last } = textRows(guide);
-      const { freeHeight } = guide.specimen;
+      const expected = guide.specimen.freeHeight.map(() => 0);
+      for (let row = first + 1; row <= last; row++) expected[gapAbove(row)] = 1 / (last - first);
 
-      freeHeight.forEach((share, under) => expect(share).toBeCloseTo(under >= first && under < last ? 1 / (last - first) : 0, 10));
+      guide.specimen.freeHeight.forEach((share, at) => expect(share).toBeCloseTo(expected[at]!, 10));
     }
   });
 
@@ -1517,9 +1566,20 @@ describe('the composition principle and the specimen of a brand guide', () => {
       const geometric = decorationAt({ classicModern: 1, calmEnergetic: 1, organicGeometric: 1 }).shadow;
       const organic = decorationAt({ classicModern: 1, calmEnergetic: 1, organicGeometric: 0 }).shadow;
 
-      expect(geometric).toMatchObject({ blur: 0, strength: 1 });
+      expect(geometric).toMatchObject({ blur: 0, strength: 1, layers: 1 });
       expect(organic.blur).toBeGreaterThan(0);
       expect(organic.strength).toBeLessThan(1);
+    });
+
+    it('draws a soft shadow in two light layers, spreading twice as far as it falls', () => {
+      for (const organicGeometric of [0, 0.25, 0.5]) {
+        const { shadow } = decorationAt({ classicModern: 1, calmEnergetic: 1, organicGeometric });
+
+        expect(shadow.layers).toBe(2);
+        expect(shadow.blur).toBe(2 * shadow.offset);
+        expect(shadow.strength).toBeGreaterThan(0);
+        expect(shadow.strength).toBeLessThanOrEqual(0.15);
+      }
     });
 
     it('leaves a calm modern intent bare: no frame and no shadow', () => {

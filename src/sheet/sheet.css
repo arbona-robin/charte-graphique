@@ -238,8 +238,17 @@
   min-width: 0;
   background: var(--guide-text);
 }
+/* The figure of the schema, rounded as that of the specimen. */
 .sheet-schema-figure {
   z-index: 0;
+  background: none;
+  container-type: size;
+}
+.sheet-schema-figure::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: max(var(--corner-radius, 0px), calc(var(--corner-share, 0) * 100cqmin));
   background: color-mix(in srgb, var(--guide-text) 22%, transparent);
 }
 .sheet-schema-logo { width: 30%; height: 14px; }
@@ -303,13 +312,25 @@
 
 /* The figure, the place of the source image: its width, its proportions and its corners are those the brand guide says. */
 .sheet-specimen-block.sheet-specimen-figure {
-  display: grid;
-  place-items: center;
   position: relative;
   z-index: 0;
-  /* Width, proportions, corners, frame and shadow come from the brand guide. */
+  /* Measured as a container, so that its surface can round its corners on its shorter side. */
+  container-type: size;
+  /* When the page is full, the image gives up height to the text: never the text to the image. */
+  min-height: 0;
+}
+/*
+ * What shows of the figure: the whole of it, rounded by a share of its shorter side and never less
+ * than the radius of the other surfaces. Width, proportions, corners, frame and shadow come from the brand guide.
+ */
+.sheet-specimen-figure-surface {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   box-sizing: border-box;
   overflow: hidden;
+  border-radius: max(var(--corner-radius, 0px), calc(var(--corner-share, 0) * 100cqmin));
 }
 /* The image fills the figure exactly and is cropped around its own centre: out of the flow, so that its own height cannot stretch the figure's row. */
 .sheet-specimen-figure img {

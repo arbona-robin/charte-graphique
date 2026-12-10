@@ -98,7 +98,8 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, kep
     typeScale,
     spacingScale: deriveSpacingScale(intent),
     composition,
-    specimen: deriveSpecimen(intent, composition, palette, typeScale),
+    // The proportions of the source image shape the figure; the image itself stays out of the brand guide.
+    specimen: deriveSpecimen(intent, composition, palette, typeScale, pixels.width / pixels.height),
     markProposals,
     logo: { brandName: name, mark: kept(markProposals, keptProposals?.mark) },
   };

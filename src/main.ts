@@ -5,6 +5,7 @@ import './page/page.css';
 import { completeIntent, EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels, type Treatment } from './core/brand-guide.ts';
 import { exportTokens } from './export/token-export.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
+import { fontFilesOf } from './page/font-files.ts';
 import { pageMessages } from './page/messages.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { readSourceImage } from './page/read-source-image.ts';
@@ -24,6 +25,7 @@ const sheet = document.querySelector<HTMLElement>('#sheet')!;
 const exportLinks = document.querySelector<HTMLElement>('#export-links')!;
 const tokenExport = document.querySelector<HTMLAnchorElement>('#token-export')!;
 const printLink = document.querySelector<HTMLAnchorElement>('#print-sheet')!;
+const logoExport = document.querySelector<HTMLAnchorElement>('#logo-export')!;
 
 /** What each kind of palette proposal is called in the page. To move into the message catalogue. */
 const PALETTE_KIND_NAMES: Record<PaletteKind, string> = {
@@ -64,6 +66,7 @@ document.querySelector('#brand-name-label')!.textContent = messages.brandName;
 document.querySelector('#notice')!.textContent = messages.notice;
 useExample.textContent = messages.useExample;
 tokenExport.textContent = messages.tokenExport;
+logoExport.textContent = messages.logoExport;
 printLink.textContent = messages.printSheet;
 useExample.href = EXAMPLE_IMAGE.address;
 brandNameField.placeholder = EXAMPLE_BRAND_NAME;
@@ -124,6 +127,31 @@ printLink.addEventListener('click', (event) => {
   // A typeface still on its way would be printed as its stand-in: only then does the dialog wait for it.
   if (document.fonts.status === 'loaded') window.print();
   else void document.fonts.ready.then(() => window.print());
+});
+
+/** The brand guide on display, which the logo export is made from. */
+let displayedGuide: BrandGuide | undefined;
+/** The brand guide the logo export link holds the file of, if it holds one. */
+let logoMadeFor: BrandGuide | undefined;
+
+// The logo export is made at the first click, since it reads the font files of the brand guide and
+// loads the code that draws their letters; that click then follows the link again, to the file.
+logoExport.addEventListener('click', (event) => {
+  if (logoMadeFor === displayedGuide) return;
+  event.preventDefault();
+  const guide = displayedGuide!;
+  Promise.all([import('./export/logo-export.ts'), fontFilesOf(guide.typography.settings.headings.family)])
+    .then(([{ exportLogo }, fontFiles]) => {
+      // A brand guide replaced in the meantime is not the one asked for.
+      if (guide !== displayedGuide) return;
+      setExportAddress(logoExport, new Blob([exportLogo(guide, fontFiles)], { type: 'image/svg+xml' }));
+      logoMadeFor = guide;
+      logoExport.click();
+    })
+    .catch((error: unknown) => {
+      status.textContent = messages.logoUnavailable;
+      console.error(error);
+    });
 });
 
 brandNameField.addEventListener('input', () => {
@@ -239,16 +267,25 @@ function showSheet(pixels: SourcePixels): BrandGuide {
   const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark } });
   // The source image is shown once more in the specimen, from the same local address as the preview.
   renderSheet(sheet, guide, preview.src);
-  offerTokenExport(guide);
+  offerExports(guide);
   return guide;
 }
 
 /**
- * Points the download link at the token export of the brand guide on display. The file is
- * made in the page and kept at a local address: following the link saves it, and sends nothing.
+ * Points the download links at the exports of the brand guide on display. A file is made in
+ * the page and kept at a local address: following the link saves it, and sends nothing. The
+ * logo export is made only when it is asked for: until then its link points at the sheet.
  */
-function offerTokenExport(guide: BrandGuide): void {
-  if (tokenExport.href) URL.revokeObjectURL(tokenExport.href);
-  tokenExport.href = URL.createObjectURL(new Blob([exportTokens(guide)], { type: 'text/css' }));
+function offerExports(guide: BrandGuide): void {
+  displayedGuide = guide;
+  setExportAddress(tokenExport, new Blob([exportTokens(guide)], { type: 'text/css' }));
+  setExportAddress(logoExport, undefined);
+  logoMadeFor = undefined;
   exportLinks.hidden = false;
+}
+
+/** Gives a download link the local address of a file, freeing the one it held; with no file, the address of the sheet. */
+function setExportAddress(link: HTMLAnchorElement, file: Blob | undefined): void {
+  if (link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
+  link.href = file ? URL.createObjectURL(file) : '#sheet';
 }

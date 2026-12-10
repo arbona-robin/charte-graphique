@@ -143,6 +143,10 @@ _Avoid_: Charter, charte, theme, house style
 The CSS file the visitor downloads: the values of the brand guide (the colour of each role, the typography, the type scale and the spacing scale) written as custom properties, ready to apply to a site. "Token" names this file only; a palette colour holds a role.
 _Avoid_: Design tokens, variables file, theme file
 
+**Logo export**:
+The SVG file of the logo the visitor downloads: the kept mark beside the brand name, as the sheet sets them, in the colours of the palette on no background. The brand name is drawn as outlines of the heading typeface, so that the file needs no typeface installed; a name that typeface cannot draw whole is set as text, and the file names the typeface it needs.
+_Avoid_: Logo file, SVG export
+
 **Sheet**:
 The bounded area of the page where the brand guide is displayed under its own rules, as the sheet pages of the document the visitor will export. Everything outside it follows the Arbona brand.
 _Avoid_: Preview, canvas, card, frame

@@ -374,7 +374,7 @@
 
 .sheet-specimen-action { display: inline-block; }
 
-/* The logo: the mark beside the brand name. */
+/* The logo: the mark beside the brand name. The logo export (src/export/logo-export.ts) draws it with the same size of mark and the same gap. */
 .sheet-logo {
   display: flex;
   align-items: center;

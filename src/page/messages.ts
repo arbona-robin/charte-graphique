@@ -13,6 +13,8 @@ const MESSAGES = {
     brandName: 'nom de la marque',
     printSheet: 'enregistrer en pdf',
     tokenExport: 'télécharger les valeurs en css',
+    logoExport: 'télécharger le logo en svg',
+    logoUnavailable: 'le logo n’a pas pu être préparé',
     notice: 'cette charte graphique est une première intention, générée automatiquement. faites appel à un graphiste pour capter l’essence de votre projet.',
   },
   en: {
@@ -25,6 +27,8 @@ const MESSAGES = {
     brandName: 'brand name',
     printSheet: 'save as pdf',
     tokenExport: 'download the values as css',
+    logoExport: 'download the logo as svg',
+    logoUnavailable: 'the logo could not be prepared',
     notice: 'this brand guide is a first draft, generated automatically. work with a graphic designer to capture the essence of your project.',
   },
 };

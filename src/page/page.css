@@ -3,20 +3,6 @@
  * Inputs hold the left quarter, bottom-aligned when they have room to spare; the sheet holds the right three quarters.
  */
 
-/*
- * The colour of the keyboard focus: a sand of the brand that stands out from the background by at
- * least 3:1, as WCAG 1.4.11 asks of a focus indicator. Sand 1 does in the dark theme (10.4:1) but
- * not in the light one (2.2:1), where the deeper sand 5 does (5.3:1). The values are those of
- * tokens.css: one theme of each token cannot be taken apart from the other.
- */
-:root { --focus: light-dark(#2a5fc0, #e6b455); }
-
-/* Every focus of the page, in that colour and one pixel thin: its contrast, not its width, makes it seen. */
-a:focus-visible,
-button:focus-visible {
-  outline: 1px solid var(--focus);
-  outline-offset: 4px;
-}
 .page {
   display: grid;
   grid-template-columns: 1fr 3fr;
@@ -80,7 +66,7 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-/* The hidden file control takes the focus; its label shows it. */
+/* The hidden file control takes the focus; its label shows it, as the brand shows the focus of a link (base.css). */
 .visually-hidden:focus-visible + label {
   outline: 1px solid var(--focus);
   outline-offset: 4px;

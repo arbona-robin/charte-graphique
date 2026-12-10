@@ -21,6 +21,13 @@
   --sand-5: light-dark(#2a5fc0, #35559c);
   --sand-6: light-dark(#1d48a0, #263f82);
 
+  /*
+   * Keyboard focus: a sand that stands out from the background by at least 3:1, as WCAG 1.4.11
+   * asks of a focus indicator. Sand 1 does in the dark mode (10.4:1), not in the light one
+   * (2.2:1), where sand 5 does (5.3:1).
+   */
+  --focus: light-dark(#2a5fc0, #e6b455);
+
   /* Typography: one family, one weight, two sizes (plus the opening title). */
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --size-large: 28px;

@@ -19,7 +19,8 @@ ul { list-style: none; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 
-a:focus-visible, button:focus-visible { outline: 2px solid var(--sand-1); outline-offset: 4px; }
+/* The focus: one pixel thin, its contrast with the background makes it seen. */
+a:focus-visible, button:focus-visible { outline: 1px solid var(--focus); outline-offset: 4px; }
 
 /* Wordmark: the logo is the name alone, in the text colour. */
 .wordmark {

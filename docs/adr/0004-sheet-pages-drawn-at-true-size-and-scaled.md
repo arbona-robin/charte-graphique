@@ -9,6 +9,6 @@ The empty space between two sheet pages belongs to the tool, not to the brand gu
 ## Considered Options
 
 - **16:9, as in the Arbona brand guide.** Rejected by the author: less height for content that varies (six sizes, two families), and a custom paper size that prints less reliably.
-- **Fewer pages, several subjects on one.** Rejected by the author: one subject a page is the surest way for nothing to overflow at either end of a range.
+- **Several subjects on one sheet page.** Kept in one place only: the spacing scale stands beside the schema of the composition principle, as in the Arbona brand guide, because alone it left a sheet page nearly empty. Everywhere else one subject a sheet page is the surest way for nothing to overflow at either end of a range.
 - **A continuous sheet, paged only in print.** Rejected: the visitor would not see what they export.
 - **Sizes in units relative to the page instead of a scaled page.** Rejected: every pixel value the renderer writes would have to be rewritten as a product.

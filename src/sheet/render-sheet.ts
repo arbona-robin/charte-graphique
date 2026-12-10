@@ -11,7 +11,6 @@ const MESSAGES = {
     guide: 'charte graphique',
     roles: { background: 'fond', text: 'texte', primary: 'principale', secondary: 'secondaire', accent: 'accent' },
     palette: 'palette',
-    fromImage: 'couleurs de l’image',
     contrast: (ratio: string, role: string) => `${ratio} avec ${role}`,
     accentShare: (share: string) => `${share} de la surface`,
     typography: 'typographie',
@@ -33,6 +32,7 @@ const MESSAGES = {
     logo: 'logo',
     markOf: (brandName: string) => `marque dessinée pour ${brandName}`,
     composition: 'principe de composition',
+    notes: { arrangement: 'disposition', image: 'image', forms: 'formes' },
     arrangements: {
       axis: (columns: number) => `Les éléments se centrent sur un même axe, dans une grille de ${columns} colonnes.`,
       edge: (columns: number) => `Les éléments s’alignent sur un même bord, dans une grille de ${columns} colonnes.`,
@@ -71,7 +71,6 @@ const MESSAGES = {
     guide: 'brand guide',
     roles: { background: 'background', text: 'text', primary: 'primary', secondary: 'secondary', accent: 'accent' },
     palette: 'palette',
-    fromImage: 'colours of the image',
     contrast: (ratio: string, role: string) => `${ratio} with ${role}`,
     accentShare: (share: string) => `${share} of the surface`,
     typography: 'typography',
@@ -93,6 +92,7 @@ const MESSAGES = {
     logo: 'logo',
     markOf: (brandName: string) => `mark drawn for ${brandName}`,
     composition: 'composition principle',
+    notes: { arrangement: 'arrangement', image: 'image', forms: 'forms' },
     arrangements: {
       axis: (columns: number) => `Elements are centred on one axis, in a grid of ${columns} columns.`,
       edge: (columns: number) => `Elements are aligned on one edge, in a grid of ${columns} columns.`,
@@ -153,7 +153,7 @@ function fitSheetPages(sheet: HTMLElement): void {
 
 /**
  * Draws a brand guide into the sheet, as its sheet pages: a cover, then one subject a sheet
- * page. It displays the object and decides nothing: which sheet page holds what is presentation.
+ * page, the spacing scale beside the composition principle it serves. It displays the object and decides nothing: which sheet page holds what is presentation.
  * The source image is not part of the brand guide: its address is handed over for the one
  * place it is shown, the figure of the specimen.
  */
@@ -167,6 +167,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   // The sheet pages take their own colours from the brand guide they show.
   sheet.style.setProperty('--guide-background', guide.palette.background.colour);
   sheet.style.setProperty('--guide-text', guide.palette.text.colour);
+  sheet.style.setProperty('--guide-accent', guide.palette.accent.colour);
 
   // And their own typefaces: running text everywhere, the setting of a heading on the headings.
   const { settings, sizes: setAs } = guide.typography;
@@ -199,6 +200,11 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   families.append(...guide.typography.families.map((family) => familyItem(family, settings, titleSize, messages, decimal)));
 
   const roles = element('ul', 'sheet-roles');
+  // The accent is as wide as its share of a surface, and never too narrow to read; the other roles share the rest.
+  roles.style.gridTemplateColumns = ROLES.map((role) =>
+    // In hundredths: tracks whose shares add up to less than one would leave a part of the width empty.
+    role === 'accent' ? `minmax(150px, ${guide.accentShare * 100}fr)` : `minmax(0, ${((1 - guide.accentShare) * 100) / (ROLES.length - 1)}fr)`,
+  ).join(' ');
   // The typefaces of a brand guide hold the ordinary no-break space, not the narrow one.
   const accentShare = percent.format(guide.accentShare).replace('\u202f', '\u00a0');
   roles.append(
@@ -215,31 +221,49 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   const steps = element('ul', 'sheet-steps');
   steps.append(...guide.spacingScale.map((step) => stepItem(step, messages)));
 
-  const extracted = element('ul', 'sheet-extracted');
-  extracted.append(...guide.extractedColours.map(extractedItem));
+  // The cover: the logo above, the name of the document below in the largest size, and when it was made;
+  // behind them the mark, very large and faint, cut by the edge.
+  const motif = drawnMark(logo);
+  motif.setAttribute('class', 'sheet-cover-motif');
+  motif.setAttribute('aria-hidden', 'true');
 
-  // The cover: the logo above, the name of the document below in the largest size, and when it was made.
   const coverTitle = heading(messages.guide);
   coverTitle.style.fontSize = `${largestSize}px`;
   const made = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date());
   const opening = element('div', 'sheet-cover-title');
   opening.append(coverTitle, element('p', 'sheet-note', `${logo.brandName} · ${made}`));
   const coverContent = element('div', 'sheet-page-content');
-  coverContent.append(logoItem(logo, settings.headings, titleSize, messages), opening);
+  coverContent.append(motif, logoItem(logo, settings.headings, titleSize, messages), opening);
   const cover = element('section', 'sheet-page sheet-page--cover');
   cover.append(coverContent);
 
   const largeLogo = logoItem(logo, settings.headings, largestSize, messages);
   largeLogo.classList.add('is-large');
 
+  // The mark alone, at the sizes where the brand name no longer fits beside it.
+  const markSizes = element('ul', 'sheet-mark-sizes');
+  markSizes.append(
+    ...MARK_SIZES.map((size) => {
+      const small = drawnMark(logo);
+      small.setAttribute('aria-hidden', 'true');
+      small.setAttribute('width', String(size));
+      small.setAttribute('height', String(size));
+      const item = element('li', 'sheet-mark-size');
+      item.append(small, element('code', 'sheet-value', `${size}px`));
+      return item;
+    }),
+  );
+
+  const spacing = element('div', 'sheet-spacing');
+  spacing.append(element('h3', 'sheet-subheading', messages.spacingScale), steps);
+
   const pages = [
     cover,
-    sheetPage('logo', messages.logo, [largeLogo]),
-    sheetPage('palette', messages.palette, [roles, element('h3', 'sheet-subheading', messages.fromImage), extracted]),
+    sheetPage('logo', messages.logo, [largeLogo, markSizes]),
+    sheetPage('palette', messages.palette, [roles]),
     sheetPage('typography', messages.typography, [families]),
     sheetPage('type-scale', messages.typeScale, [sizes, element('p', 'sheet-note', messages.ratio(toThousandths.format(guide.typeScale.ratio)))]),
-    sheetPage('spacing-scale', messages.spacingScale, [steps]),
-    sheetPage('composition', messages.composition, [compositionItem(guide.composition, messages)]),
+    sheetPage('composition', messages.composition, [compositionSchema(guide), spacing, compositionItem(guide.composition, messages)]),
     sheetPage('specimen', messages.specimen, [specimenItem(guide, sourceImage, messages)], true),
   ];
 
@@ -280,25 +304,20 @@ function roleItem(guide: BrandGuide, role: Role, messages: Messages, decimal: In
   return item;
 }
 
-/** One extracted colour: a chip of it, and its value in a form the visitor can copy. */
-function extractedItem(colour: string): HTMLElement {
-  const chip = element('div', 'sheet-chip');
-  chip.style.backgroundColor = colour;
-
-  const item = element('li', 'sheet-extracted-colour');
-  item.append(chip, element('code', 'sheet-value', colour));
-  return item;
-}
-
 /**
- * One family: its name and a sentence set in it, what the brand guide sets in it and
- * at which weight, then where to obtain it and under which licence.
+ * One family: two letters of it set very large, its name and a sentence set in it, what the
+ * brand guide sets in it and at which weight, then where to obtain it and under which licence.
  */
 function familyItem({ name, uses, licence, source }: UsedTypeface, settings: Typography['settings'], titleSize: number, messages: Messages, decimal: Intl.NumberFormat): HTMLElement {
+  // The letters show the drawing of the family, a capital and a lower case: they are no text to read.
+  const letters = setText(element('span', 'sheet-family-letters', 'Aa'), settings[uses[0]!]);
+  letters.setAttribute('aria-hidden', 'true');
+  // The letters alone, without the leading the brand guide gives a line of text.
+  letters.style.lineHeight = '1';
   const title = setText(element('span', 'sheet-family-name', name), settings[uses[0]!]);
   title.style.fontSize = `${titleSize}px`;
-  // A name is what the visitor will look for: it keeps its own capitals, even where headings are in capitals.
-  title.style.textTransform = 'none';
+  // A name is what the visitor will look for: it keeps its own capitals, even where headings are in capitals; so do the letters.
+  title.style.textTransform = letters.style.textTransform = 'none';
   // The sentence shows the accents, ligatures and punctuation of the family, in the setting of its last use.
   const sample = setText(element('p', 'sheet-family-sample', messages.sample), settings[uses.at(-1)!]);
 
@@ -311,12 +330,14 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, settings: Typ
   obtain.append(messages.obtain.before, link, messages.obtain.after(LICENCE_NAMES[licence]));
 
   const item = element('li', 'sheet-family');
-  item.append(
+  const details = element('div', 'sheet-family-details');
+  details.append(
     title,
     sample,
     ...uses.map((use) => element('p', 'sheet-family-use', messages.weight(messages.uses[use], settings[use].weight, decimal.format(settings[use].leading), decimal.format(settings[use].tracking)))),
     obtain,
   );
+  item.append(letters, details);
   return item;
 }
 
@@ -342,8 +363,7 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
 
 /** The logo: the mark, then the brand name set as a title of the brand guide. */
 function logoItem({ brandName, mark }: Logo, setting: TypeSetting, titleSize: number, messages: Messages): HTMLElement {
-  // The mark is an SVG document of its own, the one the logo export will hold: it is read as such, never as markup of the page.
-  const drawn = document.importNode(new DOMParser().parseFromString(mark.svg, 'image/svg+xml').documentElement, true);
+  const drawn = drawnMark({ brandName, mark });
   drawn.setAttribute('class', 'sheet-mark');
   drawn.setAttribute('role', 'img');
   drawn.setAttribute('aria-label', messages.markOf(brandName));
@@ -356,16 +376,71 @@ function logoItem({ brandName, mark }: Logo, setting: TypeSetting, titleSize: nu
   return logo;
 }
 
-/** The composition principle, in words: the arrangement, the rhythm and the room of the image; then the form and the decoration. */
+/** The mark of a logo, drawn. It is an SVG document of its own, the one the logo export will hold: it is read as such, never as markup of the page. */
+function drawnMark({ mark }: Logo): Element {
+  return document.importNode(new DOMParser().parseFromString(mark.svg, 'image/svg+xml').documentElement, true);
+}
+
+/** The sizes the mark is shown at when it stands alone, in CSS pixels. */
+const MARK_SIZES = [96, 48, 24];
+
+/** The sheet page of the composition principle is drawn smaller than the specimen it sums up, by this much. */
+const SCHEMA_SCALE = 0.5;
+
+/**
+ * The composition principle, drawn: the specimen with each block as a plain bar, so that only
+ * the arrangement shows. Every block stands where the brand guide puts it in the specimen.
+ */
+function compositionSchema(guide: BrandGuide): HTMLElement {
+  const { specimen, composition } = guide;
+  const scaled = (pixels: number) => `${pixels * SCHEMA_SCALE}px`;
+  const padding = stepOf(guide, specimen.padding);
+
+  const schema = element('div', 'sheet-schema');
+  schema.setAttribute('aria-hidden', 'true');
+  schema.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
+  schema.style.columnGap = scaled(stepOf(guide, specimen.gap));
+  schema.style.gridTemplateRows = `repeat(${specimen.flexibleRow - 1}, auto) 1fr`;
+  schema.style.padding = scaled(padding);
+
+  schema.append(
+    ...specimen.blocks.map((block) => {
+      const bar = element('div', `sheet-schema-block sheet-schema-${block.content}`);
+      bar.style.gridColumn = `${block.column} / span ${block.span}`;
+      bar.style.gridRow = `${block.row} / span ${block.rows}`;
+      if (block.content === 'figure') {
+        if (specimen.figure.fills) bar.style.placeSelf = 'stretch';
+        else {
+          bar.style.width = `${specimen.figure.side * 100}%`;
+          bar.style.justifySelf = block.align;
+        }
+        bar.style.aspectRatio = String(specimen.figure.aspect);
+      } else bar.style.justifySelf = block.align;
+      if (block.spaceBefore) bar.style.marginTop = scaled(stepOf(guide, block.spaceBefore));
+      for (const edge of block.bleed ?? []) bar.style.setProperty(`margin-${edge}`, scaled(-padding));
+      bar.style.transform = `translate(${scaled(block.shift.x)}, ${scaled(block.shift.y)}) rotate(${block.turn}deg)`;
+      return bar;
+    }),
+  );
+  return schema;
+}
+
+/** The composition principle, in words, as three notes: the arrangement and the rhythm; the room of the image; the form and the decoration. */
 function compositionItem({ arrangement, rhythm, columns, image, form, cornerRadius, decoration }: Composition, messages: Messages): HTMLElement {
   const { frame, shadow, underline, titleEmphasis } = decoration;
   const surfaces =
     frame > 0 ? messages.frame(frame) : shadow.offset > 0 ? messages.shadows[shadow.blur > 0 ? 'soft' : 'sharp'](shadow.offset) : messages.bare;
 
-  const principle = element('div', 'sheet-composition');
+  const note = (title: string, ...sentences: string[]) => {
+    const item = element('li', 'sheet-composition-note');
+    item.append(element('strong', 'sheet-composition-note-title', title), element('p', '', sentences.join(' ')));
+    return item;
+  };
+  const principle = element('ul', 'sheet-composition');
   principle.append(
-    element('p', '', [messages.arrangements[arrangement](columns), messages.rhythms[rhythm], messages.images[image]].join(' ')),
-    element('p', '', [messages.forms[form](cornerRadius), surfaces, titleEmphasis === 'highlight' ? messages.highlight : messages.underline(underline)].join(' ')),
+    note(messages.notes.arrangement, messages.arrangements[arrangement](columns), messages.rhythms[rhythm]),
+    note(messages.notes.image, messages.images[image]),
+    note(messages.notes.forms, messages.forms[form](cornerRadius), surfaces, titleEmphasis === 'highlight' ? messages.highlight : messages.underline(underline)),
   );
   return principle;
 }

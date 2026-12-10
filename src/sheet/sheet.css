@@ -39,6 +39,18 @@
 }
 
 .sheet-heading { margin: 0 0 32px; }
+/* A short rule in the accent colour under the heading of a sheet page; on the cover, above it. */
+.sheet-heading::after,
+.sheet-page--cover .sheet-heading::before {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 12px;
+  background: var(--guide-accent);
+}
+.sheet-page--cover .sheet-heading::after { content: none; }
+.sheet-page--cover .sheet-heading::before { margin: 0 0 16px; }
 
 .sheet-page-body { min-height: 0; }
 
@@ -55,9 +67,24 @@
   font-size: 12px;
 }
 
-/* The cover: the logo at the top, the name of the document at the bottom. */
-.sheet-page--cover .sheet-page-content { grid-template-rows: auto 1fr auto; }
+/* The cover: the logo at the top, the name of the document at the bottom, the mark behind them. */
+.sheet-page--cover .sheet-page-content {
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+}
 .sheet-cover-title { grid-row: 3; }
+.sheet-page--cover .sheet-logo,
+.sheet-cover-title { position: relative; }
+/* Very large and faint, to the right, cut by the edge of the sheet page. */
+.sheet-cover-motif {
+  position: absolute;
+  top: 50%;
+  right: -180px;
+  width: 760px;
+  height: 760px;
+  translate: 0 -50%;
+  opacity: 0.12;
+}
 .sheet-cover-title .sheet-heading { margin-bottom: 8px; }
 
 /* A bare sheet page gives its whole surface to what it holds: its heading is kept for assistive technology alone. */
@@ -98,15 +125,10 @@
   user-select: all;
 }
 
-/* The palette: the five roles side by side over the height of the sheet page, then the colours they were drawn from. */
-.sheet-page--palette .sheet-page-body {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
-}
-
+/* The palette: the five roles side by side over the whole height of the sheet page, the accent as wide as its share. */
 .sheet-roles {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 100%;
 }
 
 .sheet-role {
@@ -114,33 +136,15 @@
   flex-direction: column;
   justify-content: flex-end;
   padding: 16px;
+  overflow-wrap: anywhere;
   /* Keeps the background role visible on a sheet page of the same colour. */
   outline: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   outline-offset: -1px;
 }
 
 .sheet-subheading {
-  margin: 24px 0 8px;
+  margin: 0 0 16px;
   font: inherit;
-}
-
-.sheet-extracted {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.sheet-extracted-colour {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sheet-chip {
-  width: 24px;
-  height: 24px;
-  outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
-  outline-offset: -1px;
 }
 
 /* The typography: each family shown in itself, with where to obtain it. */
@@ -149,23 +153,47 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 48px;
+  height: 100%;
+}
+
+/* The two letters at the top, everything said about the family at the bottom. */
+.sheet-family {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .sheet-family p { margin: 0; }
 
+.sheet-family-letters {
+  display: block;
+  font-size: 220px;
+}
+
 .sheet-family-name { display: block; }
 
-.sheet-family .sheet-family-sample { margin: 8px 0 16px; }
+.sheet-family .sheet-family-sample {
+  margin: 8px 0 16px;
+  font-size: 22px;
+}
 
 .sheet-family-source { color: inherit; }
 
-/* The type scale, largest size first: each name is set at its own size, with its value and its use beside it. */
+/* The type scale, largest size first, over the height of the sheet page: each name is set at its own size, with its value and its use beside it. */
+.sheet-page--type-scale .sheet-page-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.sheet-sizes {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
 .sheet-size {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 5ch 34ch;
   align-items: baseline;
   gap: 0 24px;
-  margin-bottom: 12px;
 }
 
 .sheet-size-sample { overflow-wrap: anywhere; }
@@ -182,10 +210,65 @@
   margin-bottom: 8px;
 }
 
-/* The composition principle, in words. */
-.sheet-composition { max-width: 60ch; }
+/*
+ * The composition principle: its schema on the left, the spacing scale on the right, and
+ * under them the principle in words, as three notes.
+ */
+.sheet-page--composition .sheet-page-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 32px 64px;
+}
+
+/* The schema: the specimen made small, each block a plain bar. A rule marks its edge. */
+.sheet-schema {
+  display: grid;
+  align-self: center;
+  width: 561px;
+  aspect-ratio: 1123 / 794;
+  overflow: hidden;
+  outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
+  outline-offset: -1px;
+}
+.sheet-schema-block {
+  align-self: start;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  background: var(--guide-text);
+}
+.sheet-schema-figure {
+  z-index: 0;
+  background: color-mix(in srgb, var(--guide-text) 22%, transparent);
+}
+.sheet-schema-logo { width: 30%; height: 14px; }
+.sheet-schema-title { width: 85%; height: 24px; }
+/* Running text: a few thin lines. */
+.sheet-schema-body {
+  width: 90%;
+  height: 27px;
+  background: repeating-linear-gradient(var(--guide-text) 0 3px, transparent 3px 9px);
+}
+.sheet-schema-action { width: 22%; height: 16px; background: var(--guide-accent); }
+.sheet-schema-caption { width: 40%; height: 3px; }
+
+.sheet-spacing { align-self: center; }
+
+.sheet-composition {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+}
 .sheet-composition p { margin: 0; }
-.sheet-composition p + p { margin-top: 8px; }
+.sheet-composition-note-title {
+  display: block;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
 
 /* The specimen: a whole sheet page, on the grid of the composition principle. */
 .sheet-specimen {
@@ -265,15 +348,28 @@
   overflow-wrap: anywhere;
 }
 
-/* On its own sheet page the logo stands large, in the middle. */
+/* On its own sheet page the logo stands large, in the middle; under it the mark alone, smaller and smaller. */
 .sheet-page--logo .sheet-page-body {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
 }
-.sheet-logo.is-large { gap: 32px; }
+.sheet-logo.is-large { gap: 40px; }
 .sheet-logo.is-large .sheet-mark {
-  width: 240px;
-  height: 240px;
+  width: 300px;
+  height: 300px;
+}
+.sheet-mark-sizes {
+  justify-self: start;
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+.sheet-mark-size {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 

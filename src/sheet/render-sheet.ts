@@ -40,7 +40,7 @@ const MESSAGES = {
     },
     rhythms: { regular: 'Un même espace sépare tous les éléments.', varied: 'Les espaces entre les éléments varient.' },
     images: {
-      contained: 'L’image tient dans les marges, parmi les autres éléments.',
+      contained: 'L’image tient dans les marges, à côté du texte.',
       expansive: 'L’image prend tout un côté de la page\u00a0: toute la largeur, ou toute la hauteur à côté du texte.',
       backdrop: 'L’image occupe tout le fond de la page, légèrement floutée, sous un voile léger de la couleur de fond.',
     },
@@ -100,7 +100,7 @@ const MESSAGES = {
     },
     rhythms: { regular: 'The same space separates all the elements.', varied: 'The spaces between the elements vary.' },
     images: {
-      contained: 'The image is held within the margins, among the other elements.',
+      contained: 'The image is held within the margins, beside the text.',
       expansive: 'The image takes a whole side of the page: the whole width, or the whole height beside the text.',
       backdrop: 'The image is the backdrop of the whole page, slightly blurred, under a light veil of the background colour.',
     },

@@ -1326,12 +1326,19 @@ describe('the composition principle and the specimen of a brand guide', () => {
     }
   });
 
-  it('holds the image within the margins, one block under the other, for a classic intent', () => {
-    const { composition, specimen } = guideAt({ classicModern: 0 });
+  it('holds the image within the margins, beside the text and never above it, for a classic intent', () => {
+    for (const structuredLoose of [0, 0.5, 1]) {
+      const { composition, specimen } = guideAt({ classicModern: 0, structuredLoose });
+      const figure = specimen.blocks.find(({ content }) => content === 'figure')!;
+      const texts = specimen.blocks.filter(({ content }) => content !== 'figure');
 
-    expect(composition.image).toBe('contained');
-    expect(specimen.blocks.map(({ row }) => row).sort()).toEqual([1, 2, 3, 4, 5, 6]);
-    for (const block of specimen.blocks) expect(block.bleed ?? []).toEqual([]);
+      expect(composition.image).toBe('contained');
+      expect(specimen.figure.fills).toBe(false);
+      for (const block of specimen.blocks) expect(block.bleed ?? []).toEqual([]);
+      // Beside: the image shares its rows with text, in other columns; the first row of text is one of them.
+      expect(figure.row).toBe(Math.min(...texts.map(({ row }) => row)));
+      expect(texts.some(({ row }) => row > figure.row && row < figure.row + figure.rows)).toBe(true);
+    }
   });
 
   it('gives the image a whole side of the page for a modern intent: the whole width, or the whole height beside the text', () => {

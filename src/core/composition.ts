@@ -226,15 +226,16 @@ type Place = readonly [column: number, span: number, row: number, rows: number, 
 
 /**
  * Where each block of the specimen stands, for each room the image takes and each arrangement.
- * A contained image is one block among the others, one under the other. An expansive one holds
+ * A contained image stands beside the text, in the columns it leaves: one under the other, they
+ * would not fit the height of a page in landscape. An expansive one holds
  * the whole width above the text, or the whole height beside it. A backdrop lies under all the
  * other blocks, which keep the places of their arrangement.
  */
 const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenContent, Place>>> = {
   contained: {
-    axis: { logo: [2, 4, 1, 1, 'center'], figure: [1, 6, 2, 1, 'center'], title: [1, 6, 3, 1, 'center'], body: [2, 4, 4, 1, 'center'], action: [3, 2, 5, 1, 'center'], caption: [2, 4, 6, 1, 'center'] },
-    edge: { logo: [1, 4, 1, 1, 'start'], figure: [1, 6, 2, 1, 'start'], title: [1, 6, 3, 1, 'start'], body: [1, 4, 4, 1, 'start'], action: [1, 2, 5, 1, 'start'], caption: [1, 4, 6, 1, 'start'] },
-    free: { logo: [1, 3, 1, 1, 'start'], figure: [1, 6, 2, 1, 'end'], title: [2, 5, 3, 1, 'start'], body: [1, 4, 4, 1, 'start'], action: [4, 2, 5, 1, 'start'], caption: [3, 4, 6, 1, 'start'] },
+    axis: { logo: [1, 3, 1, 1, 'center'], figure: [4, 3, 1, 5, 'center'], title: [1, 3, 2, 1, 'center'], body: [1, 3, 3, 1, 'center'], action: [1, 3, 4, 1, 'center'], caption: [1, 3, 5, 1, 'center'] },
+    edge: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 5, 'start'], title: [1, 3, 2, 1, 'start'], body: [1, 3, 3, 1, 'start'], action: [1, 2, 4, 1, 'start'], caption: [1, 3, 5, 1, 'start'] },
+    free: { logo: [1, 3, 1, 1, 'start'], figure: [4, 3, 1, 3, 'end'], body: [1, 3, 2, 1, 'start'], title: [1, 6, 4, 1, 'start'], caption: [1, 3, 5, 1, 'start'], action: [4, 2, 5, 1, 'start'] },
   },
   expansive: {
     axis: { figure: [1, 6, 1, 1, 'center'], logo: [2, 4, 2, 1, 'center'], title: [1, 6, 3, 1, 'center'], body: [2, 4, 4, 1, 'center'], action: [3, 2, 5, 1, 'center'], caption: [2, 4, 6, 1, 'center'] },
@@ -251,8 +252,8 @@ const PLACES: Record<Composition['image'], Record<Arrangement, Record<SpecimenCo
 /** The blocks of the specimen. */
 const CONTENTS: readonly SpecimenContent[] = ['logo', 'figure', 'title', 'body', 'action', 'caption'];
 
-/** The figure of a contained image: its width as a share of the page, and its proportions, a square. Working values. */
-const CONTAINED_FIGURE = { side: 0.45, aspect: 1 };
+/** The figure of a contained image: its width as a share of the columns it spans, and its proportions, a square. Working values. */
+const CONTAINED_FIGURE = { side: 0.8, aspect: 1 };
 /** The least proportions of an expansive image, width over height, in each arrangement: a band above the text, a strip beside it, a block in a corner. Working values. */
 const EXPANSIVE_ASPECTS: Record<Arrangement, number> = { axis: 2.4, edge: 0.5, free: 1.2 };
 /** The least proportions of a page whose backdrop is the image, width over height. A working value. */

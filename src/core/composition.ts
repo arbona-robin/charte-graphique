@@ -122,10 +122,12 @@ export interface Specimen {
     };
   };
   /**
-   * The row that takes the height the others leave: the last one a figure spans when it stands
-   * beside the text, so that the text above it stays together; the last row of the page otherwise.
+   * How the height the blocks leave on the page is shared out: a share above the first row, then
+   * one under each row, adding up to 1. Where it goes says the arrangement in the height of the
+   * page: around the text centred on an axis, under the logo of text aligned on one edge, between
+   * the rows of text placed freely. Each row is otherwise as high as what it holds.
    */
-  flexibleRow: number;
+  freeHeight: number[];
   /** The role the rule under the title takes its colour from, and the role frames and shadows take theirs from. */
   underline: Role;
   outline: Role;
@@ -328,6 +330,21 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
     return { fadeFrom: Math.round((textColumns / composition.columns) * 100) / 100 };
   }
 
+  /** The rows that hold text: all but one that holds nothing but an image filling its place. */
+  const fillsItsPlace = composition.image !== 'contained';
+  const textRows = CONTENTS.filter((content) => content !== 'figure' || !fillsItsPlace).flatMap((content) => {
+    const [, , row, rows] = places[content];
+    return Array.from({ length: rows }, (_, down) => row + down);
+  });
+  const firstText = Math.min(...textRows);
+  const lastText = Math.max(...textRows);
+  const freeHeight = Array.from({ length: lastRow + 1 }, () => 0);
+  if (composition.arrangement === 'axis') {
+    freeHeight[firstText - 1] = 0.5;
+    freeHeight[lastText] = 0.5;
+  } else if (composition.arrangement === 'edge') freeHeight[places.logo[2]] = 1;
+  else for (let under = firstText; under < lastText; under++) freeHeight[under] = 1 / (lastText - firstText);
+
   const figure: Specimen['figure'] =
     composition.image === 'contained'
       ? { fills: false, ...CONTAINED_FIGURE, cornerRadius: figureRadius }
@@ -352,7 +369,7 @@ export function deriveSpecimen(intent: Intent, composition: Composition, palette
     gap: 'l',
     surfacePadding: { block: 's', inline: 'm' },
     figure,
-    flexibleRow: places.figure[3] > 1 ? places.figure[2] + places.figure[3] - 1 : lastRow,
+    freeHeight,
     underline: ruleRole,
     outline: 'text',
     blocks: CONTENTS.map((content) => {

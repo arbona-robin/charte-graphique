@@ -1419,14 +1419,55 @@ describe('the composition principle and the specimen of a brand guide', () => {
     }
   });
 
-  it('gives the height the text leaves to the last row of an image that stands beside it, to the last row of the page otherwise', () => {
+  /** The rows that hold text: every row but one that holds nothing but an image filling its place. */
+  const textRows = ({ specimen }: ReturnType<typeof guideAt>) => {
+    const rows = specimen.blocks.filter(({ content }) => content !== 'figure' || !specimen.figure.fills).flatMap(({ row, rows }) => Array.from({ length: rows }, (_, down) => row + down));
+    return { first: Math.min(...rows), last: Math.max(...rows) };
+  };
+  const rowOf = ({ specimen }: ReturnType<typeof guideAt>, content: string) => specimen.blocks.find((block) => block.content === content)!.row;
+
+  it('shares out the height the blocks leave above the first row and under each row, in shares that add up to one', () => {
     for (const intent of INTENTS) {
       const { specimen } = guideAt(intent);
-      const figure = specimen.blocks.find(({ content }) => content === 'figure')!;
       const lastRow = Math.max(...specimen.blocks.map(({ row, rows }) => row + rows - 1));
 
-      expect(specimen.flexibleRow).toBe(figure.rows > 1 ? figure.row + figure.rows - 1 : lastRow);
+      expect(specimen.freeHeight).toHaveLength(lastRow + 1);
+      for (const share of specimen.freeHeight) expect(share).toBeGreaterThanOrEqual(0);
+      expect(specimen.freeHeight.reduce((sum, share) => sum + share, 0)).toBeCloseTo(1, 10);
       expect(specimen.figure.fills).toBe(specimen.figure.side === 1);
+    }
+  });
+
+  it('centres the text in the height of the page when the elements are centred on an axis', () => {
+    for (const classicModern of [0, 0.6, 1]) {
+      const guide = guideAt({ structuredLoose: 0, classicModern });
+      const { first, last } = textRows(guide);
+      const expected = guide.specimen.freeHeight.map(() => 0);
+      expected[first - 1] = 0.5;
+      expected[last] = 0.5;
+
+      expect(guide.specimen.freeHeight).toEqual(expected);
+    }
+  });
+
+  it('keeps the logo at the top and sets the rest at the bottom when the elements are aligned on one edge', () => {
+    for (const classicModern of [0, 0.6, 1]) {
+      const guide = guideAt({ structuredLoose: 0.5, classicModern });
+      const expected = guide.specimen.freeHeight.map(() => 0);
+      expected[rowOf(guide, 'logo')] = 1;
+
+      expect(textRows(guide).first).toBe(rowOf(guide, 'logo'));
+      expect(guide.specimen.freeHeight).toEqual(expected);
+    }
+  });
+
+  it('spreads the rows of text over the whole height when the elements are placed freely', () => {
+    for (const classicModern of [0, 0.6, 1]) {
+      const guide = guideAt({ structuredLoose: 1, classicModern });
+      const { first, last } = textRows(guide);
+      const { freeHeight } = guide.specimen;
+
+      freeHeight.forEach((share, under) => expect(share).toBeCloseTo(under >= first && under < last ? 1 / (last - first) : 0, 10));
     }
   });
 

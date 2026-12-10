@@ -1,4 +1,4 @@
-import { LICENCE_NAMES, ROLES, type BrandGuide, type Composition, type Logo, type Role, type SpecimenBlock, type SpacingStep, type TypeSetting, type TypeSize, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
+import { LICENCE_NAMES, ROLES, type BrandGuide, type Composition, type Logo, type Role, type SpecimenBlock, type Specimen, type SpacingStep, type TypeSetting, type TypeSize, type Typography, type UsedTypeface } from '../core/brand-guide.ts';
 import './sheet.css';
 import './typefaces.css';
 
@@ -34,9 +34,9 @@ const MESSAGES = {
     composition: 'principe de composition',
     notes: { arrangement: 'disposition', image: 'image', forms: 'formes' },
     arrangements: {
-      axis: (columns: number) => `Les éléments se centrent sur un même axe, dans une grille de ${columns} colonnes.`,
-      edge: (columns: number) => `Les éléments s’alignent sur un même bord, dans une grille de ${columns} colonnes.`,
-      free: (columns: number) => `Les éléments se placent librement dans une grille de ${columns} colonnes\u00a0: décalés, parfois inclinés, sans axe commun.`,
+      axis: (columns: number) => `Les éléments se centrent sur un même axe, au milieu de la hauteur, dans une grille de ${columns} colonnes.`,
+      edge: (columns: number) => `Les éléments s’alignent sur un même bord, le logo en haut et le reste en bas, dans une grille de ${columns} colonnes.`,
+      free: (columns: number) => `Les éléments se placent librement dans une grille de ${columns} colonnes, sur toute la hauteur\u00a0: décalés, parfois inclinés, sans axe commun.`,
     },
     rhythms: { regular: 'Un même espace sépare tous les éléments.', varied: 'Les espaces entre les éléments varient.' },
     images: {
@@ -94,9 +94,9 @@ const MESSAGES = {
     composition: 'composition principle',
     notes: { arrangement: 'arrangement', image: 'image', forms: 'forms' },
     arrangements: {
-      axis: (columns: number) => `Elements are centred on one axis, in a grid of ${columns} columns.`,
-      edge: (columns: number) => `Elements are aligned on one edge, in a grid of ${columns} columns.`,
-      free: (columns: number) => `Elements are placed freely in a grid of ${columns} columns: shifted, sometimes tilted, with no shared axis.`,
+      axis: (columns: number) => `Elements are centred on one axis, in the middle of the height, in a grid of ${columns} columns.`,
+      edge: (columns: number) => `Elements are aligned on one edge, the logo at the top and the rest at the bottom, in a grid of ${columns} columns.`,
+      free: (columns: number) => `Elements are placed freely in a grid of ${columns} columns, over the whole height: shifted, sometimes tilted, with no shared axis.`,
     },
     rhythms: { regular: 'The same space separates all the elements.', varied: 'The spaces between the elements vary.' },
     images: {
@@ -400,14 +400,14 @@ function compositionSchema(guide: BrandGuide): HTMLElement {
   schema.setAttribute('aria-hidden', 'true');
   schema.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
   schema.style.columnGap = scaled(stepOf(guide, specimen.gap));
-  schema.style.gridTemplateRows = `repeat(${specimen.flexibleRow - 1}, auto) 1fr`;
+  schema.style.gridTemplateRows = specimenRows(specimen);
   schema.style.padding = scaled(padding);
 
   schema.append(
     ...specimen.blocks.map((block) => {
       const bar = element('div', `sheet-schema-block sheet-schema-${block.content}`);
       bar.style.gridColumn = `${block.column} / span ${block.span}`;
-      bar.style.gridRow = `${block.row} / span ${block.rows}`;
+      bar.style.gridRow = specimenRow(block, specimen);
       if (block.content === 'figure') {
         if (specimen.figure.fills) bar.style.placeSelf = 'stretch';
         else {
@@ -457,8 +457,7 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
   const page = element('div', 'sheet-specimen');
   page.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
   page.style.columnGap = `${stepOf(guide, specimen.gap)}px`;
-  // When the image is higher than the text beside it, one row takes what is left: the text above it stays together.
-  page.style.gridTemplateRows = `repeat(${specimen.flexibleRow - 1}, auto) 1fr`;
+  page.style.gridTemplateRows = specimenRows(specimen);
   page.style.padding = `${padding}px`;
 
   page.append(
@@ -466,7 +465,7 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
       const drawn = specimenBlock(block, guide, sourceImage, messages);
       drawn.classList.add('sheet-specimen-block');
       drawn.style.gridColumn = `${block.column} / span ${block.span}`;
-      drawn.style.gridRow = `${block.row} / span ${block.rows}`;
+      drawn.style.gridRow = specimenRow(block, specimen);
       // A figure that fills its place takes all its columns, and what it runs to beyond them; any other block stands where it is aligned.
       drawn.style.justifySelf = block.content === 'figure' && specimen.figure.fills ? 'stretch' : block.align;
       drawn.style.textAlign = block.align;
@@ -486,6 +485,26 @@ function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messag
     }),
   );
   return page;
+}
+
+/**
+ * The rows of the grid of the specimen: each row of the brand guide, as high as what it holds,
+ * with a track before the first and after each one that takes the share of the free height the
+ * brand guide gives it. The shares are counted in hundredths: tracks whose shares add up to less
+ * than one would leave a part of the height to no one.
+ */
+function specimenRows({ freeHeight }: Specimen): string {
+  return freeHeight.map((share, under) => `${under === 0 ? '' : 'auto '}minmax(0, ${share * 100}fr)`).join(' ');
+}
+
+/**
+ * Where a block stands in those rows: row `n` of the brand guide is track `2n`, between two free
+ * tracks. A block that runs to the top or the bottom edge of the page runs over the free track there too.
+ */
+function specimenRow({ row, rows, bleed = [] }: SpecimenBlock, { freeHeight }: Specimen): string {
+  const start = bleed.includes('top') ? 1 : 2 * row;
+  const end = bleed.includes('bottom') ? 2 * freeHeight.length : 2 * (row + rows - 1) + 1;
+  return `${start} / ${end}`;
 }
 
 /** What one block of the specimen shows, before it is placed. */

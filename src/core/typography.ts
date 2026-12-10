@@ -1,6 +1,6 @@
 import { between, type Intent } from './intent.ts';
 import { TYPEFACE_SELECTION, type Typeface, type TypefaceUse } from './typefaces.ts';
-import { SIZE_NAMES, type SizeName } from './type-scale.ts';
+import { RUNNING_TEXT_SIZES, SIZE_NAMES, type SizeName } from './type-scale.ts';
 
 /** How a brand guide tells a heading from running text. */
 export type Hierarchy = 'size-and-weight' | 'case-and-tracking';
@@ -21,8 +21,6 @@ export interface TypeSetting {
   uppercase: boolean;
   /** Space added between letters, in ems; under 0, the letters are brought closer. */
   tracking: number;
-  /** The height of a line, as a multiple of the size of the text. */
-  leading: number;
 }
 
 export interface Typography {
@@ -35,9 +33,8 @@ export interface Typography {
   sizes: Record<SizeName, TypefaceUse>;
 }
 
-/** The sizes set as running text; every size above them is set as a heading. */
-const BODY_SIZES: readonly SizeName[] = ['caption', 'body'];
-const SIZES = Object.fromEntries(SIZE_NAMES.map((name) => [name, BODY_SIZES.includes(name) ? 'body' : 'headings'])) as Record<SizeName, TypefaceUse>;
+/** Each size set as running text or as a heading; its leading is set by the type scale. */
+const SIZES = Object.fromEntries(SIZE_NAMES.map((name) => [name, RUNNING_TEXT_SIZES.includes(name) ? 'body' : 'headings'])) as Record<SizeName, TypefaceUse>;
 
 /** Weights from a calm intent to an energetic one, before a family's range limits them. Working values. */
 const CALM_BODY_WEIGHT = 300;
@@ -52,12 +49,6 @@ const ENERGETIC_CAPITALS_TRACKING = 0.04;
 const CALM_HEADING_TRACKING = 0;
 const ENERGETIC_HEADING_TRACKING = -0.03;
 
-/** The height of a line, as a multiple of the size of the text, from a calm intent (open) to an energetic one (tight). Working values. */
-const CALM_BODY_LEADING = 1.7;
-const ENERGETIC_BODY_LEADING = 1.4;
-const CALM_HEADING_LEADING = 1.3;
-const ENERGETIC_HEADING_LEADING = 1.02;
-
 /** How many typography proposals a brand guide offers. */
 const PROPOSAL_COUNT = 3;
 
@@ -68,8 +59,8 @@ const PROPOSAL_COUNT = 3;
  * many families a proposal holds and how the hierarchy is carried: towards classic, the
  * heading family is paired with the nearest other family that suits running text, headings
  * heavier than the text; towards modern, a single family, headings in tracked capitals of
- * the weight of the text. Calm–energetic sets the weight, how close the letters of headings
- * are and how tight the lines.
+ * the weight of the text. Calm–energetic sets the weight and how close the letters of headings
+ * are; the type scale sets how tight the lines are.
  */
 export function proposeTypographies(intent: Intent): Typography[] {
   const modern = intent.classicModern >= 0.5;
@@ -97,7 +88,6 @@ export function proposeTypographies(intent: Intent): Typography[] {
           weight: weightWithin(headingFamily, headingWeight),
           uppercase: modern,
           tracking: hundredth(headingTracking),
-          leading: hundredth(between(CALM_HEADING_LEADING, ENERGETIC_HEADING_LEADING, intent.calmEnergetic)),
         },
         body: {
           family: bodyFamily.name,
@@ -105,7 +95,6 @@ export function proposeTypographies(intent: Intent): Typography[] {
           weight: weightWithin(bodyFamily, bodyWeight),
           uppercase: false,
           tracking: 0,
-          leading: hundredth(between(CALM_BODY_LEADING, ENERGETIC_BODY_LEADING, intent.calmEnergetic)),
         },
       },
       sizes: SIZES,

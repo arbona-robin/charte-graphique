@@ -390,6 +390,40 @@ const ANY_IMAGE = () => pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
 describe('the type scale of a brand guide', () => {
   const scaleAt = (intent: { calmEnergetic?: number; classicModern?: number }) =>
     generateBrandGuide({ pixels: ANY_IMAGE(), intent }).typeScale;
+  const RUNNING_TEXT = ['caption', 'body'];
+  const SCALE_INTENTS = [0, 0.5, 1].flatMap((calmEnergetic) => [0, 0.5, 1].map((classicModern) => ({ calmEnergetic, classicModern })));
+
+  it('gives each size its leading: running text between 1.4 and 1.65, headings between 1 and 1.3, in hundredths', () => {
+    for (const intent of SCALE_INTENTS) {
+      for (const { name, leading } of scaleAt(intent).sizes) {
+        const [least, most] = RUNNING_TEXT.includes(name) ? [1.4, 1.65] : [1, 1.3];
+
+        expect(leading).toBeGreaterThanOrEqual(least);
+        expect(leading).toBeLessThanOrEqual(most);
+        expect(Math.round(leading * 100) / 100).toBe(leading);
+      }
+    }
+  });
+
+  it('tightens the lines of headings as their size grows, and sets running text on more open lines than any heading', () => {
+    for (const intent of SCALE_INTENTS) {
+      const { sizes } = scaleAt(intent);
+      const headings = sizes.filter(({ name }) => !RUNNING_TEXT.includes(name));
+      const body = sizes.find(({ name }) => name === 'body')!;
+
+      for (const [rank, heading] of headings.slice(1).entries()) expect(heading.leading).toBeLessThanOrEqual(headings[rank]!.leading);
+      for (const heading of headings) expect(body.leading).toBeGreaterThan(heading.leading);
+    }
+    // Six sizes far apart: the smallest heading is set on clearly more open lines than the largest.
+    const wide = scaleAt({ calmEnergetic: 1, classicModern: 0 }).sizes;
+    expect(wide.find(({ name }) => name === 'subheading')!.leading - wide.find(({ name }) => name === 'display')!.leading).toBeGreaterThanOrEqual(0.1);
+  });
+
+  it('sets running text and the title on more open lines for a calm intent', () => {
+    const leadingOf = (calmEnergetic: number, name: string) => scaleAt({ calmEnergetic, classicModern: 0 }).sizes.find((size) => size.name === name)!.leading;
+
+    for (const name of ['body', 'title']) expect(leadingOf(0, name)).toBeGreaterThan(leadingOf(1, name));
+  });
 
   it('has six sizes for a classic intent and two for a modern one', () => {
     expect(scaleAt({ classicModern: 0 }).sizes).toHaveLength(6);
@@ -469,7 +503,7 @@ describe('the type scale of a brand guide', () => {
         for (const size of scaleAt({ calmEnergetic, classicModern }).sizes) expect(longest).toContainEqual(size);
       }
     }
-    expect(scaleAt({ calmEnergetic: 1, classicModern: 1 }).sizes).toEqual([{ name: 'body', size: 16 }, { name: 'title', size: 54 }]);
+    expect(scaleAt({ calmEnergetic: 1, classicModern: 1 }).sizes).toEqual([{ name: 'body', size: 16, leading: 1.4 }, { name: 'title', size: 54, leading: 1.05 }]);
   });
 
   it('never sets text under 12 pixels', () => {
@@ -695,28 +729,6 @@ describe('the typography of a brand guide', () => {
 
       expect(settings.body).toMatchObject({ uppercase: false, tracking: 0 });
       expect(sizes).toEqual({ caption: 'body', body: 'body', subheading: 'headings', heading: 'headings', title: 'headings', display: 'headings' });
-    }
-  });
-
-  it('sets running text on more open lines than headings, and both on more open lines for a calm intent', () => {
-    for (const classicModern of [0, 1]) {
-      const calm = typographyAt({ classicModern, calmEnergetic: 0 }).settings;
-      const energetic = typographyAt({ classicModern, calmEnergetic: 1 }).settings;
-
-      for (const settings of [calm, energetic]) expect(settings.body.leading).toBeGreaterThan(settings.headings.leading);
-      expect(calm.body.leading).toBeGreaterThan(energetic.body.leading);
-      expect(calm.headings.leading).toBeGreaterThan(energetic.headings.leading);
-    }
-  });
-
-  it('keeps every leading where text stays readable', () => {
-    for (const intent of INTENTS) {
-      const { headings, body } = typographyAt(intent).settings;
-
-      expect(headings.leading).toBeGreaterThanOrEqual(1);
-      expect(headings.leading).toBeLessThanOrEqual(1.4);
-      expect(body.leading).toBeGreaterThanOrEqual(1.35);
-      expect(body.leading).toBeLessThanOrEqual(1.8);
     }
   });
 

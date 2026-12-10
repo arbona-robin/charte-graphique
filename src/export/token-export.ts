@@ -21,13 +21,13 @@ export function exportTokens(guide: BrandGuide): string {
     [
       ...forEachUse('font', (use) => `'${settings[use].family}', ${settings[use].generic}`),
       ...forEachUse('font-weight', (use) => settings[use].weight),
-      ...forEachUse('line-height', (use) => settings[use].leading),
       ...forEachUse('letter-spacing', (use) => `${settings[use].tracking}em`),
       ...forEachUse('text-transform', (use) => (settings[use].uppercase ? 'uppercase' : 'none')),
     ],
     [
       `  ${comment(TYPEFACE_USES.map((use) => `Set as ${use}: ${sizeNames.filter((name) => setAs[name] === use).join(', ')}.`).join(' '))}`,
-      ...guide.typeScale.sizes.map(({ name, size }) => declaration(`font-size-${name}`, `${size}px`)),
+      // Each size with the leading it is set on.
+      ...guide.typeScale.sizes.flatMap(({ name, size, leading }) => [declaration(`font-size-${name}`, `${size}px`), declaration(`line-height-${name}`, leading)]),
     ],
     guide.spacingScale.map(({ name, size }) => declaration(`space-${name}`, `${size}px`)),
   ];

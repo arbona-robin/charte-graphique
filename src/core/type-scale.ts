@@ -13,7 +13,12 @@ export interface TypeSize {
   name: SizeName;
   /** In CSS pixels, a whole number. */
   size: number;
+  /** The height of a line at this size, as a multiple of the size, in hundredths. */
+  leading: number;
 }
+
+/** The sizes set as running text; every size above them is set as a heading. */
+export const RUNNING_TEXT_SIZES: readonly SizeName[] = ['caption', 'body'];
 
 export interface TypeScale {
   /**
@@ -39,23 +44,48 @@ const SMALLEST_SIZE = 12;
 const CALM_RATIO = 1.125;
 const ENERGETIC_RATIO = 1.5;
 
+/**
+ * Leading, from a calm intent (open) to an energetic one (tight): that of running text, and that of
+ * the title. Other headings take the leading of the title, opened as they get smaller and tightened
+ * as they get larger, by the size of the title over theirs to this power, within the bounds headings
+ * keep. Working values, in the ranges typographic guidance gives: about 1.4 to 1.65 for running text,
+ * 1 to 1.3 for headings.
+ */
+const CALM_BODY_LEADING = 1.65;
+const ENERGETIC_BODY_LEADING = 1.4;
+const CALM_TITLE_LEADING = 1.25;
+const ENERGETIC_TITLE_LEADING = 1.05;
+const LEADING_BY_SIZE = 0.15;
+const TIGHTEST_HEADING = 1;
+const OPENEST_HEADING = 1.3;
+
 const MOST_SIZES = 6;
 const FEWEST_SIZES = 2;
 
 /**
  * Derivation rule of the type scale. Calm–energetic sets how far apart consecutive sizes
- * of the longest scale are; classic–modern sets how many of them are kept, from six (classic)
- * to two (modern). A size keeps its value whatever the others: with few sizes, the title
- * stands far above the running text.
+ * of the longest scale are, and how open the lines are; classic–modern sets how many of them
+ * are kept, from six (classic) to two (modern). A size keeps its value and its leading whatever
+ * the others: with few sizes, the title stands far above the running text.
  */
 export function deriveTypeScale(intent: Intent): TypeScale {
   const ratio = Math.round(between(CALM_RATIO, ENERGETIC_RATIO, intent.calmEnergetic) * 1000) / 1000;
   const count = Math.round(between(MOST_SIZES, FEWEST_SIZES, intent.classicModern));
 
   const body = SIZE_NAMES.indexOf('body');
-  const sizes = SIZE_NAMES.map((name, rank) => ({
-    name,
-    size: Math.max(SMALLEST_SIZE, Math.round(BODY_SIZE * ratio ** (rank - body))),
-  })).filter(({ name }) => KEPT_FIRST.indexOf(name) < count);
+  const sizeOf = (rank: number) => Math.max(SMALLEST_SIZE, Math.round(BODY_SIZE * ratio ** (rank - body)));
+  const titleSize = sizeOf(SIZE_NAMES.indexOf('title'));
+  const hundredth = (value: number) => Math.round(value * 100) / 100;
+  const bodyLeading = between(CALM_BODY_LEADING, ENERGETIC_BODY_LEADING, intent.calmEnergetic);
+  const titleLeading = between(CALM_TITLE_LEADING, ENERGETIC_TITLE_LEADING, intent.calmEnergetic);
+  const leadingOf = (name: SizeName, size: number) =>
+    RUNNING_TEXT_SIZES.includes(name)
+      ? hundredth(bodyLeading)
+      : hundredth(Math.min(OPENEST_HEADING, Math.max(TIGHTEST_HEADING, titleLeading * (titleSize / size) ** LEADING_BY_SIZE)));
+
+  const sizes = SIZE_NAMES.map((name, rank) => {
+    const size = sizeOf(rank);
+    return { name, size, leading: leadingOf(name, size) };
+  }).filter(({ name }) => KEPT_FIRST.indexOf(name) < count);
   return { ratio, sizes };
 }

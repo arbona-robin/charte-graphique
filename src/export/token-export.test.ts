@@ -30,7 +30,7 @@ describe('the token export of a brand guide', () => {
     expect(properties['--color-background']).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it('declares how headings and running text are set: family, weight, leading, tracking and case', () => {
+  it('declares how headings and running text are set: family, weight, tracking and case', () => {
     const classic = guideOf({ intent: { classicModern: 0, calmEnergetic: 1 } });
     const { headings, body } = classic.typography.settings;
 
@@ -42,8 +42,6 @@ describe('the token export of a brand guide', () => {
     expect(properties['--font-weight-headings']).toBe(String(headings.weight));
     expect(properties['--font-weight-body']).toBe(String(body.weight));
     expect(properties['--font-weight-body']).toBe('500');
-    expect(properties['--line-height-headings']).toBe('1.02');
-    expect(properties['--line-height-body']).toBe('1.4');
     expect(properties['--letter-spacing-headings']).toBe('-0.03em');
     expect(properties['--letter-spacing-body']).toBe('0em');
     expect(properties['--text-transform-headings']).toBe('none');
@@ -65,7 +63,11 @@ describe('the token export of a brand guide', () => {
     const properties = propertiesOf(exportTokens(classic));
 
     expect(classic.typeScale.sizes).toHaveLength(6);
-    for (const { name, size } of classic.typeScale.sizes) expect(properties[`--font-size-${name}`]).toBe(`${size}px`);
+    for (const { name, size, leading } of classic.typeScale.sizes) {
+      expect(properties[`--font-size-${name}`]).toBe(`${size}px`);
+      // Each size with the leading it is set on.
+      expect(properties[`--line-height-${name}`]).toBe(String(leading));
+    }
     expect(properties['--font-size-body']).toBe('16px');
     expect(classic.spacingScale).toHaveLength(5);
     for (const { name, size } of classic.spacingScale) expect(properties[`--space-${name}`]).toBe(`${size}px`);
@@ -86,10 +88,9 @@ describe('the token export of a brand guide', () => {
       '--color-background', '--color-text', '--color-primary', '--color-secondary', '--color-accent',
       '--font-headings', '--font-body',
       '--font-weight-headings', '--font-weight-body',
-      '--line-height-headings', '--line-height-body',
       '--letter-spacing-headings', '--letter-spacing-body',
       '--text-transform-headings', '--text-transform-body',
-      '--font-size-body', '--font-size-title',
+      '--font-size-body', '--line-height-body', '--font-size-title', '--line-height-title',
       '--space-xs', '--space-s', '--space-m', '--space-l', '--space-xl',
     ]);
   });

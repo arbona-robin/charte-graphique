@@ -62,14 +62,14 @@ The closed list of ten families a brand guide may use, held as data: each family
 _Avoid_: Font list, font catalogue, font library
 
 **Typography**:
-The family or families of a brand guide and how each size of text is set in them: weight, case, tracking and leading. It holds one family or two.
+The family or families of a brand guide and how headings and running text are set in them: weight, case and tracking. It holds one family or two. The leading belongs to each size of the type scale.
 _Avoid_: Fonts, font pairing
 
 **Hierarchy**:
 How a brand guide tells a heading from running text: by size and weight, or by case and tracking.
 
 **Type scale**:
-The named sizes of text of a brand guide, each with its use, and the ratio between consecutive sizes of the longest scale. It holds from two sizes to six, each at the value it has in the longest scale: a shorter scale holds sizes further apart. Running text is always 16 pixels.
+The named sizes of text of a brand guide, each with its use and its leading, and the ratio between consecutive sizes of the longest scale. It holds from two sizes to six, each at the value it has in the longest scale: a shorter scale holds sizes further apart. Running text is always 16 pixels. Headings are set on tighter lines as they grow larger.
 _Avoid_: Font sizes, typographic hierarchy
 
 **Spacing scale**:

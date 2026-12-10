@@ -191,7 +191,7 @@
 }
 .sheet-size {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5ch 34ch;
+  grid-template-columns: minmax(0, 1fr) 5ch 14ch 34ch;
   align-items: baseline;
   gap: 0 24px;
 }

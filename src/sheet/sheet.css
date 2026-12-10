@@ -1,44 +1,127 @@
 /*
  * The sheet: the bounded area where the brand guide is shown under its own rules
- * (docs/adr/0001). Nothing here follows the Arbona brand, and nothing outside
- * this file may style the brand guide. Colours come from the brand guide itself,
- * through custom properties set by the renderer.
+ * (docs/adr/0001), as sheet pages (docs/adr/0004). Nothing here follows the
+ * Arbona brand, and nothing outside this file may style the brand guide. Colours come from
+ * the brand guide itself, through custom properties set by the renderer.
  */
 .sheet {
-  background: var(--guide-background);
-  color: var(--guide-text);
-  padding: 48px;
   /* Family, weight, case, tracking and leading come from the brand guide, set by the renderer. */
   font-size: 16px;
 }
 
 .sheet[hidden] { display: none; }
 
-.sheet-heading {
-  margin: 48px 0 16px;
-  font-size: inherit;
+/*
+ * A sheet page: A4 in landscape, a surface in the colours of the brand guide. It takes the
+ * width the sheet has and keeps its proportions; what it holds is laid out at its true size,
+ * 1123 by 794 pixels, and scaled with it by the renderer.
+ */
+.sheet-page {
+  aspect-ratio: 1123 / 794;
+  /* As wide as the sheet lets it be and as high as its proportions say, not as what it holds. */
+  min-width: 0;
+  min-height: 0;
+  /* Cut at the edge, and never a box that scrolls: following the focus could not move what it holds. */
+  overflow: clip;
+  background: var(--guide-background);
+  color: var(--guide-text);
 }
-.sheet-heading:first-child { margin-top: 0; }
+
+/* The heading above, what the sheet page holds in all the room between, the foot below. */
+.sheet-page-content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 1123px;
+  height: 794px;
+  padding: 56px;
+  transform: scale(var(--sheet-page-scale, 1));
+  transform-origin: 0 0;
+}
+
+.sheet-heading { margin: 0 0 32px; }
+
+.sheet-page-body { min-height: 0; }
+
+.sheet-page-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-page-foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 24px 0 0;
+  font-size: 12px;
+}
+
+/* The cover: the logo at the top, the name of the document at the bottom. */
+.sheet-page--cover .sheet-page-content { grid-template-rows: auto 1fr auto; }
+.sheet-cover-title { grid-row: 3; }
+.sheet-cover-title .sheet-heading { margin-bottom: 8px; }
+
+/* A bare sheet page gives its whole surface to what it holds: its heading is kept for assistive technology alone. */
+.sheet-page.is-bare .sheet-page-content {
+  display: block;
+  padding: 0;
+}
+.sheet-page.is-bare .sheet-page-body { height: 100%; }
+.sheet-page.is-bare .sheet-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Printed, a sheet page is a page of paper, at its true size. */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  .sheet-page {
+    width: 297mm;
+    height: 210mm;
+    aspect-ratio: auto;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet-page + .sheet-page { break-before: page; }
+  .sheet-page-content { transform: none; }
+}
 
 .sheet-value {
   font: 400 16px / 1.5 ui-monospace, Menlo, monospace;
   user-select: all;
 }
 
+/* The palette: the five roles side by side over the height of the sheet page, then the colours they were drawn from. */
+.sheet-page--palette .sheet-page-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+
 .sheet-roles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .sheet-role {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 200px;
   padding: 16px;
-  /* Keeps the background role visible on a sheet of the same colour. */
+  /* Keeps the background role visible on a sheet page of the same colour. */
   outline: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   outline-offset: -1px;
+}
+
+.sheet-subheading {
+  margin: 24px 0 8px;
+  font: inherit;
 }
 
 .sheet-extracted {
@@ -63,8 +146,9 @@
 /* The typography: each family shown in itself, with where to obtain it. */
 .sheet-families {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 32px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 48px;
 }
 
 .sheet-family p { margin: 0; }
@@ -75,16 +159,16 @@
 
 .sheet-family-source { color: inherit; }
 
-/* The type scale, largest size first: each name is set at its own size. */
+/* The type scale, largest size first: each name is set at its own size, with its value and its use beside it. */
 .sheet-size {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5ch 34ch;
   align-items: baseline;
-  gap: 0 16px;
-  margin-bottom: 16px;
+  gap: 0 24px;
+  margin-bottom: 12px;
 }
 
-.sheet-size-sample { flex-basis: 100%; }
+.sheet-size-sample { overflow-wrap: anywhere; }
 
 .sheet-note { margin: 0; }
 
@@ -103,14 +187,10 @@
 .sheet-composition p { margin: 0; }
 .sheet-composition p + p { margin-top: 8px; }
 
-/*
- * The specimen: a page of its own inside the sheet, on the grid of the composition principle.
- * A rule marks its edge, since it stands on the same background as the sheet.
- */
+/* The specimen: a whole sheet page, on the grid of the composition principle. */
 .sheet-specimen {
   display: grid;
-  outline: 1px solid color-mix(in srgb, var(--guide-text) 25%, transparent);
-  outline-offset: -1px;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -177,6 +257,23 @@
   flex: none;
   width: 96px;
   height: 96px;
+}
+
+/* A long brand name goes over several lines beside the mark, and never leaves the sheet page. */
+.sheet-logo-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* On its own sheet page the logo stands large, in the middle. */
+.sheet-page--logo .sheet-page-body {
+  display: grid;
+  place-items: center;
+}
+.sheet-logo.is-large { gap: 32px; }
+.sheet-logo.is-large .sheet-mark {
+  width: 240px;
+  height: 240px;
 }
 
 

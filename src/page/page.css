@@ -157,3 +157,24 @@
 @media (max-width: 720px) {
   .page { grid-template-columns: 1fr; }
 }
+
+/* The sheet pages, one under the other: empty space parts them, with no rule and no shadow. That space is the tool's own (docs/adr/0004). */
+.sheet {
+  display: grid;
+  /* One column as wide as the sheet, whatever the true size of a sheet page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-statements);
+  align-content: start;
+  min-width: 0;
+}
+
+/* Printed, the sheet alone: its sheet pages, one to a page of paper, each starting a new one (sheet.css) once they are plain blocks. */
+@media print {
+  .page {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+  .inputs { display: none; }
+  .sheet { display: block; }
+}

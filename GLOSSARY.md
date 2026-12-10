@@ -144,5 +144,9 @@ The CSS file the visitor downloads: the values of the brand guide (the colour of
 _Avoid_: Design tokens, variables file, theme file
 
 **Sheet**:
-The bounded area of the page where the brand guide is displayed under its own rules. Everything outside it follows the Arbona brand.
+The bounded area of the page where the brand guide is displayed under its own rules, as the sheet pages of the document the visitor will export. Everything outside it follows the Arbona brand.
 _Avoid_: Preview, canvas, card, frame
+
+**Sheet page**:
+One page of the brand guide as the sheet shows it and as it is printed: A4 in landscape, a surface in the colours of the brand guide, complete in itself. A cover comes first, then one subject a page; the specimen takes the last one whole. Which sheet page holds what is presentation: the brand guide knows nothing of it. Plain "page" stays the page of the tool.
+_Avoid_: Slide, screen, section, spread

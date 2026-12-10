@@ -8,6 +8,7 @@ import './typefaces.css';
  */
 const MESSAGES = {
   fr: {
+    guide: 'charte graphique',
     roles: { background: 'fond', text: 'texte', primary: 'principale', secondary: 'secondaire', accent: 'accent' },
     palette: 'palette',
     fromImage: 'couleurs de l’image',
@@ -67,6 +68,7 @@ const MESSAGES = {
     steps: { xs: 'très petit', s: 'petit', m: 'moyen', l: 'grand', xl: 'très grand' },
   },
   en: {
+    guide: 'brand guide',
     roles: { background: 'background', text: 'text', primary: 'primary', secondary: 'secondary', accent: 'accent' },
     palette: 'palette',
     fromImage: 'colours of the image',
@@ -130,7 +132,28 @@ const MESSAGES = {
 type Messages = (typeof MESSAGES)['fr'];
 
 /**
- * Draws a brand guide into the sheet. It displays the object and decides nothing.
+ * A sheet page is laid out at this width, in CSS pixels: A4 in landscape, 297 mm at 96 pixels
+ * to the inch. The brand guide gives its sizes in pixels, so a sheet page is drawn at its true
+ * size and scaled as a whole to the width the sheet has. The style sheet holds the same number.
+ */
+const SHEET_PAGE_WIDTH = 1123;
+
+/** The sheets whose width is already watched: a sheet is drawn many times, and watched once. */
+const watched = new WeakSet<HTMLElement>();
+
+/** Scales the sheet pages to the width of the sheet, now and whenever that width changes. */
+function fitSheetPages(sheet: HTMLElement): void {
+  // The width as it is laid out, to a fraction of a pixel: rounded, it would leave a hairline beside a sheet page.
+  const fit = () => sheet.style.setProperty('--sheet-page-scale', String(sheet.getBoundingClientRect().width / SHEET_PAGE_WIDTH));
+  fit();
+  if (watched.has(sheet)) return;
+  watched.add(sheet);
+  new ResizeObserver(fit).observe(sheet);
+}
+
+/**
+ * Draws a brand guide into the sheet, as its sheet pages: a cover, then one subject a sheet
+ * page. It displays the object and decides nothing: which sheet page holds what is presentation.
  * The source image is not part of the brand guide: its address is handed over for the one
  * place it is shown, the figure of the specimen.
  */
@@ -141,15 +164,36 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   const toThousandths = new Intl.NumberFormat(language, { maximumFractionDigits: 3 });
   const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
 
-  // The sheet takes its own colours from the brand guide it shows.
+  // The sheet pages take their own colours from the brand guide they show.
   sheet.style.setProperty('--guide-background', guide.palette.background.colour);
   sheet.style.setProperty('--guide-text', guide.palette.text.colour);
 
-  // And its own typefaces: running text everywhere, the setting of a heading on its headings.
+  // And their own typefaces: running text everywhere, the setting of a heading on the headings.
   const { settings, sizes: setAs } = guide.typography;
   setText(sheet, settings.body);
-  const heading = (text: string) => setText(element('h2', 'sheet-heading', text), settings.headings);
   const titleSize = sizeOf(guide, 'title');
+  // The largest size the brand guide has: the display size where the scale holds one, the title otherwise.
+  const largestSize = guide.typeScale.sizes.at(-1)!.size;
+  const { logo } = guide;
+
+  /** The heading of a sheet page, set as a title of the brand guide. */
+  const heading = (text: string) => {
+    const set = setText(element('h2', 'sheet-heading', text), settings.headings);
+    set.style.fontSize = `${titleSize}px`;
+    return set;
+  };
+
+  /** One sheet page: its heading, then what it holds. A bare one shows what it holds over its whole surface, its heading out of sight. */
+  const sheetPage = (kind: string, title: string, holds: HTMLElement[], bare = false): HTMLElement => {
+    const body = element('div', 'sheet-page-body');
+    body.append(...holds);
+    const content = element('div', 'sheet-page-content');
+    content.append(heading(title), body);
+    const drawn = element('section', `sheet-page sheet-page--${kind}`);
+    if (bare) drawn.classList.add('is-bare');
+    drawn.append(content);
+    return drawn;
+  };
 
   const families = element('ul', 'sheet-families');
   families.append(...guide.typography.families.map((family) => familyItem(family, settings, titleSize, messages, decimal)));
@@ -174,26 +218,48 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, sourceImage?:
   const extracted = element('ul', 'sheet-extracted');
   extracted.append(...guide.extractedColours.map(extractedItem));
 
-  sheet.replaceChildren(
-    heading(messages.palette),
-    roles,
-    heading(messages.fromImage),
-    extracted,
-    heading(messages.typography),
-    families,
-    heading(messages.typeScale),
-    sizes,
-    element('p', 'sheet-note', messages.ratio(toThousandths.format(guide.typeScale.ratio))),
-    heading(messages.spacingScale),
-    steps,
-    heading(messages.logo),
-    logoItem(guide.logo, settings.headings, titleSize, messages),
-    heading(messages.composition),
-    compositionItem(guide.composition, messages),
-    heading(messages.specimen),
-    specimenItem(guide, sourceImage, messages),
-  );
+  // The cover: the logo above, the name of the document below in the largest size, and when it was made.
+  const coverTitle = heading(messages.guide);
+  coverTitle.style.fontSize = `${largestSize}px`;
+  const made = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' }).format(new Date());
+  const opening = element('div', 'sheet-cover-title');
+  opening.append(coverTitle, element('p', 'sheet-note', `${logo.brandName} · ${made}`));
+  const coverContent = element('div', 'sheet-page-content');
+  coverContent.append(logoItem(logo, settings.headings, titleSize, messages), opening);
+  const cover = element('section', 'sheet-page sheet-page--cover');
+  cover.append(coverContent);
+
+  const largeLogo = logoItem(logo, settings.headings, largestSize, messages);
+  largeLogo.classList.add('is-large');
+
+  const pages = [
+    cover,
+    sheetPage('logo', messages.logo, [largeLogo]),
+    sheetPage('palette', messages.palette, [roles, element('h3', 'sheet-subheading', messages.fromImage), extracted]),
+    sheetPage('typography', messages.typography, [families]),
+    sheetPage('type-scale', messages.typeScale, [sizes, element('p', 'sheet-note', messages.ratio(toThousandths.format(guide.typeScale.ratio)))]),
+    sheetPage('spacing-scale', messages.spacingScale, [steps]),
+    sheetPage('composition', messages.composition, [compositionItem(guide.composition, messages)]),
+    sheetPage('specimen', messages.specimen, [specimenItem(guide, sourceImage, messages)], true),
+  ];
+
+  // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover and a bare one have none.
+  // Said once by the cover and by the order of the sheet pages: it is kept from assistive technology.
+  const numbered = new Intl.NumberFormat(language, { minimumIntegerDigits: 2 });
+  pages.forEach((drawn, rank) => {
+    if (drawn === cover || drawn.classList.contains('is-bare')) return;
+    const foot = element('p', 'sheet-page-foot');
+    foot.setAttribute('aria-hidden', 'true');
+    foot.append(
+      element('span', '', `${logo.brandName} · ${messages.guide}`),
+      element('span', '', `${numbered.format(rank + 1)} / ${numbered.format(pages.length)}`),
+    );
+    drawn.firstElementChild!.append(foot);
+  });
+
+  sheet.replaceChildren(...pages);
   sheet.hidden = false;
+  fitSheetPages(sheet);
 }
 
 /**

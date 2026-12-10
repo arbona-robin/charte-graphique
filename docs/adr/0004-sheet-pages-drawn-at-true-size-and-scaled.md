@@ -1,0 +1,14 @@
+# The sheet shows the brand guide as A4 landscape pages, drawn at true size and scaled
+
+The sheet was one continuous area, and the paged document existed only in the print dialog. We now show the brand guide as sheet pages: A4 in landscape, a cover and then one subject a page, parted on screen by empty space alone. Each sheet page is laid out at its true size, 1123 by 794 CSS pixels with margins of 56 (a twentieth of its width), and scaled as a whole to the width the sheet has; printed, it is one page of paper at scale one. The visitor so sees the finished document before downloading anything, and the sheet and the print share one layout.
+
+A sheet page is drawn at a fixed size because the brand guide states its sizes in pixels (the type scale, the spacing scale, the specimen): a layout that flowed with the width of the sheet would show them at one width and print them at another. The scale is set by script from the width of the sheet, since dividing one length by another in CSS is not yet available in every current browser.
+
+The empty space between two sheet pages belongs to the tool, not to the brand guide: it is set with the page of the tool, from a spacing of the Arbona brand. Everything inside a sheet page stays under the rules of ADR 0001.
+
+## Considered Options
+
+- **16:9, as in the Arbona brand guide.** Rejected by the author: less height for content that varies (six sizes, two families), and a custom paper size that prints less reliably.
+- **Fewer pages, several subjects on one.** Rejected by the author: one subject a page is the surest way for nothing to overflow at either end of a range.
+- **A continuous sheet, paged only in print.** Rejected: the visitor would not see what they export.
+- **Sizes in units relative to the page instead of a scaled page.** Rejected: every pixel value the renderer writes would have to be rewritten as a product.

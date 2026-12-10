@@ -524,11 +524,21 @@ describe('the spacing scale of a brand guide', () => {
     expect(spacingAt(0.5).map(({ size }) => size)).toEqual([4, 8, 16, 32, 64]);
   });
 
-  it('tightens every step as the intent moves towards energetic', () => {
-    const scales = [0, 0.5, 1].map((at) => spacingAt(at).map(({ size }) => size));
+  it('never loosens a step as the intent moves towards energetic, and tightens the larger ones', () => {
+    const scales = [0, 0.25, 0.5, 0.75, 1].map((at) => spacingAt(at).map(({ size }) => size));
 
     for (const [i, scale] of scales.slice(1).entries()) {
-      for (const [step, size] of scale.entries()) expect(size).toBeLessThan(scales[i]![step]!);
+      for (const [step, size] of scale.entries()) expect(size).toBeLessThanOrEqual(scales[i]![step]!);
+    }
+    for (const step of [2, 3, 4]) expect(scales[4]![step]).toBeLessThan(scales[0]![step]!);
+  });
+
+  it('sets every step on a grid of 4 pixels, and the smallest on a grid of 2', () => {
+    for (const at of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
+      const [smallest, ...others] = spacingAt(at).map(({ size }) => size);
+
+      expect(smallest! % 2).toBe(0);
+      for (const size of others) expect(size % 4).toBe(0);
     }
   });
 
@@ -742,7 +752,8 @@ describe('the typography of a brand guide', () => {
     const energetic = typographyAt({ classicModern: 1, calmEnergetic: 1 }).settings.headings.tracking;
 
     expect(calm).toBeGreaterThan(energetic);
-    expect(energetic).toBeGreaterThan(0);
+    // Capitals always get at least the 5 % of space typographic guidance asks for.
+    expect(energetic).toBeGreaterThanOrEqual(0.05);
   });
 
   it.each([0, 1])('chooses another family for a geometric intent than for an organic one, with classic–modern at %s', (classicModern) => {

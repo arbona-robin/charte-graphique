@@ -392,8 +392,8 @@ function drawnMark({ mark }: Logo): Element {
   return document.importNode(new DOMParser().parseFromString(mark.svg, 'image/svg+xml').documentElement, true);
 }
 
-/** The sizes the mark is shown at when it stands alone, in CSS pixels. */
-const MARK_SIZES = [96, 48, 24];
+/** The sizes the mark is shown at when it stands alone, in CSS pixels: down to those of a tab icon, 32 and 16. */
+const MARK_SIZES = [96, 48, 32, 16];
 
 /** The sheet page of the composition principle is drawn smaller than the specimen it sums up, by this much. */
 const SCHEMA_SCALE = 0.5;

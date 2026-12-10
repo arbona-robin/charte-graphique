@@ -19,9 +19,16 @@ export type SpacingScale = SpacingStep[];
 const CALM_BASE = 10;
 const ENERGETIC_BASE = 6;
 
-/** Each step holds twice the space of the one before, to the nearest pixel; the first holds half the base. */
+/** Each step holds twice the space of the one before; the first holds half the base. */
 const FIRST_STEP = 0.5;
 const STEP_RATIO = 2;
+
+/**
+ * Each step is set on a grid of 4 pixels, as design systems set their spacing; the smallest, too
+ * small for it, on a grid of 2.
+ */
+const GRID = 4;
+const SMALLEST_GRID = 2;
 
 /**
  * Derivation rule of the spacing scale. Calm–energetic sets its density: the more
@@ -29,5 +36,8 @@ const STEP_RATIO = 2;
  */
 export function deriveSpacingScale(intent: Intent): SpacingScale {
   const base = between(CALM_BASE, ENERGETIC_BASE, intent.calmEnergetic);
-  return STEP_NAMES.map((name, rank) => ({ name, size: Math.round(base * FIRST_STEP * STEP_RATIO ** rank) }));
+  return STEP_NAMES.map((name, rank) => {
+    const grid = rank === 0 ? SMALLEST_GRID : GRID;
+    return { name, size: Math.max(grid, Math.round((base * FIRST_STEP * STEP_RATIO ** rank) / grid) * grid) };
+  });
 }

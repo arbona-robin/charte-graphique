@@ -42,9 +42,12 @@ const ENERGETIC_BODY_WEIGHT = 500;
 const CALM_HEADING_WEIGHT = 500;
 const ENERGETIC_HEADING_WEIGHT = 900;
 
-/** Space between the capitals of a heading told apart by its case, in ems, from a calm intent (wide and airy) to an energetic one. Working values. */
+/**
+ * Space between the capitals of a heading told apart by its case, in ems, from a calm intent (wide and
+ * airy) to an energetic one. Capitals need some: typographic guidance asks for at least 5 %. Working values.
+ */
 const CALM_CAPITALS_TRACKING = 0.16;
-const ENERGETIC_CAPITALS_TRACKING = 0.04;
+const ENERGETIC_CAPITALS_TRACKING = 0.05;
 /** Space between the letters of a lower-case heading, in ems: as drawn for a calm intent, brought closer for an energetic one. Working values. */
 const CALM_HEADING_TRACKING = 0;
 const ENERGETIC_HEADING_TRACKING = -0.03;

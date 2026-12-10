@@ -101,9 +101,9 @@ export interface Specimen {
     /** Its width, as a share of the columns it spans; 1 when it fills its place. */
     side: number;
     /**
-     * Its width over its height. A contained figure takes those of the source image, within bounds.
-     * A figure that fills its place is as high as the rows it spans: these proportions only keep it
-     * from being flatter when those rows hold little.
+     * Its width over its height. A contained figure takes those of what it shows, the subject of the
+     * source image or all of it, within bounds. A figure that fills its place is as high as the rows it
+     * spans: these proportions are what it would take with room to spare; on a full page it gives up height to the text.
      */
     aspect: number;
     /**

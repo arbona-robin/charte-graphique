@@ -1350,6 +1350,23 @@ describe('the composition principle and the specimen of a brand guide', () => {
     expect(focus.y + focus.height).toBeGreaterThanOrEqual(13 / 20);
   });
 
+  it('frames a white subject on a transparent ground, as on any plain ground', () => {
+    const across = 40;
+    const down = 20;
+    const data = new Uint8ClampedArray(across * down * 4);
+    for (let y = 0; y < down; y++) {
+      for (let x = 0; x < across; x++) {
+        const at = (y * across + x) * 4;
+        const inSubject = x >= 16 && x < 24 && y >= 7 && y < 13;
+        data.set(inSubject ? [255, 255, 255, 255] : [0, 0, 0, 0], at);
+      }
+    }
+    const { focus } = guideAt({}, { width: across, height: down, data }).specimen.figure;
+
+    expect(focus.x).toBeGreaterThan(0.3);
+    expect(focus.x + focus.width).toBeLessThan(0.7);
+  });
+
   it('shows the whole of an image that has no plain ground, and never a part beyond its edges', () => {
     // The five mid-tones repeated: no colour dominates the edges.
     expect(guideAt({}, shaped(30, 20)).specimen.figure.focus).toEqual({ x: 0, y: 0, width: 1, height: 1 });

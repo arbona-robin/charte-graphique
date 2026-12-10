@@ -24,7 +24,7 @@ const SUBJECT_DISTANCE = 0.05;
 const SUBJECT_LINE_SHARE = 0.01;
 /** The ground kept around the subject, as a share of the subject on each side. A working value. */
 const MARGIN = 0.08;
-/** Pixels this transparent are ground: what shows through them is not the image. */
+/** Pixels this transparent are ground, whatever their colour: what shows through them is not the image. */
 const OPAQUE_FROM = 128;
 
 /** Finds the part of the source image worth showing. Measured, not guessed: a source image with no plain ground is shown whole. */
@@ -34,11 +34,15 @@ export function findFocus({ width, height, data }: SourcePixels): Focus {
     return data[at + 3]! < OPAQUE_FROM ? undefined : labFromRgb(data[at]!, data[at + 1]!, data[at + 2]!);
   };
 
-  const edges: Lab[] = [];
-  for (let x = 0; x < width; x++) for (const y of new Set([0, height - 1])) edges.push(labAt(x, y) ?? [1, 0, 0]);
-  for (let y = 1; y < height - 1; y++) for (const x of new Set([0, width - 1])) edges.push(labAt(x, y) ?? [1, 0, 0]);
-  const ground: Lab = [0, 1, 2].map((axis) => edges.reduce((sum, lab) => sum + lab[axis]!, 0) / edges.length) as unknown as Lab;
-  const onGround = edges.filter((lab) => distanceSquared(lab, ground) <= GROUND_DISTANCE ** 2).length;
+  // The pixels of the edges, a transparent one as undefined: a transparent pixel is ground whatever its colour.
+  const edges: (Lab | undefined)[] = [];
+  for (let x = 0; x < width; x++) for (const y of new Set([0, height - 1])) edges.push(labAt(x, y));
+  for (let y = 1; y < height - 1; y++) for (const x of new Set([0, width - 1])) edges.push(labAt(x, y));
+  const opaque = edges.filter((lab): lab is Lab => lab !== undefined);
+  // The colour of the ground: the average of its opaque edges; none when every edge is transparent.
+  const ground: Lab | undefined =
+    opaque.length === 0 ? undefined : [averageOf(opaque, 0), averageOf(opaque, 1), averageOf(opaque, 2)];
+  const onGround = edges.filter((lab) => lab === undefined || (ground && distanceSquared(lab, ground) <= GROUND_DISTANCE ** 2)).length;
   if (onGround < GROUND_SHARE * edges.length) return WHOLE;
 
   const inRows = new Array<number>(height).fill(0);
@@ -46,7 +50,7 @@ export function findFocus({ width, height, data }: SourcePixels): Focus {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const lab = labAt(x, y);
-      if (lab && distanceSquared(lab, ground) > SUBJECT_DISTANCE ** 2) {
+      if (lab && (!ground || distanceSquared(lab, ground) > SUBJECT_DISTANCE ** 2)) {
         inRows[y]!++;
         inColumns[x]!++;
       }
@@ -74,6 +78,10 @@ export function findFocus({ width, height, data }: SourcePixels): Focus {
   const across = around(columns, width);
   const down = around(rows, height);
   return { x: across.from, y: down.from, width: across.size, height: down.size };
+}
+
+function averageOf(labs: Lab[], axis: 0 | 1 | 2): number {
+  return labs.reduce((sum, lab) => sum + lab[axis], 0) / labs.length;
 }
 
 function toThousandth(value: number): number {

@@ -191,7 +191,7 @@
 }
 .sheet-size {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5ch 14ch 34ch;
+  grid-template-columns: minmax(0, 1fr) 5ch 17ch 34ch;
   align-items: baseline;
   gap: 0 24px;
 }
@@ -316,7 +316,7 @@
   z-index: 0;
   /* Measured as a container, so that its surface can round its corners on its shorter side. */
   container-type: size;
-  /* When the page is full, the image gives up height to the text: never the text to the image. */
+  /* When the page is full, an image that fills its place gives up height to the text: never the text to the image. */
   min-height: 0;
 }
 /*
@@ -331,6 +331,8 @@
   box-sizing: border-box;
   overflow: hidden;
   border-radius: max(var(--corner-radius, 0px), calc(var(--corner-share, 0) * 100cqmin));
+  /* Measured in turn, inside its frame, so that the image it holds is cropped to what shows. */
+  container-type: size;
 }
 /* The image fills the figure exactly and is cropped around its own centre: out of the flow, so that its own height cannot stretch the figure's row. */
 .sheet-specimen-figure img {
@@ -344,10 +346,10 @@
 
 /*
  * An image cropped around the part the brand guide shows: as large as that part needs to cover the
- * figure, centred on it, and held so that it still covers the figure where that part lies near an edge.
- * The figure is the container: 100cqw and 100cqh are its width and its height.
+ * surface, centred on it, and held so that it still covers the surface where that part lies near an edge.
+ * The surface is its container: 100cqw and 100cqh are its width and its height, inside its frame.
  */
-.sheet-specimen-figure img.is-framed {
+.sheet-specimen-figure img.is-cropped {
   --image-width: max(calc(100cqw / var(--focus-width)), calc(100cqh * var(--image-aspect) / var(--focus-height)));
   --image-height: calc(var(--image-width) / var(--image-aspect));
   inset: auto;

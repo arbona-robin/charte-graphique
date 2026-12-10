@@ -36,6 +36,7 @@ const MESSAGES = {
     notes: { arrangement: 'disposition', image: 'image', forms: 'formes' },
     arrangements: {
       axis: (columns: number) => `Les éléments se centrent sur un même axe, au milieu de la hauteur, dans une grille de ${columns} colonnes.`,
+      axisUnderImage: (columns: number) => `Les éléments se centrent sur un même axe, sous l’image qui prend toute la hauteur libre, dans une grille de ${columns} colonnes.`,
       edge: (columns: number) => `Les éléments s’alignent sur un même bord, le logo en haut et le reste en bas, dans une grille de ${columns} colonnes.`,
       free: (columns: number) => `Les éléments se placent librement dans une grille de ${columns} colonnes, sur toute la hauteur\u00a0: décalés, parfois inclinés, sans axe commun.`,
     },
@@ -97,6 +98,7 @@ const MESSAGES = {
     notes: { arrangement: 'arrangement', image: 'image', forms: 'forms' },
     arrangements: {
       axis: (columns: number) => `Elements are centred on one axis, in the middle of the height, in a grid of ${columns} columns.`,
+      axisUnderImage: (columns: number) => `Elements are centred on one axis, under the image, which takes all the free height, in a grid of ${columns} columns.`,
       edge: (columns: number) => `Elements are aligned on one edge, the logo at the top and the rest at the bottom, in a grid of ${columns} columns.`,
       free: (columns: number) => `Elements are placed freely in a grid of ${columns} columns, over the whole height: shifted, sometimes tilted, with no shared axis.`,
     },
@@ -450,7 +452,8 @@ function compositionItem({ arrangement, rhythm, columns, image, form, cornerRadi
   };
   const principle = element('ul', 'sheet-composition');
   principle.append(
-    note(messages.notes.arrangement, messages.arrangements[arrangement](columns), messages.rhythms[rhythm]),
+    // A band of image above the text takes the free height: the text is then not in the middle of the height.
+    note(messages.notes.arrangement, (arrangement === 'axis' && image === 'expansive' ? messages.arrangements.axisUnderImage : messages.arrangements[arrangement])(columns), messages.rhythms[rhythm]),
     note(messages.notes.image, messages.images[image]),
     note(messages.notes.forms, messages.forms[form](cornerRadius), surfaces, titleEmphasis === 'highlight' ? messages.highlight : messages.underline(underline)),
   );
@@ -534,7 +537,7 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
       const surface = element('div', 'sheet-specimen-figure-surface', sourceImage || specimen.figure.veil ? '' : texts.figure);
       figure.append(surface);
       figure.style.aspectRatio = String(specimen.figure.aspect);
-      // A figure that fills its place is as high as the rows it spans, and never flatter than its proportions.
+      // A figure that fills its place is as high as the rows it spans; when the page is full, it gives up height to the text (sheet.css).
       if (specimen.figure.fills) figure.style.alignSelf = 'stretch';
       else figure.style.width = `${specimen.figure.side * 100}%`;
       setCorners(figure, specimen.figure.cornerRadius, specimen.figure.cornerShare);
@@ -545,7 +548,7 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
         const image = document.createElement('img');
         image.src = sourceImage;
         image.alt = texts.figure;
-        if (!specimen.figure.veil) frameAround(image, specimen.figure.focus);
+        if (!specimen.figure.veil) cropAround(image, specimen.figure.focus);
         if (specimen.figure.veil) {
           // Blurred, and a little larger than the figure, so that the blur has no soft edge to show.
           const { blur } = specimen.figure.veil;
@@ -598,14 +601,14 @@ function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: str
  * image never ends inside it. The style sheet does the arithmetic from the size of the figure; it
  * needs the proportions of the image, known once it is decoded. Until then the image fills the figure from its centre.
  */
-function frameAround(image: HTMLImageElement, { x, y, width, height }: Specimen['figure']['focus']): void {
+function cropAround(image: HTMLImageElement, { x, y, width, height }: Specimen['figure']['focus']): void {
   for (const [name, value] of Object.entries({ x, y, width, height })) image.style.setProperty(`--focus-${name}`, String(value));
-  const framed = () => {
+  const crop = () => {
     image.style.setProperty('--image-aspect', String(image.naturalWidth / image.naturalHeight));
-    image.classList.add('is-framed');
+    image.classList.add('is-cropped');
   };
-  if (image.complete && image.naturalWidth > 0) framed();
-  else image.addEventListener('load', framed, { once: true });
+  if (image.complete && image.naturalWidth > 0) crop();
+  else image.addEventListener('load', crop, { once: true });
 }
 
 /**

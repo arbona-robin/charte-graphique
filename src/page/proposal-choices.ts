@@ -65,7 +65,9 @@ function proposalChoice(choices: ProposalChoices, proposal: ProposalChoice, rank
   const label = document.createElement('label');
   label.className = 'proposal';
   label.htmlFor = id;
-  label.append(number, ...(proposal.colours ? [grains(proposal.colours)] : []), name);
+  // A space parts the number from the name, so that assistive technology reads two words, not one ("1 claire", not "1claire").
+  // The label lays them out as flex items, which draw no space of white alone: on screen nothing moves.
+  label.append(number, ' ', ...(proposal.colours ? [grains(proposal.colours)] : []), name);
 
   const choice = document.createElement('span');
   choice.append(input, label);

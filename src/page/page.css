@@ -75,7 +75,7 @@
   white-space: nowrap;
 }
 
-/* The hidden file control takes the focus; its label shows it, as the brand shows the focus of a link (base.css). */
+/* A hidden control (the file control, the radio button of a proposal) takes the focus; its label shows it, as the brand shows the focus of a link (base.css). */
 .visually-hidden:focus-visible + label {
   outline: 1px solid var(--focus);
   outline-offset: 4px;

@@ -27,3 +27,9 @@ it('writes no text of its own but the wordmark, and the notice shown without a s
   expect(noscript).toMatch(/lang="fr"[^>]*>[^<]*javascript/i);
   expect(noscript).toMatch(/lang="en"[^>]*>[^<]*javascript/i);
 });
+
+it('never forbids the browser to zoom, which reads the smallest text of a sheet page on a phone (docs/adr/0004)', () => {
+  const viewport = /<meta name="viewport" content="([^"]*)"/.exec(page)?.[1];
+  expect(viewport).toContain('width=device-width');
+  expect(viewport).not.toMatch(/user-scalable\s*=\s*(no|0)|maximum-scale/);
+});

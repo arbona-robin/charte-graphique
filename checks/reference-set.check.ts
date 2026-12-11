@@ -3,7 +3,7 @@
  * the model reads in it and at each of the sixteen extreme intents, generation does not fail
  * and every contrast rule holds,
  * in every palette proposal, for the palette and for the main colour of every mark candidate.
- * The same run writes the contact sheet for the author's review, each image's read intent first.
+ * The same run writes the contact sheet for the author's review: each image at its read intent.
  *
  * Usage: npm run check:reference-set
  */

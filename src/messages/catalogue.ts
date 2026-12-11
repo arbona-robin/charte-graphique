@@ -51,6 +51,16 @@ const fr = {
     /** How assistive technology names the sheet. */
     sheetLabel: 'charte graphique',
   },
+  /** The names and the comments of the files the visitor downloads; their code keeps the names of CSS and SVG. */
+  exports: {
+    tokensFile: 'charte-graphique-valeurs.css',
+    logoFile: 'charte-graphique-logo.svg',
+    sizesSetAs: { headings: 'Tailles des titres', body: 'Tailles du texte courant' },
+    listed: (label: string, items: string) => `${label}\u00a0: ${items}.`,
+    typeface: (family: string, licence: string, source: string) => `${family}\u00a0: ${licence}, ${source}`,
+    nameNeedsTypeface: (family: string, licence: string, source: string) =>
+      `Le nom de la marque est composé en ${family} (${licence}), à installer depuis ${source}\u00a0; ailleurs, il s’affiche dans un autre caractère.`,
+  },
   sheet: {
     guide: 'charte graphique',
     roles: { background: 'fond', text: 'texte', primary: 'principale', secondary: 'secondaire', accent: 'accent' },
@@ -121,6 +131,8 @@ export type Messages = typeof fr;
 export type PageMessages = Messages['page'];
 /** The text inside the brand guide. */
 export type SheetMessages = Messages['sheet'];
+/** The names and the comments of the downloaded files. */
+export type ExportMessages = Messages['exports'];
 
 const en: Messages = {
   languageName: 'english',
@@ -144,6 +156,15 @@ const en: Messages = {
       logoUnavailable: 'the logo could not be prepared',
     },
     sheetLabel: 'brand guide',
+  },
+  exports: {
+    tokensFile: 'brand-guide-tokens.css',
+    logoFile: 'brand-guide-logo.svg',
+    sizesSetAs: { headings: 'Set as headings', body: 'Set as body' },
+    listed: (label: string, items: string) => `${label}: ${items}.`,
+    typeface: (family: string, licence: string, source: string) => `${family}: ${licence}, ${source}`,
+    nameNeedsTypeface: (family: string, licence: string, source: string) =>
+      `The brand name is set in ${family} (${licence}), to install from ${source}; elsewhere it shows in another typeface.`,
   },
   sheet: {
     guide: 'brand guide',

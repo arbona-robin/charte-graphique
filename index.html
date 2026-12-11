@@ -3,13 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Every text of the page is written by the script, from the message catalogue (src/messages/catalogue.ts), in the visitor's language. -->
+    <!-- Every text of the page is written by the script, from the message catalogue (src/messages/catalogue.ts), in the visitor's language:
+         an element names its entry with data-message, or data-message-alt for its alternative text. -->
     <title>arbona</title>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <!-- The tool runs in the browser and cannot work without a script: the one text the script cannot write, in both languages. -->
+    <noscript>
+      <p class="statement" lang="fr">cet outil a besoin de javascript, qui reste désactivé dans ce navigateur.</p>
+      <p class="statement" lang="en">this tool needs javascript, which this browser keeps turned off.</p>
+    </noscript>
     <div class="page">
-      <div class="inputs">
+      <!-- Hidden until the script has written its texts, so that no empty label shows. -->
+      <div class="inputs" hidden>
         <!-- The wordmark, and on its line the link to the other language. -->
         <div class="inputs-header">
           <a class="wordmark" href="https://arbona.app/">arbona</a>
@@ -18,18 +25,18 @@
 
         <div class="input-group">
           <!-- The source image in use: bare, with no frame. In the sheet it has one place only, the figure of the specimen. -->
-          <img class="source-preview" id="source-preview" alt="" hidden />
+          <img class="source-preview" id="source-preview" alt="" data-message-alt="sourceImage" hidden />
 
           <!-- The native file control is a button, which the Arbona brand forbids:
                it stays focusable but out of sight, and its label carries the action. -->
           <input class="visually-hidden" type="file" id="source-image" accept="image/*" />
-          <label class="statement link" for="source-image" id="choose-image"></label>
+          <label class="statement link" for="source-image" id="choose-image" data-message="chooseImage"></label>
           <!-- An action is a link, never a button: the script gives it the address of the example image and reads that image in place. -->
-          <p class="detail"><a class="link" id="use-example"></a></p>
+          <p class="detail"><a class="link" id="use-example" data-message="useExample"></a></p>
           <p class="detail" id="status" role="status"></p>
 
           <!-- The brand name: a bare field with a rule under it, since the Arbona brand has no framed or tinted surface. -->
-          <label class="detail field-label" for="brand-name" id="brand-name-label"></label>
+          <label class="detail field-label" for="brand-name" id="brand-name-label" data-message="brandName"></label>
           <input class="statement keep-case field" type="text" id="brand-name" autocomplete="off" spellcheck="false" />
 
           <fieldset class="proposal-group" id="palette-proposals" hidden></fieldset>
@@ -39,12 +46,12 @@
           <!-- The exports, one link each. The PDF: the print dialog of the browser, where the visitor saves the sheet. The script opens it; the address of the sheet is there for the link to take the keyboard focus. -->
           <!-- The token export and the logo export: files made in the page, at a local address. -->
           <p class="detail export-links" id="export-links" hidden>
-            <a class="link" id="print-sheet" href="#sheet"></a><br />
-            <a class="link" id="token-export" download="brand-guide-tokens.css"></a><br />
-            <a class="link" id="logo-export" href="#sheet" download="brand-guide-logo.svg"></a>
+            <a class="link" id="print-sheet" href="#sheet" data-message="printSheet"></a><br />
+            <a class="link" id="token-export" download data-message="tokenExport"></a><br />
+            <a class="link" id="logo-export" href="#sheet" download data-message="logoExport"></a>
           </p>
 
-          <p class="detail notice" id="notice"></p>
+          <p class="detail notice" id="notice" data-message="notice"></p>
         </div>
       </div>
 

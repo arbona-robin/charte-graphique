@@ -2,6 +2,7 @@ import * as fontkit from 'fontkit/core';
 import type { Font } from 'fontkit/core';
 import { WOFF2Font } from 'fontkit/formats/WOFF2Font';
 import { LICENCE_NAMES, type BrandGuide } from '../core/brand-guide.ts';
+import { CATALOGUE, type Language } from '../messages/catalogue.ts';
 
 fontkit.registerFormat(WOFF2Font);
 
@@ -18,9 +19,9 @@ const GAP_PIXELS = 16;
  * The brand name is drawn as outlines, taken from the font files of the family of the headings
  * at the weight of the headings: the file needs no typeface to show it. `fontFiles` are those
  * files, the one to draw from first. A name they cannot draw whole is set as text instead, and
- * the file names the typeface it needs.
+ * the file names the typeface it needs, in the language of the page.
  */
-export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[]): string {
+export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[], language: Language): string {
   const { brandName, mark } = guide.logo;
   const setting = guide.typography.settings.headings;
   const fonts = fontFiles.map((file) => fontkit.create(file).getVariation({ wght: setting.weight }));
@@ -65,7 +66,7 @@ export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[]):
   const colour = guide.palette.text.colour;
   const name = drawable
     ? `<g fill="${colour}" transform="translate(${round(left + shift)} ${round(baseline)}) scale(${scale} ${-scale})">${glyphs.join('')}</g>`
-    : liveName(guide, text, { x: round(left + shift), y: round(baseline), size: round(size), colour });
+    : liveName(guide, text, language, { x: round(left + shift), y: round(baseline), size: round(size), colour });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(width * 100) / 100} ${MARK_SIDE}" role="img"><title>${escaped(brandName)}</title>${insideOf(mark.svg)}${name}</svg>\n`;
 }
 
@@ -74,10 +75,10 @@ export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[]):
  * whole: the file then shows it as the brand guide sets it only where that family is
  * installed, and says so, with where to obtain it. Its width is the one the files give it.
  */
-function liveName(guide: BrandGuide, text: string, at: { x: number; y: number; size: number; colour: string }): string {
+function liveName(guide: BrandGuide, text: string, language: Language, at: { x: number; y: number; size: number; colour: string }): string {
   const { family, generic, weight, tracking } = guide.typography.settings.headings;
   const { licence, source } = guide.typography.families.find(({ name }) => name === family)!;
-  const note = `<!-- The brand name is set in ${family} (${LICENCE_NAMES[licence]}), to install from ${source}; elsewhere it shows in another typeface. -->`;
+  const note = `<!-- ${CATALOGUE[language].exports.nameNeedsTypeface(family, LICENCE_NAMES[licence], source)} -->`;
   return `${note}<text x="${at.x}" y="${at.y}" font-family="'${family}', ${generic}" font-size="${at.size}" font-weight="${weight}" letter-spacing="${tracking}em" fill="${at.colour}">${escaped(text)}</text>`;
 }
 

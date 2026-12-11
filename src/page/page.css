@@ -63,6 +63,7 @@
   margin-bottom: var(--gap-inputs);
 }
 .source-preview[hidden] { display: none; }
+.inputs[hidden] { display: none; }
 .input-group .detail:empty { display: none; }
 
 .visually-hidden {

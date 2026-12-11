@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { generateBrandGuide, type BrandGuideInputs } from '../core/brand-guide.ts';
+import { generateBrandGuide, type BrandGuide, type BrandGuideInputs } from '../core/brand-guide.ts';
 import { exportTokens } from './token-export.ts';
+
+/** The token export written for an English page, as most tests read it. */
+const englishTokens = (guide: BrandGuide) => exportTokens(guide, 'en');
 
 /** A small source image of five distinct colours, one row. */
 const PIXELS = {
@@ -20,7 +23,7 @@ describe('the token export of a brand guide', () => {
   it('declares the colour of every role as a custom property', () => {
     const guide = guideOf();
 
-    const properties = propertiesOf(exportTokens(guide));
+    const properties = propertiesOf(englishTokens(guide));
 
     expect(properties['--color-background']).toBe(guide.palette.background.colour);
     expect(properties['--color-text']).toBe(guide.palette.text.colour);
@@ -34,7 +37,7 @@ describe('the token export of a brand guide', () => {
     const classic = guideOf({ intent: { classicModern: 0, calmEnergetic: 1 } });
     const { headings, body } = classic.typography.settings;
 
-    const properties = propertiesOf(exportTokens(classic));
+    const properties = propertiesOf(englishTokens(classic));
 
     expect(headings.family).not.toBe(body.family);
     expect(properties['--font-headings']).toMatch(new RegExp(`^'${headings.family}', (serif|sans-serif)$`));
@@ -49,7 +52,7 @@ describe('the token export of a brand guide', () => {
   });
 
   it('declares the capitals of the headings of a modern brand guide', () => {
-    const properties = propertiesOf(exportTokens(guideOf({ intent: { classicModern: 1, calmEnergetic: 0 } })));
+    const properties = propertiesOf(englishTokens(guideOf({ intent: { classicModern: 1, calmEnergetic: 0 } })));
 
     expect(properties['--text-transform-headings']).toBe('uppercase');
     expect(properties['--text-transform-body']).toBe('none');
@@ -60,7 +63,7 @@ describe('the token export of a brand guide', () => {
   it('declares every size of the type scale and every step of the spacing scale, in pixels', () => {
     const classic = guideOf({ intent: { classicModern: 0 } });
 
-    const properties = propertiesOf(exportTokens(classic));
+    const properties = propertiesOf(englishTokens(classic));
 
     expect(classic.typeScale.sizes).toHaveLength(6);
     for (const { name, size, leading } of classic.typeScale.sizes) {
@@ -76,7 +79,7 @@ describe('the token export of a brand guide', () => {
   it('declares no size the type scale does not hold', () => {
     const modern = guideOf({ intent: { classicModern: 1 } });
 
-    const sizes = Object.keys(propertiesOf(exportTokens(modern))).filter((name) => name.startsWith('--font-size-'));
+    const sizes = Object.keys(propertiesOf(englishTokens(modern))).filter((name) => name.startsWith('--font-size-'));
 
     expect(sizes).toEqual(['--font-size-body', '--font-size-title']);
   });
@@ -84,7 +87,7 @@ describe('the token export of a brand guide', () => {
   it('declares these custom properties and no other', () => {
     const modern = guideOf({ intent: { classicModern: 1 } });
 
-    expect(Object.keys(propertiesOf(exportTokens(modern)))).toEqual([
+    expect(Object.keys(propertiesOf(englishTokens(modern)))).toEqual([
       '--color-background', '--color-text', '--color-primary', '--color-secondary', '--color-accent',
       '--font-headings', '--font-body',
       '--font-weight-headings', '--font-weight-body',
@@ -114,7 +117,7 @@ describe('the token export of a brand guide', () => {
       for (const organicGeometric of [0, 1]) {
         for (const typography of [0, 1, 2]) {
           const guide = guideOf({ intent: { classicModern, organicGeometric }, keptProposals: { typography } });
-          const properties = propertiesOf(exportTokens(guide));
+          const properties = propertiesOf(englishTokens(guide));
           for (const use of ['headings', 'body'] as const) {
             const { family } = guide.typography.settings[use];
             seen.add(generics[family]!);
@@ -127,10 +130,10 @@ describe('the token export of a brand guide', () => {
   });
 
   it('says, in a comment, which sizes are set as headings and which as running text', () => {
-    expect(exportTokens(guideOf({ intent: { classicModern: 0 } }))).toContain(
+    expect(englishTokens(guideOf({ intent: { classicModern: 0 } }))).toContain(
       '  /* Set as headings: subheading, heading, title, display. Set as body: caption, body. */\n  --font-size-caption:',
     );
-    expect(exportTokens(guideOf({ intent: { classicModern: 1 } }))).toContain(
+    expect(englishTokens(guideOf({ intent: { classicModern: 1 } }))).toContain(
       '  /* Set as headings: title. Set as body: body. */\n  --font-size-body:',
     );
   });
@@ -139,7 +142,7 @@ describe('the token export of a brand guide', () => {
     const classic = guideOf({ intent: { classicModern: 0 } });
     const [headings, body] = classic.typography.families;
 
-    const css = exportTokens(classic);
+    const css = englishTokens(classic);
 
     expect(classic.typography.families).toHaveLength(2);
     expect(css).toContain(`/* ${headings!.name}: SIL Open Font License 1.1, ${headings!.source} */`);
@@ -148,7 +151,7 @@ describe('the token export of a brand guide', () => {
   });
 
   it('holds no font file and fetches nothing: no font-face rule, no import, no address outside a comment', () => {
-    const css = exportTokens(guideOf());
+    const css = englishTokens(guideOf());
     const outsideComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
     expect(css).not.toMatch(/@font-face|@import|url\(|base64|woff/i);
@@ -156,10 +159,10 @@ describe('the token export of a brand guide', () => {
   });
 
   it('opens with the brand name, which cannot close its comment', () => {
-    expect(exportTokens(guideOf({ brandName: 'Maison Lune' }))).toMatch(/^\/\* Maison Lune \*\/\n/);
-    expect(exportTokens(guideOf({ brandName: 'Maison\n\tLune *' }))).toMatch(/^\/\* Maison Lune \* \*\/\n/);
+    expect(englishTokens(guideOf({ brandName: 'Maison Lune' }))).toMatch(/^\/\* Maison Lune \*\/\n/);
+    expect(englishTokens(guideOf({ brandName: 'Maison\n\tLune *' }))).toMatch(/^\/\* Maison Lune \* \*\/\n/);
 
-    const css = exportTokens(guideOf({ brandName: 'a */ body { display: none } /* b' }));
+    const css = englishTokens(guideOf({ brandName: 'a */ body { display: none } /* b' }));
     const outsideComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
     expect(outsideComments).not.toContain('display');
@@ -172,9 +175,20 @@ describe('the token export of a brand guide', () => {
 
     expect(other.palette.background.colour).not.toBe(first.palette.background.colour);
     expect(other.typography.settings.headings.family).not.toBe(first.typography.settings.headings.family);
-    expect(exportTokens(guideOf())).toBe(exportTokens(first));
-    expect(propertiesOf(exportTokens(other))['--color-background']).toBe(other.palette.background.colour);
-    expect(propertiesOf(exportTokens(other))['--font-headings']).toContain(`'${other.typography.settings.headings.family}'`);
-    expect(exportTokens(other)).not.toBe(exportTokens(first));
+    expect(englishTokens(guideOf())).toBe(englishTokens(first));
+    expect(propertiesOf(englishTokens(other))['--color-background']).toBe(other.palette.background.colour);
+    expect(propertiesOf(englishTokens(other))['--font-headings']).toContain(`'${other.typography.settings.headings.family}'`);
+    expect(englishTokens(other)).not.toBe(englishTokens(first));
+  });
+
+  it('writes its comments in the language of the page, its code in that of CSS', () => {
+    const classic = guideOf({ intent: { classicModern: 0 } });
+    const [headings] = classic.typography.families;
+
+    const french = exportTokens(classic, 'fr');
+
+    expect(french).toContain('  /* Tailles des titres\u00a0: subheading, heading, title, display. Tailles du texte courant\u00a0: caption, body. */\n  --font-size-caption:');
+    expect(french).toContain(`/* ${headings!.name}\u00a0: SIL Open Font License 1.1, ${headings!.source} */`);
+    expect(propertiesOf(french)).toEqual(propertiesOf(englishTokens(classic)));
   });
 });

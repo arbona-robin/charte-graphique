@@ -32,6 +32,9 @@ let language: Language = chooseLanguage(navigator.languages);
 /** The text of the page, in its language. */
 const messages = (): PageMessages => CATALOGUE[language].page;
 
+/** The entries of the page's text that are a text, as an element of the document names them. */
+type TextEntry = { [Entry in keyof PageMessages]: PageMessages[Entry] extends string ? Entry : never }[keyof PageMessages];
+
 /** What the status line can say, by its entry in the catalogue. */
 type Status = keyof PageMessages['status'];
 /** What the status line says, if anything: kept by its entry, so that it is said again in another language. */
@@ -128,7 +131,7 @@ logoExport.addEventListener('click', (event) => {
     .then(([{ exportLogo }, fontFiles]) => {
       // A brand guide replaced in the meantime is not the one asked for.
       if (guide !== displayedGuide) return;
-      setExportAddress(logoExport, new Blob([exportLogo(guide, fontFiles)], { type: 'image/svg+xml' }));
+      setExportAddress(logoExport, new Blob([exportLogo(guide, fontFiles, language)], { type: 'image/svg+xml' }));
       logoMadeFor = guide;
       logoExport.click();
     })
@@ -267,7 +270,7 @@ function showSheet(pixels: SourcePixels): BrandGuide {
  */
 function offerExports(guide: BrandGuide): void {
   displayedGuide = guide;
-  setExportAddress(tokenExport, new Blob([exportTokens(guide)], { type: 'text/css' }));
+  setExportAddress(tokenExport, new Blob([exportTokens(guide, language)], { type: 'text/css' }));
   setExportAddress(logoExport, undefined);
   logoMadeFor = undefined;
   exportLinks.hidden = false;
@@ -290,14 +293,12 @@ function applyLanguage(): void {
   document.documentElement.lang = language;
   document.title = text.title;
   sheet.setAttribute('aria-label', text.sheetLabel);
-  preview.alt = text.sourceImage;
-  document.querySelector('#choose-image')!.textContent = text.chooseImage;
-  document.querySelector('#brand-name-label')!.textContent = text.brandName;
-  document.querySelector('#notice')!.textContent = text.notice;
-  useExample.textContent = text.useExample;
-  printLink.textContent = text.printSheet;
-  tokenExport.textContent = text.tokenExport;
-  logoExport.textContent = text.logoExport;
+  // Each element of the document names the entry it shows (index.html).
+  for (const element of document.querySelectorAll<HTMLElement>('[data-message]')) element.textContent = text[element.dataset.message as TextEntry];
+  for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]')) image.alt = text[image.dataset.messageAlt as TextEntry];
+  const files = CATALOGUE[language].exports;
+  tokenExport.download = files.tokensFile;
+  logoExport.download = files.logoFile;
 
   // The switch is written in the language it leads to, and says so.
   const other = otherLanguage();
@@ -307,6 +308,7 @@ function applyLanguage(): void {
 
   showStatus(shownStatus);
   showBrandGuide();
+  document.querySelector<HTMLElement>('.inputs')!.hidden = false;
 }
 
 /** Has the status line say something, or nothing. */

@@ -148,7 +148,7 @@ The SVG file of the logo the visitor downloads: the kept mark beside the brand n
 _Avoid_: Logo file, SVG export
 
 **Message catalogue**:
-Every text the tool shows, the page and the brand guide alike, in French and in English, with the same entries in both. The interface and the brand guide on display always speak the same language.
+Every text the tool shows, the page, the brand guide and the names and comments of the files the visitor downloads alike, in French and in English, with the same entries in both. The interface, the brand guide on display and the exports always speak the same language; the code inside an export keeps the names of CSS and SVG.
 _Avoid_: Translations, strings, locale files
 
 **Sheet**:

@@ -20,7 +20,8 @@ function fontFilesOnDisk(guide: BrandGuide): Uint8Array[] {
   return ['latin', 'latin-ext'].map((subset) => readFileSync(new URL(`../../node_modules/@fontsource-variable/${slug}/files/${slug}-${subset}-wght-normal.woff2`, import.meta.url)));
 }
 
-const logoOf = (guide: BrandGuide) => exportLogo(guide, fontFilesOnDisk(guide));
+/** The logo export written for an English page, as most tests read it. */
+const logoOf = (guide: BrandGuide) => exportLogo(guide, fontFilesOnDisk(guide), 'en');
 
 /** Whether a text is well-formed XML, as far as SVG needs: every tag closed in order, every attribute quoted, every ampersand an entity, no comment holding "--". */
 function isWellFormed(document: string): boolean {
@@ -112,5 +113,15 @@ describe('the logo export of a brand guide', () => {
     expect(svg).toMatch(new RegExp(`<!-- [^>]*${family}[^>]*${source.replace(/[.+]/g, '\\$&')}[^>]* -->`));
     // The name is not also drawn: no outline follows the mark.
     expect(svg.slice(svg.indexOf(insideOf(guide.logo.mark.svg)) + insideOf(guide.logo.mark.svg).length)).not.toContain('<path');
+  });
+
+  it('says in the language of the page which typeface a name set as text needs', () => {
+    const guide = guideOf({ brandName: 'MAISON 東京' });
+    const { family } = guide.typography.settings.headings;
+
+    const french = exportLogo(guide, fontFilesOnDisk(guide), 'fr');
+
+    expect(french).toMatch(new RegExp(`<!-- Le nom de la marque est composé en ${family} \\(SIL Open Font License 1\\.1\\), à installer depuis https://[^ ]+\u00a0; ailleurs, il s’affiche dans un autre caractère\\. -->`));
+    expect(french.replace(/<!--.*?-->/, '')).toBe(logoOf(guide).replace(/<!--.*?-->/, ''));
   });
 });

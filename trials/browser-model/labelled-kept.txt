@@ -1,0 +1,5 @@
+kept phrasings together: 55 of 56
+  "a neat grid of rows and columns" / "things scattered at random": 56 of 56
+  "a tidy, aligned layout" / "a messy, scattered layout": 52 of 56
+  "a rigid, orderly design" / "a spontaneous, free-flowing design": 55 of 56
+  "straight rows in perfect order" / "a jumble in disorder": 51 of 56

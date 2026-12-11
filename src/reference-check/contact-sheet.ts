@@ -9,6 +9,8 @@ import { OTHER_ROLES } from './contrast-rules.ts';
 /** What one intent gave for an image: a brand guide, or the reason there is none. */
 export interface ContactSheetEntry {
   intent: Intent;
+  /** Whether the intent is the one the model reads in the image, rather than an extreme one. */
+  read?: boolean;
   guide?: BrandGuide;
   /** Why generation failed, when it did. */
   failure?: string;
@@ -29,6 +31,11 @@ export interface ContactSheetImage {
 /** An intent in words: the pole each axis sits nearest to. */
 export function describeIntent(intent: Intent): string {
   return AXES.map((axis) => POLES[axis][intent[axis] < 0.5 ? 0 : 1]).join(', ');
+}
+
+/** A read intent in words and numbers: each axis's position, from its first pole to its second. */
+function describeReadIntent(intent: Intent): string {
+  return AXES.map((axis) => `${POLES[axis][0]}–${POLES[axis][1]} ${intent[axis].toFixed(2)}`).join(', ');
 }
 
 const escape = (text: string) =>
@@ -53,8 +60,8 @@ function candidateMarkup({ markProposals, logo }: BrandGuide, mark: Mark, rank: 
 }
 
 /** What one intent gave, as the author reviews it: the brand guide drawn small, or why there is none. */
-function entryMarkup({ intent, guide, failure, brokenRules }: ContactSheetEntry): string {
-  const heading = `<h3>${escape(describeIntent(intent))}</h3>`;
+function entryMarkup({ intent, read, guide, failure, brokenRules }: ContactSheetEntry): string {
+  const heading = `<h3>${read ? `read by the model: ${escape(describeReadIntent(intent))}` : escape(describeIntent(intent))}</h3>`;
   if (!guide) return `<article class="broken">${heading}<p>Generation failed: ${escape(failure ?? 'unknown reason')}</p></article>`;
 
   const { background, text } = guide.palette;
@@ -127,7 +134,7 @@ ${entries.map(entryMarkup).join('\n')}
 <title>Reference set: contact sheet</title>
 <style>${STYLE}</style>
 <h1>Reference set: contact sheet</h1>
-<p>${guides.length} brand guides, from ${images.length} reference images at the sixteen extreme intents. The automated threshold fails for ${broken} of them; whether each can be published is for the author to judge.</p>
+<p>${guides.length} brand guides, from ${images.length} reference images, each at the intent the model reads in it, then at the sixteen extreme intents. The automated threshold fails for ${broken} of them; whether each can be published is for the author to judge.</p>
 ${sections.join('\n')}
 </html>
 `;

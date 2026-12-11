@@ -26,6 +26,10 @@ _Avoid_: Slider, cursor, dimension, parameter
 The image–text model that reads the intent from the source image, inside the visitor's browser. No brand guide exists without it.
 _Avoid_: AI, classifier, engine, network
 
+**Calibration**:
+What the tool reads the intent with besides the model, computed offline and shipped with it: the model's vector of each pole phrasing, and each reference image's score on each axis. It records the model, its revision, its precision and the phrasings, and is computed again whenever one of them changes (ADR 0005, ADR 0010).
+_Avoid_: Thresholds, weights, settings
+
 ### The four axes
 
 **Calm–energetic**:

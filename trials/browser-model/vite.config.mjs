@@ -13,6 +13,8 @@ export default defineConfig({
   server: {
     port: PORTS[runtime],
     strictPort: true,
+    // calibration-check.html reads the tool's own core and calibration (#28).
+    fs: { allow: ['../..'] },
     // Cross-origin isolation, as the tool will need it for WASM threads.
     headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' },
   },

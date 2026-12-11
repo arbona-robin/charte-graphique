@@ -1,9 +1,9 @@
 /**
- * The automated publication threshold: for every image of the reference set at each of
- * the sixteen extreme intents, generation does not fail and every contrast rule holds,
+ * The automated publication threshold: for every image of the reference set, at the intent
+ * the model reads in it and at each of the sixteen extreme intents, generation does not fail
+ * and every contrast rule holds,
  * in every palette proposal, for the palette and for the main colour of every mark candidate.
- * The same run writes the contact sheet for the author's review. The intents the model reads
- * in the reference images join the extreme ones once they are recorded (#28).
+ * The same run writes the contact sheet for the author's review, each image's read intent first.
  *
  * Usage: npm run check:reference-set
  */
@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it } from 'vitest';
 import { generateBrandGuide, type BrandGuide, type Intent, type SourcePixels } from '../src/core/brand-guide.ts';
+import { intentOfScores } from '../src/core/reading.ts';
+import { CALIBRATION } from '../src/model/calibration.ts';
 import { analysedSize } from '../src/page/read-source-image.ts';
 import { contactSheet, describeIntent, type ContactSheetImage } from '../src/reference-check/contact-sheet.ts';
 import { brokenContrastRules, brokenMarkRules } from '../src/reference-check/contrast-rules.ts';
@@ -69,7 +71,11 @@ describe.each(images)('$file', ({ file, covers }) => {
   contactSheetImages.push(image);
   let pixels: Promise<SourcePixels> | undefined;
 
-  it.each(EXTREME_INTENTS.map((intent) => ({ intent, inWords: describeIntent(intent) })))('at $inWords', async ({ intent }) => {
+  // The intent the model reads in the image, from the scores the calibration holds for it, then the extremes.
+  const readIntent = { intent: intentOfScores(CALIBRATION.references[file]!, CALIBRATION), read: true, inWords: 'the intent the model reads' };
+  const extremes = EXTREME_INTENTS.map((intent) => ({ intent, read: false, inWords: describeIntent(intent) }));
+
+  it.each([readIntent, ...extremes])('at $inWords', async ({ intent, read }) => {
     let guide: BrandGuide | undefined;
     let failure: string | undefined;
     const brokenRules: string[] = [];
@@ -86,7 +92,7 @@ describe.each(images)('$file', ({ file, covers }) => {
       guide = undefined;
       failure = String(error);
     }
-    image.entries.push({ intent, guide, failure, brokenRules });
+    image.entries.push({ intent, read, guide, failure, brokenRules });
 
     expect(failure, 'generation failed').toBeUndefined();
     expect(brokenRules, 'broken contrast rules').toEqual([]);

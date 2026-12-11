@@ -1,0 +1,115 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "decodingGapInNormalisedValues": 0.016638725996017456,
+  "decodingGapByFile": {
+    "medici-ewer.jpg": 0,
+    "saint-gaudens-victory.jpg": 0,
+    "chase-at-the-seaside.jpg": 0,
+    "winnipeg-tower.jpg": 0,
+    "kathmandu-street.jpg": 0,
+    "kathmandu-street-greyscale.jpg": 0,
+    "wikimedia-misprint-effect.png": 0,
+    "croquet-caddy.jpg": 0.016274631023406982,
+    "myers-italians-in-jefferson-park.jpg": 0.016638725996017456,
+    "phenakistoscope-disc.jpg": 0.015846431255340576,
+    "blackstone-figure-toy.jpg": 0.016480088233947754,
+    "flag-one-hundred-years.jpg": 0.012956827878952026,
+    "cox-classical-statue-sketch.jpg": 0.01621377468109131,
+    "church-cotopaxi.jpg": 0.015617907047271729,
+    "mariner-10-spacecraft.jpg": 0.013363242149353027,
+    "maurer-two-women.jpg": 0.010676383972167969,
+    "duncanson-romantic-landscape.jpg": 0.01546180248260498,
+    "platt-cornish-landscape.jpg": 0.014784514904022217,
+    "dougherty-sun-and-storm.jpg": 0.012897253036499023,
+    "elsberg-midnight-sun.jpg": 0.011637568473815918,
+    "dove-sun.jpg": 0.015875041484832764,
+    "synthetic-flat-mark-transparent.png": 0,
+    "synthetic-nearly-white.png": 0,
+    "synthetic-vivid-bands.png": 0,
+    "synthetic-smooth-gradient.png": 0,
+    "synthetic-two-hues-one-lightness.png": 0
+  },
+  "runs": [
+    {
+      "source": "browser decoding",
+      "numThreads": 1,
+      "msPerImage": 609.1042307684055,
+      "byAxis": {
+        "calmEnergetic": {
+          "largestGap": 0.0030035561059776894,
+          "imagesMoved": 6,
+          "largestMove": 1
+        },
+        "classicModern": {
+          "largestGap": 0.002913297249987068,
+          "imagesMoved": 0,
+          "largestMove": 0
+        },
+        "structuredLoose": {
+          "largestGap": 0.004149801983919628,
+          "imagesMoved": 9,
+          "largestMove": 2
+        },
+        "organicGeometric": {
+          "largestGap": 0.004252352027625743,
+          "imagesMoved": 2,
+          "largestMove": 1
+        }
+      }
+    },
+    {
+      "source": "browser decoding",
+      "numThreads": 4,
+      "msPerImage": 130.04653846071318,
+      "byAxis": {
+        "calmEnergetic": {
+          "largestGap": 0.0030035561059776894,
+          "imagesMoved": 6,
+          "largestMove": 1
+        },
+        "classicModern": {
+          "largestGap": 0.002913297249987068,
+          "imagesMoved": 0,
+          "largestMove": 0
+        },
+        "structuredLoose": {
+          "largestGap": 0.004149801983919628,
+          "imagesMoved": 9,
+          "largestMove": 2
+        },
+        "organicGeometric": {
+          "largestGap": 0.004252352027625743,
+          "imagesMoved": 2,
+          "largestMove": 1
+        }
+      }
+    },
+    {
+      "source": "Node decoding",
+      "numThreads": 1,
+      "msPerImage": 162.04249999844112,
+      "byAxis": {
+        "calmEnergetic": {
+          "largestGap": 0,
+          "imagesMoved": 0,
+          "largestMove": 0
+        },
+        "classicModern": {
+          "largestGap": 0,
+          "imagesMoved": 0,
+          "largestMove": 0
+        },
+        "structuredLoose": {
+          "largestGap": 0,
+          "imagesMoved": 0,
+          "largestMove": 0
+        },
+        "organicGeometric": {
+          "largestGap": 0,
+          "imagesMoved": 0,
+          "largestMove": 0
+        }
+      }
+    }
+  ]
+}

@@ -53,19 +53,23 @@ describe('the logo export of a brand guide', () => {
     expect(outlines).toHaveLength('AtelierBrume'.length);
   });
 
-  it.each([0, 1, 2, 3])('is a well-formed, standalone file in the colours of the palette alone, whatever mark proposal is kept (%i)', (mark) => {
+  it('is a well-formed, standalone file in the colours of the palette alone, whatever mark proposal is kept', () => {
     for (const intent of [{ organicGeometric: 0, structuredLoose: 1, calmEnergetic: 1 }, { organicGeometric: 1, structuredLoose: 0, classicModern: 1 }]) {
-      const guide = guideOf({ intent, keptProposals: { mark } });
+      for (const { family, variant } of guideOf({ intent }).markProposals) {
+        const guide = guideOf({ intent, keptProposals: { mark: { family, variant } } });
 
-      const svg = logoOf(guide);
+        const svg = logoOf(guide);
 
-      expect(isWellFormed(svg)).toBe(true);
-      // Nothing is fetched: no image, no style sheet, no address but the namespace and the clip of a cut-out mark.
-      expect(svg).not.toMatch(/<image|<style|<use|@import|href=/);
-      expect(svg.match(/https?:\/\/[^"]*/g)).toEqual(['http://www.w3.org/2000/svg']);
-      const palette = Object.values(guide.palette).map(({ colour }) => colour);
-      for (const [colour] of svg.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) expect(palette).toContain(colour);
-      expect(svg).not.toMatch(/(fill|stroke)="(?!#|none|url\(#)/);
+        expect(svg).toContain(insideOf(guide.logo.mark.svg));
+        expect(guide.logo.mark.family).toBe(family);
+        expect(isWellFormed(svg)).toBe(true);
+        // Nothing is fetched: no image, no style sheet, no address but the namespace and the clip of a cut-out mark.
+        expect(svg).not.toMatch(/<image|<style|<use|@import|href=/);
+        expect(svg.match(/https?:\/\/[^"]*/g)).toEqual(['http://www.w3.org/2000/svg']);
+        const palette = Object.values(guide.palette).map(({ colour }) => colour);
+        for (const [colour] of svg.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) expect(palette).toContain(colour);
+        expect(svg).not.toMatch(/(fill|stroke)="(?!#|none|url\(#)/);
+      }
     }
   });
 

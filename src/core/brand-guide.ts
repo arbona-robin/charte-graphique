@@ -7,7 +7,8 @@ import { findFocus } from './focus.ts';
 import { deriveComposition, deriveSpecimen, type Composition, type Specimen } from './composition.ts';
 import { extractColours } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
-import { nameOrExample, proposeMarks, type Logo, type Mark } from './logo.ts';
+import { drawMarkCandidates, nameOrExample, type Logo } from './logo.ts';
+import { findKeptMark, inOrder, proposeMarks, type Mark, type MarkIdentity } from './marks.ts';
 import { hexFromLab } from './oklab.ts';
 import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
 import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
@@ -20,8 +21,10 @@ export type { Arrangement, Composition, Specimen, SpecimenBlock, SpecimenContent
 export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
-export type { Logo, Mark, Repetition, Treatment } from './logo.ts';
-export { EXAMPLE_BRAND_NAME, TREATMENTS } from './logo.ts';
+export type { Logo } from './logo.ts';
+export { EXAMPLE_BRAND_NAME } from './logo.ts';
+export type { Mark, MarkFamily, MarkIdentity, Repetition } from './marks.ts';
+export { MARK_FAMILIES, markName } from './marks.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 export type { Typeface, TypefaceUse } from './typefaces.ts';
 export { LICENCE_NAMES, TYPEFACE_SELECTION, TYPEFACE_USES } from './typefaces.ts';
@@ -44,10 +47,17 @@ export interface BrandGuideInputs {
    */
   intent?: Partial<Intent>;
   /**
-   * The proposals the visitor kept, by their rank in the lists of the brand guide.
-   * The first proposal is kept wherever nothing, or something that does not exist, is given.
+   * The order of the marks: candidates by their family and variant, nearest to the source image
+   * first, as the model ranks them. Candidates it does not name follow in declaration order;
+   * without it, all do, which serves the tests and the development page only (ADR 0007).
    */
-  keptProposals?: { palette?: number; typography?: number; mark?: number };
+  markOrder?: readonly MarkIdentity[];
+  /**
+   * The proposals the visitor kept: the palette and the typography by their rank in the lists of
+   * the brand guide, the mark by its family and variant. The first proposal is kept wherever
+   * nothing, or something that is not offered, is given.
+   */
+  keptProposals?: { palette?: number; typography?: number; mark?: MarkIdentity };
 }
 
 /** A serialisable description of the brand guide. Renderers draw it and decide nothing. */
@@ -72,20 +82,24 @@ export interface BrandGuide {
   composition: Composition;
   /** The single example page that applies every element of the brand guide together. */
   specimen: Specimen;
-  /** The mark proposals, in the colours of the kept palette: one for each treatment of the drawn character. */
+  /** Every candidate mark, in the order of the marks, drawn in the colours of the kept palette. */
+  markCandidates: Mark[];
+  /** The mark proposals: the first candidates of the order from different families, four at most. */
   markProposals: Mark[];
   /** The brand name and the kept mark proposal. */
   logo: Logo;
 }
 
-export function generateBrandGuide({ pixels, brandName, intent: givenIntent, keptProposals }: BrandGuideInputs): BrandGuide {
+export function generateBrandGuide({ pixels, brandName, intent: givenIntent, markOrder, keptProposals }: BrandGuideInputs): BrandGuide {
   const intent = completeIntent(givenIntent);
   const extracted = extractColours(pixels);
   const paletteProposals = proposePalettes(extracted, intent);
   const typographyProposals = proposeTypographies(intent);
   const { palette } = kept(paletteProposals, keptProposals?.palette);
   const name = nameOrExample(brandName);
-  const markProposals = proposeMarks(name, intent, palette);
+  // The order never depends on the palette: keeping another one recolours the same marks, in the same order.
+  const markCandidates = inOrder(drawMarkCandidates(name, intent, palette), markOrder);
+  const markProposals = proposeMarks(markCandidates);
   const accentShare = deriveAccentShare(intent);
   const typeScale = deriveTypeScale(intent);
   const composition = deriveComposition(intent);
@@ -101,8 +115,9 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, kep
     composition,
     // The proportions of the source image shape the figure; the image itself stays out of the brand guide.
     specimen: deriveSpecimen(intent, composition, palette, typeScale, pixels.width / pixels.height, findFocus(pixels)),
+    markCandidates,
     markProposals,
-    logo: { brandName: name, mark: kept(markProposals, keptProposals?.mark) },
+    logo: { brandName: name, mark: findKeptMark(markProposals, keptProposals?.mark) },
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateBrandGuide, type BrandGuide } from '../core/brand-guide.ts';
-import { brokenContrastRules } from './contrast-rules.ts';
+import { brokenContrastRules, brokenMarkRules } from './contrast-rules.ts';
 
 /** A brand guide from black and white pixels: black text on a white background. */
 function blackOnWhite(): BrandGuide {
@@ -42,5 +42,33 @@ describe('the contrast rules of a brand guide', () => {
     expect(brokenContrastRules(guide)).toEqual([
       expect.stringMatching(/^palette proposal 1 \(\w+\): text states a contrast of 22:1 but reaches 21:1$/),
     ]);
+  });
+});
+
+describe('the contrast rules of the marks of a brand guide', () => {
+  it('finds nothing broken in a generated brand guide, whatever palette is kept', () => {
+    const { paletteProposals } = blackOnWhite();
+    const data = new Uint8ClampedArray([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255]);
+
+    paletteProposals.forEach((_, palette) => {
+      expect(brokenMarkRules(generateBrandGuide({ pixels: { width: 4, height: 1, data }, keptProposals: { palette } }))).toEqual([]);
+    });
+  });
+
+  it('names every candidate, proposed or not, whose main colour cannot be told from the background', () => {
+    const guide = blackOnWhite();
+    const last = guide.markCandidates.at(-1)!;
+    last.svg = last.svg.replaceAll(last.mainColour, guide.palette.background.colour);
+    last.mainColour = guide.palette.background.colour;
+
+    expect(brokenMarkRules(guide)).toEqual([`mark candidate ${last.family}: main colour reaches 1:1 against the background, under 3:1`]);
+  });
+
+  it('names the candidate that does not draw in the main colour it states', () => {
+    const guide = blackOnWhite();
+    const first = guide.markCandidates[0]!;
+    first.svg = first.svg.replaceAll(first.mainColour, guide.palette.background.colour);
+
+    expect(brokenMarkRules(guide)).toEqual([`mark candidate ${first.family}: main colour ${first.mainColour} is not drawn`]);
   });
 });

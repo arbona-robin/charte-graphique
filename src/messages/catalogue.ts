@@ -40,7 +40,8 @@ const fr = {
     notice: 'cette charte graphique est une première intention, générée automatiquement. faites appel à un graphiste pour capter l’essence de votre projet.',
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
     paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce' },
-    treatments: { strokes: 'au trait', inline: 'filetée', 'cut-out': 'en creux', pixels: 'en pixels' },
+    /** The name each family of marks is proposed by. Strokes, inline and cut-out are provisional families. */
+    markFamilies: { strokes: 'au trait', inline: 'filetée', 'cut-out': 'en creux', 'initial-in-pixels': 'initiale en pixels' },
     /** What the status line can say. */
     status: {
       dropHere: 'déposez l’image sur la page',
@@ -148,7 +149,7 @@ const en: Messages = {
     notice: 'this brand guide is a first draft, generated automatically. work with a graphic designer to capture the essence of your project.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
     paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft' },
-    treatments: { strokes: 'strokes', inline: 'inline', 'cut-out': 'cut-out', pixels: 'pixels' },
+    markFamilies: { strokes: 'strokes', inline: 'inline', 'cut-out': 'cut-out', 'initial-in-pixels': 'initial in pixels' },
     status: {
       dropHere: 'drop the image on the page',
       unreadable: 'this file is not an image that can be read',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOGUE, chooseLanguage } from './catalogue.ts';
+import { MARK_FAMILIES } from '../core/brand-guide.ts';
+import { CATALOGUE, chooseLanguage, LANGUAGES } from './catalogue.ts';
 
 describe('the language of the tool', () => {
   it('is the first of the browser’s preferred languages the tool speaks, whatever its region', () => {
@@ -50,5 +51,11 @@ describe('the message catalogue', () => {
 
   it('keeps French punctuation on the line of the word it follows: no ordinary space before : ; ? ! » or after «', () => {
     for (const [path, { texts }] of french) for (const text of texts) expect(text, path).not.toMatch(/ [:;?!»]|« /);
+  });
+
+  it.each(LANGUAGES)('names every family of marks, and nothing else, in %s', (language) => {
+    const names = CATALOGUE[language].page.markFamilies;
+
+    expect(Object.keys(names).sort()).toEqual([...MARK_FAMILIES].sort());
   });
 });

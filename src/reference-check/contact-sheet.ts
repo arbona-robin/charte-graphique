@@ -3,7 +3,7 @@
  * one page, for the author to review by eye. A development instrument, never published.
  * It shows whatever a brand guide holds today and grows as derivation rules arrive.
  */
-import { AXES, POLES, type BrandGuide, type Intent, type PaletteProposal } from '../core/brand-guide.ts';
+import { AXES, markName, POLES, type BrandGuide, type Intent, type Mark, type PaletteProposal } from '../core/brand-guide.ts';
 import { OTHER_ROLES } from './contrast-rules.ts';
 
 /** What one intent gave for an image: a brand guide, or the reason there is none. */
@@ -46,6 +46,12 @@ function proposalMarkup({ kind, palette }: PaletteProposal, kept: boolean): stri
 </div>`;
 }
 
+/** A mark candidate at its place in the order of the marks, named by its family and variant, and whether it is proposed or kept. */
+function candidateMarkup({ markProposals, logo }: BrandGuide, mark: Mark, rank: number): string {
+  const offered = mark === logo.mark ? ', kept' : markProposals.includes(mark) ? ', proposed' : '';
+  return `<figure>${mark.svg}<figcaption>${rank + 1}. ${escape(markName(mark))}${offered}</figcaption></figure>`;
+}
+
 /** What one intent gave, as the author reviews it: the brand guide drawn small, or why there is none. */
 function entryMarkup({ intent, guide, failure, brokenRules }: ContactSheetEntry): string {
   const heading = `<h3>${escape(describeIntent(intent))}</h3>`;
@@ -70,7 +76,8 @@ ${guide.paletteProposals.map((offered) => proposalMarkup(offered, offered.palett
 <div class="sizes">${sizes.join('')}</div>
 <div class="steps">${steps.join('')}<span>spacing ${guide.spacingScale.map(({ size }) => size).join(' ')}</span></div>
 <div>${families.join(' + ')}, ${hierarchy}</div>
-<div class="logo">${guide.markProposals.map(({ svg }) => svg).join('')}<span>${escape(guide.logo.brandName)}, repetition ${guide.logo.mark.repetition}; ${guide.markProposals.map(({ treatment }) => treatment).join(', ')}; kept: ${guide.logo.mark.treatment}</span></div>
+<div>${escape(guide.logo.brandName)}, repetition ${guide.logo.mark.repetition}</div>
+<div class="marks">${guide.markCandidates.map((mark, rank) => candidateMarkup(guide, mark, rank)).join('')}</div>
 <div>composition: ${guide.composition.arrangement}, ${guide.composition.rhythm}, image ${guide.composition.image}, ${guide.composition.form}, corners ${guide.composition.cornerRadius}px; frame ${guide.composition.decoration.frame}px, shadow ${guide.composition.decoration.shadow.offset}px blur ${guide.composition.decoration.shadow.blur}px, title ${guide.composition.decoration.titleEmphasis}</div>
 <div>type ratio ${guide.typeScale.ratio}, accent share ${Math.round(guide.accentShare * 1000) / 10}%</div>
 </div>
@@ -96,8 +103,9 @@ article p { margin: 0; }
 .scales { display: grid; gap: 6px; padding: 6px; }
 .sizes { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; line-height: 1.1; }
 .steps { display: flex; gap: 4px; align-items: center; }
-.logo { display: flex; gap: 8px; align-items: center; }
-.logo svg { width: 48px; height: 48px; }
+.marks { display: flex; flex-wrap: wrap; gap: 8px; }
+.marks figure { margin: 0; display: grid; justify-items: center; width: 64px; font-size: 11px; text-align: center; }
+.marks svg { width: 48px; height: 48px; }
 .step { height: 12px; }
 `;
 

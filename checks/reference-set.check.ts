@@ -1,7 +1,9 @@
 /**
  * The automated publication threshold: for every image of the reference set at each of
  * the sixteen extreme intents, generation does not fail and every contrast rule holds,
- * in every palette proposal. The same run writes the contact sheet for the author's review.
+ * in every palette proposal, for the palette and for the main colour of every mark candidate.
+ * The same run writes the contact sheet for the author's review. The intents the model reads
+ * in the reference images join the extreme ones once they are recorded (#28).
  *
  * Usage: npm run check:reference-set
  */
@@ -13,7 +15,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { generateBrandGuide, type BrandGuide, type Intent, type SourcePixels } from '../src/core/brand-guide.ts';
 import { analysedSize } from '../src/page/read-source-image.ts';
 import { contactSheet, describeIntent, type ContactSheetImage } from '../src/reference-check/contact-sheet.ts';
-import { brokenContrastRules } from '../src/reference-check/contrast-rules.ts';
+import { brokenContrastRules, brokenMarkRules } from '../src/reference-check/contrast-rules.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const referenceSet = join(here, '../reference-set');
@@ -70,12 +72,20 @@ describe.each(images)('$file', ({ file, covers }) => {
   it.each(EXTREME_INTENTS.map((intent) => ({ intent, inWords: describeIntent(intent) })))('at $inWords', async ({ intent }) => {
     let guide: BrandGuide | undefined;
     let failure: string | undefined;
+    const brokenRules: string[] = [];
     try {
-      guide = generateBrandGuide({ pixels: await (pixels ??= decode(file)), intent });
+      const source = await (pixels ??= decode(file));
+      guide = generateBrandGuide({ pixels: source, intent });
+      brokenRules.push(...brokenContrastRules(guide));
+      // The marks are drawn in the kept palette: each palette proposal is kept in turn.
+      for (const [rank, { kind }] of guide.paletteProposals.entries()) {
+        const kept = rank === 0 ? guide : generateBrandGuide({ pixels: source, intent, keptProposals: { palette: rank } });
+        brokenRules.push(...brokenMarkRules(kept).map((rule) => `palette proposal ${rank + 1} (${kind}) kept: ${rule}`));
+      }
     } catch (error) {
+      guide = undefined;
       failure = String(error);
     }
-    const brokenRules = guide ? brokenContrastRules(guide) : [];
     image.entries.push({ intent, guide, failure, brokenRules });
 
     expect(failure, 'generation failed').toBeUndefined();

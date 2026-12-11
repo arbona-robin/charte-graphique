@@ -1,31 +1,7 @@
 import { between, type Intent } from './intent.ts';
+import { MARK_FAMILIES, type Mark, type MarkFamily, type Repetition } from './marks.ts';
 import type { Palette, Role } from './palette.ts';
 import { DRAWN_AS, GRID, NO_CHARACTER, SKELETONS, type Point, type Stroke } from './skeletons.ts';
-
-/** How many copies of its character a mark holds: one is a monogram; three or four, turned around a centre, a shape with no letter. */
-export type Repetition = 1 | 3 | 4;
-
-/** The ways the drawn character of a mark is rendered, in the order they are proposed. */
-export const TREATMENTS = ['strokes', 'inline', 'cut-out', 'pixels'] as const;
-
-/**
- * How the drawn character of a mark is rendered: as plain strokes; as strokes with a line
- * inside them; cut out of a filled container; or as the cells of a grid it passes through.
- */
-export type Treatment = (typeof TREATMENTS)[number];
-
-export interface Mark {
-  treatment: Treatment;
-  /**
-   * The mark as a standalone SVG document, square. It is drawn to sit on the background of the
-   * palette: nothing is painted behind it, but the inline and cut-out treatments paint lines of
-   * that background colour inside their shapes.
-   */
-  svg: string;
-  /** The character of the brand name the mark draws, or null when the name holds none it can draw. */
-  character: string | null;
-  repetition: Repetition;
-}
 
 export interface Logo {
   /** The brand name, to be set in the typeface of the headings. */
@@ -109,13 +85,14 @@ export function nameOrExample(givenName: string | undefined): string {
 }
 
 /**
- * Derivation rule of the mark: the proposals for a brand name, an intent and a palette, one
- * for each treatment. All draw the same character of the brand name from its skeleton, the
- * same number of times: classic–modern sets the repetition, from a monogram to four copies
- * turned around a centre. In every treatment organic–geometric rounds the shapes,
- * structured–loose moves them out of place, and calm–energetic makes them heavier.
+ * Derivation rule of the mark: every candidate for a brand name, an intent and a palette, in the
+ * order the families are declared. The provisional families (today's treatments) draw the
+ * same character of the brand name from its skeleton, the same number of times: classic–modern
+ * sets the repetition, from a monogram to four copies turned around a centre. In every family
+ * organic–geometric rounds the shapes, structured–loose moves them out of place, and
+ * calm–energetic makes them heavier.
  */
-export function proposeMarks(brandName: string, intent: Intent, palette: Palette): Mark[] {
+export function drawMarkCandidates(brandName: string, intent: Intent, palette: Palette): Mark[] {
   const character = drawnCharacter(brandName);
   const skeleton = character ? SKELETONS[character]! : NO_CHARACTER;
   const repetition: Repetition = intent.classicModern < THREE_COPIES_FROM ? 1 : intent.classicModern < FOUR_COPIES_FROM ? 3 : 4;
@@ -128,15 +105,17 @@ export function proposeMarks(brandName: string, intent: Intent, palette: Palette
     detail: palette[role === 'accent' ? 'secondary' : 'accent'].colour,
   };
 
-  const drawn: Record<Treatment, string> = {
+  const drawn: Record<MarkFamily, string> = {
     strokes: repeated(drawStrokes(skeleton, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),
     inline: repeated(drawInline(skeleton, intent, colours), repetition),
     'cut-out': drawCutOut(skeleton, intent, colours, repetition),
-    pixels: repeated(drawPixels(skeleton, intent, colours.main), repetition),
+    'initial-in-pixels': repeated(drawPixels(skeleton, intent, colours.main), repetition),
   };
-  return TREATMENTS.map((treatment) => ({
-    treatment,
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">${drawn[treatment]}</svg>`,
+  return MARK_FAMILIES.map((family) => ({
+    family,
+    variant: null,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">${drawn[family]}</svg>`,
+    mainColour: colours.main,
     character,
     repetition,
   }));

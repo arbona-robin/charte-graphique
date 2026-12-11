@@ -2,7 +2,7 @@ import './brand/tokens.css';
 import './brand/base.css';
 import './page/page.css';
 
-import { completeIntent, EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type SourcePixels, type Treatment } from './core/brand-guide.ts';
+import { completeIntent, EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type MarkIdentity, type SourcePixels } from './core/brand-guide.ts';
 import { exportTokens } from './export/token-export.ts';
 import { CATALOGUE, chooseLanguage, LANGUAGES, type Language, type PageMessages } from './messages/catalogue.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
@@ -46,8 +46,8 @@ let pixels: SourcePixels | undefined;
 let keptPalette: PaletteKind | undefined;
 /** The kept typography proposal, by the family of its headings, which no two proposals share: its rank may change when the intent does. None before a choice. */
 let keptTypography: string | undefined;
-/** The kept mark proposal, by its treatment. None before a choice. */
-let keptMark: Treatment | undefined;
+/** The kept mark proposal, by its family and variant, which the order of the marks keeps among the proposals whatever palette is kept. None before a choice. */
+let keptMark: MarkIdentity | undefined;
 /** Set by a model reading the source image, later; by the development controls until then. */
 let intent: Intent = completeIntent();
 
@@ -237,10 +237,11 @@ function showBrandGuide(): void {
   renderProposalChoices(markProposals, {
     name: 'mark-proposal',
     legend: messages().legends.mark,
-    proposals: guide.markProposals.map(({ treatment }) => ({ label: messages().treatments[treatment] })),
+    proposals: guide.markProposals.map(({ family }) => ({ label: messages().markFamilies[family] })),
     kept: guide.markProposals.indexOf(guide.logo.mark),
     onKeep: (rank) => {
-      keptMark = guide.markProposals[rank]!.treatment;
+      const { family, variant } = guide.markProposals[rank]!;
+      keptMark = { family, variant };
       showSheet(source);
     },
   });
@@ -248,15 +249,15 @@ function showBrandGuide(): void {
 
 /** Redraws the sheet alone, from the current inputs. */
 function showSheet(pixels: SourcePixels): BrandGuide {
-  // A first pass lists the proposals of this intent, to find where the kept ones now rank.
+  // A first pass lists the proposals of this intent, to find where the kept palette and typography now rank.
   // When the intent no longer offers a kept proposal, the first one is kept.
   // An example name stands in for a brand name that is missing or blank.
   const brandName = brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
   const offered = generateBrandGuide({ pixels, brandName, intent });
   const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
-  const mark = offered.markProposals.findIndex(({ treatment }) => treatment === keptMark);
-  const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark } });
+  // The mark is kept by its family and variant, which the core finds among its proposals itself.
+  const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark: keptMark } });
   // The source image is shown once more in the specimen, from the same local address as the preview.
   renderSheet(sheet, guide, language, preview.src);
   offerExports(guide);

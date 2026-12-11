@@ -100,7 +100,7 @@ The order in which TinyCLIP's image encoder puts the marks drawn for a brand gui
 _Avoid_: Scoring, model choice, AI selection
 
 **Treatment**:
-The way the drawn character of a mark is rendered. There are four (plain strokes, inline, cut-out and pixels), and they are the four mark proposals. To be replaced by the families of marks (ADR 0009).
+The way the drawn character of a mark is rendered. Three remain (plain strokes, inline and cut-out), drawn as provisional families of marks until the families replace them (ADR 0009); the fourth, pixels, became for good the family *initial in pixels*.
 _Avoid_: Style, variant, family of shapes
 
 **Repetition**:

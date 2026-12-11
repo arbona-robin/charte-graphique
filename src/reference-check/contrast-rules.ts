@@ -2,7 +2,7 @@
  * The contrast rules of the publication threshold, judged on a brand guide as a reader
  * would: from the colours it shows, never from the contrast it states.
  */
-import { ROLES, type BrandGuide, type Role } from '../core/brand-guide.ts';
+import { markName, ROLES, type BrandGuide, type Role } from '../core/brand-guide.ts';
 import { contrastRatio } from '../core/contrast.ts';
 
 // The thresholds are stated here a second time, apart from the core's, on purpose: the
@@ -13,6 +13,9 @@ const BODY_TEXT_CONTRAST = 7;
 
 /** Contrast that any other text must reach against the role it is paired with (WCAG 2 AA). */
 const OTHER_TEXT_CONTRAST = 4.5;
+
+/** Contrast that the part of a mark carrying its reading must reach against the background (WCAG 2 AA, graphics). */
+const MARK_CONTRAST = 3;
 
 /** The roles held to the rule of other text: all but the background and the body text. */
 export const OTHER_ROLES = ['primary', 'secondary', 'accent'] as const satisfies readonly Role[];
@@ -46,5 +49,23 @@ export function brokenContrastRules(guide: BrandGuide): string[] {
       }
     }
     return broken.map((rule) => `palette proposal ${rank + 1} (${kind}): ${rule}`);
+  });
+}
+
+/**
+ * Every rule that the mark candidates of a brand guide break, as drawn in its kept palette:
+ * each must draw in the main colour it states, and that colour must stand out from the
+ * background. Every candidate is held to it, proposed or not, since the order of the marks
+ * may bring any of them to the top. Its other colours are ornament, held to no contrast.
+ */
+export function brokenMarkRules(guide: BrandGuide): string[] {
+  const background = guide.palette.background.colour;
+  return guide.markCandidates.flatMap((mark) => {
+    const { svg, mainColour } = mark;
+    const broken: string[] = [];
+    if (!svg.includes(mainColour)) broken.push(`main colour ${mainColour} is not drawn`);
+    const reached = contrastRatio(rgbOf(mainColour), rgbOf(background));
+    if (reached < MARK_CONTRAST) broken.push(`main colour reaches ${stated(reached)} against the background, under ${MARK_CONTRAST}:1`);
+    return broken.map((rule) => `mark candidate ${markName(mark)}: ${rule}`);
   });
 }

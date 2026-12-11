@@ -8,8 +8,9 @@
     "build": "vite build",
     "test": "vitest run",
     "check:reference-set": "vitest run --config checks/vitest.config.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p checks",
-    "sync-brand": "node scripts/sync-brand.mjs"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/core && tsc --noEmit -p checks",
+    "sync-brand": "node scripts/sync-brand.mjs",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",

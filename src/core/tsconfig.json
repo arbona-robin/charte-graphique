@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // The core runs in a page today and in a worker later: it may use the language, never the DOM.
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["."],
+  // Tests run in Node and may use it; the root config type-checks them.
+  "exclude": ["**/*.test.ts"]
+}

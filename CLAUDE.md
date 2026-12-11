@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs live as GitHub issues in `arbona-robin/charte-graphique`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live as GitHub issues in `arbona-robin/charte-graphique`, managed with the `gh` CLI. Read a ticket with `gh issue view <n> --json title,body,labels,comments`: `--comments` fails on GitHub's retired classic Projects. Other operations: `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

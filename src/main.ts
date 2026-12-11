@@ -182,10 +182,17 @@ async function useSourceImage(image: Blob | Promise<Blob>, failure: Status = 'un
 // is settled at build time, so a production build leaves the whole module out.
 if (import.meta.env.DEV) {
   void import('./dev/intent-controls.ts').then(({ mountIntentControls }) =>
-    mountIntentControls(intent, (chosen) => {
-      intent = chosen;
-      showBrandGuide();
-    }),
+    mountIntentControls(
+      intent,
+      (chosen) => {
+        intent = chosen;
+        showBrandGuide();
+      },
+      (image, read) => {
+        intent = read;
+        void useSourceImage(image);
+      },
+    ),
   );
 }
 

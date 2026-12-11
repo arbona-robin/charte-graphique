@@ -1,12 +1,30 @@
 /**
  * Development instrument: sets the intent by hand, one control per axis, until a model
- * reads it from the source image (docs/adr/0002). Unstyled and untranslated on purpose.
+ * reads it from the source image (docs/adr/0002). It also opens any image of the reference
+ * set at the intent the model reads in it, from the calibration, so that the author reviews
+ * the read intents on the sheet itself. Unstyled and untranslated on purpose.
  * It is loaded only behind `import.meta.env.DEV`, so no production build contains it.
  */
 import { AXES, POLES, type Axis, type Intent } from '../core/brand-guide.ts';
+import { intentOfScores } from '../core/reading.ts';
+import { CALIBRATION } from '../model/calibration.ts';
 
-/** Shows the controls in a corner of the page, set to `intent`, and reports every change. */
-export function mountIntentControls(intent: Intent, onChange: (intent: Intent) => void): void {
+/** The address of every image of the reference set, by its file name. */
+const REFERENCE_IMAGES = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../../reference-set/*.{jpg,png}', { query: '?url', import: 'default', eager: true })).map(
+    ([path, address]) => [path.split('/').at(-1)!, address],
+  ),
+);
+
+/**
+ * Shows the controls in a corner of the page, set to `intent`, and reports every change. A
+ * reference image chosen is fetched and handed over with the intent read in it.
+ */
+export function mountIntentControls(
+  intent: Intent,
+  onChange: (intent: Intent) => void,
+  onReferenceImage: (image: Blob, intent: Intent) => void,
+): void {
   const current = { ...intent };
 
   const legend = document.createElement('legend');
@@ -18,14 +36,38 @@ export function mountIntentControls(intent: Intent, onChange: (intent: Intent) =
   group.style.cssText =
     'position: fixed; right: 8px; bottom: 8px; margin: 0; background: Canvas; color: CanvasText;' +
     'display: grid; grid-template-columns: auto 160px auto 4ch; gap: 4px 8px; align-items: center;';
-  group.append(legend, ...AXES.map((axis) => axisControl(axis, current, onChange)));
+  const controls = AXES.map((axis) => axisControl(axis, current, onChange));
+  group.append(legend, referenceChoice(current, controls, onReferenceImage), ...controls.map(({ label }) => label));
   document.body.append(group);
   // A development instrument is no part of the printed sheet.
   window.addEventListener('beforeprint', () => (group.style.display = 'none'));
   window.addEventListener('afterprint', () => (group.style.display = 'grid'));
 }
 
-function axisControl(axis: Axis, current: Intent, onChange: (intent: Intent) => void): HTMLElement {
+/** A list of the reference images: the one chosen is opened at its read intent, which the controls then show. */
+function referenceChoice(current: Intent, controls: AxisControl[], onReferenceImage: (image: Blob, intent: Intent) => void): HTMLElement {
+  const select = document.createElement('select');
+  select.style.gridColumn = '1 / -1';
+  select.append(new Option('reference image at its read intent…', ''));
+  for (const file of Object.keys(CALIBRATION.references).sort()) select.append(new Option(file, file));
+  select.addEventListener('change', async () => {
+    const file = select.value;
+    if (!file) return;
+    const read = intentOfScores(CALIBRATION.references[file]!, CALIBRATION);
+    Object.assign(current, read);
+    for (const { show } of controls) show();
+    onReferenceImage(await (await fetch(REFERENCE_IMAGES[file]!)).blob(), { ...read });
+  });
+  return select;
+}
+
+/** The control of one axis, and how to show a position set from outside it. */
+interface AxisControl {
+  label: HTMLElement;
+  show: () => void;
+}
+
+function axisControl(axis: Axis, current: Intent, onChange: (intent: Intent) => void): AxisControl {
   const [from, to] = POLES[axis];
 
   const range = document.createElement('input');
@@ -55,5 +97,9 @@ function axisControl(axis: Axis, current: Intent, onChange: (intent: Intent) => 
   const label = document.createElement('label');
   label.style.display = 'contents';
   label.append(start, range, end, value);
-  return label;
+  const show = () => {
+    range.value = String(current[axis]);
+    value.textContent = current[axis].toFixed(2);
+  };
+  return { label, show };
 }

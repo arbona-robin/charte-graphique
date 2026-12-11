@@ -81,22 +81,22 @@ The named steps of space between elements of a brand guide, each about twice the
 _Avoid_: Margins, gaps, grid
 
 **Brand guide**:
-The document the tool produces: palette, typography, type scale, spacing scale, composition principle, logo and specimen. It is fully determined by its inputs: the same source image, brand name, intent and kept proposals always give the same brand guide.
+The document the tool produces: palette, typography, type scale, spacing scale, composition principle, logo and specimen. It is fully determined by its inputs: the same source image, brand name, intent, order of the marks and kept proposals always give the same brand guide.
 _Avoid_: Charter, charte, style guide, brand book, design system
 
 **Logo**:
-The brand's signature in the brand guide: a mark together with the brand name set in the heading typeface.
+The brand's signature in the brand guide: a mark together with the brand name set in the heading typeface. A mark that already holds the brand name is the logo on its own.
 
 **Mark**:
-The drawn part of the logo: the first letter or digit of the brand name, drawn from a skeleton and constructed from the intent and the palette. It ranges from a readable monogram to a shape with no letter. A brand name with no letter or digit it can draw gives a ring.
+The drawn part of the logo, built by one family of marks from the letters and digits of the brand name, the intent and the palette. It ranges from a readable monogram or name to a shape with no letter. A brand name with no letter or digit it can draw has only the families that need none.
 _Avoid_: Icon, symbol, pictogram
 
 **Family of marks**:
-A way of building a mark by code from the brand name, the intent and the palette: initials interlaced, a name in a band, a rotation with n arms, a counter-form, and so on. The axes tune a family, never choose it. Decided in ADR 0009; replaces the treatments and the repetition once the mark generator is rewritten.
+A way of building a mark by code from the brand name, the intent and the palette: initials interlaced, a name in a band, a rotation with n arms, a counter-form, an initial in pixels, and so on. There are sixteen. A family may draw several variants, each a candidate of its own. A family that cannot draw a brand name, too short or too long for it, is left out of the ranking; a name is never cut. The axes tune a family, never choose it. Decided in ADR 0009; replaces the treatments and the repetition once the mark generator is rewritten.
 _Avoid_: Treatment, style, template
 
 **Ranking by the model**:
-The order in which TinyCLIP's image encoder puts the marks drawn for a brand guide, nearest to the source image first; the first are the mark proposals. Decided in ADR 0009.
+The order in which TinyCLIP's image encoder puts the marks drawn for a brand guide, nearest to the source image first. The first four of different families are the mark proposals. The marks are ranked once, as drawn in the first palette proposal; keeping another palette recolours them in the same order, and only a new brand name ranks them again. Decided in ADR 0009.
 _Avoid_: Scoring, model choice, AI selection
 
 **Treatment**:

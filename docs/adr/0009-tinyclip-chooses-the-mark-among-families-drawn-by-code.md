@@ -10,6 +10,7 @@ Today every mark draws the same thing: the first character of the brand name, re
   - mirror, tiling, rotation with n arms, shrinking scales, counter-form, cropping, containers (shield, arch, circle), hatching.
 
   The report records the author's comment on each, and the drawing that was judged.
+- **Amended during the spec: a sixteenth family, the initial in pixels.** Today's pixel treatment was the one the author found worked best, and the fifteen families left it out.
 - **TinyCLIP's image encoder ranks them** by closeness to the source image: the cosine between each mark's vector and the image's. The nearest are the mark proposals. It is the encoder already loaded to read the intent (ADR 0008).
 - **The axes no longer choose what is drawn; they tune each family.**
   - Calm–energetic sets the weight and the number of elements.
@@ -30,9 +31,10 @@ Today every mark draws the same thing: the first character of the brand name, re
 - **The ranking runs where the model runs, in the worker**; the core stays free of chance. The core draws the candidates and the worker orders them.
 - **The order may not hold in the browser.** The cosines are close together: for one image, the fifteen marks fell between 0.302 and 0.418, and neighbours were often a few thousandths apart. Marks were rendered by sharp in Node, and #27 found that the browser's own decoding moves readings. The spec must check the order in the browser before relying on it.
 - **Left to the spec**:
-  - which of the structured arrangements A, B and D the shrinking scales take;
-  - how many proposals are kept, and whether two may come from one family;
-  - what is drawn for a brand name with no letter or digit.
+  - which of the structured arrangements A, B and D the shrinking scales take: settled in the spec, each variant is a candidate and the model ranks it;
+  - how many proposals are kept, and whether two may come from one family: settled in the spec, four, from four families;
+  - what is drawn for a brand name with no letter or digit: settled in the spec, only the families that need none, so fewer than four proposals may be offered.
+- **Settled in the spec: the marks are ranked once, in the first palette proposal.** Keeping another palette recolours them in the same order, so a kept mark is never lost. Ranking in every palette was measured on the eight images (Node, sharp, one run): another palette keeps on average 2.8 of the four families (61 of 88), and the first family in 14 cases of 22. The gap between the fourth and fifth mark is often under 0.005, so much of that change is within the noise of rendering. A grid of every palette with its own marks was set aside: four times the ranking for about one family of difference.
 - **No family is drawn from the image's shapes.** The image's colour masses, on a grid or simplified to shapes, were dropped twice: "it represents nothing", "nothing can be recognised".
 
 ## Considered Options

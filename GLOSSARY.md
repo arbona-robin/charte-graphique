@@ -91,12 +91,20 @@ The brand's signature in the brand guide: a mark together with the brand name se
 The drawn part of the logo: the first letter or digit of the brand name, drawn from a skeleton and constructed from the intent and the palette. It ranges from a readable monogram to a shape with no letter. A brand name with no letter or digit it can draw gives a ring.
 _Avoid_: Icon, symbol, pictogram
 
+**Family of marks**:
+A way of building a mark by code from the brand name, the intent and the palette: initials interlaced, a name in a band, a rotation with n arms, a counter-form, and so on. The axes tune a family, never choose it. Decided in ADR 0009; replaces the treatments and the repetition once the mark generator is rewritten.
+_Avoid_: Treatment, style, template
+
+**Ranking by the model**:
+The order in which TinyCLIP's image encoder puts the marks drawn for a brand guide, nearest to the source image first; the first are the mark proposals. Decided in ADR 0009.
+_Avoid_: Scoring, model choice, AI selection
+
 **Treatment**:
-The way the drawn character of a mark is rendered. There are four (plain strokes, inline, cut-out and pixels), and they are the four mark proposals.
+The way the drawn character of a mark is rendered. There are four (plain strokes, inline, cut-out and pixels), and they are the four mark proposals. To be replaced by the families of marks (ADR 0009).
 _Avoid_: Style, variant, family of shapes
 
 **Repetition**:
-The logo-specific setting: how many copies of its character a mark holds. One is a readable monogram; three or four, turned around a centre, are a shape in which the letter is no longer read. There are never two. It is set by classic–modern, never by the visitor.
+The logo-specific setting: how many copies of its character a mark holds. One is a readable monogram; three or four, turned around a centre, are a shape in which the letter is no longer read. There are never two. It is set by classic–modern, never by the visitor. To be replaced by the families of marks (ADR 0009).
 _Avoid_: Abstraction, letter presence
 
 **Proposal**:

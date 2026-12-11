@@ -1,0 +1,7 @@
+node_modules
+public/ort
+public/models
+public/reference-set
+public/data/*.bin
+.venv
+derived

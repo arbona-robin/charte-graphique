@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Essai du modèle dans le navigateur (#27)</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 24px; }
+  table { border-collapse: collapse; margin: 8px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 2px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  .order { display: flex; gap: 2px; margin: 2px 0 10px; }
+  .order img { width: 48px; height: 48px; object-fit: cover; }
+  .poles { display: flex; justify-content: space-between; width: calc(26 * 50px); color: #666; }
+  #log { white-space: pre-wrap; color: #444; }
+</style>
+</head>
+<body>
+<h1>Essai du modèle dans le navigateur</h1>
+<p id="about"></p>
+<p><a href="#" id="run">Lancer toutes les mesures</a> · <a href="?view">Afficher les dernières mesures enregistrées</a></p>
+<div id="log"></div>
+<div id="report"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

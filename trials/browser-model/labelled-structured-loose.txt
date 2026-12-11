@@ -1,0 +1,14 @@
+siglip: mean of the six phrasings 53 of 56
+  "a neat grid of rows and columns" / "things scattered at random": 53 of 56
+  "a tidy, aligned layout" / "a messy, scattered layout": 46 of 56
+  "a symmetrical, centred composition" / "an off-centre, asymmetrical composition": 40 of 56
+  "evenly spaced repeated elements" / "unevenly spaced elements of different sizes": 54 of 56
+  "a rigid, orderly design" / "a spontaneous, free-flowing design": 40 of 56
+  "straight rows in perfect order" / "a jumble in disorder": 47 of 56
+tinyclip: mean of the six phrasings 54 of 56
+  "a neat grid of rows and columns" / "things scattered at random": 54 of 56
+  "a tidy, aligned layout" / "a messy, scattered layout": 53 of 56
+  "a symmetrical, centred composition" / "an off-centre, asymmetrical composition": 42 of 56
+  "evenly spaced repeated elements" / "unevenly spaced elements of different sizes": 29 of 56
+  "a rigid, orderly design" / "a spontaneous, free-flowing design": 55 of 56
+  "straight rows in perfect order" / "a jumble in disorder": 49 of 56

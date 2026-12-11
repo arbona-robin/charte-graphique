@@ -1,0 +1,2 @@
+q8: largest difference between the two image vectors, over 26 images and 512 numbers: 0
+fp32: largest difference between the two image vectors, over 26 images and 512 numbers: 0

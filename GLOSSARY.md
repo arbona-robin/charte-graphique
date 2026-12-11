@@ -22,6 +22,10 @@ _Avoid_: Mood, style, settings, vibe
 One dimension of the intent, running continuously between two named poles. An axis is kept only if it can be read from an image. The list is closed at four axes.
 _Avoid_: Slider, cursor, dimension, parameter
 
+**Model**:
+The image–text model that reads the intent from the source image, inside the visitor's browser. No brand guide exists without it.
+_Avoid_: AI, classifier, engine, network
+
 ### The four axes
 
 **Calm–energetic**:
@@ -130,7 +134,7 @@ The page, written by the reference-set check, that shows every brand guide gener
 _Avoid_: Gallery, report, preview
 
 **Example image**:
-The one image of the reference set offered to a visitor who has no source image at hand.
+The one image of the reference set offered to a visitor who has no source image at hand. Its intent is the one the model read in advance.
 _Avoid_: Demo image, default image
 
 ### Presentation
@@ -138,6 +142,10 @@ _Avoid_: Demo image, default image
 **Arbona brand**:
 The visual identity of arbona.app, which dresses the tool itself. It is taken from the portfolio and never generated.
 _Avoid_: Charter, charte, theme, house style
+
+**Dashboard**:
+The band, shared by every arbona.app tool, that shows in measured values what the model is doing in the visitor's browser.
+_Avoid_: Widget, status bar, monitor, HUD
 
 **Token export**:
 The CSS file the visitor downloads: the values of the brand guide (the colour of each role, the typography, the type scale and the spacing scale) written as custom properties, ready to apply to a site. "Token" names this file only; a palette colour holds a role.

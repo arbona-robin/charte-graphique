@@ -1,0 +1,16 @@
+{
+  "name": "browser-model-trial",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway trial for ticket #27: which model, at which precision, reads the intent in the browser.",
+  "scripts": {
+    "node-scores": "node node-scores.mjs",
+    "prepare-public": "node prepare.mjs",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "sharp": "0.35.4",
+    "vite": "8.4.2"
+  }
+}

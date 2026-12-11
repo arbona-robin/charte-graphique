@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PROTOTYPE familles de marques — charte graphique</title>
+    <!--
+      PROTOTYPE, throwaway (ticket #34): richer families of marks drawn by code, on three
+      reference images at four contrasting intents, beside today's marks. Nothing here is part
+      of the tool. Served by the dev server: npm run dev, then /trials/mark-families/
+      ?family=<id> shows one family large; the arrows at the bottom (or ← →) step through them.
+    -->
+    <style>
+      body { margin: 24px 24px 80px; font: 14px/1.4 system-ui, sans-serif; background: #f2f2f2; color: #111; }
+      h1 { font-size: 20px; margin: 0 0 6px; }
+      h2 { font-size: 16px; margin: 0 0 2px; }
+      p { margin: 0 0 8px; max-width: 80ch; }
+      .samples { display: flex; gap: 24px; margin: 12px 0 24px; }
+      .samples figure { margin: 0; display: grid; grid-template-columns: 64px auto; gap: 8px; align-items: center; }
+      .samples img { width: 64px; height: 64px; object-fit: cover; }
+      .swatches span { display: inline-block; width: 14px; height: 14px; margin-right: 2px; border: 1px solid #0002; }
+      main { display: flex; flex-wrap: wrap; gap: 32px; }
+      section { flex: 0 0 auto; }
+      section .group { color: #666; font-size: 12px; }
+      .grid { display: grid; grid-template-columns: 64px repeat(4, var(--cell)); gap: 4px; margin-top: 6px; }
+      .grid .head { font-size: 10px; color: #555; align-self: end; line-height: 1.2; }
+      .grid .rowhead img { width: 56px; height: 56px; object-fit: cover; }
+      .cell { width: var(--cell); height: var(--cell); display: grid; place-items: center; }
+      .cell svg { width: 82%; height: 82%; overflow: visible; }
+      .cell.multi { display: grid; grid-template-columns: 1fr 1fr; place-items: center; }
+      .cell.multi svg { width: 86%; height: 86%; }
+      .cell.multi .tag { font-size: 9px; }
+      :root { --cell: 104px; }
+      body.one { --cell: 200px; }
+      .rule .cell { width: auto; height: auto; padding: 6px; display: block; }
+      .rule .cell .four { display: grid; grid-template-columns: repeat(2, 64px); gap: 4px; }
+      .rule .cell .four div { display: grid; justify-items: center; font-size: 9px; }
+      .rule .cell svg { width: 56px; height: 56px; }
+      .rule .grid { grid-template-columns: 64px repeat(4, 150px); }
+      fieldset.verdict { border: 1px solid #ccc; padding: 6px 10px; margin: 4px 0 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; max-width: 440px; background: #fff; }
+      fieldset.verdict legend { font-size: 11px; color: #666; padding: 0 4px; }
+      fieldset.verdict label { cursor: pointer; }
+      fieldset.verdict .why { flex: 1 1 100%; font: inherit; padding: 3px 6px; }
+      section.answers { flex: 1 1 100%; max-width: 760px; background: #fff; padding: 16px; border: 1px solid #ccc; }
+      section.answers textarea { width: 100%; font: inherit; }
+      section.answers button { font: inherit; padding: 6px 14px; cursor: pointer; }
+      section.answers pre { background: #f6f6f6; padding: 10px; white-space: pre-wrap; font-size: 12px; }
+      section.compare { flex: 1 1 100%; }
+      section.compare h2 img { width: 40px; height: 40px; object-fit: cover; vertical-align: middle; }
+      section.compare input.why { width: 600px; font: inherit; padding: 3px 6px; margin-top: 6px; }
+      .cmp { display: grid; grid-template-columns: 170px repeat(4, 230px); gap: 6px; }
+      .cmp .head { font-size: 11px; color: #555; align-self: end; }
+      .cmp .method { font-size: 12px; align-self: center; }
+      .cmp .method small { color: #666; }
+      .cmp .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px 4px; }
+      .cmp .four div { display: grid; justify-items: center; text-align: center; font-size: 9px; line-height: 1.15; }
+      .cmp .four svg { width: 48px; height: 48px; margin-bottom: 2px; }
+      .cmp fieldset.pick { border: 1px solid #ccc; background: #fff; margin: 0; padding: 4px 8px; display: grid; gap: 1px; font-size: 12px; }
+      .cards { display: flex; flex-wrap: wrap; gap: 16px; flex: 1 1 100%; }
+      .card { width: 300px; background: #fff; padding: 10px; border: 1px solid #ddd; }
+      .card img.source { width: 100%; height: 140px; object-fit: cover; }
+      .card h2 { margin: 6px 0 0; }
+      .card .read { font-size: 11px; color: #555; }
+      .card .method { font-size: 11px; margin: 8px 0 2px; }
+      .card .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px 2px; }
+      .card .four div { display: grid; justify-items: center; text-align: center; font-size: 9px; line-height: 1.15; }
+      .card .four svg { width: 56px; height: 56px; margin-bottom: 2px; }
+      .card fieldset.pick { border: 1px solid #ccc; margin: 8px 0 4px; padding: 4px 8px; display: grid; font-size: 12px; }
+      .card input.why { width: 100%; box-sizing: border-box; font: inherit; padding: 3px 6px; }
+      nav.switch { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 6px 14px; border-radius: 99px; display: flex; gap: 14px; align-items: center; box-shadow: 0 2px 8px #0004; font-size: 13px; }
+      nav.switch a { color: #fff; text-decoration: none; font-size: 16px; }
+    </style>
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <h1>PROTOTYPE · familles de marques (#34)</h1>
+    <p id="about"></p>
+    <div class="samples" id="samples"></div>
+    <main id="families"></main>
+    <nav class="switch" id="switch"></nav>
+  </body>
+</html>

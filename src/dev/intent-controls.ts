@@ -5,7 +5,7 @@
  * the read intents on the sheet itself. Unstyled and untranslated on purpose.
  * It is loaded only behind `import.meta.env.DEV`, so no production build contains it.
  */
-import { AXES, POLES, type Axis, type Intent } from '../core/brand-guide.ts';
+import { AXES, completeIntent, POLES, type Axis, type Intent } from '../core/brand-guide.ts';
 import { intentOfScores } from '../core/reading.ts';
 import { CALIBRATION } from '../model/calibration.ts';
 
@@ -17,15 +17,17 @@ const REFERENCE_IMAGES = Object.fromEntries(
 );
 
 /**
- * Shows the controls in a corner of the page, set to `intent`, and reports every change. A
- * reference image chosen is fetched and handed over with the intent read in it.
+ * Shows the controls in a corner of the page and reports every change: an intent set by hand
+ * overrides the one the model reads until the controls are reset. A reference image chosen is
+ * fetched and handed over with the intent read in it, so that it shows without the model.
+ * The page has the controls show the intent in use, so that a hand-set one starts from it.
  */
 export function mountIntentControls(
-  intent: Intent,
   onChange: (intent: Intent) => void,
   onReferenceImage: (image: Blob, intent: Intent) => void,
-): void {
-  const current = { ...intent };
+  onReset: () => void,
+): { show(intent: Intent): void } {
+  const current = completeIntent();
 
   const legend = document.createElement('legend');
   legend.textContent = 'intent (development only)';
@@ -37,25 +39,36 @@ export function mountIntentControls(
     'position: fixed; right: 8px; bottom: 8px; margin: 0; background: Canvas; color: CanvasText;' +
     'display: grid; grid-template-columns: auto 160px auto 4ch; gap: 4px 8px; align-items: center;';
   const controls = AXES.map((axis) => axisControl(axis, current, onChange));
-  group.append(legend, referenceChoice(current, controls, onReferenceImage), ...controls.map(({ label }) => label));
+  const reset = Object.assign(document.createElement('a'), { href: '#', textContent: 'back to the read intent' });
+  reset.style.gridColumn = '1 / -1';
+  reset.addEventListener('click', (event) => {
+    event.preventDefault();
+    onReset();
+  });
+  group.append(legend, referenceChoice(current, controls, onReferenceImage), ...controls.map(({ label }) => label), reset);
   document.body.append(group);
   // A development instrument is no part of the printed sheet.
   window.addEventListener('beforeprint', () => (group.style.display = 'none'));
   window.addEventListener('afterprint', () => (group.style.display = 'grid'));
+  return {
+    show(intent) {
+      Object.assign(current, intent);
+      for (const { show } of controls) show();
+    },
+  };
 }
 
 /** A list of the reference images: the one chosen is opened at its read intent, which the controls then show. */
 function referenceChoice(current: Intent, controls: AxisControl[], onReferenceImage: (image: Blob, intent: Intent) => void): HTMLElement {
   const select = document.createElement('select');
   select.style.gridColumn = '1 / -1';
-  select.append(new Option('reference image at its read intent…', ''));
-  for (const file of Object.keys(CALIBRATION.references).sort()) select.append(new Option(file, file));
+  const option = (text: string, value: string) => Object.assign(document.createElement('option'), { text, value });
+  select.append(option('reference image at its read intent…', ''));
+  for (const file of Object.keys(CALIBRATION.references).sort()) select.append(option(file, file));
   select.addEventListener('change', async () => {
     const file = select.value;
     if (!file) return;
     const read = intentOfScores(CALIBRATION.references[file]!, CALIBRATION);
-    Object.assign(current, read);
-    for (const { show } of controls) show();
     onReferenceImage(await (await fetch(REFERENCE_IMAGES[file]!)).blob(), { ...read });
   });
   return select;

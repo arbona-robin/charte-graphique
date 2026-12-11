@@ -4,6 +4,8 @@ import type { Language } from './catalogue.ts';
 export interface Formats {
   /** A number to the hundredth. */
   decimal(value: number): string;
+  /** A number to the tenth. */
+  tenths(value: number): string;
   /** A number to the thousandth. */
   thousandths(value: number): string;
   /** A share, from 0 to 1, as a percentage to the tenth. */
@@ -23,6 +25,7 @@ export function formatsFor(language: Language): Formats {
   const written = (format: Intl.NumberFormat | Intl.DateTimeFormat) => (value: number & Date) => format.format(value).replace(/\u202f/g, '\u00a0');
   return {
     decimal: written(new Intl.NumberFormat(language, { maximumFractionDigits: 2 })),
+    tenths: written(new Intl.NumberFormat(language, { maximumFractionDigits: 1 })),
     thousandths: written(new Intl.NumberFormat(language, { maximumFractionDigits: 3 })),
     percent: written(new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 })),
     twoDigits: written(new Intl.NumberFormat(language, { minimumIntegerDigits: 2 })),

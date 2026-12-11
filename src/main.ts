@@ -2,9 +2,14 @@ import './brand/tokens.css';
 import './brand/base.css';
 import './page/page.css';
 
-import { completeIntent, EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type PaletteKind, type MarkIdentity, type SourcePixels } from './core/brand-guide.ts';
+import { EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type MarkIdentity, type PaletteKind, type SourcePixels } from './core/brand-guide.ts';
+import { readIntent } from './core/reading.ts';
 import { exportTokens } from './export/token-export.ts';
 import { CATALOGUE, chooseLanguage, LANGUAGES, type Language, type PageMessages } from './messages/catalogue.ts';
+import { formatsFor } from './messages/formats.ts';
+import { CALIBRATION } from './model/calibration.ts';
+import type { ModelEvent } from './model/model-events.ts';
+import { createModelReader } from './model/model-reader.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
 import { fontFilesOf } from './page/font-files.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
@@ -26,6 +31,7 @@ const tokenExport = document.querySelector<HTMLAnchorElement>('#token-export')!;
 const printLink = document.querySelector<HTMLAnchorElement>('#print-sheet')!;
 const logoExport = document.querySelector<HTMLAnchorElement>('#logo-export')!;
 const languageSwitch = document.querySelector<HTMLAnchorElement>('#language-switch')!;
+const readImageLink = document.querySelector<HTMLAnchorElement>('#read-image')!;
 
 /** The language of the page and of the brand guide: the browser's preference until the visitor switches. Nothing is stored. */
 let language: Language = chooseLanguage(navigator.languages);
@@ -48,8 +54,22 @@ let keptPalette: PaletteKind | undefined;
 let keptTypography: string | undefined;
 /** The kept mark proposal, by its family and variant, which the order of the marks keeps among the proposals whatever palette is kept. None before a choice. */
 let keptMark: MarkIdentity | undefined;
-/** Set by a model reading the source image, later; by the development controls until then. */
-let intent: Intent = completeIntent();
+/** The source image file in use, which the model reads. */
+let sourceImage: Blob | undefined;
+/** The intent the model read in the source image in use. None before its reading: no brand guide shows until then (ADR 0007). */
+let readIntentOfImage: Intent | undefined;
+/** An intent set by hand with the development controls, which overrides the read one until they are reset. Never in production. */
+let handSetIntent: Intent | undefined;
+/** Whether the next image waits for a click on the consent link: until the visitor's first click in this visit, and again after a download that failed. */
+let askBeforeReading = true;
+/** The number of the reading the page waits for: that of the source image in use. A reading of any other image is never shown. */
+let awaitedReading = 0;
+/** The development controls, once mounted: they show the intent in use. Never in production. */
+let intentControls: { show(intent: Intent): void } | undefined;
+
+/** The model, in its worker: started only by the first reading, after the visitor's consent. */
+const model = createModelReader();
+model.listen(onModelEvent);
 
 /** Counts selections, so that a slow decode cannot overwrite a newer brand guide. */
 let latestSelection = 0;
@@ -156,14 +176,15 @@ brandNameField.addEventListener('input', () => {
  * Makes an image the source image, whatever way it came. When it cannot be read, a message
  * says so and the previous brand guide, if any, stays in place.
  */
-async function useSourceImage(image: Blob | Promise<Blob>, failure: Status = 'unreadable'): Promise<void> {
+async function useSourceImage(image: Blob | Promise<Blob>, failure: Status = 'unreadable', readInAdvance?: Intent): Promise<void> {
   const selection = ++latestSelection;
 
-  let blob, read;
+  let blob, analysed;
   try {
     blob = await image;
-    read = await readSourceImage(blob);
+    analysed = await readSourceImage(blob);
   } catch {
+    // The image in use, and its reading under way, stay.
     if (selection === latestSelection) showStatus(failure);
     return;
   }
@@ -171,29 +192,90 @@ async function useSourceImage(image: Blob | Promise<Blob>, failure: Status = 'un
 
   showStatus(undefined);
   showSourceImage(blob);
-  pixels = read;
-  keptPalette = undefined;
-  keptTypography = undefined;
-  keptMark = undefined;
-  showBrandGuide();
+  pixels = analysed;
+  sourceImage = blob;
+  awaitedReading = selection;
+  // The kept proposals stay, where the next brand guide still offers them.
+  readIntentOfImage = readInAdvance;
+  if (readInAdvance) {
+    intentControls?.show(readInAdvance);
+    showBrandGuide();
+  } else waitForReading();
+}
+
+/** Hides the brand guide until the model has read the image in use: at once once the visitor has agreed, after their click otherwise. */
+function waitForReading(): void {
+  hideBrandGuide();
+  if (handSetIntent) showBrandGuide();
+  else if (askBeforeReading) offerReading();
+  else readSourceImageWithModel();
+}
+
+/** Shows the consent link, with the size of what a click downloads. */
+function offerReading(): void {
+  readImageLink.hidden = false;
+}
+
+// The click is the consent: the model downloads, then reads the image, and every later image in this visit.
+readImageLink.addEventListener('click', (event) => {
+  event.preventDefault();
+  askBeforeReading = false;
+  readSourceImageWithModel();
+});
+
+/** Asks the model to read the source image in use. Its reading carries the number of the selection, so that only the latest is shown. */
+function readSourceImageWithModel(): void {
+  if (!sourceImage) return;
+  readImageLink.hidden = true;
+  showStatus('reading');
+  model.read(awaitedReading, sourceImage);
+}
+
+/** What the model worker says. Only the reading of the image in use changes the page. */
+function onModelEvent(event: ModelEvent): void {
+  if (event.type === 'done' && event.reading === awaitedReading) {
+    readIntentOfImage = readIntent(event.vector, CALIBRATION);
+    if (!handSetIntent) intentControls?.show(readIntentOfImage);
+    showStatus(undefined);
+    showBrandGuide();
+  } else if (event.type === 'error' && event.reading === awaitedReading) {
+    showStatus('readingFailed');
+    // A download that failed may be tried again: the link comes back.
+    if (event.kind === 'download') {
+      askBeforeReading = true;
+      offerReading();
+    }
+  }
+}
+
+/** Hides the brand guide and its proposals: shown only for an intent the model read, or one set by hand in development. */
+function hideBrandGuide(): void {
+  sheet.hidden = true;
+  exportLinks.hidden = true;
+  for (const group of [paletteProposals, typographyProposals, markProposals]) group.hidden = true;
 }
 
 // The controls that set the intent by hand are a development instrument: the condition
 // is settled at build time, so a production build leaves the whole module out.
 if (import.meta.env.DEV) {
-  void import('./dev/intent-controls.ts').then(({ mountIntentControls }) =>
-    mountIntentControls(
-      intent,
+  void import('./dev/intent-controls.ts').then(({ mountIntentControls }) => {
+    intentControls = mountIntentControls(
       (chosen) => {
-        intent = chosen;
+        handSetIntent = chosen;
+        readImageLink.hidden = true;
         showBrandGuide();
       },
-      (image, read) => {
-        intent = read;
-        void useSourceImage(image);
+      // A reference image shows at once, at the intent the model read in it in advance.
+      (image, read) => void useSourceImage(image, 'unreadable', read),
+      () => {
+        handSetIntent = undefined;
+        if (readIntentOfImage) {
+          intentControls?.show(readIntentOfImage);
+          showBrandGuide();
+        } else if (pixels) waitForReading();
       },
-    ),
-  );
+    );
+  });
 }
 
 /** Shows the source image in use. It is read from the device through a local address: nothing is sent. */
@@ -208,6 +290,7 @@ function showBrandGuide(): void {
   if (!pixels) return;
   const source = pixels;
   const guide = showSheet(source);
+  if (!guide) return;
 
   renderProposalChoices(paletteProposals, {
     name: 'palette-proposal',
@@ -254,8 +337,10 @@ function showBrandGuide(): void {
   });
 }
 
-/** Redraws the sheet alone, from the current inputs. */
-function showSheet(pixels: SourcePixels): BrandGuide {
+/** Redraws the sheet alone, from the current inputs. Nothing, before the model has read the image: there is no intent yet. */
+function showSheet(pixels: SourcePixels): BrandGuide | undefined {
+  const intent = handSetIntent ?? readIntentOfImage;
+  if (!intent) return undefined;
   // A first pass lists the proposals of this intent, to find where the kept palette and typography now rank.
   // When the intent no longer offers a kept proposal, the first one is kept.
   // An example name stands in for a brand name that is missing or blank.
@@ -305,6 +390,7 @@ function applyLanguage(): void {
   for (const element of document.querySelectorAll<HTMLElement>('[data-message]')) element.textContent = text[element.dataset.message as TextEntry];
   for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]')) image.alt = text[image.dataset.messageAlt as TextEntry];
   const files = CATALOGUE[language].exports;
+  readImageLink.textContent = text.readImage(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
   tokenExport.download = files.tokensFile;
   logoExport.download = files.logoFile;
 

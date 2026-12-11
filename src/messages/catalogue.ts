@@ -38,6 +38,8 @@ const fr = {
     tokenExport: 'télécharger les valeurs en css',
     logoExport: 'télécharger le logo en svg',
     notice: 'cette charte graphique est une première intention, générée automatiquement. faites appel à un graphiste pour capter l’essence de votre projet.',
+    /** The consent link: what a click downloads, then reads. */
+    readImage: (megabytes: string) => `lire l’image avec le modèle (${megabytes}\u00a0Mo à télécharger)`,
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
     paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce' },
     /** The name each family of marks is proposed by. Strokes, inline and cut-out are provisional families. */
@@ -48,6 +50,8 @@ const fr = {
       unreadable: 'ce fichier n’est pas une image lisible',
       exampleUnavailable: 'l’image d’exemple n’a pas pu être chargée',
       logoUnavailable: 'le logo n’a pas pu être préparé',
+      reading: 'le modèle lit l’image dans ce navigateur',
+      readingFailed: 'le modèle n’a pas pu lire l’image',
     },
     /** How assistive technology names the sheet. */
     sheetLabel: 'charte graphique',
@@ -147,6 +151,7 @@ const en: Messages = {
     tokenExport: 'download the values as css',
     logoExport: 'download the logo as svg',
     notice: 'this brand guide is a first draft, generated automatically. work with a graphic designer to capture the essence of your project.',
+    readImage: (megabytes: string) => `read the image with the model (${megabytes}\u00a0MB to download)`,
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
     paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft' },
     markFamilies: { strokes: 'strokes', inline: 'inline', 'cut-out': 'cut-out', 'initial-in-pixels': 'initial in pixels' },
@@ -155,6 +160,8 @@ const en: Messages = {
       unreadable: 'this file is not an image that can be read',
       exampleUnavailable: 'the example image could not be loaded',
       logoUnavailable: 'the logo could not be prepared',
+      reading: 'the model is reading the image in this browser',
+      readingFailed: 'the model could not read the image',
     },
     sheetLabel: 'brand guide',
   },

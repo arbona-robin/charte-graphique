@@ -1,0 +1,33 @@
+import { statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
+
+/**
+ * What a visitor's click on the consent link downloads, in bytes, from the sizes of the files:
+ * the image encoder and its configuration, and the runtime's WASM build, exactly; the library's
+ * code by the size of its published minified file, which stands in for the worker's chunk
+ * built from it (measured at 502 kB against 456 kB on 2026-12-11; the total shown, to the tenth
+ * of a megabyte, is the same). The processor's configuration is never fetched: the core
+ * prepares the image (ADR 0010). Sizes are those of the files, before any compression in transit.
+ */
+const MODEL_DOWNLOAD_BYTES = [
+  './public/models/tinyclip-vision/onnx/vision_model_quantized.onnx',
+  './public/models/tinyclip-vision/config.json',
+  './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
+  './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
+  './node_modules/@huggingface/transformers/dist/transformers.web.min.js',
+].reduce((total, path) => total + size(path), 0);
+
+export default defineConfig({
+  define: { __MODEL_DOWNLOAD_BYTES__: String(MODEL_DOWNLOAD_BYTES) },
+  resolve: {
+    // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,
+    // with the plain build, half its weight (ADR 0008).
+    alias: { 'onnxruntime-web/webgpu': 'onnxruntime-web/wasm' },
+  },
+  // The library is left as it is published, so that the runtime finds its files where they are served.
+  optimizeDeps: { exclude: ['@huggingface/transformers', 'onnxruntime-web'] },
+  worker: { format: 'es' },
+});

@@ -36,6 +36,13 @@ describe('the core', () => {
 
 describe('the page', () => {
   it('stores nothing on the visitor’s device', () => {
-    expect(uses(sourceFiles(src), /\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|\bdocument\.cookie\b|\bcaches\b/)).toEqual([]);
+    expect(uses(sourceFiles(src), /\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|\bdocument\.cookie\b|\bcaches\b/).filter(outsideModelCache)).toEqual([]);
   });
 });
+
+/**
+ * The one exception: the model worker may read the browser's Cache API, where the library keeps
+ * the model and the runtime, never anything of the visitor's (spec #26), to tell whether a file
+ * came from the network or from the cache.
+ */
+const outsideModelCache = (use: string) => !/^model\/model-worker\.ts:\d+ caches$/.test(use);

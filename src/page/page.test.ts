@@ -1,0 +1,388 @@
+// @vitest-environment happy-dom
+/**
+ * The page seen as the visitor sees it: the whole page runs, step by step (#46), with a fake
+ * in place of the two edges happy-dom lacks, the model worker and the browser's decoding of an
+ * image. The worker is driven by fabricated events. The model reads the visitor's source image
+ * once they agree to its download (#30).
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import page from '../../index.html?raw';
+import { PHRASINGS } from '../core/intent.ts';
+import type { ModelEvent } from '../model/model-events.ts';
+import { CALIBRATION } from '../model/calibration.ts';
+
+/** The readings the page asked of the fake worker, and a way to answer as the worker would. */
+const worker = vi.hoisted(() => ({
+  readings: [] as { reading: number; image: Blob }[],
+  listeners: [] as ((event: ModelEvent) => void)[],
+  send(event: ModelEvent) {
+    for (const listener of this.listeners) listener(event);
+  },
+}));
+
+vi.mock('../model/model-reader.ts', () => ({
+  createModelReader: () => ({
+    read: (reading: number, image: Blob) => worker.readings.push({ reading, image }),
+    listen: (listener: (event: ModelEvent) => void) => worker.listeners.push(listener),
+  }),
+}));
+
+// Decoding for the palette: a small image of mid-tones, whatever the file.
+vi.mock('./read-source-image.ts', async (original) => ({
+  ...(await original<typeof import('./read-source-image.ts')>()),
+  readSourceImage: vi.fn(async () => {
+    const colours = [[120, 140, 90], [150, 110, 100], [100, 130, 160], [140, 140, 140], [160, 120, 60]];
+    return { width: colours.length, height: 1, data: new Uint8ClampedArray(colours.flatMap((colour) => [...colour, 255])) };
+  }),
+}));
+
+/** The image vector the model would give for an image nearest to one phrasing. */
+const vectorOf = (phrase: string) => new Float32Array(CALIBRATION.vectors[phrase]!);
+const CLASSIC = vectorOf(PHRASINGS.classicModern[0]![0]);
+const MODERN = vectorOf(PHRASINGS.classicModern[0]![1]);
+
+const element = <Element extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<Element>(selector)!;
+const consentLink = () => element<HTMLAnchorElement>('#read-image');
+const sheet = () => element('#sheet');
+const status = () => element('#status').textContent;
+
+/** The steps shown in the main area: one only, by its name. */
+const shownSteps = () => [...document.querySelectorAll<HTMLElement>('.step')].filter((step) => !step.hidden).map((step) => step.dataset.step);
+
+/** The column of steps, each line as it reads, and whether it is a link back. */
+const column = () =>
+  [...document.querySelectorAll('#step-list li')].map((line) => ({
+    text: line.textContent!.replace(/\s+/g, ' ').trim(),
+    link: line.querySelector('a') !== null,
+  }));
+
+/** Follows a link, as a click does. */
+const follow = (selector: string) => element<HTMLAnchorElement>(selector).click();
+
+/** The name of each typography proposal: the families it sets, without the sample shown large. */
+const typographyNames = () => [...document.querySelectorAll('#typography-proposals .proposal-name')].map((name) => name.textContent ?? '');
+
+/** Chooses a source image through the file control, as the visitor does. */
+async function chooseImage(name = 'photo.jpg'): Promise<Blob> {
+  const file = new File([new Uint8Array([1, 2, 3])], name, { type: 'image/jpeg' });
+  const input = element<HTMLInputElement>('#source-image');
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  input.dispatchEvent(new Event('change'));
+  await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+  return file;
+}
+
+/** From the start: the name validated, an image chosen and validated, at the reading step. */
+async function reachReading(): Promise<Blob> {
+  follow('#validate-name');
+  const image = await chooseImage();
+  follow('#validate-image');
+  return image;
+}
+
+/** The worker's answer to the last reading asked: the model loads, then reads the image as `vector`. */
+function answer(vector: Float32Array): void {
+  const { reading } = worker.readings.at(-1)!;
+  worker.send({ type: 'download-progress', file: 'onnx/vision_model_quantized.onnx', received: 4, total: 9, origin: 'network' });
+  worker.send({ type: 'ready' });
+  worker.send({ type: 'step', name: 'reading the image', durationMs: 30 });
+  worker.send({ type: 'done', reading, vector, durationMs: 50 });
+}
+
+/** From the start to the palette, the image read as `vector`. */
+async function reachPalette(vector = CLASSIC): Promise<void> {
+  await reachReading();
+  consentLink().click();
+  answer(vector);
+  await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+}
+
+beforeEach(async () => {
+  vi.resetModules();
+  worker.readings = [];
+  worker.listeners = [];
+  Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
+  document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
+  await import('../main.ts');
+});
+
+afterEach(() => {
+  document.documentElement.innerHTML = '';
+});
+
+describe('the step-by-step page', () => {
+  it('shows the name step alone, current in the column, every later step ahead and out of reach', () => {
+    expect(shownSteps()).toEqual(['name']);
+    expect(element('#step-name .step-count').textContent).toBe('étape 1 sur 7');
+    expect(column()).toEqual([
+      { text: '1 nom', link: false },
+      { text: '2 image', link: false },
+      { text: '3 lecture', link: false },
+      { text: '4 palette', link: false },
+      { text: '5 typographie', link: false },
+      { text: '6 marque', link: false },
+      { text: '7 export', link: false },
+    ]);
+  });
+
+  it('moves on to the image once the name is validated, the name a link back with the example name standing in', () => {
+    follow('#validate-name');
+
+    expect(shownSteps()).toEqual(['image']);
+    expect(column().slice(0, 2)).toEqual([
+      { text: '1 nom — Atelier Brume', link: true },
+      { text: '2 image', link: false },
+    ]);
+  });
+
+  it('validates the name with the Enter key, and gives the focus to the title of the next step', () => {
+    const field = element<HTMLInputElement>('#brand-name');
+    field.focus();
+    field.value = 'Rivage';
+    field.dispatchEvent(new Event('input'));
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    expect(shownSteps()).toEqual(['image']);
+    expect(document.activeElement).toBe(element('#step-image h1'));
+    expect(column()[0]!.text).toBe('1 nom — Rivage');
+  });
+
+  it('offers no validation of the image before one is in place', () => {
+    follow('#validate-name');
+
+    expect(element('#validate-image').hidden).toBe(true);
+    expect(element('#choose-image').hidden).toBe(false);
+    expect(element('#use-example').hidden).toBe(false);
+  });
+
+  it('hides the ways to choose an image once one is in place, and brings them back when it is removed', async () => {
+    follow('#validate-name');
+    await chooseImage();
+
+    expect(element('#choose-image').hidden).toBe(true);
+    expect(element('#use-example').hidden).toBe(true);
+    expect(element('#remove-image').hidden).toBe(false);
+    expect(element('#validate-image').hidden).toBe(false);
+
+    follow('#remove-image');
+
+    expect(element<HTMLImageElement>('#source-preview').hidden).toBe(true);
+    expect(element('#choose-image').hidden).toBe(false);
+    expect(element('#use-example').hidden).toBe(false);
+    expect(element('#validate-image').hidden).toBe(true);
+  });
+
+  it('puts the steps after the image out of reach again once the image is removed', async () => {
+    await reachPalette();
+    follow('#step-list li:nth-child(2) a');
+
+    follow('#remove-image');
+
+    expect(shownSteps()).toEqual(['image']);
+    expect(column().slice(2).every(({ link }) => !link)).toBe(true);
+  });
+
+  it('explains the reading with the size of the download, and downloads nothing before the click', async () => {
+    await reachReading();
+
+    expect(shownSteps()).toEqual(['reading']);
+    expect(element('#step-reading .step-explained').textContent).toContain('23,7 Mo');
+    expect(consentLink().textContent).toBe('lire l’image');
+    expect(worker.readings).toEqual([]);
+  });
+
+  it('keeps the keyboard focus on the reading step while the model reads, then gives it to the palette', async () => {
+    await reachReading();
+    consentLink().focus();
+    consentLink().click();
+
+    expect(document.activeElement).toBe(element('#step-reading h1'));
+    answer(CLASSIC);
+    await vi.waitFor(() => expect(document.activeElement).toBe(element('#step-palette h1')));
+  });
+
+  it('gives the focus to the title of the image step once the image is removed', async () => {
+    follow('#validate-name');
+    await chooseImage();
+
+    follow('#remove-image');
+
+    expect(document.activeElement).toBe(element('#step-image h1'));
+  });
+
+  it('offers the reading again after it failed on the device, so that the step is never a dead end', async () => {
+    await reachReading();
+    consentLink().click();
+    const { reading } = worker.readings[0]!;
+
+    worker.send({ type: 'error', reading, kind: 'reading', detail: 'out of memory' });
+
+    expect(consentLink().hidden).toBe(false);
+  });
+
+  it('says the model is reading, then goes to the palette, the palettes shown as bands of their five colours', async () => {
+    await reachReading();
+    consentLink().click();
+
+    expect(status()).toBe('le modèle lit l’image dans ce navigateur');
+    answer(CLASSIC);
+
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    const bands = [...document.querySelectorAll('#palette-proposals .palette-band')];
+    expect(bands.length).toBeGreaterThan(1);
+    expect(bands.every((band) => band.children.length === 5)).toBe(true);
+    expect(column()[2]).toEqual({ text: '3 lecture — lue', link: true });
+  });
+
+  it('notes the kept palette in the column', async () => {
+    await reachPalette();
+    const second = document.querySelectorAll<HTMLInputElement>('#palette-proposals input')[1]!;
+    second.click();
+    const kept = second.labels![0]!.querySelector('.proposal-name')!.textContent;
+    follow('#validate-palette');
+
+    expect(column()[3]).toEqual({ text: `4 palette — ${kept}`, link: true });
+  });
+
+  it('shows the typographies set in their faces and the marks drawn, then the sheet at the export step only', async () => {
+    await reachPalette();
+    expect(sheet().hidden).toBe(true);
+
+    follow('#validate-palette');
+    expect(shownSteps()).toEqual(['typography']);
+    expect(document.querySelectorAll('#typography-proposals .type-sample').length).toBeGreaterThan(1);
+
+    follow('#validate-typography');
+    expect(shownSteps()).toEqual(['mark']);
+    expect(document.querySelectorAll('#mark-proposals .mark-drawing svg').length).toBeGreaterThan(1);
+    expect(sheet().hidden).toBe(true);
+
+    follow('#validate-mark');
+    expect(shownSteps()).toEqual(['export']);
+    expect(sheet().hidden).toBe(false);
+    expect(element('#export-links').hidden).toBe(false);
+  });
+
+  it('goes back to a step done through its link in the column, the steps reached staying done', async () => {
+    await reachPalette();
+    follow('#validate-palette');
+
+    follow('#step-list li:nth-child(1) a');
+
+    expect(shownSteps()).toEqual(['name']);
+    expect(column().slice(1, 5).map(({ link }) => link)).toEqual([true, true, true, true]);
+  });
+
+  it('writes the steps in English for an English visitor', () => {
+    follow('#language-switch');
+
+    expect(element('#step-name .step-count').textContent).toBe('step 1 of 7');
+    expect(column()[0]!.text).toBe('1 name');
+  });
+});
+
+describe('a visitor’s source image', () => {
+  it('shows no brand guide before the model has read it', async () => {
+    await reachReading();
+    consentLink().click();
+
+    expect(worker.readings).toHaveLength(1);
+    expect(shownSteps()).toEqual(['reading']);
+    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
+  });
+
+  it('reads the image after the click, and shows the proposals of the intent it reads', async () => {
+    const image = await reachReading();
+    consentLink().click();
+
+    expect(worker.readings[0]!.image).toBe(image);
+    answer(CLASSIC);
+
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    follow('#validate-palette');
+    // A classic intent pairs two families; a modern one sets everything in one.
+    expect(typographyNames().every((name) => name.includes('+'))).toBe(true);
+  });
+
+  it('reads a later image at once, the model being loaded, and follows its intent', async () => {
+    await reachPalette(CLASSIC);
+
+    await chooseImage('other.jpg');
+
+    expect(shownSteps()).toEqual(['image']);
+    expect(worker.readings).toHaveLength(2);
+    answer(MODERN);
+    follow('#validate-image');
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    follow('#validate-palette');
+    expect(typographyNames().some((name) => name.includes('+'))).toBe(false);
+  });
+
+  it('keeps a kept palette proposal for the next image, where it still exists', async () => {
+    await reachPalette();
+    const second = document.querySelectorAll<HTMLInputElement>('#palette-proposals input')[1]!;
+    second.click();
+    const keptName = second.labels![0]!.querySelector('.proposal-name')!.textContent;
+
+    await chooseImage('other.jpg');
+    answer(CLASSIC);
+    follow('#validate-image');
+
+    await vi.waitFor(() => {
+      const checked = element<HTMLInputElement>('#palette-proposals input:checked');
+      expect(checked.labels![0]!.querySelector('.proposal-name')!.textContent).toBe(keptName);
+    });
+  });
+
+  it('words the consent and its explanation in English for an English visitor', async () => {
+    follow('#language-switch');
+    await reachReading();
+
+    expect(consentLink().textContent).toBe('read the image');
+    expect(element('#step-reading .step-explained').textContent).toContain('23.7 MB');
+  });
+
+  it('says so when the download fails, shows no brand guide, and offers the link again', async () => {
+    await reachReading();
+    consentLink().click();
+    const { reading } = worker.readings[0]!;
+
+    worker.send({ type: 'error', reading, kind: 'download', detail: 'network' });
+
+    expect(status()).toBe('le modèle n’a pas pu lire l’image');
+    expect(shownSteps()).toEqual(['reading']);
+    expect(consentLink().hidden).toBe(false);
+  });
+
+  it('shows only the reading of the image in use, never one that came too late', async () => {
+    await reachReading();
+    consentLink().click();
+    const first = worker.readings[0]!.reading;
+    await chooseImage('other.jpg');
+
+    worker.send({ type: 'done', reading: first, vector: CLASSIC, durationMs: 50 });
+    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
+
+    answer(MODERN);
+    follow('#validate-image');
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    follow('#validate-palette');
+    expect(typographyNames().some((name) => name.includes('+'))).toBe(false);
+  });
+
+  it('still shows the reading of the image in use when a later file cannot be read', async () => {
+    await reachReading();
+    consentLink().click();
+    const { reading } = worker.readings[0]!;
+    const { readSourceImage } = await import('./read-source-image.ts');
+    vi.mocked(readSourceImage).mockRejectedValueOnce(new Error('not an image'));
+    const input = element<HTMLInputElement>('#source-image');
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'notes.txt')], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(status()).toBe('ce fichier n’est pas une image lisible'));
+
+    worker.send({ type: 'done', reading, vector: CLASSIC, durationMs: 50 });
+
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+  });
+});

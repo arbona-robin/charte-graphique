@@ -155,6 +155,10 @@ _Avoid_: Demo image, default image
 The visual identity of arbona.app, which dresses the tool itself. It is taken from the portfolio and never generated.
 _Avoid_: Charter, charte, theme, house style
 
+**Step**:
+One of the seven moments of the page, shown one at a time: name, image, reading, palette, typography, mark, export. A step done can be shown again from the column of steps; a step ahead cannot be reached until what it needs is given (ADR 0011).
+_Avoid_: Screen, stage, wizard page
+
 **Dashboard**:
 The band, shared by every arbona.app tool, that shows in measured values what the model is doing in the visitor's browser.
 _Avoid_: Widget, status bar, monitor, HUD
@@ -172,7 +176,7 @@ Every text the tool shows, the page, the brand guide and the names and comments 
 _Avoid_: Translations, strings, locale files
 
 **Sheet**:
-The bounded area of the page where the brand guide is displayed under its own rules, as the sheet pages of the document the visitor will export. Everything outside it follows the Arbona brand.
+The bounded area of the page where the brand guide is displayed under its own rules, as the sheet pages of the document the visitor will export. Everything outside it follows the Arbona brand, but for the proposals of the palette, typography and mark steps, shown large in the brand guide's own colours and faces (ADR 0011).
 _Avoid_: Preview, canvas, card, frame
 
 **Sheet page**:

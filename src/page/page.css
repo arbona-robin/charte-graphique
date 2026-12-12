@@ -1,70 +1,90 @@
 /*
- * The tool's own page, dressed in the Arbona brand.
- * Inputs hold the left quarter, bottom-aligned when they have room to spare; the sheet holds the right three quarters.
+ * The tool's own page, dressed in the Arbona brand, one step at a time (#46).
+ * On the left quarter, the wordmark and the column of steps; on the right three quarters, the current
+ * step alone. The step's block sits on the line of the first step, at the start of its area: never centred.
  */
 
 .page {
   display: grid;
   grid-template-columns: 1fr 3fr;
-  gap: var(--margin);
+  /* The wordmark's line, then the steps: the block of the current step starts on the line of the first one. */
+  grid-template-rows: auto 1fr;
+  gap: var(--gap-statements) var(--margin);
   min-height: 100vh;
   min-height: 100dvh;
   padding: var(--margin);
 }
+.page[hidden] { display: none; }
 
 /* The wordmark, and the link to the other language at the end of its line. */
-.inputs-header {
+.page-header {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--gap-inputs);
+  gap: 16px;
 }
 
-.inputs {
-  /* The inputs are many for one column: the space between two of them is tighter than between two statements of the brand. */
-  --gap-inputs: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+/* The column of steps stays in view while a long step, such as the sheet, scrolls beside it. */
+.step-column {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  position: sticky;
+  top: var(--margin);
+}
+.step-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A step ahead cannot be reached yet: the same ink, lighter, as the example name of an empty field. */
+.step-ahead { opacity: 0.45; }
+
+.step-area {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
   gap: var(--gap-groups);
+  align-content: start;
+  min-width: 0;
 }
 
-/*
- * On a wide screen the inputs hold the height of the window and stay in place while the
- * sheet scrolls beside them. When they are taller than the window they scroll on their own,
- * so that every control stays reachable.
- */
-@media (width > 720px) {
-  .inputs {
-    /* Above and below, the inputs keep the smallest margin of the brand, to fit in the window: they reach into the margin of the page. */
-    --inset: 20px;
-    /* A scrolling box clips what is drawn past its edge: this much room around the inputs keeps the focus outlines whole (1px wide, 4px away). */
-    --focus-room: 8px;
-    position: sticky;
-    top: calc(var(--inset) - var(--focus-room));
-    align-self: start;
-    height: calc(100vh - 2 * (var(--inset) - var(--focus-room)));
-    height: calc(100dvh - 2 * (var(--inset) - var(--focus-room)));
-    /* The negative margins give back what the height takes, so that the inputs alone never make the page taller than the window. */
-    margin: calc(var(--inset) - var(--margin) - var(--focus-room)) calc(-1 * var(--focus-room));
-    padding: var(--focus-room);
-    overflow-y: auto;
-    /* The focus of a proposal is on its hidden control, a single pixel at the top of its label: the scroll that follows the focus brings the whole label and its outline into view. */
-    scroll-padding-block: 48px;
-  }
+/* The current step: where it stands, its title, the sentence that explains it, its control, and the one link that validates it. */
+.step {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 720px;
+}
+.step[hidden],
+.step [hidden] { display: none; }
+.step > p,
+.step-title { margin: 0; }
+.step-title:focus { outline: none; }
+.step-title:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 4px;
+}
+.step-explained { margin-bottom: 8px; }
+.step .link { cursor: pointer; }
+/* The link that validates the step stands apart: lower down, on the right of the block. */
+.step > .step-validate {
+  justify-self: end;
+  margin-top: 40px;
 }
 
-.input-group .link { cursor: pointer; }
-
+/* The source image in use, whole and undistorted. */
 .source-preview {
   display: block;
+  width: auto;
+  height: auto;
   max-width: 100%;
-  max-height: 96px;
-  margin-bottom: var(--gap-inputs);
+  max-height: 40vh;
 }
-.source-preview[hidden] { display: none; }
-.inputs[hidden] { display: none; }
-.input-group .detail:empty { display: none; }
 
 .visually-hidden {
   position: absolute;
@@ -82,12 +102,10 @@
 }
 
 /* The brand name: text of the page with a rule under it, and nothing around it. */
-.field-label {
-  display: block;
-  margin-top: var(--gap-inputs);
-}
+.field-label { display: block; }
 .field {
   display: block;
+  justify-self: stretch;
   width: 100%;
   padding: 0 0 4px;
   border: 0;
@@ -115,57 +133,80 @@
   opacity: 0.6;
 }
 
-.export-links,
-.notice { margin-top: var(--gap-inputs); }
-
-/* A group of proposals, side by side on as many lines as they need: a number, its grains if it has colours, its name; the number of the kept one is underlined. */
+/* The proposals of a step, shown large as what is chosen: each under its number and its name; the number of the kept one is underlined. */
 .proposal-group {
-  margin: var(--gap-inputs) 0 0;
+  justify-self: stretch;
+  margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
 }
-.proposal-group[hidden] { display: none; }
-.proposal-group legend { padding: 0; }
-
-.proposals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
+.proposals { display: grid; }
+/* Palettes and typographies one per line; the marks side by side. */
+.proposals--stacked { gap: 16px; }
+.proposals--side-by-side {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
 }
 
 .proposal {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  gap: 6px;
   cursor: pointer;
 }
+.proposal-caption { margin: 0; }
 
-.proposal-number {
-  font: 400 var(--size-large) / 1.08 var(--font);
-  letter-spacing: var(--track-statement);
-}
-
-/* The number alone: it is larger than the name, and two underlines would not sit on one line. */
+/* The number alone: two underlines would not sit on one line. */
 .visually-hidden:checked + .proposal .proposal-number {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
 
-/* Sand grains, as in the brand: dashes of 7 by 2 pixels, stacked in one column. */
-.proposal-grains {
-  display: inline-grid;
-  gap: 2px;
-}
-.grain {
-  display: block;
-  width: 7px;
-  height: 2px;
+/* A palette: one wide band of its five colours, the background the widest. Its height lets four palettes and the validation fit in the window. */
+.palette-band {
+  display: grid;
+  grid-template-columns: 3fr 2fr 1fr 1fr 1fr;
+  height: 64px;
 }
 
+/* A typography: the brand name as a heading in its faces, a line of running text under it. */
+.type-sample { display: grid; gap: 4px; }
+.type-sample-heading {
+  font-size: 40px;
+  line-height: 1.1;
+}
+.type-sample-body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* A mark, drawn large on the background of the kept palette. */
+.mark-drawing {
+  display: block;
+  aspect-ratio: 1;
+  padding: 12px;
+}
+.mark-drawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* On a phone, one column: the wordmark, the steps, then the current step under them. */
 @media (max-width: 720px) {
-  .page { grid-template-columns: 1fr; }
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+  .step-column {
+    grid-row: 2;
+    position: static;
+  }
+  .step-area {
+    grid-column: 1;
+    grid-row: 3;
+  }
 }
 
 /* The sheet pages, one under the other: empty space parts them, with no rule and no shadow. That space is the tool's own (docs/adr/0004). */
@@ -185,9 +226,15 @@
     min-height: 0;
     padding: 0;
   }
-  .inputs { display: none; }
+  .page-header,
+  .step-column,
+  .step,
+  #status { display: none; }
   .sheet { display: block; }
   /* No colour of the Arbona brand on paper: where a sheet page ends, the paper shows. */
   html,
   body { background: none; }
 }
+
+/* The status line takes no room while it has nothing to say. */
+#status:empty { display: none; }

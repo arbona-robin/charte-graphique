@@ -13,41 +13,55 @@ import { createModelReader } from './model/model-reader.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
 import { fontFilesOf } from './page/font-files.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
+import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
 import { readSourceImage } from './page/read-source-image.ts';
+import { canReach, goTo, startFlow, STEPS, stepState, withoutImage, type Flow, type Given, type Step } from './page/step-flow.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
 
-const input = document.querySelector<HTMLInputElement>('#source-image')!;
-const preview = document.querySelector<HTMLImageElement>('#source-preview')!;
-const status = document.querySelector<HTMLElement>('#status')!;
-const useExample = document.querySelector<HTMLAnchorElement>('#use-example')!;
-const brandNameField = document.querySelector<HTMLInputElement>('#brand-name')!;
+const element = <Element extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<Element>(selector)!;
 
-const paletteProposals = document.querySelector<HTMLElement>('#palette-proposals')!;
-const typographyProposals = document.querySelector<HTMLElement>('#typography-proposals')!;
-const markProposals = document.querySelector<HTMLElement>('#mark-proposals')!;
-const sheet = document.querySelector<HTMLElement>('#sheet')!;
-const exportLinks = document.querySelector<HTMLElement>('#export-links')!;
-const tokenExport = document.querySelector<HTMLAnchorElement>('#token-export')!;
-const printLink = document.querySelector<HTMLAnchorElement>('#print-sheet')!;
-const logoExport = document.querySelector<HTMLAnchorElement>('#logo-export')!;
-const languageSwitch = document.querySelector<HTMLAnchorElement>('#language-switch')!;
-const readImageLink = document.querySelector<HTMLAnchorElement>('#read-image')!;
+const pageElement = element('.page');
+const stepList = element('#step-list');
+const input = element<HTMLInputElement>('#source-image');
+const preview = element<HTMLImageElement>('#source-preview');
+const chooseImage = element('#choose-image');
+const useExample = element<HTMLAnchorElement>('#use-example');
+const removeImageLink = element<HTMLAnchorElement>('#remove-image');
+const validateImage = element<HTMLAnchorElement>('#validate-image');
+const brandNameField = element<HTMLInputElement>('#brand-name');
+const readingExplained = element('#reading-explained');
+const readingDone = element('#reading-done');
+const readImageLink = element<HTMLAnchorElement>('#read-image');
+const continueReading = element<HTMLAnchorElement>('#continue-reading');
+const status = element('#status');
+
+const paletteProposals = element('#palette-proposals');
+const typographyProposals = element('#typography-proposals');
+const markProposals = element('#mark-proposals');
+const sheet = element('#sheet');
+const exportLinks = element('#export-links');
+const tokenExport = element<HTMLAnchorElement>('#token-export');
+const printLink = element<HTMLAnchorElement>('#print-sheet');
+const logoExport = element<HTMLAnchorElement>('#logo-export');
+const languageSwitch = element<HTMLAnchorElement>('#language-switch');
 
 /** The language of the page and of the brand guide: the browser's preference until the visitor switches. Nothing is stored. */
 let language: Language = chooseLanguage(navigator.languages);
 /** The text of the page, in its language. */
 const messages = (): PageMessages => CATALOGUE[language].page;
 
-/** The entries of the page's text that are a text, as an element of the document names them. */
-type TextEntry = { [Entry in keyof PageMessages]: PageMessages[Entry] extends string ? Entry : never }[keyof PageMessages];
-
 /** What the status line can say, by its entry in the catalogue. */
 type Status = keyof PageMessages['status'];
 /** What the status line says, if anything: kept by its entry, so that it is said again in another language. */
 let shownStatus: Status | undefined;
 
-/** What the brand guide on display is made from. Nothing is shown before a source image is chosen. */
+/** Where the visitor is among the steps. */
+let flow: Flow = startFlow();
+
+/** What the brand guide is made from. Nothing is shown past the image before a source image is chosen. */
 let pixels: SourcePixels | undefined;
+/** Whether the source image in use is the example image, as the column of steps says. */
+let exampleInUse = false;
 /** The kept palette proposal, by its kind: its rank may change when the intent does. None before a choice. */
 let keptPalette: PaletteKind | undefined;
 /** The kept typography proposal, by the family of its headings, which no two proposals share: its rank may change when the intent does. None before a choice. */
@@ -56,12 +70,14 @@ let keptTypography: string | undefined;
 let keptMark: MarkIdentity | undefined;
 /** The source image file in use, which the model reads. */
 let sourceImage: Blob | undefined;
-/** The intent the model read in the source image in use. None before its reading: no brand guide shows until then (ADR 0007). */
+/** The intent the model read in the source image in use. None before its reading: no brand guide exists until then (ADR 0007). */
 let readIntentOfImage: Intent | undefined;
 /** An intent set by hand with the development controls, which overrides the read one until they are reset. Never in production. */
 let handSetIntent: Intent | undefined;
 /** Whether the next image waits for a click on the consent link: until the visitor's first click in this visit, and again after a download that failed. */
 let askBeforeReading = true;
+/** Whether the model is reading the source image in use. */
+let readingUnderWay = false;
 /** The number of the reading the page waits for: that of the source image in use. A reading of any other image is never shown. */
 let awaitedReading = 0;
 /** The development controls, once mounted: they show the intent in use. Never in production. */
@@ -71,12 +87,40 @@ let intentControls: { show(intent: Intent): void } | undefined;
 const model = createModelReader();
 model.listen(onModelEvent);
 
-/** Counts selections, so that a slow decode cannot overwrite a newer brand guide. */
+/** Counts selections, so that a slow decode cannot overwrite a newer image, nor bring back a removed one. */
 let latestSelection = 0;
+
+/** The intent in use: one set by hand in development, or the one the model read. */
+const intentInUse = (): Intent | undefined => handSetIntent ?? readIntentOfImage;
+
+/** What the visitor has given, on which the steps after the image depend. */
+const given = (): Given => ({ image: pixels !== undefined, intent: pixels !== undefined && intentInUse() !== undefined });
 
 applyLanguage();
 useExample.href = EXAMPLE_IMAGE.address;
 brandNameField.placeholder = EXAMPLE_BRAND_NAME;
+
+// The one link that validates each step leads to the next.
+const onFollow = (link: HTMLAnchorElement, action: () => void) =>
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    action();
+  });
+onFollow(element('#validate-name'), () => showStep('image'));
+// An image the model has already read leads past its reading, which counts as done.
+onFollow(validateImage, () => showStep(given().intent ? 'palette' : 'reading'));
+onFollow(continueReading, () => showStep('palette'));
+onFollow(element('#validate-palette'), () => showStep('typography'));
+onFollow(element('#validate-typography'), () => showStep('mark'));
+onFollow(element('#validate-mark'), () => showStep('export'));
+
+// In the one field of its step, the Enter key validates the name, as the form of a single field would.
+brandNameField.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  showStep('image');
+});
+brandNameField.addEventListener('input', () => renderColumn());
 
 input.addEventListener('change', () => {
   const file = input.files?.[0];
@@ -86,18 +130,19 @@ input.addEventListener('change', () => {
 });
 
 // The example image is fetched from the tool's own origin, then read like a file of the visitor's.
-useExample.addEventListener('click', (event) => {
-  event.preventDefault();
+onFollow(useExample, () =>
   void useSourceImage(
     fetch(EXAMPLE_IMAGE.address).then((response) => {
       if (!response.ok) throw new Error(`The example image answered ${response.status}`);
       return response.blob();
     }),
-    'exampleUnavailable',
-  );
-});
+    { failure: 'exampleUnavailable', example: true },
+  ),
+);
 
-// An image may be dropped anywhere on the page. A drop that holds no file is left to the browser.
+onFollow(removeImageLink, removeSourceImage);
+
+// An image may be dropped anywhere on the page, at any step. A drop that holds no file is left to the browser.
 const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
 // The elements of the page the dragged file is over, one inside the other: it has left the page when none is left.
 let draggedOver = 0;
@@ -128,15 +173,14 @@ document.addEventListener('drop', (event) => {
 });
 
 // The PDF is made by the browser: its print dialog saves the sheet, with the typefaces in it. Nothing is sent, and no library is needed.
-printLink.addEventListener('click', (event) => {
-  event.preventDefault();
+onFollow(printLink, () => {
   // At once when it can be: a browser may refuse a print dialog that does not open in the click itself.
   // A typeface still on its way would be printed as its stand-in: only then does the dialog wait for it.
   if (document.fonts.status === 'loaded') window.print();
   else void document.fonts.ready.then(() => window.print());
 });
 
-/** The brand guide on display, which the logo export is made from. */
+/** The brand guide on display in the sheet, which the logo export is made from. */
 let displayedGuide: BrandGuide | undefined;
 /** The brand guide the logo export link holds the file of, if it holds one. */
 let logoMadeFor: BrandGuide | undefined;
@@ -161,22 +205,33 @@ logoExport.addEventListener('click', (event) => {
     });
 });
 
-// The other language replaces this one in place: the source image, the kept proposals and the keyboard focus stay.
-languageSwitch.addEventListener('click', (event) => {
-  event.preventDefault();
+// The other language replaces this one in place: the source image, the step, the kept proposals and the keyboard focus stay.
+onFollow(languageSwitch, () => {
   language = otherLanguage();
   applyLanguage();
 });
 
-brandNameField.addEventListener('input', () => {
-  if (pixels) showSheet(pixels);
-});
+/** Shows a step, if it can be reached, and gives the keyboard focus to its title so that the visitor goes on from there. */
+function showStep(step: Step): void {
+  flow = goTo(flow, step, given());
+  render();
+  focusStepTitle();
+}
+
+/** Gives the keyboard focus to the title of the step shown, so that the visitor goes on from there. */
+function focusStepTitle(): void {
+  element(`#step-${flow.current} .step-title`).focus();
+}
 
 /**
  * Makes an image the source image, whatever way it came. When it cannot be read, a message
- * says so and the previous brand guide, if any, stays in place.
+ * says so and the image in use, if any, stays in place. A new image brings a visitor past it
+ * back to the image step: the steps after it wait for its reading.
  */
-async function useSourceImage(image: Blob | Promise<Blob>, failure: Status = 'unreadable', readInAdvance?: Intent): Promise<void> {
+async function useSourceImage(
+  image: Blob | Promise<Blob>,
+  { failure = 'unreadable', example = false, readInAdvance }: { failure?: Status; example?: boolean; readInAdvance?: Intent } = {},
+): Promise<void> {
   const selection = ++latestSelection;
 
   let blob, analysed;
@@ -190,69 +245,77 @@ async function useSourceImage(image: Blob | Promise<Blob>, failure: Status = 'un
   }
   if (selection !== latestSelection) return;
 
+  // Where the keyboard focus was on a way to choose an image, it goes on to the validation, since those ways are hidden now.
+  const focusWasOnChoice = document.activeElement === input || document.activeElement === useExample;
+  const stepBefore = flow.current;
   showStatus(undefined);
   showSourceImage(blob);
   pixels = analysed;
   sourceImage = blob;
+  exampleInUse = example;
   awaitedReading = selection;
+  readingUnderWay = false;
+  flow = withoutImage(flow);
   // The kept proposals stay, where the next brand guide still offers them.
   readIntentOfImage = readInAdvance;
-  if (readInAdvance) {
-    intentControls?.show(readInAdvance);
-    showBrandGuide();
-  } else waitForReading();
+  if (readInAdvance) intentControls?.show(readInAdvance);
+  else if (!handSetIntent && !askBeforeReading) readSourceImageWithModel();
+  render();
+  if (flow.current !== stepBefore) focusStepTitle();
+  else if (focusWasOnChoice) validateImage.focus();
 }
 
-/** Hides the brand guide until the model has read the image in use: at once once the visitor has agreed, after their click otherwise. */
-function waitForReading(): void {
-  hideBrandGuide();
-  if (handSetIntent) showBrandGuide();
-  else if (askBeforeReading) offerReading();
-  else readSourceImageWithModel();
-}
-
-/** Shows the consent link, with the size of what a click downloads. */
-function offerReading(): void {
-  readImageLink.hidden = false;
+/** Removes the source image: the ways to choose one come back, and the steps after the image are out of reach again. */
+function removeSourceImage(): void {
+  // A decode or a reading still under way is never shown.
+  latestSelection++;
+  awaitedReading = 0;
+  readingUnderWay = false;
+  pixels = undefined;
+  sourceImage = undefined;
+  readIntentOfImage = undefined;
+  exampleInUse = false;
+  if (preview.src) URL.revokeObjectURL(preview.src);
+  preview.removeAttribute('src');
+  flow = withoutImage(flow);
+  showStatus(undefined);
+  render();
+  focusStepTitle();
 }
 
 // The click is the consent: the model downloads, then reads the image, and every later image in this visit.
-readImageLink.addEventListener('click', (event) => {
-  event.preventDefault();
+onFollow(readImageLink, () => {
   askBeforeReading = false;
   readSourceImageWithModel();
+  render();
+  // The link is hidden while the model reads: the focus goes to the step's title, beside the status that says so.
+  focusStepTitle();
 });
 
 /** Asks the model to read the source image in use. Its reading carries the number of the selection, so that only the latest is shown. */
 function readSourceImageWithModel(): void {
   if (!sourceImage) return;
-  readImageLink.hidden = true;
+  readingUnderWay = true;
   showStatus('reading');
   model.read(awaitedReading, sourceImage);
 }
 
-/** What the model worker says. Only the reading of the image in use changes the page. */
+/** What the model worker says. Only the reading of the image in use changes the page; once read, the reading step leads to the palette. */
 function onModelEvent(event: ModelEvent): void {
   if (event.type === 'done' && event.reading === awaitedReading) {
     readIntentOfImage = readIntent(event.vector, CALIBRATION);
+    readingUnderWay = false;
     if (!handSetIntent) intentControls?.show(readIntentOfImage);
     showStatus(undefined);
-    showBrandGuide();
+    if (flow.current === 'reading') showStep('palette');
+    else render();
   } else if (event.type === 'error' && event.reading === awaitedReading) {
+    readingUnderWay = false;
     showStatus('readingFailed');
-    // A download that failed may be tried again: the link comes back.
-    if (event.kind === 'download') {
-      askBeforeReading = true;
-      offerReading();
-    }
+    // A download or a reading that failed may be tried again: the link comes back. A device that cannot run the model has no use for it.
+    if (event.kind !== 'unsupported') askBeforeReading = true;
+    render();
   }
-}
-
-/** Hides the brand guide and its proposals: shown only for an intent the model read, or one set by hand in development. */
-function hideBrandGuide(): void {
-  sheet.hidden = true;
-  exportLinks.hidden = true;
-  for (const group of [paletteProposals, typographyProposals, markProposals]) group.hidden = true;
 }
 
 // The controls that set the intent by hand are a development instrument: the condition
@@ -262,17 +325,15 @@ if (import.meta.env.DEV) {
     intentControls = mountIntentControls(
       (chosen) => {
         handSetIntent = chosen;
-        readImageLink.hidden = true;
-        showBrandGuide();
+        render();
       },
-      // A reference image shows at once, at the intent the model read in it in advance.
-      (image, read) => void useSourceImage(image, 'unreadable', read),
+      // A reference image shows at once, at the intent the model read in it in advance, from its palette.
+      (image, read) => void useSourceImage(image, { readInAdvance: read }).then(() => showStep('palette')),
       () => {
         handSetIntent = undefined;
-        if (readIntentOfImage) {
-          intentControls?.show(readIntentOfImage);
-          showBrandGuide();
-        } else if (pixels) waitForReading();
+        if (readIntentOfImage) intentControls?.show(readIntentOfImage);
+        else if (sourceImage && !askBeforeReading && !readingUnderWay) readSourceImageWithModel();
+        render();
       },
     );
   });
@@ -282,78 +343,180 @@ if (import.meta.env.DEV) {
 function showSourceImage(file: Blob): void {
   if (preview.src) URL.revokeObjectURL(preview.src);
   preview.src = URL.createObjectURL(file);
-  preview.hidden = false;
 }
 
-/** Shows the brand guide of the current inputs in the sheet, and its proposals beside it. */
-function showBrandGuide(): void {
-  if (!pixels) return;
-  const source = pixels;
-  const guide = showSheet(source);
-  if (!guide) return;
-
-  renderProposalChoices(paletteProposals, {
-    name: 'palette-proposal',
-    legend: messages().legends.palette,
-    proposals: guide.paletteProposals.map(({ kind, palette }) => ({
-      label: messages().paletteKinds[kind],
-      colours: ROLES.map((role) => palette[role].colour),
-    })),
-    kept: guide.paletteProposals.findIndex(({ palette }) => palette === guide.palette),
-    // The choices stay as they are, so that the keyboard focus is not lost: only the sheet is redrawn.
-    onKeep: (rank) => {
-      keptPalette = guide.paletteProposals[rank]!.kind;
-      showSheet(source);
-    },
-  });
-
-  renderProposalChoices(typographyProposals, {
-    name: 'typography-proposal',
-    legend: messages().legends.typography,
-    proposals: guide.typographyProposals.map((typography) => ({
-      label: typography.families.map(({ name }) => name).join(' + '),
-      // The name of a proposal is set in the family of its headings alone: a family of
-      // running text is fetched only once its proposal is kept and the sheet shows it.
-      typeface: typography.settings.headings.family,
-    })),
-    kept: guide.typographyProposals.indexOf(guide.typography),
-    onKeep: (rank) => {
-      keptTypography = guide.typographyProposals[rank]!.settings.headings.family;
-      showSheet(source);
-    },
-  });
-
-  // A mark proposal goes by its name alone: a small drawing beside it would be an icon, which the Arbona brand forbids.
-  renderProposalChoices(markProposals, {
-    name: 'mark-proposal',
-    legend: messages().legends.mark,
-    proposals: guide.markProposals.map(({ family }) => ({ label: messages().markFamilies[family] })),
-    kept: guide.markProposals.indexOf(guide.logo.mark),
-    onKeep: (rank) => {
-      const { family, variant } = guide.markProposals[rank]!;
-      keptMark = { family, variant };
-      showSheet(source);
-    },
-  });
-}
-
-/** Redraws the sheet alone, from the current inputs. Nothing, before the model has read the image: there is no intent yet. */
-function showSheet(pixels: SourcePixels): BrandGuide | undefined {
-  const intent = handSetIntent ?? readIntentOfImage;
-  if (!intent) return undefined;
+/** The brand guide of the current inputs, with the kept proposals. None before the model has read the image: there is no intent yet. */
+function currentGuide(): BrandGuide | undefined {
+  const intent = intentInUse();
+  if (!pixels || !intent) return undefined;
   // A first pass lists the proposals of this intent, to find where the kept palette and typography now rank.
   // When the intent no longer offers a kept proposal, the first one is kept.
-  // An example name stands in for a brand name that is missing or blank.
-  const brandName = brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
+  const brandName = brandNameOrExample();
   const offered = generateBrandGuide({ pixels, brandName, intent });
   const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
   // The mark is kept by its family and variant, which the core finds among its proposals itself.
-  const guide = generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark: keptMark } });
-  // The source image is shown once more in the specimen, from the same local address as the preview.
-  renderSheet(sheet, guide, language, preview.src);
-  offerExports(guide);
-  return guide;
+  return generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark: keptMark } });
+}
+
+/** The brand name, or the example name that stands in for a name that is missing or blank. */
+const brandNameOrExample = () => brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
+
+/** Draws the page for where the visitor is: the column of steps, and the current step alone. */
+function render(): void {
+  // A step that can no longer be reached (its intent set by hand, then reset in development) gives way to the image.
+  if (!canReach(flow.current, given())) flow = withoutImage(flow);
+  const guide = currentGuide();
+  renderColumn(guide);
+  for (const section of document.querySelectorAll<HTMLElement>('.step')) section.hidden = section.dataset.step !== flow.current;
+  renderStep(flow.current, guide);
+  // The status line is said in the step shown, above the link that validates it.
+  const section = element(`#step-${flow.current}`);
+  const validation = section.querySelector('.step-validate');
+  if (validation) validation.before(status);
+  else section.append(status);
+}
+
+/** Writes the column of steps: a step done is a link back to it with what was chosen, the current one plain, those ahead greyed. */
+function renderColumn(guide = currentGuide()): void {
+  const now = given();
+  stepList.replaceChildren(
+    ...STEPS.map((step, rank) => {
+      const state = stepState(flow, step, now);
+      const name = `${rank + 1} ${messages().steps[step].label}`;
+      const line = document.createElement('li');
+      if (state === 'done') {
+        const link = Object.assign(document.createElement('a'), { className: 'detail link', href: '#', textContent: name });
+        onFollow(link, () => showStep(step));
+        line.append(link);
+        const chosen = chosenAt(step, guide);
+        if (chosen) line.append(Object.assign(document.createElement('span'), { className: 'detail step-chosen', textContent: ` — ${chosen}` }));
+      } else {
+        const plain = Object.assign(document.createElement('span'), { className: `detail step-${state}`, textContent: name });
+        if (state === 'current') plain.setAttribute('aria-current', 'step');
+        line.append(plain);
+      }
+      return line;
+    }),
+  );
+}
+
+/** What was chosen at a step, in words, for the column. */
+function chosenAt(step: Step, guide: BrandGuide | undefined): string | undefined {
+  const text = messages();
+  switch (step) {
+    case 'name':
+      return brandNameOrExample();
+    case 'image':
+      return pixels ? (exampleInUse ? text.chosen.exampleImage : text.chosen.ownImage) : undefined;
+    case 'reading':
+      return intentInUse() ? text.chosen.read : undefined;
+    case 'palette':
+      return guide && text.paletteKinds[guide.paletteProposals.find(({ palette }) => palette === guide.palette)!.kind];
+    case 'typography':
+      return guide && familiesOf(guide.typography);
+    case 'mark':
+      return guide && text.markFamilies[guide.logo.mark.family];
+    case 'export':
+      return undefined;
+  }
+}
+
+/** The name of a typography: its families. */
+const familiesOf = (typography: BrandGuide['typography']) => typography.families.map(({ name }) => name).join(' + ');
+
+/** Fills the current step: its place among the steps, and what it shows of the inputs and the brand guide. */
+function renderStep(step: Step, guide: BrandGuide | undefined): void {
+  element(`#step-${step} .step-count`).textContent = messages().stepCount(STEPS.indexOf(step) + 1, STEPS.length);
+  const hasImage = pixels !== undefined;
+  const read = intentInUse() !== undefined;
+
+  setShown(preview, hasImage);
+  setShown(removeImageLink, hasImage);
+  setShown(validateImage, hasImage);
+  // Once an image is in place, the ways to choose one are hidden: its removal brings them back.
+  setShown(input, !hasImage);
+  setShown(chooseImage, !hasImage);
+  setShown(useExample, !hasImage);
+
+  setShown(readImageLink, hasImage && !read && !readingUnderWay && askBeforeReading);
+  setShown(readingDone, read);
+  setShown(continueReading, read);
+
+  if (guide && step === 'palette') showPaletteProposals(guide);
+  if (guide && step === 'typography') showTypographyProposals(guide);
+  if (guide && step === 'mark') showMarkProposals(guide);
+
+  // The sheet shows at the export step only, with the exports.
+  const exporting = guide !== undefined && step === 'export';
+  sheet.hidden = !exporting;
+  exportLinks.hidden = !exporting;
+  if (exporting) {
+    // The source image is shown once more in the specimen, from the same local address as the preview.
+    renderSheet(sheet, guide, language, preview.src);
+    offerExports(guide);
+  }
+}
+
+/** Shows or hides an element, and the paragraph that holds it alone, so that no empty line is left. */
+function setShown(shown: HTMLElement, visible: boolean): void {
+  shown.hidden = !visible;
+  const holder = shown.parentElement!;
+  if (holder.tagName === 'P' && holder.childElementCount === 1) holder.hidden = !visible;
+}
+
+function showPaletteProposals(guide: BrandGuide): void {
+  renderProposalChoices(paletteProposals, {
+    name: 'palette-proposal',
+    legend: messages().legends.palette,
+    arrangement: 'stacked',
+    proposals: guide.paletteProposals.map(({ kind, palette }) => ({
+      label: messages().paletteKinds[kind],
+      view: paletteBand(ROLES.map((role) => palette[role].colour)),
+    })),
+    kept: guide.paletteProposals.findIndex(({ palette }) => palette === guide.palette),
+    // The choices stay as they are, so that the keyboard focus is not lost: the column alone is written again, with what is kept.
+    onKeep: (rank) => {
+      keptPalette = guide.paletteProposals[rank]!.kind;
+      renderColumn();
+    },
+  });
+}
+
+function showTypographyProposals(guide: BrandGuide): void {
+  renderProposalChoices(typographyProposals, {
+    name: 'typography-proposal',
+    legend: messages().legends.typography,
+    arrangement: 'stacked',
+    proposals: guide.typographyProposals.map((typography) => ({
+      label: familiesOf(typography),
+      view: typeSample(typography.settings.headings, typography.settings.body, guide.logo.brandName, messages().typographySample),
+    })),
+    kept: guide.typographyProposals.indexOf(guide.typography),
+    onKeep: (rank) => {
+      keptTypography = guide.typographyProposals[rank]!.settings.headings.family;
+      renderColumn();
+    },
+  });
+}
+
+/** The marks, drawn large on the background of the kept palette: they are what is chosen, as a palette's colours are, so drawing them is no icon. */
+function showMarkProposals(guide: BrandGuide): void {
+  renderProposalChoices(markProposals, {
+    name: 'mark-proposal',
+    legend: messages().legends.mark,
+    arrangement: 'side-by-side',
+    proposals: guide.markProposals.map((mark) => ({
+      label: messages().markFamilies[mark.family],
+      view: markDrawing(mark, guide.palette.background.colour),
+    })),
+    kept: guide.markProposals.indexOf(guide.logo.mark),
+    onKeep: (rank) => {
+      const { family, variant } = guide.markProposals[rank]!;
+      keptMark = { family, variant };
+      renderColumn();
+    },
+  });
 }
 
 /**
@@ -366,7 +529,6 @@ function offerExports(guide: BrandGuide): void {
   setExportAddress(tokenExport, new Blob([exportTokens(guide, language)], { type: 'text/css' }));
   setExportAddress(logoExport, undefined);
   logoMadeFor = undefined;
-  exportLinks.hidden = false;
 }
 
 /** Gives a download link the local address of a file, freeing the one it held; with no file, the address of the sheet. */
@@ -380,17 +542,23 @@ function otherLanguage(): Language {
   return LANGUAGES.find((candidate) => candidate !== language)!;
 }
 
-/** Writes the page in its language, and the brand guide on display with it. */
+/** The text of an entry of the page, by its path ("steps.name.title"), as an element of the document names it. */
+function entryText(path: string): string {
+  return path.split('.').reduce<unknown>((entries, key) => (entries as Record<string, unknown>)[key], messages()) as string;
+}
+
+/** Writes the page in its language, and the step on display with it. */
 function applyLanguage(): void {
   const text = messages();
   document.documentElement.lang = language;
   document.title = text.title;
   sheet.setAttribute('aria-label', text.sheetLabel);
+  stepList.parentElement!.setAttribute('aria-label', text.stepsLabel);
   // Each element of the document names the entry it shows (index.html).
-  for (const element of document.querySelectorAll<HTMLElement>('[data-message]')) element.textContent = text[element.dataset.message as TextEntry];
-  for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]')) image.alt = text[image.dataset.messageAlt as TextEntry];
+  for (const shown of document.querySelectorAll<HTMLElement>('[data-message]')) shown.textContent = entryText(shown.dataset.message!);
+  for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]')) image.alt = entryText(image.dataset.messageAlt!);
   const files = CATALOGUE[language].exports;
-  readImageLink.textContent = text.readImage(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
+  readingExplained.textContent = text.steps.reading.explained(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
   tokenExport.download = files.tokensFile;
   logoExport.download = files.logoFile;
 
@@ -401,8 +569,8 @@ function applyLanguage(): void {
   languageSwitch.hreflang = other;
 
   showStatus(shownStatus);
-  showBrandGuide();
-  document.querySelector<HTMLElement>('.inputs')!.hidden = false;
+  render();
+  pageElement.hidden = false;
 }
 
 /** Has the status line say something, or nothing. */

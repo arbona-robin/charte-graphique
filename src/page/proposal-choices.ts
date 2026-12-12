@@ -1,25 +1,24 @@
 /**
- * A group of choices among ranked proposals, in the Arbona brand: each proposal is a
- * number and its name, with a few sand grains in its colours or the name set in its
- * typeface; the number of the kept one is underlined. Grains and typeface only hint that the proposals
- * differ: the sheet is where one is judged.
- * Built on native radio buttons, so the arrow keys move from one proposal to the next.
+ * A group of choices among ranked proposals, in the Arbona brand: each proposal is shown
+ * large, as what is chosen (a palette as a band of its colours, a typography set in its
+ * faces, a mark drawn), under its number and its name; the number of the kept one is
+ * underlined. Built on native radio buttons, so the arrow keys move from one proposal to the next.
  */
 
-/** One proposal of a group: what it is called, and what stands for it. */
+/** One proposal of a group: what it is called, and what shows it large. */
 export interface ProposalChoice {
   label: string;
-  /** The colours that stand for the proposal, as sand grains. */
-  colours?: string[];
-  /** The family the name is set in, at the one weight of the page: the only file of a family that a proposal fetches before it is kept. */
-  typeface?: string;
+  /** The proposal itself, drawn large. It says nothing a reader of the name misses: assistive technology skips it. */
+  view: HTMLElement;
 }
 
 export interface ProposalChoices {
   /** Ties the radio buttons of the group together; unique in the page. */
   name: string;
-  /** Names the group, on screen and for assistive technology. */
+  /** Names the group for assistive technology: the title of the step names it on screen. */
   legend: string;
+  /** One proposal per line, or side by side. */
+  arrangement: 'stacked' | 'side-by-side';
   /** The proposals in rank order. */
   proposals: ProposalChoice[];
   kept: number;
@@ -28,11 +27,11 @@ export interface ProposalChoices {
 
 export function renderProposalChoices(group: HTMLElement, choices: ProposalChoices): void {
   const legend = document.createElement('legend');
-  legend.className = 'detail';
+  legend.className = 'visually-hidden';
   legend.textContent = choices.legend;
 
   const list = document.createElement('div');
-  list.className = 'proposals';
+  list.className = `proposals proposals--${choices.arrangement}`;
   list.append(...choices.proposals.map((proposal, rank) => proposalChoice(choices, proposal, rank)));
 
   group.replaceChildren(legend, list);
@@ -57,36 +56,20 @@ function proposalChoice(choices: ProposalChoices, proposal: ProposalChoice, rank
   const name = document.createElement('span');
   name.className = 'proposal-name';
   name.textContent = proposal.label;
-  if (proposal.typeface) {
-    // The typeface of the page stands in while the file of the family is on its way.
-    name.style.fontFamily = `'${proposal.typeface}', var(--font)`;
-  }
+
+  // A space parts the number from the name, so that assistive technology reads two words, not one ("1 claire", not "1claire").
+  const caption = document.createElement('span');
+  caption.className = 'detail proposal-caption';
+  caption.append(number, ' ', name);
 
   const label = document.createElement('label');
   label.className = 'proposal';
   label.htmlFor = id;
-  // A space parts the number from the name, so that assistive technology reads two words, not one ("1 claire", not "1claire").
-  // The label lays them out as flex items, which draw no space of white alone: on screen nothing moves.
-  label.append(number, ' ', ...(proposal.colours ? [grains(proposal.colours)] : []), name);
+  proposal.view.setAttribute('aria-hidden', 'true');
+  label.append(caption, proposal.view);
 
-  const choice = document.createElement('span');
+  const choice = document.createElement('div');
+  choice.className = 'proposal-choice';
   choice.append(input, label);
   return choice;
-}
-
-/** The colours of a proposal, one grain each. They say nothing a reader of the name misses. */
-function grains(colours: string[]): HTMLElement {
-  const column = document.createElement('span');
-  column.className = 'proposal-grains';
-  column.setAttribute('aria-hidden', 'true');
-  column.append(...colours.map(grain));
-  return column;
-}
-
-/** A sand grain: the only form colour takes outside the sheet. */
-function grain(colour: string): HTMLElement {
-  const dash = document.createElement('span');
-  dash.className = 'grain';
-  dash.style.backgroundColor = colour;
-  return dash;
 }

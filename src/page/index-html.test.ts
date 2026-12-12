@@ -5,10 +5,14 @@ import { CATALOGUE } from '../messages/catalogue.ts';
 /** The entries of the page's text that an element of the document names, for its text or for an attribute. */
 const named = [...page.matchAll(/data-message(?:-([a-z-]+))?="([^"]*)"/g)].map(([, attribute, entry]) => ({ attribute: attribute ?? 'text', entry: entry! }));
 
+/** The entry of the page's text at a path such as "steps.name.title", if there is one. */
+const entryAt = (language: 'fr' | 'en', path: string) =>
+  path.split('.').reduce<unknown>((entries, key) => (entries as Record<string, unknown> | undefined)?.[key], CATALOGUE[language].page);
+
 it('names, for each text of the document, an entry of the page in the message catalogue', () => {
   expect(named.length).toBeGreaterThan(5);
   for (const { entry } of named) {
-    for (const language of ['fr', 'en'] as const) expect(typeof CATALOGUE[language].page[entry as keyof (typeof CATALOGUE)['fr']['page']], `${entry} in ${language}`).toBe('string');
+    for (const language of ['fr', 'en'] as const) expect(typeof entryAt(language, entry), `${entry} in ${language}`).toBe('string');
   }
 });
 

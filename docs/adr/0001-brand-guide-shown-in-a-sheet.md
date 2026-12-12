@@ -6,3 +6,7 @@ The Arbona brand forbids colour outside sand grains, framed areas and tinted sur
 
 - **Show the palette only as sand grains, keep the coloured brand guide for the export.** Rejected: the visitor could not see what they are about to export.
 - **Restyle the whole page with the brand guide's colours and fonts.** Rejected: the tool would lose the Arbona brand, which is what ties it to arbona.app.
+
+## Amended
+
+ADR 0011 widens this exception to the proposals of the palette, typography and mark steps, shown large as what is chosen; the sheet itself appears at the export step only.

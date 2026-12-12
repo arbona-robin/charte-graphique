@@ -38,8 +38,44 @@ const fr = {
     tokenExport: 'télécharger les valeurs en css',
     logoExport: 'télécharger le logo en svg',
     notice: 'cette charte graphique est une première intention, générée automatiquement. faites appel à un graphiste pour capter l’essence de votre projet.',
-    /** The consent link: what a click downloads, then reads. */
-    readImage: (megabytes: string) => `lire l’image avec le modèle (${megabytes}\u00a0Mo à télécharger)`,
+    removeImage: 'retirer l’image',
+    /** How assistive technology names the column of steps. */
+    stepsLabel: 'étapes',
+    /** Above the title of a step: where it stands among the steps. */
+    stepCount: (step: number, steps: number) => `étape ${step} sur ${steps}`,
+    /**
+     * Each step: its name in the column, the title and the sentence that explain it, and the
+     * link that validates it. The reading's sentence gives the size of what its link downloads.
+     * Draft texts, from the prototype of #46: to be written with the author.
+     */
+    steps: {
+      name: { label: 'nom', title: 'le nom de votre marque', explained: 'il compose le logo. sans nom, un nom d’exemple tient sa place.', validate: 'valider le nom' },
+      image: {
+        label: 'image',
+        title: 'une image qui porte votre intention',
+        explained: 'une photo, une œuvre, une matière\u00a0: ses couleurs deviennent la palette, et le modèle y lit un caractère.',
+        validate: 'valider l’image',
+      },
+      reading: {
+        label: 'lecture',
+        title: 'le modèle lit l’image',
+        explained: (megabytes: string) =>
+          `il y lit un caractère\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. il tourne dans ce navigateur, et l’image ne le quitte jamais. il se télécharge une fois (${megabytes}\u00a0Mo), puis reste dans le cache du navigateur.`,
+        /** The consent to the model's download: the sentence above gives its size. */
+        validate: 'lire l’image',
+      },
+      palette: { label: 'palette', title: 'la palette', explained: 'les couleurs de l’image, réparties en rôles lisibles. gardez celle qui vous parle.', validate: 'valider la palette' },
+      typography: { label: 'typographie', title: 'la typographie', explained: 'les familles les plus proches du caractère lu dans l’image.', validate: 'valider la typographie' },
+      mark: { label: 'marque', title: 'la marque', explained: 'des marques dessinées à partir de votre nom. gardez-en une\u00a0: elle compose le logo.', validate: 'valider la marque' },
+      export: { label: 'export', title: 'votre charte', explained: 'enregistrez-la en pdf, et emportez ses valeurs et son logo.' },
+    },
+    /** What the column says was chosen at the image and reading steps. */
+    chosen: { exampleImage: 'image d’exemple', ownImage: 'votre image', read: 'lue' },
+    /** The reading step once the image is read, and its link onwards. */
+    readingDone: 'l’image est lue.',
+    continue: 'continuer',
+    /** The line of running text under the brand name, in each typography proposal. */
+    typographySample: 'la forme suit l’intention\u00a0: une ligne de texte courant, pour juger la lecture.',
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
     paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce' },
     /** The name each family of marks is proposed by. Strokes, inline and cut-out are provisional families. */
@@ -151,7 +187,33 @@ const en: Messages = {
     tokenExport: 'download the values as css',
     logoExport: 'download the logo as svg',
     notice: 'this brand guide is a first draft, generated automatically. work with a graphic designer to capture the essence of your project.',
-    readImage: (megabytes: string) => `read the image with the model (${megabytes}\u00a0MB to download)`,
+    removeImage: 'remove the image',
+    stepsLabel: 'steps',
+    stepCount: (step: number, steps: number) => `step ${step} of ${steps}`,
+    steps: {
+      name: { label: 'name', title: 'the name of your brand', explained: 'it makes up the logo. without a name, an example name stands in.', validate: 'confirm the name' },
+      image: {
+        label: 'image',
+        title: 'an image that carries your intent',
+        explained: 'a photo, a work of art, a material: its colours become the palette, and the model reads a character in it.',
+        validate: 'confirm the image',
+      },
+      reading: {
+        label: 'reading',
+        title: 'the model reads the image',
+        explained: (megabytes: string) =>
+          `it reads a character in it: calm or energetic, classic or modern, structured or loose, organic or geometric. it runs in this browser, and the image never leaves it. it downloads once (${megabytes}\u00a0MB), then stays in the browser’s cache.`,
+        validate: 'read the image',
+      },
+      palette: { label: 'palette', title: 'the palette', explained: 'the colours of the image, given legible roles. keep the one that speaks to you.', validate: 'confirm the palette' },
+      typography: { label: 'typography', title: 'the typography', explained: 'the families nearest to the character read in the image.', validate: 'confirm the typography' },
+      mark: { label: 'mark', title: 'the mark', explained: 'marks drawn from your name. keep one: it makes up the logo.', validate: 'confirm the mark' },
+      export: { label: 'export', title: 'your brand guide', explained: 'save it as pdf, and take its values and its logo with you.' },
+    },
+    chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read' },
+    readingDone: 'the image is read.',
+    continue: 'continue',
+    typographySample: 'form follows intent: a line of running text, to judge how it reads.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
     paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft' },
     markFamilies: { strokes: 'strokes', inline: 'inline', 'cut-out': 'cut-out', 'initial-in-pixels': 'initial in pixels' },

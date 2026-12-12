@@ -16,6 +16,8 @@ export type Step = (typeof STEPS)[number];
 
 export interface State {
   step: number;
+  /** The furthest step reached: the steps up to it are done, and links to go back to. */
+  furthest: number;
   name: string;
   image?: { address: string; pixels: SourcePixels; example: boolean };
   intent?: Intent;
@@ -25,12 +27,13 @@ export interface State {
   mark?: MarkIdentity;
 }
 
-export const state: State = { step: 0, name: '', reading: false };
+export const state: State = { step: 0, furthest: 0, name: '', reading: false };
 const listeners: (() => void)[] = [];
 export const onChange = (listener: () => void) => listeners.push(listener);
 export const changed = () => listeners.forEach((listener) => listener());
 export const go = (step: number) => {
   state.step = Math.max(0, Math.min(STEPS.length - 1, step));
+  state.furthest = Math.max(state.furthest, state.step);
   changed();
 };
 
@@ -52,6 +55,7 @@ export function removeImage(): void {
   state.image = undefined;
   state.intent = undefined;
   state.step = Math.min(state.step, 1);
+  state.furthest = state.step;
   changed();
 }
 
@@ -63,6 +67,7 @@ export function read(): void {
     state.reading = false;
     state.intent = state.image?.example ? intentOfScores(CALIBRATION.references[EXAMPLE_IMAGE.file]!, CALIBRATION) : completeIntent();
     state.step = Math.max(state.step, 3);
+    state.furthest = Math.max(state.furthest, state.step);
     changed();
   }, 900);
 }

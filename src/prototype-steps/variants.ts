@@ -111,6 +111,23 @@ const EXPLAINED: Record<Step, { title: string; sentence: string }> = {
 /** The link that validates each step, where it is not the step's own action. */
 const VALIDATE: Partial<Record<Step, string>> = { nom: 'valider le nom', image: 'valider l’image', palette: 'valider la palette', typographie: 'valider la typographie', marque: 'valider la marque' };
 
+/** In D, a step is a link only when it is done, to go back to it; the current one is plain, the ones ahead are greyed. */
+function stepLineD(rank: number): HTMLElement {
+  const text = `${rank + 1} ${STEPS[rank]}`;
+  if (rank === state.step) return el('span', 'detail proto-d-current', text);
+  if (rank > state.furthest || !reachable(rank)) {
+    const span = el('span', 'detail', text);
+    span.style.opacity = '0.45';
+    return span;
+  }
+  const link = Object.assign(el('a', 'detail link', text), { href: '#' });
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    go(rank);
+  });
+  return link;
+}
+
 export function variantD(root: HTMLElement): void {
   const shown = guide();
   const page = el('div', 'proto-d');
@@ -119,8 +136,8 @@ export function variantD(root: HTMLElement): void {
   const list = el('ol', 'proto-steps');
   STEPS.forEach((step, rank) => {
     const item = el('li');
-    item.append(stepName(rank, false));
-    if (rank < state.step && chosen(step, shown)) item.append(el('span', 'detail proto-chosen', ` — ${chosen(step, shown)}`));
+    item.append(stepLineD(rank));
+    if (rank !== state.step && rank <= state.furthest && chosen(step, shown)) item.append(el('span', 'detail proto-chosen', ` — ${chosen(step, shown)}`));
     list.append(item);
   });
   column.append(list);
@@ -135,6 +152,8 @@ export function variantD(root: HTMLElement): void {
     if (link.textContent === 'suivant') {
       link.textContent = VALIDATE[step] ?? 'continuer';
       link.className = 'statement link';
+      // The validation stands apart: lower down, on the right of the block.
+      link.parentElement!.className = 'proto-d-validate';
     }
   }
   // The sentence that says the image stays in the browser is the step's own explanation here.

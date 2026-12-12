@@ -26,3 +26,6 @@
 .proto-d-centre h1 { margin: 0; }
 .proto-d-sentence { margin: 0 0 8px; }
 .proto-d-centre .proto-controls { justify-items: start; }
+.proto-d-validate { justify-self: end; margin-top: 40px !important; }
+.proto-d-centre .proto-controls { justify-items: stretch; }
+.proto-d-current::before { content: ''; }

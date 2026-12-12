@@ -4,6 +4,8 @@ import './page/page.css';
 
 import { EXAMPLE_BRAND_NAME, generateBrandGuide, ROLES, type BrandGuide, type Intent, type MarkIdentity, type PaletteKind, type SourcePixels } from './core/brand-guide.ts';
 import { readIntent } from './core/reading.ts';
+import type { ArbonaDashboard } from './dashboard/arbona-dashboard.ts';
+import './dashboard/arbona-dashboard.ts';
 import { exportTokens } from './export/token-export.ts';
 import { CATALOGUE, chooseLanguage, LANGUAGES, type Language, type PageMessages } from './messages/catalogue.ts';
 import { formatsFor } from './messages/formats.ts';
@@ -46,6 +48,7 @@ const tokenExport = element<HTMLAnchorElement>('#token-export');
 const printLink = element<HTMLAnchorElement>('#print-sheet');
 const logoExport = element<HTMLAnchorElement>('#logo-export');
 const languageSwitch = element<HTMLAnchorElement>('#language-switch');
+const dashboard = element<ArbonaDashboard>('arbona-dashboard');
 
 /** The language of the page and of the brand guide: the browser's preference until the visitor switches. Nothing is stored. */
 let language: Language = chooseLanguage(navigator.languages);
@@ -97,6 +100,8 @@ let intentControls: { show(intent: Intent): void } | undefined;
 /** The model, in its worker: started only by the first reading, after the visitor's consent. */
 const model = createModelReader();
 model.listen(onModelEvent);
+// The dashboard hears every event of the model, and nothing else of the tool.
+model.listen((event) => dashboard.hear(event));
 
 /** Counts selections, so that a slow decode cannot overwrite a newer image, nor bring back a removed one. */
 let latestSelection = 0;
@@ -406,6 +411,8 @@ function render(): void {
   const guide = currentGuide();
   renderColumn(guide);
   for (const section of document.querySelectorAll<HTMLElement>('.step')) section.hidden = section.dataset.step !== flow.current;
+  // An intent read in advance was read by no model in this browser: the dashboard shows no reading for it.
+  dashboard.readingShown = !intentInUseReadInAdvance();
   renderStep(flow.current, guide);
   // The status line is said in the step shown, above the link that validates it.
   const section = element(`#step-${flow.current}`);
@@ -601,6 +608,7 @@ function applyLanguage(): void {
   for (const shown of document.querySelectorAll<HTMLElement>('[data-message]')) shown.textContent = entryText(shown.dataset.message!);
   for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]')) image.alt = entryText(image.dataset.messageAlt!);
   const files = CATALOGUE[language].exports;
+  dashboard.speak(CATALOGUE[language].dashboard, formatsFor(language).tenths);
   tokenExport.download = files.tokensFile;
   logoExport.download = files.logoFile;
 

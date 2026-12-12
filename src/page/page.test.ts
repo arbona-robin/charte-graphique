@@ -571,3 +571,52 @@ describe('a reading that fails', () => {
     await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
   });
 });
+
+describe('the dashboard of the model', () => {
+  const dashboard = () => element('arbona-dashboard');
+  /** Whether the dashboard shows something: it is not hidden by the page, and has something to show. */
+  const shown = () => !dashboard().hidden && dashboard().dataset.state !== 'empty';
+
+  it('shows nothing before the model does anything, then what the model does, at rest once it has read', async () => {
+    expect(shown()).toBe(false);
+
+    await reachReading();
+    consentLink().click();
+    worker.send({ type: 'download-progress', file: 'onnx/vision_model_quantized.onnx', received: 4, total: 9, origin: 'network' });
+    expect(dashboard().dataset.state).toBe('loading');
+    expect(shown()).toBe(true);
+
+    answer(CLASSIC);
+    expect(dashboard().dataset.state).toBe('rest');
+  });
+
+  it('shows no reading for the example image, whose intent was read in advance', async () => {
+    await reachPalette();
+    follow('#step-list li:nth-child(2) a');
+    follow('#remove-image');
+
+    follow('#use-example');
+    await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+
+    // The model stays in memory, which is true; the last reading was of another image.
+    expect(dashboard().querySelector<HTMLElement>('[data-indicator="model"]')!.hidden).toBe(false);
+    expect(dashboard().querySelector<HTMLElement>('[data-indicator="last-reading"]')!.hidden).toBe(true);
+    expect(dashboard().querySelector<HTMLElement>('[data-indicator="requests"]')?.hidden ?? true).toBe(true);
+  });
+
+  it('shows nothing for the example image chosen first: the model has done nothing', async () => {
+    follow('#validate-name');
+    follow('#use-example');
+    await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+
+    expect(shown()).toBe(false);
+  });
+
+  it('speaks the language of the page', async () => {
+    await reachPalette();
+
+    follow('#language-switch');
+
+    expect(dashboard().querySelector('.dashboard-state')!.textContent).toBe('at rest');
+  });
+});

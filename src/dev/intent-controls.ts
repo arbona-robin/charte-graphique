@@ -33,10 +33,10 @@ export function mountIntentControls(
   legend.textContent = 'intent (development only)';
 
   const group = document.createElement('fieldset');
-  // Placement only: the controls sit beside the tool without moving it, in four columns
+  // Placement only: the controls sit beside the tool without moving it, above the dashboard, in four columns
   // (pole, control, pole, position) so that the controls line up and can be compared.
   group.style.cssText =
-    'position: fixed; right: 8px; bottom: 8px; margin: 0; background: Canvas; color: CanvasText;' +
+    'position: fixed; right: 8px; bottom: calc(var(--arbona-dashboard-height, 0px) + 16px); margin: 0; background: Canvas; color: CanvasText;' +
     'display: grid; grid-template-columns: auto 160px auto 4ch; gap: 4px 8px; align-items: center;';
   const controls = AXES.map((axis) => axisControl(axis, current, onChange));
   const reset = Object.assign(document.createElement('a'), { href: '#', textContent: 'back to the read intent' });

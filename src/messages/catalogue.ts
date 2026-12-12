@@ -98,6 +98,30 @@ const fr = {
     /** How assistive technology names the sheet. */
     sheetLabel: 'charte graphique',
   },
+  /**
+   * The dashboard of the model (#32): its three states and their measured values. Values are
+   * written in the language's numbers by the dashboard itself. Draft texts, to be written with the author.
+   */
+  dashboard: {
+    /** How assistive technology names the band. */
+    label: 'tableau de bord du modèle',
+    states: { loading: 'chargement', computing: 'calcul', rest: 'au repos' },
+    origin: 'origine',
+    origins: { network: 'réseau', cache: 'cache du navigateur' },
+    /** The library reports the files of the model alone: not the runtime nor its own code, which the 23,7 Mo of the reading step count too. */
+    received: 'modèle reçu',
+    megabytesOf: (received: string, total: string) => `${received} sur ${total}\u00a0Mo`,
+    engine: 'moteur',
+    engineValue: 'webassembly, dans ce navigateur',
+    step: 'étape',
+    steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image' },
+    milliseconds: (value: string) => `${value}\u00a0ms`,
+    model: 'modèle',
+    inMemory: 'en mémoire',
+    lastReading: 'dernière lecture',
+    requests: 'requêtes de la page pendant la lecture',
+    invitation: 'passez en mode avion, puis lisez une autre image',
+  },
   /** The names and the comments of the files the visitor downloads; their code keeps the names of CSS and SVG. */
   exports: {
     tokensFile: 'charte-graphique-valeurs.css',
@@ -180,6 +204,8 @@ export type PageMessages = Messages['page'];
 export type SheetMessages = Messages['sheet'];
 /** The names and the comments of the downloaded files. */
 export type ExportMessages = Messages['exports'];
+/** The text of the dashboard of the model. */
+export type DashboardText = Messages['dashboard'];
 
 const en: Messages = {
   languageName: 'english',
@@ -237,6 +263,24 @@ const en: Messages = {
       readingFailed: 'the model could not read this image.',
     },
     sheetLabel: 'brand guide',
+  },
+  dashboard: {
+    label: 'the model’s dashboard',
+    states: { loading: 'loading', computing: 'computing', rest: 'at rest' },
+    origin: 'origin',
+    origins: { network: 'network', cache: 'browser’s cache' },
+    received: 'model received',
+    megabytesOf: (received: string, total: string) => `${received} of ${total}\u00a0MB`,
+    engine: 'engine',
+    engineValue: 'webassembly, in this browser',
+    step: 'step',
+    steps: { decoding: 'decoding the image', reading: 'reading the image' },
+    milliseconds: (value: string) => `${value}\u00a0ms`,
+    model: 'model',
+    inMemory: 'in memory',
+    lastReading: 'last reading',
+    requests: 'requests of the page during the reading',
+    invitation: 'switch to airplane mode, then read another image',
   },
   exports: {
     tokensFile: 'brand-guide-tokens.css',

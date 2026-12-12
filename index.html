@@ -33,8 +33,8 @@
           <label class="statement link" for="source-image" id="choose-image" data-message="chooseImage"></label>
           <!-- An action is a link, never a button: the script gives it the address of the example image and reads that image in place. -->
           <p class="detail"><a class="link" id="use-example" data-message="useExample"></a></p>
-          <!-- The consent to the model's download: the script writes it with the size of what the click downloads. Nothing is fetched before the click. -->
-          <p class="detail"><a class="link" id="read-image" href="#" hidden></a></p>
+          <!-- The consent to the model's download, the one action left once an image is chosen, in the large size: the script writes it with the size of what the click downloads. Nothing is fetched before the click. -->
+          <p><a class="statement link" id="read-image" href="#" hidden></a></p>
           <p class="detail" id="status" role="status"></p>
 
           <!-- The brand name: a bare field with a rule under it, since the Arbona brand has no framed or tinted surface. -->

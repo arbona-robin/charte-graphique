@@ -15,8 +15,8 @@ The name of the visitor's brand, used to build the logo. Optional; an example na
 _Avoid_: Title, company name
 
 **Intent**:
-The character read from the source image, expressed as one position on each axis. The visitor never sets it; they act on the brand guide through proposals.
-_Avoid_: Mood, style, settings, vibe
+What the model reads in the source image, expressed as one position on each axis. The visitor never sets it; they act on the brand guide through proposals. In French, *intention*.
+_Avoid_: Mood, style, settings, vibe, character and *caractère* (in a type tool they also name a letter, as a mark's character does)
 
 **Axis**:
 One dimension of the intent, running continuously between two named poles. An axis is kept only if it can be read from an image. The list is closed at four axes.

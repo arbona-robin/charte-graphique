@@ -46,27 +46,26 @@ const fr = {
     /**
      * Each step: its name in the column, the title and the sentence that explain it, and the
      * link that validates it. The reading's sentence gives the size of what its link downloads.
-     * Draft texts, from the prototype of #46: to be written with the author.
      */
     steps: {
       name: { label: 'nom', title: 'le nom de votre marque', explained: 'il compose le logo. sans nom, un nom d’exemple tient sa place.', validate: 'valider le nom' },
       image: {
         label: 'image',
         title: 'une image qui porte votre intention',
-        explained: 'une photo, une œuvre, une matière\u00a0: ses couleurs deviennent la palette, et le modèle y lit un caractère.',
+        explained: 'une photo, une œuvre, une matière\u00a0: ses couleurs font la palette, et le modèle y lit une intention.',
         validate: 'valider l’image',
       },
       reading: {
         label: 'lecture',
         title: 'le modèle lit l’image',
         explained: (megabytes: string) =>
-          `il y lit un caractère\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. il tourne dans ce navigateur, et l’image ne le quitte jamais. il se télécharge une fois (${megabytes}\u00a0Mo), puis reste dans le cache du navigateur.`,
+          `il y lit une intention\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. il tourne dans ce navigateur\u00a0; l’image ne le quitte pas. il pèse ${megabytes}\u00a0Mo, téléchargés une fois.`,
         /** The consent to the model's download: the sentence above gives its size. */
         validate: 'lire l’image',
       },
-      palette: { label: 'palette', title: 'la palette', explained: 'les couleurs de l’image, réparties en rôles lisibles. gardez celle qui vous parle.', validate: 'valider la palette' },
-      typography: { label: 'typographie', title: 'la typographie', explained: 'les familles les plus proches du caractère lu dans l’image.', validate: 'valider la typographie' },
-      mark: { label: 'marque', title: 'la marque', explained: 'des marques dessinées à partir de votre nom. gardez-en une\u00a0: elle compose le logo.', validate: 'valider la marque' },
+      palette: { label: 'palette', title: 'la palette', explained: 'les couleurs de l’image, chacune à un rôle\u00a0: fond, texte, principale, secondaire, accent. gardez celle qui vous parle.', validate: 'valider la palette' },
+      typography: { label: 'typographie', title: 'la typographie', explained: 'les familles les plus proches de l’intention lue dans l’image, essayées sur votre nom.', validate: 'valider la typographie' },
+      mark: { label: 'marque', title: 'la marque', explained: 'des marques dessinées à partir de votre nom, sur le fond de la palette gardée. gardez-en une\u00a0: elle compose le logo.', validate: 'valider la marque' },
       export: { label: 'export', title: 'votre charte', explained: 'enregistrez-la en pdf, et emportez ses valeurs et son logo.' },
     },
     /** What the column says was chosen at the image and reading steps. */
@@ -195,19 +194,19 @@ const en: Messages = {
       image: {
         label: 'image',
         title: 'an image that carries your intent',
-        explained: 'a photo, a work of art, a material: its colours become the palette, and the model reads a character in it.',
+        explained: 'a photo, a work of art, a material: its colours make the palette, and the model reads an intent in it.',
         validate: 'confirm the image',
       },
       reading: {
         label: 'reading',
         title: 'the model reads the image',
         explained: (megabytes: string) =>
-          `it reads a character in it: calm or energetic, classic or modern, structured or loose, organic or geometric. it runs in this browser, and the image never leaves it. it downloads once (${megabytes}\u00a0MB), then stays in the browser’s cache.`,
+          `it reads an intent in it: calm or energetic, classic or modern, structured or loose, organic or geometric. it runs in this browser; the image never leaves it. it weighs ${megabytes}\u00a0MB, downloaded once.`,
         validate: 'read the image',
       },
-      palette: { label: 'palette', title: 'the palette', explained: 'the colours of the image, given legible roles. keep the one that speaks to you.', validate: 'confirm the palette' },
-      typography: { label: 'typography', title: 'the typography', explained: 'the families nearest to the character read in the image.', validate: 'confirm the typography' },
-      mark: { label: 'mark', title: 'the mark', explained: 'marks drawn from your name. keep one: it makes up the logo.', validate: 'confirm the mark' },
+      palette: { label: 'palette', title: 'the palette', explained: 'the colours of the image, each given a role: background, text, primary, secondary, accent. keep the one that speaks to you.', validate: 'confirm the palette' },
+      typography: { label: 'typography', title: 'the typography', explained: 'the families nearest to the intent read in the image, tried on your name.', validate: 'confirm the typography' },
+      mark: { label: 'mark', title: 'the mark', explained: 'marks drawn from your name, on the background of the kept palette. keep one: it makes up the logo.', validate: 'confirm the mark' },
       export: { label: 'export', title: 'your brand guide', explained: 'save it as pdf, and take its values and its logo with you.' },
     },
     chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read' },

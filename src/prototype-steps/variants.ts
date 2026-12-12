@@ -179,4 +179,10 @@ export function variantD(root: HTMLElement): void {
   if (shown && step === 'export') middle.append(sheetOrWaiting());
   page.append(column, middle);
   root.replaceChildren(page);
+  // ?aligned: the block's top on the line of the first step.
+  if (new URLSearchParams(location.search).has('aligned')) {
+    page.classList.add('proto-aligned');
+    const offset = list.getBoundingClientRect().top - column.getBoundingClientRect().top;
+    page.style.setProperty('--steps-top', `${offset}px`);
+  }
 }

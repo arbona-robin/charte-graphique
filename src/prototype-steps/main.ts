@@ -37,7 +37,8 @@ function draw(): void {
 
 function cycle(step: number): void {
   const next = keys[(keys.indexOf(current()) + step + keys.length) % keys.length]!;
-  history.replaceState(null, '', `?variant=${next}`);
+  const aligned = new URLSearchParams(location.search).has('aligned') ? '&aligned' : '';
+  history.replaceState(null, '', `?variant=${next}${aligned}`);
   draw();
 }
 

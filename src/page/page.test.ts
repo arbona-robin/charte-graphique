@@ -20,6 +20,10 @@ const worker = vi.hoisted(() => ({
   },
 }));
 
+/** Whether the browser keeps the model already, as the page's check of the cache would find. */
+const kept = vi.hoisted(() => ({ model: false }));
+vi.mock('../model/kept-model.ts', () => ({ modelIsKept: async () => kept.model }));
+
 vi.mock('../model/model-reader.ts', () => ({
   createModelReader: () => ({
     read: (reading: number, image: Blob) => worker.readings.push({ reading, image }),
@@ -101,6 +105,7 @@ beforeEach(async () => {
   vi.resetModules();
   worker.readings = [];
   worker.listeners = [];
+  kept.model = false;
   Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
   // The example image, as the tool's origin serves it: its bytes do not matter, the decoding is faked.
   vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }))));
@@ -355,7 +360,7 @@ describe('a visitor’s source image', () => {
 
     worker.send({ type: 'error', reading, kind: 'download', detail: 'network' });
 
-    expect(status()).toBe('le modèle n’a pas pu lire l’image');
+    expect(status()).toBe('le téléchargement du modèle s’est interrompu.');
     expect(shownSteps()).toEqual(['reading']);
     expect(consentLink().hidden).toBe(false);
   });
@@ -475,5 +480,94 @@ describe('the example image', () => {
     expect(element('#step-reading .step-explained').textContent).toContain('23,7\u00a0Mo');
     expect(consentLink().hidden).toBe(false);
     expect(column().slice(3).every(({ link }) => !link)).toBe(true);
+  });
+});
+
+describe('a model the browser keeps already', () => {
+  /** The page as a returning visitor opens it, the model in their browser's cache. */
+  async function openWithModelKept(): Promise<void> {
+    kept.model = true;
+    vi.resetModules();
+    document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
+    await import('../main.ts');
+    // The page's check of the cache answers.
+    await new Promise((settled) => setTimeout(settled));
+  }
+
+  it('is not asked for again: the reading starts as soon as an image is given', async () => {
+    await openWithModelKept();
+    follow('#validate-name');
+    await chooseImage();
+
+    expect(worker.readings).toHaveLength(1);
+    follow('#validate-image');
+
+    expect(consentLink().hidden).toBe(true);
+    expect(status()).toBe('le modèle lit l’image dans ce navigateur');
+    answer(CLASSIC);
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+  });
+
+  it('reads an image chosen before the check of the cache answered, as soon as it answers', async () => {
+    kept.model = true;
+    let answerCheck!: () => void;
+    const answered = new Promise<void>((settle) => (answerCheck = settle));
+    vi.doMock('../model/kept-model.ts', () => ({ modelIsKept: async () => (await answered, true) }));
+    vi.resetModules();
+    document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
+    await import('../main.ts');
+    await reachReading();
+
+    expect(consentLink().hidden).toBe(true);
+    expect(worker.readings).toEqual([]);
+
+    answerCheck();
+
+    await vi.waitFor(() => expect(worker.readings).toHaveLength(1));
+    vi.doUnmock('../model/kept-model.ts');
+  });
+});
+
+describe('a reading that fails', () => {
+  it.each([
+    ['unsupported', 'ce navigateur ne peut pas faire tourner le modèle\u00a0: sans lui, pas de charte.', 'this browser cannot run the model: without it, there is no brand guide.', false],
+    ['download', 'le téléchargement du modèle s’est interrompu.', 'the model’s download broke off.', true],
+    ['reading', 'le modèle n’a pas pu lire cette image.', 'the model could not read this image.', true],
+  ] as const)('of kind %s says so in its own words, in both languages, shows no brand guide, and offers a retry where one can help', async (kind, french, english, retry) => {
+    await reachReading();
+    consentLink().click();
+    const { reading } = worker.readings[0]!;
+
+    worker.send({ type: 'error', reading, kind, detail: 'fabricated' });
+
+    expect(status()).toBe(french);
+    expect(shownSteps()).toEqual(['reading']);
+    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
+    expect(consentLink().hidden).toBe(!retry);
+    follow('#language-switch');
+    expect(status()).toBe(english);
+  });
+
+  it('asks no consent again for the next image after a reading that failed: the model is loaded', async () => {
+    await reachReading();
+    consentLink().click();
+    worker.send({ type: 'error', reading: worker.readings[0]!.reading, kind: 'reading', detail: 'fabricated' });
+
+    await chooseImage('other.jpg');
+
+    expect(worker.readings).toHaveLength(2);
+  });
+
+  it('is tried again from the link, and then gives its brand guide', async () => {
+    await reachReading();
+    consentLink().click();
+    worker.send({ type: 'error', reading: worker.readings[0]!.reading, kind: 'download', detail: 'network' });
+
+    consentLink().click();
+
+    expect(worker.readings).toHaveLength(2);
+    expect(status()).toBe('le modèle lit l’image dans ce navigateur');
+    answer(CLASSIC);
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
   });
 });

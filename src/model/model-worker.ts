@@ -7,22 +7,20 @@
  */
 /// <reference lib="webworker" />
 import { CLIPVisionModelWithProjection, env, Tensor } from '@huggingface/transformers';
-import runtimeModule from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
-import runtimeBinary from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { MODEL_INPUT_SIDE, prepareModelInput } from '../core/model-input.ts';
 import { STEPS, type ModelEvent, type ModelRequest } from './model-events.ts';
+import { MODEL, MODEL_CACHE, modelsFolder, runtimeFiles } from './model-files.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
-
-/** The folder of the image encoder in public/models/, as Transformers.js names a model. */
-const MODEL = 'tinyclip-vision';
 
 // Only the site's own files: the model from public/models/, the runtime from the tool's assets.
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
-env.localModelPath = new URL(`${import.meta.env.BASE_URL}models/`, self.location.origin).href;
+env.localModelPath = modelsFolder(self.location.href);
+// The cache the page looks in before asking for consent (kept-model.ts).
+env.cacheKey = MODEL_CACHE;
 const wasm = env.backends.onnx.wasm!;
-wasm.wasmPaths = { mjs: new URL(runtimeModule, self.location.href).href, wasm: new URL(runtimeBinary, self.location.href).href };
+wasm.wasmPaths = runtimeFiles(self.location.href);
 // One thread: the same sums in the same order as the calibration, and no cross-origin isolation needed.
 wasm.numThreads = 1;
 wasm.proxy = false;

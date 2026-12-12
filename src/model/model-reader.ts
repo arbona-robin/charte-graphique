@@ -24,12 +24,15 @@ export function createModelReader(): ModelReader {
       if (!worker) {
         const started = new Worker(new URL('./model-worker.ts', import.meta.url), { type: 'module' });
         started.addEventListener('message', ({ data }: MessageEvent<ModelEvent>) => tell(data));
-        // A worker that cannot even start is a device that cannot run the model. It is let go,
+        // A worker that cannot even start most often could not fetch its code, as when the network is
+        // off before the first reading: a download that broke off, which may be tried again. Only a
+        // browser without WebAssembly is a device that cannot run the model. The worker is let go,
         // so that the next reading starts a new one.
         started.addEventListener('error', (error) => {
           started.terminate();
           if (worker === started) worker = undefined;
-          tell({ type: 'error', reading: lastReading, kind: 'unsupported', detail: error.message });
+          const kind = typeof WebAssembly === 'undefined' ? 'unsupported' : 'download';
+          tell({ type: 'error', reading: lastReading, kind, detail: error.message });
         });
         worker = started;
       }

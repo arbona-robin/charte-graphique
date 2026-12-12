@@ -8,7 +8,8 @@ import { exportTokens } from './export/token-export.ts';
 import { CATALOGUE, chooseLanguage, LANGUAGES, type Language, type PageMessages } from './messages/catalogue.ts';
 import { formatsFor } from './messages/formats.ts';
 import { CALIBRATION } from './model/calibration.ts';
-import type { ModelEvent } from './model/model-events.ts';
+import { modelIsKept } from './model/kept-model.ts';
+import type { ModelErrorKind, ModelEvent } from './model/model-events.ts';
 import { createModelReader } from './model/model-reader.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
 import { fontFilesOf } from './page/font-files.ts';
@@ -77,8 +78,15 @@ let sourceImage: Blob | undefined;
 let readIntentOfImage: Intent | undefined;
 /** An intent set by hand with the development controls, which overrides the read one until they are reset. Never in production. */
 let handSetIntent: Intent | undefined;
-/** Whether the next image waits for a click on the consent link: until the visitor's first click in this visit, and again after a download that failed. */
+/**
+ * Whether the next image waits for a click on the consent link: until the visitor's first click,
+ * unless the browser keeps the model already, and again after a download that failed.
+ */
 let askBeforeReading = true;
+/** Whether the model failed to read the source image in use, which the consent link may then try again: the model is loaded, and no consent is asked again for the next image. */
+let readingFailed = false;
+/** Whether the page has looked for the model in the browser's cache: the consent link waits for the answer. */
+let keptModelChecked = false;
 /** Whether the model is reading the source image in use. */
 let readingUnderWay = false;
 /** The number of the reading the page waits for: that of the source image in use. A reading of any other image is never shown. */
@@ -104,6 +112,19 @@ const given = (): Given => ({ image: pixels !== undefined, intent: pixels !== un
 
 applyLanguage();
 useExample.href = EXAMPLE_IMAGE.address;
+
+// A returning visitor agreed to the download once: with the model kept, they are not asked again,
+// and an image waiting for its reading is read at once.
+void modelIsKept()
+  .catch(() => false)
+  .then((kept) => {
+    keptModelChecked = true;
+    if (kept && askBeforeReading) {
+      askBeforeReading = false;
+      if (sourceImage && !intentInUse() && !readingUnderWay) readSourceImageWithModel();
+    }
+    render();
+  });
 brandNameField.placeholder = EXAMPLE_BRAND_NAME;
 
 // The one link that validates each step leads to the next.
@@ -261,6 +282,7 @@ async function useSourceImage(
   exampleInUse = example;
   awaitedReading = selection;
   readingUnderWay = false;
+  readingFailed = false;
   flow = withoutImage(flow);
   // The kept proposals stay, where the next brand guide still offers them.
   readIntentOfImage = readInAdvance;
@@ -278,6 +300,7 @@ function removeSourceImage(): void {
   latestSelection++;
   awaitedReading = 0;
   readingUnderWay = false;
+  readingFailed = false;
   pixels = undefined;
   sourceImage = undefined;
   readIntentOfImage = undefined;
@@ -304,9 +327,13 @@ onFollow(readImageLink, () => {
 function readSourceImageWithModel(): void {
   if (!sourceImage) return;
   readingUnderWay = true;
+  readingFailed = false;
   showStatus('reading');
   model.read(awaitedReading, sourceImage);
 }
+
+/** What the status line says of each kind of failure of the model. */
+const FAILURES: Record<ModelErrorKind, Status> = { unsupported: 'unsupported', download: 'downloadFailed', reading: 'readingFailed' };
 
 /** What the model worker says. Only the reading of the image in use changes the page; once read, the reading step leads to the palette. */
 function onModelEvent(event: ModelEvent): void {
@@ -319,9 +346,11 @@ function onModelEvent(event: ModelEvent): void {
     else render();
   } else if (event.type === 'error' && event.reading === awaitedReading) {
     readingUnderWay = false;
-    showStatus('readingFailed');
-    // A download or a reading that failed may be tried again: the link comes back. A device that cannot run the model has no use for it.
-    if (event.kind !== 'unsupported') askBeforeReading = true;
+    showStatus(FAILURES[event.kind]);
+    // A download that failed is asked for again; a reading that failed may be tried again on the same image.
+    // A device that cannot run the model has no use for the link.
+    if (event.kind === 'download') askBeforeReading = true;
+    readingFailed = event.kind === 'reading';
     render();
   }
 }
@@ -448,7 +477,7 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   setShown(chooseImage, !hasImage);
   setShown(useExample, !hasImage);
 
-  setShown(readImageLink, hasImage && !read && !readingUnderWay && askBeforeReading);
+  setShown(readImageLink, hasImage && !read && !readingUnderWay && keptModelChecked && (askBeforeReading || readingFailed));
   // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words, and needs no line that the image is read.
   const reading = messages().steps.reading;
   const inAdvance = intentInUseReadInAdvance();

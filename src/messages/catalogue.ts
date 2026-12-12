@@ -90,7 +90,10 @@ const fr = {
       exampleUnavailable: 'l’image d’exemple n’a pas pu être chargée',
       logoUnavailable: 'le logo n’a pas pu être préparé',
       reading: 'le modèle lit l’image dans ce navigateur',
-      readingFailed: 'le modèle n’a pas pu lire l’image',
+      /** One message for each kind of failure of the model. After a download or a reading that failed, the link to try again follows. */
+      unsupported: 'ce navigateur ne peut pas faire tourner le modèle\u00a0: sans lui, pas de charte.',
+      downloadFailed: 'le téléchargement du modèle s’est interrompu.',
+      readingFailed: 'le modèle n’a pas pu lire cette image.',
     },
     /** How assistive technology names the sheet. */
     sheetLabel: 'charte graphique',
@@ -229,7 +232,9 @@ const en: Messages = {
       exampleUnavailable: 'the example image could not be loaded',
       logoUnavailable: 'the logo could not be prepared',
       reading: 'the model is reading the image in this browser',
-      readingFailed: 'the model could not read the image',
+      unsupported: 'this browser cannot run the model: without it, there is no brand guide.',
+      downloadFailed: 'the model’s download broke off.',
+      readingFailed: 'the model could not read this image.',
     },
     sheetLabel: 'brand guide',
   },

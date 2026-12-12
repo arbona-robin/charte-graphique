@@ -98,6 +98,57 @@ export function chosen(step: Step, shown?: BrandGuide): string {
   }
 }
 
+/**
+ * The proposals of a choice step shown large, as what is chosen: palettes as wide bands of their
+ * colours, typographies set in their own faces, marks drawn large. Each is a radio button; the
+ * kept one has its number underlined, as in the page.
+ */
+export function largeChoices(step: 'palette' | 'typographie' | 'marque', shown: BrandGuide): HTMLElement {
+  const box = document.createElement('div');
+  box.className = `proto-large proto-large--${step}`;
+  const option = (rank: number, label: string, visual: HTMLElement, kept: boolean, keep: () => void) => {
+    const id = `proto-${step}-${rank}`;
+    const input = Object.assign(document.createElement('input'), { type: 'radio', name: `proto-${step}`, id, checked: kept, className: 'visually-hidden' });
+    input.addEventListener('change', keep);
+    const tag = Object.assign(document.createElement('label'), { htmlFor: id, className: 'proto-large-option' });
+    const caption = document.createElement('span');
+    caption.className = 'detail';
+    const number = Object.assign(document.createElement('span'), { textContent: String(rank + 1), className: kept ? 'link' : '' });
+    caption.append(number, ` ${label}`);
+    tag.append(visual, caption);
+    box.append(input, tag);
+  };
+  if (step === 'palette')
+    shown.paletteProposals.forEach(({ kind, palette }, rank) => {
+      const band = document.createElement('span');
+      band.className = 'proto-band-colours';
+      for (const role of ROLES) band.append(Object.assign(document.createElement('span'), { style: `background:${palette[role].colour}` }));
+      option(rank, messages.page.paletteKinds[kind], band, palette === shown.palette, () => { state.palette = kind; changed(); });
+    });
+  if (step === 'typographie')
+    shown.typographyProposals.forEach((typography, rank) => {
+      const sample = document.createElement('span');
+      sample.className = 'proto-type-sample';
+      const heading = Object.assign(document.createElement('span'), { textContent: state.name || 'Atelier Brume' });
+      heading.style.fontFamily = `'${typography.settings.headings.family}', var(--font)`;
+      heading.style.fontWeight = String(typography.settings.headings.weight);
+      if (typography.settings.headings.uppercase) heading.style.textTransform = 'uppercase';
+      const body = Object.assign(document.createElement('span'), { textContent: 'La forme suit l’intention : un texte courant, pour juger la lecture.' });
+      body.style.fontFamily = `'${typography.settings.body.family}', var(--font)`;
+      sample.append(heading, body);
+      option(rank, typography.families.map(({ name }) => name).join(' + '), sample, typography === shown.typography, () => { state.typography = typography.settings.headings.family; changed(); });
+    });
+  if (step === 'marque')
+    shown.markProposals.forEach((mark, rank) => {
+      const drawing = document.createElement('span');
+      drawing.className = 'proto-mark-drawing';
+      drawing.style.background = shown.palette.background.colour;
+      drawing.innerHTML = mark.svg;
+      option(rank, messages.page.markFamilies[mark.family], drawing, mark === shown.logo.mark, () => { state.mark = { family: mark.family, variant: mark.variant }; changed(); });
+    });
+  return box;
+}
+
 /** The controls of one step, built fresh. */
 export function controls(step: Step, shown?: BrandGuide): HTMLElement {
   const box = document.createElement('div');

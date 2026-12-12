@@ -7,7 +7,7 @@
  * D. B's one step at a time, with A's column of steps on the left: in the middle, each step
  *    explains itself and offers one link that validates it; the sheet follows below.
  */
-import { chosen, controls, drawSheet, go, guide, reachable, state, STEPS, type Step } from './shared.ts';
+import { chosen, controls, drawSheet, go, guide, largeChoices, read, reachable, state, STEPS, type Step } from './shared.ts';
 
 const el = <Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className = '', text = '') =>
   Object.assign(document.createElement(tag), { className, textContent: text });
@@ -101,7 +101,7 @@ export function variantC(root: HTMLElement): void {
 const EXPLAINED: Record<Step, { title: string; sentence: string }> = {
   nom: { title: 'le nom de votre marque', sentence: 'il compose le logo. sans nom, un nom d’exemple tient sa place.' },
   image: { title: 'une image qui porte votre intention', sentence: 'une photo, une œuvre, une matière : ses couleurs deviennent la palette, et le modèle y lit un caractère.' },
-  lecture: { title: 'le modèle lit l’image', sentence: 'il tourne dans ce navigateur : l’image ne le quitte jamais. il se télécharge une fois, puis reste en cache.' },
+  lecture: { title: 'le modèle lit l’image', sentence: `il y lit un caractère : calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. il tourne dans ce navigateur, l’image ne le quitte jamais. il se télécharge une fois (${(__MODEL_DOWNLOAD_BYTES__ / 1e6).toFixed(1).replace('.', ',')}\u00a0Mo), puis reste dans le cache du navigateur.` },
   palette: { title: 'la palette', sentence: 'les couleurs de l’image, réparties en rôles lisibles. gardez celle qui vous parle.' },
   typographie: { title: 'la typographie', sentence: 'les familles les plus proches du caractère lu dans l’image.' },
   marque: { title: 'la marque', sentence: 'des marques dessinées à partir de votre nom. gardez-en une : elle compose le logo.' },
@@ -146,7 +146,22 @@ export function variantD(root: HTMLElement): void {
   const middle = el('div', 'proto-d-middle');
   const centre = el('section', 'proto-d-centre');
   centre.append(el('p', 'detail', `étape ${state.step + 1} sur ${STEPS.length}`), el('h1', 'statement', EXPLAINED[step].title), el('p', 'detail proto-d-sentence', EXPLAINED[step].sentence));
+  const choice = shown && (step === 'palette' || step === 'typographie' || step === 'marque') ? step : undefined;
   const stepControls = controls(step, shown);
+  // A choice step shows its proposals large, in place of the small ones.
+  if (choice) stepControls.querySelector('fieldset')?.replaceWith(largeChoices(choice, shown!));
+  // Reading: the explanation says it all; the action only confirms.
+  if (step === 'lecture' && !state.intent && !state.reading) {
+    stepControls.replaceChildren();
+    const confirm = Object.assign(el('a', 'statement link', 'lire l’image'), { href: '#' });
+    confirm.addEventListener('click', (event) => {
+      event.preventDefault();
+      read();
+    });
+    const line = el('p', 'proto-d-validate');
+    line.append(confirm);
+    stepControls.append(line);
+  }
   // The step's own "suivant" becomes the one link that validates it, in the large size.
   for (const link of stepControls.querySelectorAll<HTMLAnchorElement>('a')) {
     if (link.textContent === 'suivant') {
@@ -160,7 +175,8 @@ export function variantD(root: HTMLElement): void {
   for (const span of stepControls.querySelectorAll('span')) if (span.textContent?.startsWith('le modèle tourne')) span.parentElement?.remove();
   centre.append(stepControls);
   middle.append(centre);
-  if (shown && state.step >= 3) middle.append(sheetOrWaiting());
+  // The sheet shows at the end only, with the exports.
+  if (shown && step === 'export') middle.append(sheetOrWaiting());
   page.append(column, middle);
   root.replaceChildren(page);
 }

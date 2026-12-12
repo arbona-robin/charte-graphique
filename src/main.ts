@@ -31,6 +31,7 @@ const validateImage = element<HTMLAnchorElement>('#validate-image');
 const brandNameField = element<HTMLInputElement>('#brand-name');
 const readingExplained = element('#reading-explained');
 const readingDone = element('#reading-done');
+const readingTitle = element('#reading-title');
 const readImageLink = element<HTMLAnchorElement>('#read-image');
 const continueReading = element<HTMLAnchorElement>('#continue-reading');
 const status = element('#status');
@@ -62,6 +63,8 @@ let flow: Flow = startFlow();
 let pixels: SourcePixels | undefined;
 /** Whether the source image in use is the example image, as the column of steps says. */
 let exampleInUse = false;
+/** Whether the intent of the source image in use was read in advance by the same model, as the example image's was: it is never presented as read on the visitor's device. */
+let intentWasReadInAdvance = false;
 /** The kept palette proposal, by its kind: its rank may change when the intent does. None before a choice. */
 let keptPalette: PaletteKind | undefined;
 /** The kept typography proposal, by the family of its headings, which no two proposals share: its rank may change when the intent does. None before a choice. */
@@ -93,6 +96,9 @@ let latestSelection = 0;
 /** The intent in use: one set by hand in development, or the one the model read. */
 const intentInUse = (): Intent | undefined => handSetIntent ?? readIntentOfImage;
 
+/** Whether the intent in use is the one read in advance: an intent set by hand in development is not. */
+const intentInUseReadInAdvance = (): boolean => intentWasReadInAdvance && !handSetIntent;
+
 /** What the visitor has given, on which the steps after the image depend. */
 const given = (): Given => ({ image: pixels !== undefined, intent: pixels !== undefined && intentInUse() !== undefined });
 
@@ -107,8 +113,8 @@ const onFollow = (link: HTMLAnchorElement, action: () => void) =>
     action();
   });
 onFollow(element('#validate-name'), () => showStep('image'));
-// An image the model has already read leads past its reading, which counts as done.
-onFollow(validateImage, () => showStep(given().intent ? 'palette' : 'reading'));
+// The reading step follows the image whatever its reading: it asks for consent, says the model is reading, or says the image is read.
+onFollow(validateImage, () => showStep('reading'));
 onFollow(continueReading, () => showStep('palette'));
 onFollow(element('#validate-palette'), () => showStep('typography'));
 onFollow(element('#validate-typography'), () => showStep('mark'));
@@ -129,14 +135,14 @@ input.addEventListener('change', () => {
   if (file) void useSourceImage(file);
 });
 
-// The example image is fetched from the tool's own origin, then read like a file of the visitor's.
+// The example image is fetched from the tool's own origin and decoded like a file of the visitor's; its intent was read in advance, so the model is neither downloaded nor asked.
 onFollow(useExample, () =>
   void useSourceImage(
     fetch(EXAMPLE_IMAGE.address).then((response) => {
       if (!response.ok) throw new Error(`The example image answered ${response.status}`);
       return response.blob();
     }),
-    { failure: 'exampleUnavailable', example: true },
+    { failure: 'exampleUnavailable', example: true, readInAdvance: EXAMPLE_IMAGE.intent },
   ),
 );
 
@@ -258,6 +264,7 @@ async function useSourceImage(
   flow = withoutImage(flow);
   // The kept proposals stay, where the next brand guide still offers them.
   readIntentOfImage = readInAdvance;
+  intentWasReadInAdvance = readInAdvance !== undefined;
   if (readInAdvance) intentControls?.show(readInAdvance);
   else if (!handSetIntent && !askBeforeReading) readSourceImageWithModel();
   render();
@@ -275,6 +282,7 @@ function removeSourceImage(): void {
   sourceImage = undefined;
   readIntentOfImage = undefined;
   exampleInUse = false;
+  intentWasReadInAdvance = false;
   if (preview.src) URL.revokeObjectURL(preview.src);
   preview.removeAttribute('src');
   flow = withoutImage(flow);
@@ -410,7 +418,8 @@ function chosenAt(step: Step, guide: BrandGuide | undefined): string | undefined
     case 'image':
       return pixels ? (exampleInUse ? text.chosen.exampleImage : text.chosen.ownImage) : undefined;
     case 'reading':
-      return intentInUse() ? text.chosen.read : undefined;
+      if (!intentInUse()) return undefined;
+      return intentInUseReadInAdvance() ? text.chosen.readInAdvance : text.chosen.read;
     case 'palette':
       return guide && text.paletteKinds[guide.paletteProposals.find(({ palette }) => palette === guide.palette)!.kind];
     case 'typography':
@@ -440,7 +449,12 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   setShown(useExample, !hasImage);
 
   setShown(readImageLink, hasImage && !read && !readingUnderWay && askBeforeReading);
-  setShown(readingDone, read);
+  // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words, and needs no line that the image is read.
+  const reading = messages().steps.reading;
+  const inAdvance = intentInUseReadInAdvance();
+  readingTitle.textContent = inAdvance ? reading.titleReadInAdvance : reading.title;
+  readingExplained.textContent = inAdvance ? reading.explainedReadInAdvance : reading.explained(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
+  setShown(readingDone, read && !inAdvance);
   setShown(continueReading, read);
 
   if (guide && step === 'palette') showPaletteProposals(guide);
@@ -558,7 +572,6 @@ function applyLanguage(): void {
   for (const shown of document.querySelectorAll<HTMLElement>('[data-message]')) shown.textContent = entryText(shown.dataset.message!);
   for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]')) image.alt = entryText(image.dataset.messageAlt!);
   const files = CATALOGUE[language].exports;
-  readingExplained.textContent = text.steps.reading.explained(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
   tokenExport.download = files.tokensFile;
   logoExport.download = files.logoFile;
 

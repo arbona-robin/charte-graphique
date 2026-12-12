@@ -102,12 +102,15 @@ beforeEach(async () => {
   worker.readings = [];
   worker.listeners = [];
   Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
+  // The example image, as the tool's origin serves it: its bytes do not matter, the decoding is faked.
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }))));
   document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
   await import('../main.ts');
 });
 
 afterEach(() => {
   document.documentElement.innerHTML = '';
+  vi.unstubAllGlobals();
 });
 
 describe('the step-by-step page', () => {
@@ -313,7 +316,9 @@ describe('a visitor’s source image', () => {
     expect(worker.readings).toHaveLength(2);
     answer(MODERN);
     follow('#validate-image');
-    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    expect(shownSteps()).toEqual(['reading']);
+    follow('#continue-reading');
+    expect(shownSteps()).toEqual(['palette']);
     follow('#validate-palette');
     expect(typographyNames().some((name) => name.includes('+'))).toBe(false);
   });
@@ -327,6 +332,7 @@ describe('a visitor’s source image', () => {
     await chooseImage('other.jpg');
     answer(CLASSIC);
     follow('#validate-image');
+    follow('#continue-reading');
 
     await vi.waitFor(() => {
       const checked = element<HTMLInputElement>('#palette-proposals input:checked');
@@ -365,7 +371,9 @@ describe('a visitor’s source image', () => {
 
     answer(MODERN);
     follow('#validate-image');
-    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    expect(shownSteps()).toEqual(['reading']);
+    follow('#continue-reading');
+    expect(shownSteps()).toEqual(['palette']);
     follow('#validate-palette');
     expect(typographyNames().some((name) => name.includes('+'))).toBe(false);
   });
@@ -384,5 +392,88 @@ describe('a visitor’s source image', () => {
     worker.send({ type: 'done', reading, vector: CLASSIC, durationMs: 50 });
 
     await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+  });
+});
+
+describe('the example image', () => {
+  /** From the start to the reading step, with the example image. */
+  async function reachReadingWithExample(): Promise<void> {
+    follow('#validate-name');
+    follow('#use-example');
+    await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+    follow('#validate-image');
+  }
+
+  it('says at the reading step, in its own words, that the same model read it in advance, with nothing to download and no reading', async () => {
+    await reachReadingWithExample();
+
+    expect(shownSteps()).toEqual(['reading']);
+    expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
+    expect(element('#step-reading .step-explained').textContent).toContain('le même modèle l’a lue d’avance\u00a0: rien à télécharger.');
+    expect(element('#step-reading .step-explained').textContent).not.toContain('Mo');
+    expect(element('#reading-done').hidden).toBe(true);
+    expect(consentLink().hidden).toBe(true);
+    expect(worker.readings).toEqual([]);
+  });
+
+  it('leads to the proposals of the intent read in advance, still with no reading', async () => {
+    await reachReadingWithExample();
+    follow('#continue-reading');
+    expect(column()[2]).toEqual({ text: '3 lecture — lue d’avance', link: true });
+    follow('#validate-palette');
+
+    // The typographies of the example image's intent in the calibration (calm, between classic and modern, loose, organic), as the author's Chrome showed them.
+    expect(typographyNames()).toEqual(['Nunito + Bricolage Grotesque', 'Fraunces + Nunito', 'Bricolage Grotesque + Nunito']);
+    expect(worker.readings).toEqual([]);
+  });
+
+  it('is never read by the model, even once the visitor has agreed to its download', async () => {
+    await reachPalette();
+    follow('#step-list li:nth-child(2) a');
+
+    follow('#remove-image');
+    follow('#use-example');
+    await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+    follow('#validate-image');
+
+    expect(worker.readings).toHaveLength(1);
+    expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
+  });
+
+  it('says so in English for an English visitor', async () => {
+    follow('#language-switch');
+    await reachReadingWithExample();
+
+    expect(element('#step-reading h1').textContent).toBe('the model has already read the image');
+    expect(element('#step-reading .step-explained').textContent).toContain('the same model read this one in advance: nothing to download.');
+    follow('#continue-reading');
+    expect(column()[2]!.text).toBe('3 reading — read in advance');
+  });
+
+  it('gives way to an intent set by hand with the development controls', async () => {
+    await reachReadingWithExample();
+    follow('#continue-reading');
+    follow('#validate-palette');
+    const classicModern = document.querySelectorAll<HTMLInputElement>('input[type=range]')[1]!;
+
+    for (const position of ['0', '1']) {
+      classicModern.value = position;
+      classicModern.dispatchEvent(new Event('input'));
+      // A classic intent pairs two families; a modern one sets everything in one.
+      expect(typographyNames().every((name) => name.includes('+'))).toBe(position === '0');
+    }
+  });
+
+  it('reads an image of the visitor’s after it, once they agree, never at the intent read in advance', async () => {
+    await reachReadingWithExample();
+    follow('#step-list li:nth-child(2) a');
+
+    await chooseImage('mine.jpg');
+    follow('#validate-image');
+
+    expect(element('#step-reading h1').textContent).toBe('le modèle lit l’image');
+    expect(element('#step-reading .step-explained').textContent).toContain('23,7\u00a0Mo');
+    expect(consentLink().hidden).toBe(false);
+    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
   });
 });

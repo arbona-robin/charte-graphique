@@ -62,6 +62,10 @@ const fr = {
           `il y lit une intention\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. il tourne dans ce navigateur\u00a0; l’image ne le quitte pas. il pèse ${megabytes}\u00a0Mo, téléchargés une fois.`,
         /** The consent to the model's download: the sentence above gives its size. */
         validate: 'lire l’image',
+        /** The step for the example image, whose intent ships with the tool (ADR 0007): never presented as read on the visitor's device. */
+        titleReadInAdvance: 'le modèle a déjà lu l’image',
+        explainedReadInAdvance:
+          'il y lit une intention\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. le même modèle l’a lue d’avance\u00a0: rien à télécharger. votre propre image, elle, sera lue ici, sans quitter ce navigateur.',
       },
       palette: { label: 'palette', title: 'la palette', explained: 'les couleurs de l’image, chacune à un rôle\u00a0: fond, texte, principale, secondaire, accent. gardez celle qui vous parle.', validate: 'valider la palette' },
       typography: { label: 'typographie', title: 'la typographie', explained: 'les familles les plus proches de l’intention lue dans l’image, essayées sur votre nom.', validate: 'valider la typographie' },
@@ -69,7 +73,7 @@ const fr = {
       export: { label: 'export', title: 'votre charte', explained: 'enregistrez-la en pdf, et emportez ses valeurs et son logo.' },
     },
     /** What the column says was chosen at the image and reading steps. */
-    chosen: { exampleImage: 'image d’exemple', ownImage: 'votre image', read: 'lue' },
+    chosen: { exampleImage: 'image d’exemple', ownImage: 'votre image', read: 'lue', readInAdvance: 'lue d’avance' },
     /** The reading step once the image is read, and its link onwards. */
     readingDone: 'l’image est lue.',
     continue: 'continuer',
@@ -203,13 +207,16 @@ const en: Messages = {
         explained: (megabytes: string) =>
           `it reads an intent in it: calm or energetic, classic or modern, structured or loose, organic or geometric. it runs in this browser; the image never leaves it. it weighs ${megabytes}\u00a0MB, downloaded once.`,
         validate: 'read the image',
+        titleReadInAdvance: 'the model has already read the image',
+        explainedReadInAdvance:
+          'it reads an intent in it: calm or energetic, classic or modern, structured or loose, organic or geometric. the same model read this one in advance: nothing to download. your own image will be read here, without leaving this browser.',
       },
       palette: { label: 'palette', title: 'the palette', explained: 'the colours of the image, each given a role: background, text, primary, secondary, accent. keep the one that speaks to you.', validate: 'confirm the palette' },
       typography: { label: 'typography', title: 'the typography', explained: 'the families nearest to the intent read in the image, tried on your name.', validate: 'confirm the typography' },
       mark: { label: 'mark', title: 'the mark', explained: 'marks drawn from your name, on the background of the kept palette. keep one: it makes up the logo.', validate: 'confirm the mark' },
       export: { label: 'export', title: 'your brand guide', explained: 'save it as pdf, and take its values and its logo with you.' },
     },
-    chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read' },
+    chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read', readInAdvance: 'read in advance' },
     readingDone: 'the image is read.',
     continue: 'continue',
     typographySample: 'form follows intent: a line of running text, to judge how it reads.',

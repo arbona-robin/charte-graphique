@@ -19,3 +19,10 @@
 .proto-strip .proposal-group { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .proto-switcher { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 10; display: flex; gap: 16px; padding: 6px 16px; border-radius: 999px; background: #111; color: #fff; font: 13px system-ui, sans-serif; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
 .proto-switcher a { color: #fff; text-decoration: none; }
+.proto-d { display: grid; grid-template-columns: 1fr 3fr; gap: var(--margin); padding: var(--margin); min-height: 100dvh; }
+.proto-d-column { position: sticky; top: var(--margin); align-self: start; display: flex; flex-direction: column; gap: 24px; }
+.proto-d-middle { display: grid; gap: 48px; align-content: start; }
+.proto-d-centre { max-width: 560px; justify-self: center; display: grid; gap: 12px; min-height: 60dvh; align-content: center; }
+.proto-d-centre h1 { margin: 0; }
+.proto-d-sentence { margin: 0 0 8px; }
+.proto-d-centre .proto-controls { justify-items: start; }

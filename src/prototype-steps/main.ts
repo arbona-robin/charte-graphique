@@ -4,9 +4,9 @@ import '../brand/base.css';
 import '../page/page.css';
 import './prototype.css';
 import { onChange } from './shared.ts';
-import { variantA, variantB, variantC } from './variants.ts';
+import { variantA, variantB, variantC, variantD } from './variants.ts';
 
-const VARIANTS = { A: ['colonne d’étapes', variantA], B: ['une question à la fois', variantB], C: ['la feuille d’abord', variantC] } as const;
+const VARIANTS = { A: ['colonne d’étapes', variantA], B: ['une question à la fois', variantB], C: ['la feuille d’abord', variantC], D: ['B au centre, étapes à gauche', variantD] } as const;
 type Key = keyof typeof VARIANTS;
 const keys = Object.keys(VARIANTS) as Key[];
 const current = (): Key => {

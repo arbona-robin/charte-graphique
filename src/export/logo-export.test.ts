@@ -53,6 +53,18 @@ describe('the logo export of a brand guide', () => {
     expect(outlines).toHaveLength('AtelierBrume'.length);
   });
 
+  it('holds the mark alone when the mark holds the brand name: the name is not set beside it again', () => {
+    const guide = guideOf({ brandName: 'Tour Nord', keptProposals: { mark: { family: 'name-stacked', variant: null } } });
+
+    const svg = logoOf(guide);
+
+    expect(guide.logo.mark.holdsName).toBe(true);
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 (\d+) \1" role="img"><title>Tour Nord<\/title>/);
+    expect(svg.replace(/<title>.*<\/title>/, '')).toBe(svg.replace(/<title>.*<\/title>/, '').replace(insideOf(guide.logo.mark.svg), insideOf(guide.logo.mark.svg)));
+    // Nothing but the mark after its title: no outline of a name, no text.
+    expect(svg.slice(svg.indexOf('</title>') + '</title>'.length)).toBe(`${insideOf(guide.logo.mark.svg)}</svg>\n`);
+  });
+
   it('is a well-formed, standalone file in the colours of the palette alone, whatever mark proposal is kept', () => {
     for (const intent of [{ organicGeometric: 0, structuredLoose: 1, calmEnergetic: 1 }, { organicGeometric: 1, structuredLoose: 0, classicModern: 1 }]) {
       for (const { family, variant } of guideOf({ intent }).markProposals) {

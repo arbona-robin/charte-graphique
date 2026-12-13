@@ -3,6 +3,7 @@ import { MARK_FAMILIES, type Mark, type MarkFamily, type Repetition } from './ma
 import type { Palette, Role } from './palette.ts';
 import { drawStrokes, fingerprint, round, SHARES } from './mark-strokes.ts';
 import { drawMonograms, monogramInitials } from './monograms.ts';
+import { drawWholeName } from './whole-name.ts';
 import { drawableCharacters, GRID, NO_CHARACTER, SKELETONS, type Stroke } from './skeletons.ts';
 
 export interface Logo {
@@ -98,9 +99,13 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
   // A family that cannot draw the brand name is left out of the candidates.
   const initials = monogramInitials(brandName);
   const monograms = initials ? drawMonograms(initials, intent, colours) : undefined;
-  const drawn: Partial<Record<MarkFamily, { drawing: string; character: string | null; repetition: Repetition }>> = {
+  type Drawn = { drawing: string; character: string | null; repetition: Repetition; holdsName: boolean };
+  const drawn: Partial<Record<MarkFamily, Drawn>> = {
     ...(monograms &&
-      Object.fromEntries(Object.entries(monograms).map(([family, drawing]) => [family, { drawing, character: initials![0], repetition: 1 as const }]))),
+      Object.fromEntries(Object.entries(monograms).map(([family, drawing]) => [family, { drawing, character: initials![0], repetition: 1 as const, holdsName: false }]))),
+    ...Object.fromEntries(
+      Object.entries(drawWholeName(brandName, intent, colours)).map(([family, drawing]) => [family, { drawing, character, repetition: 1 as const, holdsName: true }]),
+    ),
   };
   const provisional: Record<'strokes' | 'inline' | 'cut-out' | 'initial-in-pixels', string> = {
     strokes: repeated(drawStrokes(skeleton, BOX, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),
@@ -108,7 +113,7 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
     'cut-out': drawCutOut(skeleton, intent, colours, repetition),
     'initial-in-pixels': repeated(drawPixels(skeleton, intent, colours.main), repetition),
   };
-  for (const [family, drawing] of Object.entries(provisional)) drawn[family as MarkFamily] = { drawing, character, repetition };
+  for (const [family, drawing] of Object.entries(provisional)) drawn[family as MarkFamily] = { drawing, character, repetition, holdsName: false };
 
   return MARK_FAMILIES.flatMap((family) => {
     const mark = drawn[family];
@@ -120,6 +125,7 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">${mark.drawing}</svg>`,
         mainColour: colours.main,
         character: mark.character,
+        holdsName: mark.holdsName,
         repetition: mark.repetition,
       },
     ];

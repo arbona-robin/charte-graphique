@@ -9,7 +9,17 @@
  * The families of marks, in their order of declaration. Strokes, inline and cut-out are
  * provisional: today's treatments, kept until the families that replace them are drawn (#37).
  */
-export const MARK_FAMILIES = ['interlaced-initials', 'joined-initials', 'initial-in-hollow', 'strokes', 'inline', 'cut-out', 'initial-in-pixels'] as const;
+export const MARK_FAMILIES = [
+  'interlaced-initials',
+  'joined-initials',
+  'initial-in-hollow',
+  'name-stacked',
+  'name-in-band',
+  'strokes',
+  'inline',
+  'cut-out',
+  'initial-in-pixels',
+] as const;
 
 export type MarkFamily = (typeof MARK_FAMILIES)[number];
 
@@ -37,6 +47,8 @@ export interface Mark extends MarkIdentity {
   mainColour: string;
   /** The character of the brand name the mark draws, or null when the name holds none it can draw. */
   character: string | null;
+  /** Whether the mark holds the whole brand name: it is then the logo on its own, with no name set beside it. */
+  holdsName: boolean;
   repetition: Repetition;
 }
 

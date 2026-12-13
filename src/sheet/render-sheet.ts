@@ -240,12 +240,18 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
   return item;
 }
 
-/** The logo: the mark, then the brand name set as a title of the brand guide. */
+/** The logo: the mark, then the brand name set as a title of the brand guide; a mark that holds the name alone, the logo on its own. */
 function logoItem({ brandName, mark }: Logo, setting: TypeSetting, { size, leading }: Pick<TypeSize, 'size' | 'leading'>, messages: Messages): HTMLElement {
   const drawn = drawnMark({ brandName, mark });
   drawn.setAttribute('class', 'sheet-mark');
   drawn.setAttribute('role', 'img');
-  drawn.setAttribute('aria-label', messages.markOf(brandName));
+  // A mark that holds the name is read as the name itself.
+  drawn.setAttribute('aria-label', mark.holdsName ? brandName : messages.markOf(brandName));
+  if (mark.holdsName) {
+    const alone = element('div', 'sheet-logo');
+    alone.append(drawn);
+    return alone;
+  }
 
   const name = setText(element('span', 'sheet-logo-name', brandName), setting, leading);
   name.style.fontSize = `${size}px`;

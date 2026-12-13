@@ -1047,8 +1047,9 @@ describe('the mark proposals of a brand guide', () => {
   type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
   const proposalsOf = (brandName: string, intent?: GivenIntent) => generateBrandGuide({ pixels, brandName, intent }).markProposals;
   const MONOGRAMS = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'];
+  const WHOLE_NAME = ['name-stacked', 'name-in-band'];
   const PROVISIONAL = ['strokes', 'inline', 'cut-out', 'initial-in-pixels'];
-  const FAMILIES = [...MONOGRAMS, ...PROVISIONAL];
+  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...PROVISIONAL];
   const identities = (marks: { family: string; variant: string | null }[]) => marks.map(({ family, variant }) => ({ family, variant }));
   /** The proposals of the provisional families alone, in declaration order. */
   const provisionalOf = (brandName: string, intent?: GivenIntent) => proposalsOf(brandName, intent).filter(({ family }) => PROVISIONAL.includes(family));
@@ -1066,7 +1067,7 @@ describe('the mark proposals of a brand guide', () => {
   });
 
   it('proposes, once the model has given an order, its first four candidates from four families', () => {
-    const order = [...PROVISIONAL, ...MONOGRAMS].map((family) => ({ family, variant: null })) as never[];
+    const order = [...PROVISIONAL, ...MONOGRAMS, ...WHOLE_NAME].map((family) => ({ family, variant: null })) as never[];
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
@@ -1158,7 +1159,7 @@ describe('the mark proposals of a brand guide', () => {
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, 'strokes', 'inline', 'initial-in-pixels']);
+    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, 'strokes', 'inline', 'initial-in-pixels']);
   });
 
   it('keeps the kept mark, and the order, when another palette is kept: it only recolours the marks', () => {
@@ -1334,6 +1335,61 @@ describe('the monogram families', () => {
 
       expect(colours, brandName).toEqual(new Set([mainOf(brandName)]));
     }
+  });
+});
+
+describe('the families that set the whole name', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
+  const WHOLE_NAME = ['name-stacked', 'name-in-band'] as const;
+  /** The whole-name candidates for a brand name, by family. */
+  const marksOf = (brandName: string, intent?: GivenIntent) =>
+    Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => (WHOLE_NAME as readonly string[]).includes(family)).map((mark) => [mark.family, mark]));
+  const mainOf = (brandName: string) => generateBrandGuide({ pixels, brandName }).markCandidates[0]!.mainColour;
+  /** The strokes of the letters a mark draws: the paths in its main colour. */
+  const strokesIn = (svg: string, colour: string) => [...svg.matchAll(/<path [^>]*stroke="(#[0-9a-f]{6})"/g)].filter(([, used]) => used === colour).length;
+
+  it('are both candidates for a short name of a few words', () => {
+    expect(Object.keys(marksOf('Tour Nord'))).toEqual([...WHOLE_NAME]);
+  });
+
+  it('draw every drawable character of the name, none cut or left out', () => {
+    // T 2 strokes, O 1, U 1, R 2; N 1, O 1, R 2, D 1.
+    for (const family of WHOLE_NAME) expect(strokesIn(marksOf('Tour Nord')[family]!.svg, mainOf('Tour Nord')), family).toBe(11);
+  });
+
+  it.each([
+    ['Atelier Brume', ['name-stacked', 'name-in-band']],
+    ['Imprimerie 1924', ['name-stacked']],
+    ['Bar de la Mer', ['name-in-band']],
+    ['Les Amis du Parc Jefferson', []],
+  ])('keep to their length limits: three words at most stacked, twelve characters at most in a band: %s', (brandName, families) => {
+    expect(Object.keys(marksOf(brandName))).toEqual(families);
+  });
+
+  it('are left out for a name with no drawable character', () => {
+    expect(marksOf('東京')).toEqual({});
+  });
+
+  it('draw a line of one character stacked no taller than a line of two, so that it does not dwarf the other words', () => {
+    // The first line, CLUB in five strokes, is drawn alike when the last is one character or two: both take the height of two.
+    const firstLine = (brandName: string) => marksOf(brandName)['name-stacked']!.svg.split('<path').slice(0, 6).join('<path');
+
+    expect(firstLine('Club 7')).toBe(firstLine('Club 77'));
+  });
+
+  it('change nothing with classic–modern', () => {
+    expect(marksOf('Tour Nord', { classicModern: 0 })).toEqual(marksOf('Tour Nord', { classicModern: 1 }));
+  });
+
+  it.each(['calmEnergetic', 'organicGeometric'] as const)('follow %s', (axis) => {
+    for (const family of WHOLE_NAME) expect(marksOf('Tour Nord', { [axis]: 1 })[family]!.svg).not.toBe(marksOf('Tour Nord', { [axis]: 0 })[family]!.svg);
+  });
+
+  it('hold the brand name, and are the logo on their own: no other family does', () => {
+    const { markCandidates } = generateBrandGuide({ pixels, brandName: 'Tour Nord' });
+
+    for (const mark of markCandidates) expect(mark.holdsName, mark.family).toBe((WHOLE_NAME as readonly string[]).includes(mark.family));
   });
 });
 

@@ -23,6 +23,10 @@ const GAP_PIXELS = 16;
  */
 export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[], language: Language): string {
   const { brandName, mark } = guide.logo;
+  // A mark that holds the brand name is the logo on its own: the name is not set beside it again.
+  if (mark.holdsName) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_SIDE} ${MARK_SIDE}" role="img"><title>${escaped(brandName)}</title>${insideOf(mark.svg)}</svg>\n`;
+  }
   const setting = guide.typography.settings.headings;
   const fonts = fontFiles.map((file) => fontkit.create(file).getVariation({ wght: setting.weight }));
   const font = fonts[0]!;

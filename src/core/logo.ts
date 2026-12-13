@@ -3,6 +3,7 @@ import { MARK_FAMILIES, type Mark, type MarkFamily, type Repetition } from './ma
 import type { Palette, Role } from './palette.ts';
 import { drawStrokes, fingerprint, round, SHARES } from './mark-strokes.ts';
 import { drawMonograms, monogramInitials } from './monograms.ts';
+import { drawNoLetter } from './no-letter.ts';
 import { drawWholeName } from './whole-name.ts';
 import { drawableCharacters, GRID, NO_CHARACTER, SKELETONS, type Stroke } from './skeletons.ts';
 
@@ -97,39 +98,45 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
   };
 
   // A family that cannot draw the brand name is left out of the candidates.
+  type Drawn = { family: MarkFamily; variant: string | null; drawing: string; character: string | null; repetition: Repetition; holdsName: boolean };
+  const drawn: Drawn[] = [];
   const initials = monogramInitials(brandName);
-  const monograms = initials ? drawMonograms(initials, intent, colours) : undefined;
-  type Drawn = { drawing: string; character: string | null; repetition: Repetition; holdsName: boolean };
-  const drawn: Partial<Record<MarkFamily, Drawn>> = {
-    ...(monograms &&
-      Object.fromEntries(Object.entries(monograms).map(([family, drawing]) => [family, { drawing, character: initials![0], repetition: 1 as const, holdsName: false }]))),
-    ...Object.fromEntries(
-      Object.entries(drawWholeName(brandName, intent, colours)).map(([family, drawing]) => [family, { drawing, character, repetition: 1 as const, holdsName: true }]),
-    ),
-  };
-  const provisional: Record<'strokes' | 'inline' | 'cut-out' | 'initial-in-pixels', string> = {
-    strokes: repeated(drawStrokes(skeleton, BOX, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),
-    inline: repeated(drawInline(skeleton, intent, colours), repetition),
-    'cut-out': drawCutOut(skeleton, intent, colours, repetition),
-    'initial-in-pixels': repeated(drawPixels(skeleton, intent, colours.main), repetition),
-  };
-  for (const [family, drawing] of Object.entries(provisional)) drawn[family as MarkFamily] = { drawing, character, repetition, holdsName: false };
+  if (initials) {
+    for (const [family, drawing] of Object.entries(drawMonograms(initials, intent, colours))) {
+      drawn.push({ family: family as MarkFamily, variant: null, drawing, character: initials[0], repetition: 1, holdsName: false });
+    }
+  }
+  for (const [family, drawing] of Object.entries(drawWholeName(brandName, intent, colours))) {
+    drawn.push({ family: family as MarkFamily, variant: null, drawing, character, repetition: 1, holdsName: true });
+  }
+  for (const { family, variant, drawing } of drawNoLetter(brandName, character, intent, colours)) {
+    drawn.push({ family, variant, drawing, character: variant === null || variant === 'empty' ? null : character, repetition: 1, holdsName: false });
+  }
+  // The provisional families draw a character: a name with none keeps only the families that need no letter.
+  if (character) {
+    const provisional: Record<'strokes' | 'inline' | 'cut-out' | 'initial-in-pixels', string> = {
+      strokes: repeated(drawStrokes(skeleton, BOX, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),
+      inline: repeated(drawInline(skeleton, intent, colours), repetition),
+      'cut-out': drawCutOut(skeleton, intent, colours, repetition),
+      'initial-in-pixels': repeated(drawPixels(skeleton, intent, colours.main), repetition),
+    };
+    for (const [family, drawing] of Object.entries(provisional)) drawn.push({ family: family as MarkFamily, variant: null, drawing, character, repetition, holdsName: false });
+  }
 
-  return MARK_FAMILIES.flatMap((family) => {
-    const mark = drawn[family];
-    if (!mark) return [];
-    return [
-      {
+  // In declaration order of the families, each family's variants in the order it draws them.
+  return MARK_FAMILIES.flatMap((family) =>
+    drawn
+      .filter((mark) => mark.family === family)
+      .map((mark) => ({
         family,
-        variant: null,
+        variant: mark.variant,
         svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">${mark.drawing}</svg>`,
         mainColour: colours.main,
         character: mark.character,
         holdsName: mark.holdsName,
         repetition: mark.repetition,
-      },
-    ];
-  });
+      })),
+  );
 }
 
 /** The role a mark takes the colour it is read by from: the first that can be told from the background, the text colour when none can. */

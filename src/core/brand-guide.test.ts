@@ -1048,8 +1048,10 @@ describe('the mark proposals of a brand guide', () => {
   const proposalsOf = (brandName: string, intent?: GivenIntent) => generateBrandGuide({ pixels, brandName, intent }).markProposals;
   const MONOGRAMS = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'];
   const WHOLE_NAME = ['name-stacked', 'name-in-band'];
+  const NO_LETTER = ['concentric-arcs', 'blocks-of-primitives', 'containers', 'containers', 'containers'];
   const PROVISIONAL = ['strokes', 'inline', 'cut-out', 'initial-in-pixels'];
-  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...PROVISIONAL];
+  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...PROVISIONAL];
+  const VARIANTS: (string | null)[] = [...[...MONOGRAMS, ...WHOLE_NAME].map(() => null), null, null, 'shield', 'arch', 'circle', ...PROVISIONAL.map(() => null)];
   const identities = (marks: { family: string; variant: string | null }[]) => marks.map(({ family, variant }) => ({ family, variant }));
   /** The proposals of the provisional families alone, in declaration order. */
   const provisionalOf = (brandName: string, intent?: GivenIntent) => proposalsOf(brandName, intent).filter(({ family }) => PROVISIONAL.includes(family));
@@ -1057,7 +1059,7 @@ describe('the mark proposals of a brand guide', () => {
   it('holds every candidate, each named by its family and variant, in declaration order when no order is given', () => {
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud' });
 
-    expect(identities(guide.markCandidates)).toEqual(FAMILIES.map((family) => ({ family, variant: null })));
+    expect(identities(guide.markCandidates)).toEqual(FAMILIES.map((family, rank) => ({ family, variant: VARIANTS[rank] })));
   });
 
   it('proposes every candidate while the model has given no order: until it ranks the marks, the visitor sees every family', () => {
@@ -1067,7 +1069,7 @@ describe('the mark proposals of a brand guide', () => {
   });
 
   it('proposes, once the model has given an order, its first four candidates from four families', () => {
-    const order = [...PROVISIONAL, ...MONOGRAMS, ...WHOLE_NAME].map((family) => ({ family, variant: null })) as never[];
+    const order = [...PROVISIONAL, ...MONOGRAMS, ...WHOLE_NAME, 'concentric-arcs'].map((family) => ({ family, variant: null })) as never[];
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
@@ -1159,7 +1161,7 @@ describe('the mark proposals of a brand guide', () => {
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, 'strokes', 'inline', 'initial-in-pixels']);
+    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, 'strokes', 'inline', 'initial-in-pixels']);
   });
 
   it('keeps the kept mark, and the order, when another palette is kept: it only recolours the marks', () => {
@@ -1390,6 +1392,58 @@ describe('the families that set the whole name', () => {
     const { markCandidates } = generateBrandGuide({ pixels, brandName: 'Tour Nord' });
 
     for (const mark of markCandidates) expect(mark.holdsName, mark.family).toBe((WHOLE_NAME as readonly string[]).includes(mark.family));
+  });
+});
+
+describe('the families that need no letter', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
+  const NO_LETTER = ['concentric-arcs', 'blocks-of-primitives', 'containers'];
+  /** The candidates of these families for a brand name, by family and variant. */
+  const marksOf = (brandName: string, intent?: GivenIntent) =>
+    Object.fromEntries(
+      generateBrandGuide({ pixels, brandName, intent })
+        .markCandidates.filter(({ family }) => NO_LETTER.includes(family))
+        .map(({ family, variant, svg }) => [variant ? `${family} (${variant})` : family, svg]),
+    );
+
+  it('are candidates for any name, the containers once for each shape, with the initial inside', () => {
+    expect(Object.keys(marksOf('Tour Nord'))).toEqual(['concentric-arcs', 'blocks-of-primitives', 'containers (shield)', 'containers (arch)', 'containers (circle)']);
+  });
+
+  it('are all a name with no drawable character keeps, with an empty container in place of those holding an initial', () => {
+    const { markCandidates } = generateBrandGuide({ pixels, brandName: '東京' });
+
+    expect(markCandidates.map(({ family, variant }) => (variant ? `${family} (${variant})` : family))).toEqual(['concentric-arcs', 'blocks-of-primitives', 'containers (empty)']);
+  });
+
+  it('offer fewer than four proposals when fewer families can draw the name, once the model has ranked them', () => {
+    const order = [{ family: 'containers', variant: 'empty' }, { family: 'concentric-arcs', variant: null }] as const;
+
+    const { markProposals } = generateBrandGuide({ pixels, brandName: '東京', markOrder: order });
+
+    expect(markProposals.map(({ family }) => family)).toEqual(['containers', 'concentric-arcs', 'blocks-of-primitives']);
+  });
+
+  it('draw the same blocks for the same name, and may draw others for another letter', () => {
+    expect(marksOf('Tour Nord')['blocks-of-primitives']).toBe(marksOf('Tour Nord')['blocks-of-primitives']);
+    const others = ['Tour Nore', 'Tour Norf', 'Tour Norg', 'Tour Norh'].map((name) => marksOf(name)['blocks-of-primitives']);
+    expect(others.some((blocks) => blocks !== marksOf('Tour Nord')['blocks-of-primitives'])).toBe(true);
+  });
+
+  it('change nothing with classic–modern', () => {
+    expect(marksOf('Tour Nord', { classicModern: 0 })).toEqual(marksOf('Tour Nord', { classicModern: 1 }));
+  });
+
+  it.each(['calmEnergetic', 'organicGeometric'] as const)('follow %s', (axis) => {
+    const atStart = marksOf('Tour Nord', { [axis]: 0 });
+    const atEnd = marksOf('Tour Nord', { [axis]: 1 });
+
+    for (const name of Object.keys(atStart)) expect(atEnd[name], name).not.toBe(atStart[name]);
+  });
+
+  it('add a second set of arcs in the opposite corner when loose', () => {
+    expect(marksOf('Tour Nord', { structuredLoose: 1 })['concentric-arcs']).not.toBe(marksOf('Tour Nord', { structuredLoose: 0 })['concentric-arcs']);
   });
 });
 

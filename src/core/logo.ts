@@ -3,6 +3,7 @@ import { MARK_FAMILIES, type Mark, type MarkFamily, type Repetition } from './ma
 import type { Palette, Role } from './palette.ts';
 import { drawStrokes, fingerprint, round, SHARES } from './mark-strokes.ts';
 import { drawMonograms, monogramInitials } from './monograms.ts';
+import { drawGestures } from './gestures.ts';
 import { drawNoLetter } from './no-letter.ts';
 import { drawWholeName } from './whole-name.ts';
 import { drawableCharacters, GRID, NO_CHARACTER, SKELETONS, type Stroke } from './skeletons.ts';
@@ -112,8 +113,11 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
   for (const { family, variant, drawing } of drawNoLetter(brandName, character, intent, colours)) {
     drawn.push({ family, variant, drawing, character: variant === null || variant === 'empty' ? null : character, repetition: 1, holdsName: false });
   }
-  // The provisional families draw a character: a name with none keeps only the families that need no letter.
+  // The gestures and the provisional families draw a character: a name with none keeps only the families that need no letter.
   if (character) {
+    for (const [family, drawing] of Object.entries(drawGestures(character, intent, colours))) {
+      drawn.push({ family: family as MarkFamily, variant: null, drawing, character, repetition: 1, holdsName: false });
+    }
     const provisional: Record<'strokes' | 'inline' | 'cut-out' | 'initial-in-pixels', string> = {
       strokes: repeated(drawStrokes(skeleton, BOX, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),
       inline: repeated(drawInline(skeleton, intent, colours), repetition),

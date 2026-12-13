@@ -1049,9 +1049,10 @@ describe('the mark proposals of a brand guide', () => {
   const MONOGRAMS = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'];
   const WHOLE_NAME = ['name-stacked', 'name-in-band'];
   const NO_LETTER = ['concentric-arcs', 'blocks-of-primitives', 'containers', 'containers', 'containers'];
+  const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'];
   const PROVISIONAL = ['strokes', 'inline', 'cut-out', 'initial-in-pixels'];
-  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...PROVISIONAL];
-  const VARIANTS: (string | null)[] = [...[...MONOGRAMS, ...WHOLE_NAME].map(() => null), null, null, 'shield', 'arch', 'circle', ...PROVISIONAL.map(() => null)];
+  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...PROVISIONAL];
+  const VARIANTS: (string | null)[] = [...[...MONOGRAMS, ...WHOLE_NAME].map(() => null), null, null, 'shield', 'arch', 'circle', ...[...GESTURES, ...PROVISIONAL].map(() => null)];
   const identities = (marks: { family: string; variant: string | null }[]) => marks.map(({ family, variant }) => ({ family, variant }));
   /** The proposals of the provisional families alone, in declaration order. */
   const provisionalOf = (brandName: string, intent?: GivenIntent) => proposalsOf(brandName, intent).filter(({ family }) => PROVISIONAL.includes(family));
@@ -1161,7 +1162,7 @@ describe('the mark proposals of a brand guide', () => {
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, 'strokes', 'inline', 'initial-in-pixels']);
+    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, 'strokes', 'inline', 'initial-in-pixels']);
   });
 
   it('keeps the kept mark, and the order, when another palette is kept: it only recolours the marks', () => {
@@ -1444,6 +1445,53 @@ describe('the families that need no letter', () => {
 
   it('add a second set of arcs in the opposite corner when loose', () => {
     expect(marksOf('Tour Nord', { structuredLoose: 1 })['concentric-arcs']).not.toBe(marksOf('Tour Nord', { structuredLoose: 0 })['concentric-arcs']);
+  });
+});
+
+describe('the gestures on the letter', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
+  const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'];
+  /** The gesture candidates for a brand name, by family. */
+  const marksOf = (brandName: string, intent?: GivenIntent) =>
+    Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => GESTURES.includes(family)).map(({ family, svg }) => [family, svg]));
+
+  it('are six candidates for a name with a drawable character', () => {
+    expect(Object.keys(marksOf('Tour Nord'))).toEqual(GESTURES);
+  });
+
+  it('are left out for a name with no drawable character', () => {
+    expect(marksOf('東京')).toEqual({});
+  });
+
+  it('draw the initial: another initial, another mark', () => {
+    const tour = marksOf('Tour Nord');
+    const kiosque = marksOf('Kiosque Sud');
+
+    for (const family of GESTURES) expect(kiosque[family], family).not.toBe(tour[family]);
+  });
+
+  it('change nothing with classic–modern', () => {
+    expect(marksOf('Tour Nord', { classicModern: 0 })).toEqual(marksOf('Tour Nord', { classicModern: 1 }));
+  });
+
+  it.each(['calmEnergetic', 'organicGeometric'] as const)('follow %s', (axis) => {
+    const atStart = marksOf('Tour Nord', { [axis]: 0 });
+    const atEnd = marksOf('Tour Nord', { [axis]: 1 });
+
+    for (const family of GESTURES) expect(atEnd[family], family).not.toBe(atStart[family]);
+  });
+
+  it('turn the hatching from level to oblique as the intent turns loose', () => {
+    expect(marksOf('Tour Nord', { structuredLoose: 0 }).hatching).toMatch(/rotate\(0 50 50\)/);
+    expect(marksOf('Tour Nord', { structuredLoose: 1 }).hatching).toMatch(/rotate\(-45 50 50\)/);
+  });
+
+  it('turn as many copies of the initial around the centre as the intent is energetic, from three to eight', () => {
+    const copies = (calmEnergetic: number) => marksOf('Tour Nord', { calmEnergetic }).rotation!.match(/<g transform="rotate\(/g)!.length;
+
+    expect(copies(0)).toBe(3);
+    expect(copies(1)).toBe(8);
   });
 });
 

@@ -1,8 +1,4 @@
-/**
- * The mark proposals, tested on hand-made candidates: no family draws several variants yet,
- * so the brand guide cannot show that two variants of one family are never both proposed.
- * Once one does (#40, #41), this moves to the tests of the brand guide.
- */
+/** The mark proposals, tested on hand-made candidates, several variants of one family among them. */
 import { expect, it } from 'vitest';
 import { proposeMarks, type Mark, type MarkFamily } from './marks.ts';
 
@@ -13,16 +9,15 @@ const candidate = (family: MarkFamily, variant: string | null = null): Mark => (
   mainColour: '#000000',
   character: 'R',
   holdsName: false,
-  repetition: 1,
 });
 
 it('proposes the first four candidates of the order that come from four different families', () => {
   const ordered = [
-    candidate('cut-out', 'shield'),
-    candidate('cut-out', 'arch'),
-    candidate('strokes'),
-    candidate('cut-out', 'circle'),
-    candidate('inline'),
+    candidate('containers', 'shield'),
+    candidate('containers', 'arch'),
+    candidate('mirror'),
+    candidate('containers', 'circle'),
+    candidate('tiling'),
     candidate('initial-in-pixels'),
   ];
 
@@ -30,7 +25,7 @@ it('proposes the first four candidates of the order that come from four differen
 });
 
 it('proposes fewer than four marks when fewer families can draw the brand name', () => {
-  const ordered = [candidate('cut-out', 'shield'), candidate('strokes'), candidate('cut-out', 'arch')];
+  const ordered = [candidate('containers', 'shield'), candidate('mirror'), candidate('containers', 'arch')];
 
   expect(proposeMarks(ordered)).toEqual([ordered[0], ordered[1]]);
 });

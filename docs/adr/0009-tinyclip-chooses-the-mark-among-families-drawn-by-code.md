@@ -43,3 +43,7 @@ Today every mark draws the same thing: the first character of the brand name, re
 - **A rule with one role per axis: classic–modern chooses what is drawn, structured–loose the composition.** Rejected: preferred for no image, and blind to the image.
 - **TinyCLIP reading each mark on the four axes, the marks nearest the image's intent kept.** Not chosen: preferred for two images out of eight. It stays the fallback, should ranking by closeness to the image prove unstable.
 - **A model that draws the mark.** Rejected before the trial: no model under 25 MB draws a usable logo (see the comment of 2026-12-11 on #34).
+
+## Done
+
+The sixteen families were drawn in #37, each judged by the author on the contact sheet on 2026-12-12 and 2026-12-13, and the treatments and the repetition were then removed: classic–modern no longer acts on any mark. Until the model ranks the marks (#42), every candidate is proposed (the author's decision of 2026-12-12).

@@ -23,7 +23,7 @@ export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
 export type { Logo } from './logo.ts';
 export { EXAMPLE_BRAND_NAME } from './logo.ts';
-export type { Mark, MarkFamily, MarkIdentity, Repetition } from './marks.ts';
+export type { Mark, MarkFamily, MarkIdentity } from './marks.ts';
 export { MARK_FAMILIES, markName } from './marks.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 export type { Typeface, TypefaceUse } from './typefaces.ts';

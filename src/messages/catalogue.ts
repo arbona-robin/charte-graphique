@@ -81,7 +81,7 @@ const fr = {
     typographySample: 'la forme suit l’intention\u00a0: une ligne de texte courant, pour juger la lecture.',
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
     paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce' },
-    /** The name each family of marks is proposed by. Strokes, inline and cut-out are provisional families. */
+    /** The name each family of marks is proposed by. */
     markFamilies: {
       'interlaced-initials': 'initiales entrelacées',
       'joined-initials': 'initiales jointes',
@@ -98,9 +98,6 @@ const fr = {
       cropping: 'recadrage',
       hatching: 'hachures',
       'shrinking-scales': 'échelles décroissantes',
-      strokes: 'au trait',
-      inline: 'filetée',
-      'cut-out': 'en creux',
       'initial-in-pixels': 'initiale en pixels',
     },
     /** What the status line can say. */
@@ -287,9 +284,6 @@ const en: Messages = {
       cropping: 'cropping',
       hatching: 'hatching',
       'shrinking-scales': 'shrinking scales',
-      strokes: 'strokes',
-      inline: 'inline',
-      'cut-out': 'cut-out',
       'initial-in-pixels': 'initial in pixels',
     },
     status: {

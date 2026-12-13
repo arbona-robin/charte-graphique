@@ -5,10 +5,7 @@
  * of their declaration, which serves the tests and the development page only (ADR 0007).
  */
 
-/**
- * The families of marks, in their order of declaration. Strokes, inline and cut-out are
- * provisional: today's treatments, kept until the families that replace them are drawn (#37).
- */
+/** The sixteen families of marks (spec #35), in their order of declaration. */
 export const MARK_FAMILIES = [
   'interlaced-initials',
   'joined-initials',
@@ -25,9 +22,6 @@ export const MARK_FAMILIES = [
   'cropping',
   'hatching',
   'shrinking-scales',
-  'strokes',
-  'inline',
-  'cut-out',
   'initial-in-pixels',
 ] as const;
 
@@ -41,9 +35,6 @@ export interface MarkIdentity {
   family: MarkFamily;
   variant: string | null;
 }
-
-/** The number of copies of its character a mark holds: one is a monogram; three or four, turned around a centre, a shape with no letter. */
-export type Repetition = 1 | 3 | 4;
 
 /** One candidate mark, drawn in the colours of the kept palette. */
 export interface Mark extends MarkIdentity {
@@ -59,7 +50,6 @@ export interface Mark extends MarkIdentity {
   character: string | null;
   /** Whether the mark holds the whole brand name: it is then the logo on its own, with no name set beside it. */
   holdsName: boolean;
-  repetition: Repetition;
 }
 
 /** A candidate as the developer's instruments name it: its family, then its variant when it has one. */

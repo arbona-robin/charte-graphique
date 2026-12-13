@@ -906,9 +906,11 @@ describe('the typeface selection', () => {
 
 describe('the logo of a brand guide', () => {
   const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
-  // The logo with the plain strokes kept, the family these tests describe: the other families have tests of their own.
+  // The logo with the initial in pixels kept, the family these tests describe: the other families have tests of their own.
   const logoOf = (brandName?: string, intent?: Parameters<typeof generateBrandGuide>[0]['intent']) =>
-    generateBrandGuide({ pixels, brandName, intent, keptProposals: { mark: { family: 'strokes', variant: null } } }).logo;
+    generateBrandGuide({ pixels, brandName, intent, keptProposals: { mark: { family: 'initial-in-pixels', variant: null } } }).logo;
+  /** The width of each pixel of a mark, as its SVG gives them. */
+  const pixelWidths = (svg: string) => [...svg.matchAll(/<rect [^>]*width="([\d.]+)"/g)].map(([, width]) => Number(width));
   /** The widths of the strokes of a mark, as its SVG gives them. */
   const strokeWidths = (svg: string) => [...svg.matchAll(/stroke-width="([\d.]+)"/g)].map(([, width]) => Number(width));
 
@@ -968,7 +970,7 @@ describe('the logo of a brand guide', () => {
       const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours), intent });
 
       paletteProposals.forEach((_proposal, rank) => {
-        const { palette, logo } = generateBrandGuide({ pixels: pixelsOf(colours), intent, keptProposals: { palette: rank, mark: { family: 'strokes', variant: null } } });
+        const { palette, logo } = generateBrandGuide({ pixels: pixelsOf(colours), intent, keptProposals: { palette: rank, mark: { family: 'initial-in-pixels', variant: null } } });
         const used = new Set(logo.mark.svg.match(/#[0-9a-f]{6}/g));
 
         expect(used.size).toBeGreaterThan(0);
@@ -981,58 +983,25 @@ describe('the logo of a brand guide', () => {
     });
   });
 
-  it('rounds the corners and the ends of the strokes for an organic intent, and keeps them sharp for a geometric one', () => {
-    const organic = logoOf('Maison', { organicGeometric: 0 }).mark.svg;
-    const geometric = logoOf('Maison', { organicGeometric: 1 }).mark.svg;
-
-    expect(organic).toMatch(/stroke-linecap="round"/);
-    expect(organic).toMatch(/Q/);
-    expect(geometric).toMatch(/stroke-linecap="butt"/);
-    expect(geometric).not.toMatch(/Q/);
+  it('rounds the pixels for an organic intent, and keeps them square for a geometric one', () => {
+    expect(logoOf('Maison', { organicGeometric: 0 }).mark.svg).toMatch(/rx="[1-9]/);
+    expect(logoOf('Maison', { organicGeometric: 1 }).mark.svg).not.toMatch(/rx="[1-9]/);
   });
 
-  it('draws heavier strokes for an energetic intent than for a calm one', () => {
-    const calm = strokeWidths(logoOf('Maison', { calmEnergetic: 0 }).mark.svg);
-    const energetic = strokeWidths(logoOf('Maison', { calmEnergetic: 1 }).mark.svg);
+  it('fills more of each cell for an energetic intent than for a calm one', () => {
+    const calm = pixelWidths(logoOf('Maison', { calmEnergetic: 0 }).mark.svg);
+    const energetic = pixelWidths(logoOf('Maison', { calmEnergetic: 1 }).mark.svg);
 
     expect(Math.min(...energetic)).toBeGreaterThan(Math.max(...calm));
   });
 
-  it('keeps every stroke in its place for a structured intent, and moves them for a loose one', () => {
-    const structured = logoOf('Maison', { structuredLoose: 0, classicModern: 0 }).mark.svg;
-    const loose = logoOf('Maison', { structuredLoose: 1, classicModern: 0 }).mark.svg;
-
-    expect(structured).not.toMatch(/transform=/);
-    expect(loose).toMatch(/rotate\(/);
+  it('keeps every pixel in its place for a structured intent, and turns them for a loose one', () => {
+    expect(logoOf('Maison', { structuredLoose: 0 }).mark.svg).not.toMatch(/transform=/);
+    expect(logoOf('Maison', { structuredLoose: 1 }).mark.svg).toMatch(/rotate\(/);
   });
 
-  it('holds one copy of the character for a classic intent and four for a modern one, never two', () => {
-    expect(logoOf('Maison', { classicModern: 0 }).mark.repetition).toBe(1);
-    expect(logoOf('Maison', { classicModern: 1 }).mark.repetition).toBe(4);
-
-    const along = Array.from({ length: 21 }, (_, step) => logoOf('Maison', { classicModern: step / 20 }).mark.repetition);
-    expect(new Set(along)).toEqual(new Set([1, 3, 4]));
-    expect(along).toEqual([...along].sort());
-  });
-
-  it('draws as many copies of the character as its repetition says', () => {
-    const strokes = (classicModern: number) => strokeWidths(logoOf('Maison', { classicModern, structuredLoose: 0 }).mark.svg).length;
-
-    expect(strokes(0.6)).toBe(3 * strokes(0));
-    expect(strokes(1)).toBe(4 * strokes(0));
-  });
-
-  it('closes the outline of a round letter, and rounds every one of its corners alike', () => {
-    const organic = logoOf('Oslo', { organicGeometric: 0, classicModern: 0, structuredLoose: 0 }).mark.svg;
-    const geometric = logoOf('Oslo', { organicGeometric: 1, classicModern: 0, structuredLoose: 0 }).mark.svg;
-
-    expect(geometric).toMatch(/Z"/);
-    // The ring of the O has eight corners.
-    expect(organic.match(/Q/g)).toHaveLength(8);
-  });
-
-  it('cuts the sharpest corners short, so that none leaves the square', () => {
-    expect(logoOf('Atelier', { organicGeometric: 1, calmEnergetic: 1 }).mark.svg).toMatch(/stroke-miterlimit="2"/);
+  it('changes nothing in the mark with classic–modern, which governs the typography alone', () => {
+    expect(logoOf('Maison', { classicModern: 0 }).mark).toEqual(logoOf('Maison', { classicModern: 1 }).mark);
   });
 
   it('draws the same mark from the same inputs', () => {
@@ -1051,18 +1020,15 @@ describe('the mark proposals of a brand guide', () => {
   const NO_LETTER = ['concentric-arcs', 'blocks-of-primitives', 'containers', 'containers', 'containers'];
   const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'];
   const SCALES = ['shrinking-scales', 'shrinking-scales', 'shrinking-scales', 'shrinking-scales'];
-  const PROVISIONAL = ['strokes', 'inline', 'cut-out', 'initial-in-pixels'];
-  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...SCALES, ...PROVISIONAL];
+  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...SCALES, 'initial-in-pixels'];
   const VARIANTS: (string | null)[] = [
     ...[...MONOGRAMS, ...WHOLE_NAME].map(() => null),
     ...[null, null, 'shield', 'arch', 'circle'],
     ...GESTURES.map(() => null),
     ...['corner', 'clearest', 'centred', 'row'],
-    ...PROVISIONAL.map(() => null),
+    null,
   ];
   const identities = (marks: { family: string; variant: string | null }[]) => marks.map(({ family, variant }) => ({ family, variant }));
-  /** The proposals of the provisional families alone, in declaration order. */
-  const provisionalOf = (brandName: string, intent?: GivenIntent) => proposalsOf(brandName, intent).filter(({ family }) => PROVISIONAL.includes(family));
 
   it('holds every candidate, each named by its family and variant, in declaration order when no order is given', () => {
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud' });
@@ -1077,46 +1043,18 @@ describe('the mark proposals of a brand guide', () => {
   });
 
   it('proposes, once the model has given an order, its first four candidates from four families', () => {
-    const order = [...PROVISIONAL, ...MONOGRAMS, ...WHOLE_NAME, 'concentric-arcs'].map((family) => ({ family, variant: null })) as never[];
+    const order = ['initial-in-pixels', 'mirror', 'name-stacked', 'concentric-arcs', ...MONOGRAMS].map((family) => ({ family, variant: null })) as never[];
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markProposals.map(({ family }) => family)).toEqual(PROVISIONAL);
+    expect(guide.markProposals.map(({ family }) => family)).toEqual(['initial-in-pixels', 'mirror', 'name-stacked', 'concentric-arcs']);
   });
 
-  it.each([
-    ['a monogram', { classicModern: 0 }],
-    ['three copies', { classicModern: 0.6 }],
-    ['four copies', { classicModern: 1 }],
-  ])('draws different marks for %s', (_, intent) => {
-    for (const brandName of ['Rivage', 'Oslo', '1924', '東京']) {
-      const proposals = proposalsOf(brandName, intent);
-      expect(new Set(proposals.map(({ svg }) => svg)).size).toBe(proposals.length);
+  it('draws a different mark for every candidate', () => {
+    for (const brandName of ['Rivage Sud', 'Oslo', '1924', '東京']) {
+      const { markCandidates } = generateBrandGuide({ pixels, brandName });
+      expect(new Set(markCandidates.map(({ svg }) => svg)).size, brandName).toBe(markCandidates.length);
     }
-  });
-
-  it('draws the same character, the same number of times, in every provisional proposal', () => {
-    for (const classicModern of [0, 0.6, 1]) {
-      const proposals = provisionalOf('Rivage', { classicModern });
-
-      expect(new Set(proposals.map(({ character }) => character))).toEqual(new Set(['R']));
-      expect(new Set(proposals.map(({ repetition }) => repetition)).size).toBe(1);
-    }
-  });
-
-  it('draws every provisional family differently for each repetition', () => {
-    for (const rank of [0, 1, 2, 3]) {
-      const marks = [0, 0.6, 1].map((classicModern) => provisionalOf('Rivage', { classicModern })[rank]!.svg);
-
-      expect(new Set(marks).size).toBe(3);
-    }
-  });
-
-  it.each(['organicGeometric', 'structuredLoose', 'calmEnergetic'] as const)('follows %s in every provisional family', (axis) => {
-    const atStart = provisionalOf('Rivage', { [axis]: 0 });
-    const atEnd = provisionalOf('Rivage', { [axis]: 1 });
-
-    for (const rank of [0, 1, 2, 3]) expect(atEnd[rank]!.svg).not.toBe(atStart[rank]!.svg);
   });
 
   it('keeps the first proposal when none is chosen', () => {
@@ -1136,7 +1074,7 @@ describe('the mark proposals of a brand guide', () => {
   });
 
   it.each([
-    ['a variant the family does not draw', { family: 'strokes', variant: 'shield' }],
+    ['a variant the family does not draw', { family: 'mirror', variant: 'shield' }],
     ['a family that does not exist', { family: 'sunburst', variant: null }],
   ] as const)('keeps the first proposal when asked for %s', (_, chosen) => {
     // A family that does not exist can only reach the core from outside the type checker.
@@ -1148,9 +1086,9 @@ describe('the mark proposals of a brand guide', () => {
   it('follows the order of the marks it is given, and proposes its first four', () => {
     const order = [
       { family: 'initial-in-pixels', variant: null },
-      { family: 'cut-out', variant: null },
-      { family: 'strokes', variant: null },
-      { family: 'inline', variant: null },
+      { family: 'containers', variant: 'arch' },
+      { family: 'mirror', variant: null },
+      { family: 'tiling', variant: null },
     ] as const;
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage', markOrder: order });
@@ -1162,31 +1100,31 @@ describe('the mark proposals of a brand guide', () => {
 
   it('sets the candidates an order leaves out after those it names, in declaration order, and passes over what no candidate is', () => {
     const order = [
-      { family: 'cut-out', variant: null },
-      { family: 'cut-out', variant: 'shield' },
-      { family: 'cut-out', variant: null },
+      { family: 'mirror', variant: null },
+      { family: 'mirror', variant: 'shield' },
+      { family: 'mirror', variant: null },
     ] as const;
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...SCALES, 'strokes', 'inline', 'initial-in-pixels']);
+    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['mirror', ...FAMILIES.filter((family) => family !== 'mirror')]);
   });
 
   it('keeps the kept mark, and the order, when another palette is kept: it only recolours the marks', () => {
     const order = [
-      { family: 'inline', variant: null },
+      { family: 'tiling', variant: null },
       { family: 'initial-in-pixels', variant: null },
-      { family: 'strokes', variant: null },
-      { family: 'cut-out', variant: null },
+      { family: 'mirror', variant: null },
+      { family: 'concentric-arcs', variant: null },
     ] as const;
-    const mark = { family: 'strokes', variant: null } as const;
+    const mark = { family: 'mirror', variant: null } as const;
     const first = generateBrandGuide({ pixels, brandName: 'Rivage', markOrder: order, keptProposals: { palette: 0, mark } });
 
     const other = generateBrandGuide({ pixels, brandName: 'Rivage', markOrder: order, keptProposals: { palette: 1, mark } });
 
     expect(identities(other.markCandidates)).toEqual(identities(first.markCandidates));
     expect(identities(other.markProposals)).toEqual(identities(first.markProposals));
-    expect(other.logo.mark.family).toBe('strokes');
+    expect(other.logo.mark.family).toBe('mirror');
     // Recoloured: every candidate drawn anew, in colours of the palette kept now.
     const colours = ROLES.map((role) => other.palette[role].colour);
     other.markCandidates.forEach(({ svg }, rank) => {
@@ -1233,7 +1171,7 @@ describe('the mark proposals of a brand guide', () => {
 
   it('names what a mark refers to inside itself after what it holds, so that two marks on one page never take each other’s', () => {
     const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
-    const cutOut = (brandName: string) => proposalsOf(brandName).find(({ family }) => family === 'cut-out')!.svg;
+    const cutOut = (brandName: string) => proposalsOf(brandName).find(({ family }) => family === 'cropping')!.svg;
     const one = ids(cutOut('Rivage'));
     const other = ids(cutOut('Oslo'));
 

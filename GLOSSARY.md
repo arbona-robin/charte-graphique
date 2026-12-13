@@ -96,20 +96,12 @@ The drawn part of the logo, built by one family of marks from the letters and di
 _Avoid_: Icon, symbol, pictogram
 
 **Family of marks**:
-A way of building a mark by code from the brand name, the intent and the palette: initials interlaced, a name in a band, a rotation with n arms, a counter-form, an initial in pixels, and so on. There are sixteen. A family may draw several variants, each a candidate of its own. A family that cannot draw a brand name, too short or too long for it, is left out of the ranking; a name is never cut. The axes tune a family, never choose it. Decided in ADR 0009; replaces the treatments and the repetition once the mark generator is rewritten.
-_Avoid_: Treatment, style, template
+A way of building a mark by code from the brand name, the intent and the palette: initials interlaced, a name in a band, a rotation with n arms, a counter-form, an initial in pixels, and so on. There are sixteen. A family may draw several variants, each a candidate of its own. A family that cannot draw a brand name, too short or too long for it, is left out of the ranking; a name is never cut. The axes tune a family, never choose it, and classic–modern does not act on a mark at all. Decided in ADR 0009; they replaced the treatments and the repetition (#37).
+_Avoid_: Treatment, repetition, style, template
 
 **Ranking by the model**:
 The order in which TinyCLIP's image encoder puts the marks drawn for a brand guide, nearest to the source image first. The first four of different families are the mark proposals. The marks are ranked once, as drawn in the first palette proposal; keeping another palette recolours them in the same order, and only a new brand name ranks them again. Decided in ADR 0009.
 _Avoid_: Scoring, model choice, AI selection
-
-**Treatment**:
-The way the drawn character of a mark is rendered. Three remain (plain strokes, inline and cut-out), drawn as provisional families of marks until the families replace them (ADR 0009); the fourth, pixels, became for good the family *initial in pixels*.
-_Avoid_: Style, variant, family of shapes
-
-**Repetition**:
-The logo-specific setting: how many copies of its character a mark holds. One is a readable monogram; three or four, turned around a centre, are a shape in which the letter is no longer read. There are never two. It is set by classic–modern, never by the visitor. To be replaced by the families of marks (ADR 0009).
-_Avoid_: Abstraction, letter presence
 
 **Proposal**:
 One of a few ranked alternatives the tool offers for the palette, the typography or the mark. The first is kept by default; the visitor may keep another. Choosing among proposals is the visitor's only way to change the brand guide.

@@ -17,7 +17,7 @@
  * meet, or keep clear of each other, exactly where they are drawn.
  */
 import { between, type Intent } from './intent.ts';
-import { characterBox, distance, drawStrokes, fingerprint, round, type Box } from './mark-strokes.ts';
+import { CHARACTER_WIDTH, characterBox, distance, distanceToSegment, drawStrokes, fingerprint, round, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
 import { drawableCharacters, GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
 export const MONOGRAM_FAMILIES = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'] as const;
@@ -25,18 +25,15 @@ export const MONOGRAM_FAMILIES = ['interlaced-initials', 'joined-initials', 'ini
 export type MonogramFamily = (typeof MONOGRAM_FAMILIES)[number];
 
 /** The colours a monogram is drawn in: the one it is read by, and the background it sits on. */
-export interface MonogramColours {
-  main: string;
-  background: string;
-}
+type MonogramColours = Pick<MarkColours, 'main' | 'background'>;
 
-/** The weight of a character's strokes, from a calm intent to an energetic one, for a character 68 units high. Working values, the plain strokes'. */
-const CALM_WEIGHT = 3.5;
-const ENERGETIC_WEIGHT = 13;
 /** Interlaced: the height of each initial, where each is centred, and the line of background around the one over the other. Working values. */
 const INTERLACED_HEIGHT = 62;
 const INTERLACED_CENTRES = [39, 61] as const;
 const INTERLACED_MIN_WEIGHT = 2.5;
+/** Interlaced: the line of the background on each side of a stroke that passes over another, as a share of its weight and at least, and the circle around a crossing it is drawn in, as a share of the whole line. */
+const INTERLACED_HALO = { share: 0.45, least: 2 };
+const CROSSING_RADIUS = 1.2;
 /**
  * Interlaced: the second initials that are a narrow upright, which leave little to interlace and
  * read as two letters knocking together: the author marked every such monogram "no" on 2026-12-12.
@@ -85,7 +82,7 @@ export function drawMonograms([first, second]: [string, string], intent: Intent,
 }
 
 /** The weight of a character's strokes at a given height. */
-const weightAt = (intent: Intent, height: number) => (between(CALM_WEIGHT, ENERGETIC_WEIGHT, intent.calmEnergetic) * height) / 68;
+const weightAt = strokeWeight;
 
 /**
  * Initials interlaced: both letters whole, then, at each crossing of their strokes, one passes over
@@ -96,7 +93,7 @@ function interlaced(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, 
   const [boxA, boxB] = INTERLACED_CENTRES.map((x) => characterBox(x, 50, INTERLACED_HEIGHT)) as [Box, Box];
   const weight = Math.max(INTERLACED_MIN_WEIGHT, weightAt(intent, INTERLACED_HEIGHT));
   // The line of background around a stroke that passes over another, so that the crossing reads.
-  const halo = weight + 2 * Math.max(2, weight * 0.45);
+  const halo = weight + 2 * Math.max(INTERLACED_HALO.least, weight * INTERLACED_HALO.share);
   const crossingsOf = crossingPoints(segmentsIn(a, boxA), segmentsIn(b, boxB));
   // In turn, from the top: the second letter over the first, then the first over the second.
   const overA = crossingsOf.filter((_, rank) => rank % 2 === 1);
@@ -105,7 +102,7 @@ function interlaced(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, 
   const over = (skeleton: readonly Stroke[], box: Box, at: Point[], name: string) => {
     if (at.length === 0) return '';
     const drawing = drawStrokes(skeleton, box, intent, background, halo) + drawStrokes(skeleton, box, intent, main, weight);
-    const circles = at.map(([x, y]) => `<circle cx="${round(x)}" cy="${round(y)}" r="${round(halo * 1.2)}"/>`).join('');
+    const circles = at.map(([x, y]) => `<circle cx="${round(x)}" cy="${round(y)}" r="${round(halo * CROSSING_RADIUS)}"/>`).join('');
     const id = `${name}-${fingerprint(circles + drawing)}`;
     return `<clipPath id="${id}">${circles}</clipPath><g clip-path="url(#${id})">${drawing}</g>`;
   };
@@ -143,7 +140,7 @@ function crossingPoints(one: [Point, Point][], other: [Point, Point][]): Point[]
  */
 function joined(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { main }: MonogramColours): string {
   const height = JOINED_HEIGHT;
-  const width = height * 0.72;
+  const width = height * CHARACTER_WIDTH;
   const weight = Math.min(weightAt(intent, height), JOINED_MAX_WEIGHT);
   const boxA: Box = { x: 50 - width + weight / 2, y: 50 - height / 2, width, height };
   const boxB: Box = { x: 50 - weight / 2, y: 50 - height / 2, width, height };
@@ -231,11 +228,4 @@ function crossings(skeleton: readonly Stroke[], y: number): number[] {
     }
   }
   return found;
-}
-
-/** The distance from a point to a straight piece. */
-function distanceToSegment(point: Point, from: Point, to: Point): number {
-  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-  const along = Math.max(0, Math.min(1, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / (dx * dx + dy * dy || 1)));
-  return distance(point, [from[0] + along * dx, from[1] + along * dy]);
 }

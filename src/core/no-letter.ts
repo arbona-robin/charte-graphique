@@ -13,15 +13,10 @@
  * the prototype's choice of container by classic–modern became one variant for each container).
  */
 import { between, type Intent } from './intent.ts';
-import { characterBox, drawStrokes, round } from './mark-strokes.ts';
+import { CIRCLE_FRAME, characterBox, drawStrokes, numberFrom, round, strokeWeight, type MarkColours } from './mark-strokes.ts';
 import { SKELETONS } from './skeletons.ts';
 
-/** The colours a mark with no letter is drawn in: the one it is read by, a detail, and the background. */
-export interface NoLetterColours {
-  main: string;
-  detail: string;
-  background: string;
-}
+type NoLetterColours = MarkColours;
 
 /** One candidate of these families: its family, its variant, and its drawing. */
 export interface NoLetterMark {
@@ -33,6 +28,8 @@ export interface NoLetterMark {
 /** Arcs: from a calm intent to an energetic one, how many are nested. */
 const CALM_ARCS = 3;
 const ENERGETIC_ARCS = 6;
+/** Arcs: their corner and size, and when loose, the smaller set's and the second set's in the opposite corner. */
+const ARCS = { corner: [8, 92], size: 84, looseSize: 60, opposite: [92, 8], oppositeSize: 50 } as const;
 /** Blocks: the side of a block, in a grid of two by two from the margin. */
 const BLOCK = 42;
 const MARGIN = 8;
@@ -40,12 +37,12 @@ const MARGIN = 8;
 const CONTAINERS = {
   shield: { shape: '<path d="M14 8 L86 8 L86 48 Q86 80 50 95 Q14 80 14 48 Z"', centreY: 47 },
   arch: { shape: '<path d="M18 92 L18 42 A32 32 0 0 1 82 42 L82 92 Z"', centreY: 60 },
-  circle: { shape: '<circle cx="50" cy="50" r="42"', centreY: 50 },
+  circle: { shape: CIRCLE_FRAME, centreY: 50 },
 } as const;
 const CONTAINER_INITIAL_HEIGHT = 46;
-/** The weight of an initial's strokes, from a calm intent to an energetic one, for a character 68 units high. */
-const CALM_WEIGHT = 3.5;
-const ENERGETIC_WEIGHT = 13;
+/** Blocks: how many there are, and the bits of a block's number that turn it, a quarter at a time. */
+const BLOCKS = 4;
+const TURN_BITS = 4;
 
 /** The marks of these families for a brand name, given its initial when it has a drawable one. */
 export function drawNoLetter(brandName: string, initial: string | null, intent: Intent, colours: NoLetterColours): NoLetterMark[] {
@@ -75,21 +72,23 @@ function arcs(intent: Intent, { main, detail, background }: NoLetterColours): st
     }
     return drawn;
   };
-  return intent.structuredLoose < 0.5 ? set(8, 92, 84, false) : set(8, 92, 60, false) + set(92, 8, 50, true);
+  const [x, y] = ARCS.corner;
+  const [oppositeX, oppositeY] = ARCS.opposite;
+  return intent.structuredLoose < 0.5 ? set(x, y, ARCS.size, false) : set(x, y, ARCS.looseSize, false) + set(oppositeX, oppositeY, ARCS.oppositeSize, true);
 }
 
 /** Blocks of primitives: four large shapes in a square of two by two, chosen and turned from the brand name; when calm, one block left empty. */
 function blocks(brandName: string, intent: Intent, { main, detail }: NoLetterColours): string {
   const kinds = intent.organicGeometric < 0.5 ? (['quarter', 'half', 'circle', 'quarter'] as const) : (['square', 'triangle', 'quarter', 'triangle'] as const);
-  const seed = hash(brandName);
-  const empty = intent.calmEnergetic < 0.5 ? seed % 4 : -1;
+  const seed = numberFrom(brandName);
+  const empty = intent.calmEnergetic < 0.5 ? seed % BLOCKS : -1;
   let drawn = '';
-  for (let block = 0; block < 4; block++) {
+  for (let block = 0; block < BLOCKS; block++) {
     if (block === empty) continue;
     const [row, column] = [Math.floor(block / 2), block % 2];
-    const pick = hash(`${seed}:${block}`);
+    const pick = numberFrom(`${seed}:${block}`);
     const kind = kinds[pick % kinds.length]!;
-    const angle = 90 * ((pick >>> 4) % 4);
+    const angle = 90 * ((pick >>> TURN_BITS) % 4);
     const colour = (row + column) % 2 === 0 ? main : detail;
     const [x, y] = [MARGIN + column * BLOCK, MARGIN + row * BLOCK];
     const shape = {
@@ -107,14 +106,7 @@ function blocks(brandName: string, intent: Intent, { main, detail }: NoLetterCol
 /** A container filled in the main colour, the initial cut out of it in the background colour. */
 function container(shape: keyof typeof CONTAINERS, initial: string, intent: Intent, { main, background }: NoLetterColours): string {
   const { shape: drawn, centreY } = CONTAINERS[shape];
-  const weight = (between(CALM_WEIGHT, ENERGETIC_WEIGHT, intent.calmEnergetic) * CONTAINER_INITIAL_HEIGHT) / 68;
+  const weight = strokeWeight(intent, CONTAINER_INITIAL_HEIGHT);
   const still = { ...intent, structuredLoose: 0 };
   return `${drawn} fill="${main}"/>` + drawStrokes(SKELETONS[initial]!, characterBox(50, centreY, CONTAINER_INITIAL_HEIGHT), still, background, weight);
-}
-
-/** A whole number from a text, the same for the same text: what the blocks are chosen by, without chance. */
-function hash(text: string): number {
-  let sum = 5381;
-  for (let at = 0; at < text.length; at++) sum = (sum * 33 + text.charCodeAt(at)) >>> 0;
-  return sum;
 }

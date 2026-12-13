@@ -1,7 +1,7 @@
 import { between, type Intent } from './intent.ts';
 import { MARK_FAMILIES, type Mark, type MarkFamily } from './marks.ts';
 import type { Palette, Role } from './palette.ts';
-import { round, SHARES } from './mark-strokes.ts';
+import { round, SHARES, type MarkColours } from './mark-strokes.ts';
 import { drawMonograms, monogramInitials } from './monograms.ts';
 import { drawGestures } from './gestures.ts';
 import { drawNoLetter } from './no-letter.ts';
@@ -112,12 +112,6 @@ function markRole(palette: Palette): Role {
   return MARK_ROLES.find((candidate) => palette[candidate].pairedWith === 'background' && palette[candidate].contrast >= GRAPHIC_CONTRAST) ?? 'text';
 }
 
-/** The colours a mark is drawn in: the one it is read by, legible on the background; the background; and one for a detail. */
-interface MarkColours {
-  main: string;
-  background: string;
-  detail: string;
-}
 
 /** The first character of the name that can be drawn, as the capital or digit it is drawn as: a letter loses its accent, a digit its width or style. Null when there is none. */
 function drawnCharacter(brandName: string): string | null {

@@ -16,31 +16,36 @@
  * the drift and the hatches' slant; classic–modern changes nothing.
  */
 import { between, type Intent } from './intent.ts';
-import { characterBox, distance, drawStrokes, fingerprint, round, SHARES, type Box } from './mark-strokes.ts';
+import { CHARACTER_WIDTH, CIRCLE_FRAME, characterBox, distanceToSkeleton, drawStrokes, fingerprint, round, SHARES, squareFrame, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
 export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'] as const;
 
 export type GestureFamily = (typeof GESTURE_FAMILIES)[number];
 
-/** The colours a gesture is drawn in: the one it is read by, a detail, and the background. */
-export interface GestureColours {
-  main: string;
-  detail: string;
-  background: string;
-}
+type GestureColours = MarkColours;
 
-/** The weight of a character's strokes, from a calm intent to an energetic one, for a character 68 units high. */
-const CALM_WEIGHT = 3.5;
-const ENERGETIC_WEIGHT = 13;
-/** Frames, in the square: a circle, and a square whose corners round off as the intent turns organic. */
-const CIRCLE = '<circle cx="50" cy="50" r="42"';
-const square = (intent: Intent) => `<rect x="8" y="8" width="84" height="84" rx="${round((1 - intent.organicGeometric) * 20)}"`;
+const CIRCLE = CIRCLE_FRAME;
+const square = squareFrame;
+const weightAt = strokeWeight;
+
 /** How far a loose intent makes a pixel or a dot drift, as a share of its size, and turn, in degrees. */
 const CELL_DRIFT = 0.3;
 const CELL_TURN = 20;
-
-const weightAt = (intent: Intent, height: number) => (between(CALM_WEIGHT, ENERGETIC_WEIGHT, intent.calmEnergetic) * height) / 68;
+/** The line around a frame, where a gesture draws one. */
+const FRAME_LINE = 1.2;
+/** Mirror: the height of the initial. */
+const MIRROR_HEIGHT = 60;
+/** Tiling: the tiles on a side when calm and when energetic, the width they take together and its margin, and the share of a tile the initial fills. */
+const TILES = { calm: 2, energetic: 3, width: 88, margin: 6, filled: 0.9 };
+/** Rotation: the copies from a calm intent to an energetic one, the height of each, and the space between its foot and the centre. */
+const ROTATION = { calm: 3, energetic: 8, height: 42, gap: 5 };
+/** Counter-form: the width the field takes, the share of its place a cell fills from calm to energetic, and how much of a loose intent's drift the field takes. */
+const FIELD = { width: 84, calm: 0.55, energetic: 0.9, drift: 0.3 };
+/** Cropping: the height the initial is drawn at, the square around each point it measures ink in, the step of that measure and the nearness that counts as ink, and how much lighter its strokes are. */
+const CROP = { height: 160, reach: 1.6, step: 0.2, ink: 0.25, weight: 0.8 };
+/** Hatching: the space between hatches from calm to energetic, their width as a share of it, their slant when loose, and the initial's height, extra weight and line of background. */
+const HATCHING = { calmGap: 5, energeticGap: 3, width: 0.35, looseAngle: -45, height: 56, extraWeight: 2, halo: 7 };
 
 /** The six gestures of an initial, each the inside of a square SVG 100 units wide. */
 export function drawGestures(initial: string, intent: Intent, colours: GestureColours): Record<GestureFamily, string> {
@@ -57,8 +62,8 @@ export function drawGestures(initial: string, intent: Intent, colours: GestureCo
 
 /** Mirror: the initial left of the axis, and its reflection right of it. */
 function mirror(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
-  const height = 60;
-  const width = height * 0.72;
+  const height = MIRROR_HEIGHT;
+  const width = height * CHARACTER_WIDTH;
   const weight = weightAt(intent, height);
   const half = drawStrokes(skeleton, { x: 50 - width + weight / 2, y: 50 - height / 2, width, height }, intent, main, weight);
   return half + `<g transform="translate(100 0) scale(-1 1)">${half}</g>`;
@@ -66,14 +71,14 @@ function mirror(skeleton: readonly Stroke[], intent: Intent, { main }: GestureCo
 
 /** Tiling: the initial in pixels in each tile, each turned a quarter on, the tiles in turn the main colour and the detail. */
 function tiling(skeleton: readonly Stroke[], intent: Intent, { main, detail }: GestureColours): string {
-  const count = intent.calmEnergetic < 0.5 ? 2 : 3;
-  const side = 88 / count;
+  const count = intent.calmEnergetic < 0.5 ? TILES.calm : TILES.energetic;
+  const side = TILES.width / count;
   let drawn = '';
   for (let row = 0; row < count; row++) {
     for (let column = 0; column < count; column++) {
-      const [x, y] = [6 + side * (column + 0.5), 6 + side * (row + 0.5)];
+      const [x, y] = [TILES.margin + side * (column + 0.5), TILES.margin + side * (row + 0.5)];
       const colour = (row + column) % 2 ? detail : main;
-      drawn += `<g transform="rotate(${90 * ((row * count + column) % 4)} ${round(x)} ${round(y)})">${pixelLetter(skeleton, characterBox(x, y, side * 0.9), intent, colour)}</g>`;
+      drawn += `<g transform="rotate(${90 * ((row * count + column) % 4)} ${round(x)} ${round(y)})">${pixelLetter(skeleton, characterBox(x, y, side * TILES.filled), intent, colour)}</g>`;
     }
   }
   return drawn;
@@ -81,19 +86,19 @@ function tiling(skeleton: readonly Stroke[], intent: Intent, { main, detail }: G
 
 /** Rotation: the initial above the centre, its foot towards it, turned around it from three to eight times. */
 function rotation(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
-  const copies = Math.round(between(3, 8, intent.calmEnergetic));
-  const height = 42;
-  const arm = drawStrokes(skeleton, characterBox(50, 50 - 5 - height / 2, height), intent, main, weightAt(intent, height));
+  const copies = Math.round(between(ROTATION.calm, ROTATION.energetic, intent.calmEnergetic));
+  const height = ROTATION.height;
+  const arm = drawStrokes(skeleton, characterBox(50, 50 - ROTATION.gap - height / 2, height), intent, main, weightAt(intent, height));
   return Array.from({ length: copies }, (_, copy) => `<g transform="rotate(${round((360 / copies) * copy)} 50 50)">${arm}</g>`).join('');
 }
 
 /** Counter-form: a field of cells around the initial, left empty where the initial passes. */
 function counterForm(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
   const { columns, rows, lit } = litCells(skeleton, 0.5, 0.5, [-2, -1], [GRID.width + 2, GRID.height + 1]);
-  const step = 84 / Math.max(columns, rows);
-  const size = step * between(0.55, 0.9, intent.calmEnergetic);
+  const step = FIELD.width / Math.max(columns, rows);
+  const size = step * between(FIELD.calm, FIELD.energetic, intent.calmEnergetic);
   // The field drifts less than a letter would: it has to keep the initial readable in its gaps.
-  const settled = { ...intent, structuredLoose: intent.structuredLoose * 0.3 };
+  const settled = { ...intent, structuredLoose: intent.structuredLoose * FIELD.drift };
   let drawn = '';
   lit.forEach((row, r) =>
     row.forEach((on, c) => {
@@ -109,32 +114,34 @@ function cropping(skeleton: readonly Stroke[], intent: Intent, { main }: Gesture
   for (const stroke of skeleton) {
     for (const point of stroke) {
       let ink = 0;
-      for (let y = -1.6; y <= 1.6; y += 0.2) for (let x = -1.6; x <= 1.6; x += 0.2) if (distanceToSkeleton(skeleton, [point[0] + x, point[1] + y]) < 0.25) ink++;
+      for (let y = -CROP.reach; y <= CROP.reach; y += CROP.step) {
+        for (let x = -CROP.reach; x <= CROP.reach; x += CROP.step) if (distanceToSkeleton(skeleton, [point[0] + x, point[1] + y]) < CROP.ink) ink++;
+      }
       if (ink > best.ink) best = { at: point, ink };
     }
   }
-  const height = 160;
-  const box: Box = { x: 50 - (best.at[0] / GRID.width) * height * 0.72, y: 50 - (best.at[1] / GRID.height) * height, width: height * 0.72, height };
+  const height = CROP.height;
+  const box: Box = { x: 50 - (best.at[0] / GRID.width) * height * CHARACTER_WIDTH, y: 50 - (best.at[1] / GRID.height) * height, width: height * CHARACTER_WIDTH, height };
   const frame = intent.organicGeometric < 0.5 ? CIRCLE : square(intent);
-  const letter = drawStrokes(skeleton, box, intent, main, weightAt(intent, height) * 0.8);
-  return clipped(frame, letter, 'cropping') + `${frame} fill="none" stroke="${main}" stroke-width="1.2"/>`;
+  const letter = drawStrokes(skeleton, box, intent, main, weightAt(intent, height) * CROP.weight);
+  return clipped(frame, letter, 'cropping') + `${frame} fill="none" stroke="${main}" stroke-width="${FRAME_LINE}"/>`;
 }
 
 /** Hatching: the frame filled with hatches and outlined, the initial whole over them on a line of the background. */
 function hatching(skeleton: readonly Stroke[], intent: Intent, { main, background }: GestureColours): string {
   const frame = intent.organicGeometric < 0.5 ? CIRCLE : square(intent);
-  const gap = between(5, 3, intent.calmEnergetic);
-  const angle = intent.structuredLoose < 0.5 ? 0 : -45;
+  const gap = between(HATCHING.calmGap, HATCHING.energeticGap, intent.calmEnergetic);
+  const angle = intent.structuredLoose < 0.5 ? 0 : HATCHING.looseAngle;
   let lines = '';
-  for (let y = -50; y <= 150; y += gap) lines += `<line x1="-50" y1="${round(y)}" x2="150" y2="${round(y)}" stroke="${main}" stroke-width="${round(gap * 0.35)}"/>`;
-  const height = 56;
-  const weight = weightAt(intent, height) + 2;
+  for (let y = -50; y <= 150; y += gap) lines += `<line x1="-50" y1="${round(y)}" x2="150" y2="${round(y)}" stroke="${main}" stroke-width="${round(gap * HATCHING.width)}"/>`;
+  const height = HATCHING.height;
+  const weight = weightAt(intent, height) + HATCHING.extraWeight;
   const box = characterBox(50, 50, height);
   const still = { ...intent, structuredLoose: 0 };
   return (
     clipped(frame, `<g transform="rotate(${angle} 50 50)">${lines}</g>`, 'hatching') +
-    `${frame} fill="none" stroke="${main}" stroke-width="1.2"/>` +
-    drawStrokes(skeleton, box, still, background, weight + 7) +
+    `${frame} fill="none" stroke="${main}" stroke-width="${FRAME_LINE}"/>` +
+    drawStrokes(skeleton, box, still, background, weight + HATCHING.halo) +
     drawStrokes(skeleton, box, still, main, weight)
   );
 }
@@ -179,18 +186,4 @@ function pixelLetter(skeleton: readonly Stroke[], box: Box, intent: Intent, colo
     }),
   );
   return drawn;
-}
-
-/** The distance from a point to the nearest stroke of a skeleton, in units of its grid. */
-function distanceToSkeleton(skeleton: readonly Stroke[], point: Point): number {
-  let nearest = Infinity;
-  for (const stroke of skeleton) {
-    for (let rank = 1; rank < stroke.length; rank++) {
-      const [from, to] = [stroke[rank - 1]!, stroke[rank]!];
-      const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-      const along = Math.max(0, Math.min(1, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / (dx * dx + dy * dy || 1)));
-      nearest = Math.min(nearest, distance(point, [from[0] + along * dx, from[1] + along * dy]));
-    }
-  }
-  return nearest;
 }

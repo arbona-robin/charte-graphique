@@ -629,3 +629,36 @@ describe('the dashboard of the model', () => {
     expect(dashboard().querySelector('.dashboard-state')!.textContent).toBe('at rest');
   });
 });
+
+describe('the marks offered on the page', () => {
+  /** The proposals of the mark step, by the name each is read by. */
+  const markNames = () => [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
+
+  it('sets a mark that holds the brand name as the logo on its own on the sheet, with no name beside it', async () => {
+    await reachPalette();
+    follow('#validate-palette');
+    follow('#validate-typography');
+    const stacked = [...document.querySelectorAll<HTMLInputElement>('#mark-proposals input')].find((input) => input.labels![0]!.textContent!.includes('nom empilé'))!;
+    stacked.click();
+    follow('#validate-mark');
+
+    const logos = [...sheet().querySelectorAll('.sheet-logo')];
+    expect(logos.length).toBeGreaterThan(0);
+    for (const logo of logos) expect(logo.querySelector('.sheet-logo-name')).toBeNull();
+  });
+
+  it('offers a name with no drawable character the three families that need no letter, and takes it to the export', async () => {
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = '東京';
+    field.dispatchEvent(new Event('input'));
+    await reachPalette();
+    follow('#validate-palette');
+    follow('#validate-typography');
+
+    expect(markNames()).toEqual(['arcs concentriques', 'blocs de formes', 'contenant']);
+    follow('#validate-mark');
+    expect(shownSteps()).toEqual(['export']);
+    expect(sheet().hidden).toBe(false);
+    expect(element('#export-links').hidden).toBe(false);
+  });
+});

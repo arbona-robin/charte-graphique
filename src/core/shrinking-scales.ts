@@ -13,41 +13,43 @@
  * Calm–energetic sets the number of copies and the weight, organic–geometric the rounding;
  * the copies stay still; classic–modern changes nothing.
  */
-import { between, type Intent } from './intent.ts';
-import { distance, drawStrokes, type Box } from './mark-strokes.ts';
+import type { Intent } from './intent.ts';
+import { CHARACTER_WIDTH, distanceToSkeleton, drawStrokes, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
 export const SHRINKING_VARIANTS = ['corner', 'clearest', 'centred', 'row'] as const;
 
 export type ShrinkingVariant = (typeof SHRINKING_VARIANTS)[number];
 
-/** The colours the scales are drawn in: the one they are read by, a detail, and the background. */
-export interface ShrinkingColours {
-  main: string;
-  detail: string;
-  background: string;
-}
+type ShrinkingColours = MarkColours;
 
 /** How much smaller each copy is than the one before. */
 const SCALE = 0.62;
-/** The weight of a character's strokes, from a calm intent to an energetic one, for a character 68 units high, and the least it may be. */
-const CALM_WEIGHT = 3.5;
-const ENERGETIC_WEIGHT = 13;
+/** How many copies when calm, and when energetic. */
+const CALM_COPIES = 4;
+const ENERGETIC_COPIES = 3;
+/** The least weight of a copy's strokes, however small. */
 const LEAST_WEIGHT = 1.4;
 /** The line of the background between two nested copies, beyond their weight. */
 const HALO = 4;
-/** The first copy of a nested arrangement, in the square. */
-const FIRST: Box = { x: 50 - 80 * 0.36, y: 10, width: 80 * 0.72, height: 80 };
-/** Row: the space between two copies, as a share of the second one's width. */
+/** The first copy of a nested arrangement, in the square: its height and its top. */
+const FIRST_HEIGHT = 80;
+const FIRST: Box = { x: 50 - (FIRST_HEIGHT * CHARACTER_WIDTH) / 2, y: 10, width: FIRST_HEIGHT * CHARACTER_WIDTH, height: FIRST_HEIGHT };
+/** Row: the space between two copies, as a share of the second one's width; the width the row takes and the most height of its first copy; how far its foot line sits below the middle, as a share of that height. */
 const ROW_GAP = 0.18;
+const ROW_WIDTH = 84;
+const ROW_MOST_HEIGHT = 70;
+const ROW_FOOT = 0.19;
+/** How many points along each piece the clearance of a copy is measured at. */
+const CLEARANCE_SAMPLES = 8;
 
-const weightAt = (intent: Intent, height: number) => Math.max(LEAST_WEIGHT, (between(CALM_WEIGHT, ENERGETIC_WEIGHT, intent.calmEnergetic) * height) / 68);
+const weightAt = (intent: Intent, height: number) => Math.max(LEAST_WEIGHT, strokeWeight(intent, height));
 
 /** The four arrangements of an initial, each the inside of a square SVG 100 units wide. */
 export function drawShrinkingScales(initial: string, intent: Intent, colours: ShrinkingColours): Record<ShrinkingVariant, string> {
   const skeleton = SKELETONS[initial]!;
   const still = { ...intent, structuredLoose: 0 };
-  const copies = intent.calmEnergetic < 0.5 ? 4 : 3;
+  const copies = intent.calmEnergetic < 0.5 ? CALM_COPIES : ENERGETIC_COPIES;
   // Where the next copy sits in the one before, as offsets in units of its grid.
   const spots: Point[] = [
     [0, GRID.height * (1 - SCALE)],
@@ -83,16 +85,16 @@ function nested(skeleton: readonly Stroke[], spot: Point, copies: number, intent
 /** Copies side by side on one foot line, shrinking, centred in the square. */
 function row(skeleton: readonly Stroke[], copies: number, intent: Intent, { main, detail }: ShrinkingColours): string {
   const shares = Array.from({ length: copies }, (_, copy) => SCALE ** copy);
-  const gap = ROW_GAP * 0.72 * SCALE;
-  const total = shares.reduce((sum, share) => sum + share * 0.72, 0) + gap * (copies - 1);
-  const unit = Math.min(84 / total, 70);
-  const foot = 50 + (unit * SCALE) / 2 + unit * 0.19;
+  const gap = ROW_GAP * CHARACTER_WIDTH * SCALE;
+  const total = shares.reduce((sum, share) => sum + share * CHARACTER_WIDTH, 0) + gap * (copies - 1);
+  const unit = Math.min(ROW_WIDTH / total, ROW_MOST_HEIGHT);
+  const foot = 50 + (unit * SCALE) / 2 + unit * ROW_FOOT;
   let x = 50 - (total * unit) / 2;
   let drawn = '';
   shares.forEach((share, copy) => {
     const height = share * unit;
-    drawn += drawStrokes(skeleton, { x, y: foot - height, width: height * 0.72, height }, intent, copy % 2 ? detail : main, weightAt(intent, height));
-    x += height * 0.72 + gap * unit;
+    drawn += drawStrokes(skeleton, { x, y: foot - height, width: height * CHARACTER_WIDTH, height }, intent, copy % 2 ? detail : main, weightAt(intent, height));
+    x += height * CHARACTER_WIDTH + gap * unit;
   });
   return drawn;
 }
@@ -104,25 +106,11 @@ function clearance(skeleton: readonly Stroke[], [x, y]: Point): number {
   for (const stroke of skeleton) {
     for (let rank = 1; rank < stroke.length; rank++) {
       const [[ax, ay], [bx, by]] = [stroke[rank - 1]!, stroke[rank]!];
-      for (let step = 0; step <= 8; step++) {
-        sum += Math.min(1, distanceToSkeleton(skeleton, [x + SCALE * (ax + ((bx - ax) * step) / 8), y + SCALE * (ay + ((by - ay) * step) / 8)]));
+      for (let step = 0; step <= CLEARANCE_SAMPLES; step++) {
+        sum += Math.min(1, distanceToSkeleton(skeleton, [x + SCALE * (ax + ((bx - ax) * step) / CLEARANCE_SAMPLES), y + SCALE * (ay + ((by - ay) * step) / CLEARANCE_SAMPLES)]));
         count++;
       }
     }
   }
   return sum / count;
-}
-
-/** The distance from a point to the nearest stroke of a skeleton, in units of its grid. */
-function distanceToSkeleton(skeleton: readonly Stroke[], point: Point): number {
-  let nearest = Infinity;
-  for (const stroke of skeleton) {
-    for (let rank = 1; rank < stroke.length; rank++) {
-      const [from, to] = [stroke[rank - 1]!, stroke[rank]!];
-      const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-      const along = Math.max(0, Math.min(1, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / (dx * dx + dy * dy || 1)));
-      nearest = Math.min(nearest, distance(point, [from[0] + along * dx, from[1] + along * dy]));
-    }
-  }
-  return nearest;
 }

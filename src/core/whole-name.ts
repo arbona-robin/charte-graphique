@@ -6,15 +6,16 @@
  * - Name in a band: a filled disc (organic) or square (geometric), crossed by a band of the
  *   background that carries the name.
  *
- * Neither ever cuts or abbreviates a name: beyond its length limit, a family is left out. Working
+ * Neither ever cuts or abbreviates a name: beyond its length limit, or for a name holding a
+ * character the skeletons cannot draw, a family is left out. Working
  * limits, to be judged on the contact sheet: three words stacked, whatever their length (the
  * author's choice of 2026-12-13); twelve drawn characters in a band.
  *
  * Calm–energetic sets the weight and organic–geometric the rounding, and the band's container;
  * classic–modern changes nothing; the letters stay still, as in the prototype.
  */
-import { between, type Intent } from './intent.ts';
-import { drawStrokes, round, type Box } from './mark-strokes.ts';
+import type { Intent } from './intent.ts';
+import { CHARACTER_WIDTH, CIRCLE_FRAME, drawStrokes, squareFrame, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
 import { drawableCharacters, SKELETONS } from './skeletons.ts';
 
 export const WHOLE_NAME_FAMILIES = ['name-stacked', 'name-in-band'] as const;
@@ -22,16 +23,12 @@ export const WHOLE_NAME_FAMILIES = ['name-stacked', 'name-in-band'] as const;
 export type WholeNameFamily = (typeof WHOLE_NAME_FAMILIES)[number];
 
 /** The colours a whole name is drawn in: the one it is read by, and the background. */
-export interface WholeNameColours {
-  main: string;
-  background: string;
-}
+type WholeNameColours = Pick<MarkColours, 'main' | 'background'>;
 
 /** The most words a stacked name holds, and the most drawn characters a band holds. Working values. */
 const STACKED_MOST_WORDS = 3;
 const BAND_MOST_CHARACTERS = 12;
-/** The width of a character for its height, and the space between two, as a share of that width. */
-const CHARACTER_WIDTH = 0.72;
+/** The space between two letters, as a share of their width. */
 const LETTER_GAP = 0.18;
 /** Stacked: the width every line is drawn to, the most height the lines take together, and the space between two lines. */
 const STACKED_WIDTH = 84;
@@ -42,11 +39,15 @@ const BAND_HEIGHT = 24;
 const BAND_LETTER_HEIGHT = 16;
 const BAND_NAME_WIDTH = 90;
 const BAND_LETTER_GAP = 0.25;
-/** The weight of a character's strokes, from a calm intent to an energetic one, for a character 68 units high, made lighter for small letters. */
-const CALM_WEIGHT = 3.5;
-const ENERGETIC_WEIGHT = 13;
+/** The weight of the letters, lighter than a character's alone would be, and the least it may be. */
 const LETTER_WEIGHT = 0.8;
 const LEAST_WEIGHT = { stacked: 1.2, band: 1 };
+
+/** Whether the skeletons draw every character of a name: spaces part its words, and an accent is drawn as its plain letter. */
+function drawsWhole(brandName: string): boolean {
+  const written = [...brandName.normalize('NFKD').replace(/\p{M}|\s/gu, '')];
+  return drawableCharacters(brandName).length === written.length;
+}
 
 /** The words of a name as the skeletons draw them; a word with no drawable character is no word. */
 function wordsOf(brandName: string): string[][] {
@@ -59,7 +60,8 @@ function wordsOf(brandName: string): string[][] {
 /** The whole-name marks of a brand name, each the inside of a square SVG 100 units wide; one the name is too long for, or has no character for, is left out. */
 export function drawWholeName(brandName: string, intent: Intent, colours: WholeNameColours): Partial<Record<WholeNameFamily, string>> {
   const words = wordsOf(brandName);
-  if (words.length === 0) return {};
+  // The mark is the logo on its own: a name it would draw without one of its characters would be cut.
+  if (words.length === 0 || !drawsWhole(brandName)) return {};
   const still = { ...intent, structuredLoose: 0 };
   const characters = words.flat().length;
   return {
@@ -69,7 +71,7 @@ export function drawWholeName(brandName: string, intent: Intent, colours: WholeN
 }
 
 /** The weight of the strokes of letters of a given height. */
-const weightAt = (intent: Intent, height: number, least: number) => Math.max(least, ((between(CALM_WEIGHT, ENERGETIC_WEIGHT, intent.calmEnergetic) * height) / 68) * LETTER_WEIGHT);
+const weightAt = (intent: Intent, height: number, least: number) => Math.max(least, strokeWeight(intent, height) * LETTER_WEIGHT);
 
 /** A word drawn letter by letter from a point, in letters of a height, the space between them a share of their width. */
 function drawWord(word: readonly string[], x: number, y: number, height: number, gap: number, intent: Intent, colour: string, least: number): string {
@@ -107,8 +109,8 @@ function stacked(words: string[][], intent: Intent, { main }: WholeNameColours):
 function inBand(words: string[][], intent: Intent, { main, background }: WholeNameColours): string {
   const organic = intent.organicGeometric < 0.5;
   const container = organic
-    ? `<circle cx="50" cy="50" r="42" fill="${main}"/>`
-    : `<rect x="8" y="8" width="84" height="84" rx="${round((1 - intent.organicGeometric) * 20)}" fill="${main}"/>`;
+    ? `${CIRCLE_FRAME} fill="${main}"/>`
+    : `${squareFrame(intent)} fill="${main}"/>`;
   // A space between two words is one letter wide, as in the prototype.
   const slots = words.flat().length + words.length - 1;
   const height = Math.min(BAND_LETTER_HEIGHT, BAND_NAME_WIDTH / (slots * CHARACTER_WIDTH * (1 + BAND_LETTER_GAP)));

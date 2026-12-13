@@ -4,7 +4,7 @@
  * corners and the ends; structured–loose leans and drifts each stroke, by an amount that grows
  * with the size of the box.
  */
-import type { Intent } from './intent.ts';
+import { between, type Intent } from './intent.ts';
 import { GRID, type Point, type Stroke } from './skeletons.ts';
 
 /** Where a character is drawn in the square of a mark, in its units. */
@@ -15,8 +15,13 @@ export interface Box {
   height: number;
 }
 
-/** The height of the box the lean and drift below are measured for: a character as high as the square allows (logo.ts). */
+/** The height of character the weights, the lean and the drift below are set for: 68 units, as high as a square with margins of 16 allows. */
 const REFERENCE_HEIGHT = 68;
+/** The weight of a character's strokes at that height, from a calm intent to an energetic one. Working values. */
+const CALM_WEIGHT = 3.5;
+const ENERGETIC_WEIGHT = 13;
+/** The width of a character, as a share of its height: a little wider than the grid of the skeletons, 4 by 6. */
+export const CHARACTER_WIDTH = 0.72;
 /** How far a sharp corner may reach past its strokes, as a share of their width: beyond it the corner is cut, so that none leaves the square. */
 const MITER_LIMIT = 2;
 /** How far a loose intent makes a stroke lean, in degrees, and drift, in units of the square. Working values. */
@@ -30,9 +35,25 @@ export const SHARES: readonly (readonly [lean: number, driftX: number, driftY: n
   [-1, 0.5, 0.7],
 ];
 
-/** The box of a character of a given height, centred on a point: a little wider than the grid of the skeletons. */
+/** The colours a mark is drawn in: the one it is read by, legible on the background; a detail, ornament only; and the background. */
+export interface MarkColours {
+  main: string;
+  detail: string;
+  background: string;
+}
+
+/** The weight of the strokes of a character of a given height: heavier as the intent is energetic, in proportion to the height. */
+export function strokeWeight(intent: Intent, height: number): number {
+  return (between(CALM_WEIGHT, ENERGETIC_WEIGHT, intent.calmEnergetic) * height) / REFERENCE_HEIGHT;
+}
+
+/** The frames some families draw in or around, in the square: a circle, and a square whose corners round off as the intent turns organic. Each lacks its closing, so that a fill or a stroke can be added. */
+export const CIRCLE_FRAME = '<circle cx="50" cy="50" r="42"';
+export const squareFrame = (intent: Intent) => `<rect x="8" y="8" width="84" height="84" rx="${round((1 - intent.organicGeometric) * 20)}"`;
+
+/** The box of a character of a given height, centred on a point. */
 export function characterBox(centreX: number, centreY: number, height: number): Box {
-  const width = height * 0.72;
+  const width = height * CHARACTER_WIDTH;
   return { x: centreX - width / 2, y: centreY - height / 2, width, height };
 }
 
@@ -99,9 +120,30 @@ function towards(from: Point, to: Point, length: number): Point {
 /** A length to the hundredth of a unit, which is finer than a mark is ever drawn. */
 export const round = (length: number) => Math.round(length * 100) / 100;
 
-/** A short name for a piece of drawing, the same for the same drawing and, in practice, for no other: what a mark names what it refers to inside itself by. */
-export function fingerprint(drawing: string): string {
+/** A whole number from a text, the same for the same text and, in practice, for no other: what a family chooses by, without chance. */
+export function numberFrom(text: string): number {
   let sum = 5381;
-  for (let at = 0; at < drawing.length; at++) sum = (sum * 33 + drawing.charCodeAt(at)) >>> 0;
-  return sum.toString(36);
+  for (let at = 0; at < text.length; at++) sum = (sum * 33 + text.charCodeAt(at)) >>> 0;
+  return sum;
+}
+
+/** A short name for a piece of drawing: what a mark names what it refers to inside itself by. */
+export function fingerprint(drawing: string): string {
+  return numberFrom(drawing).toString(36);
+}
+
+/** The distance from a point to the nearest stroke of a skeleton, in units of its grid. */
+export function distanceToSkeleton(skeleton: readonly Stroke[], point: Point): number {
+  let nearest = Infinity;
+  for (const stroke of skeleton) {
+    for (let rank = 1; rank < stroke.length; rank++) nearest = Math.min(nearest, distanceToSegment(point, stroke[rank - 1]!, stroke[rank]!));
+  }
+  return nearest;
+}
+
+/** The distance from a point to a straight piece. */
+export function distanceToSegment(point: Point, from: Point, to: Point): number {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const along = Math.max(0, Math.min(1, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return distance(point, [from[0] + along * dx, from[1] + along * dy]);
 }

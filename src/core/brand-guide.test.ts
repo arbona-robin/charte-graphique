@@ -1319,6 +1319,14 @@ describe('the families that set the whole name', () => {
     expect(marksOf('東京')).toEqual({});
   });
 
+  it.each(['東京 Bar', 'Zoë & Co', 'Bar ★'])('are left out when a character of the name cannot be drawn, since the mark would be the logo with part of the name missing: %s', (brandName) => {
+    expect(marksOf(brandName)).toEqual({});
+  });
+
+  it('draw a name whose accents and ligatures the skeletons draw as plain capitals', () => {
+    expect(Object.keys(marksOf('Café Œuvre'))).toEqual([...WHOLE_NAME]);
+  });
+
   it('draw a line of one character stacked no taller than a line of two, so that it does not dwarf the other words', () => {
     // The first line, CLUB in five strokes, is drawn alike when the last is one character or two: both take the height of two.
     const firstLine = (brandName: string) => marksOf(brandName)['name-stacked']!.svg.split('<path').slice(0, 6).join('<path');

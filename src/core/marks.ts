@@ -7,9 +7,9 @@
 
 /**
  * The families of marks, in their order of declaration. Strokes, inline and cut-out are
- * provisional: today's treatments, kept until the families that replace them are drawn.
+ * provisional: today's treatments, kept until the families that replace them are drawn (#37).
  */
-export const MARK_FAMILIES = ['strokes', 'inline', 'cut-out', 'initial-in-pixels'] as const;
+export const MARK_FAMILIES = ['interlaced-initials', 'joined-initials', 'initial-in-hollow', 'strokes', 'inline', 'cut-out', 'initial-in-pixels'] as const;
 
 export type MarkFamily = (typeof MARK_FAMILIES)[number];
 
@@ -60,8 +60,13 @@ export function inOrder(candidates: readonly Mark[], order: readonly MarkIdentit
   return [...unique, ...candidates.filter((candidate) => !unique.includes(candidate))];
 }
 
-/** The mark proposals: the first candidates of the order that come from different families, four at most. */
-export function proposeMarks(ordered: readonly Mark[]): Mark[] {
+/**
+ * The mark proposals: the first candidates of the order that come from different families, four
+ * at most. Until the model gives an order (#42), every candidate is proposed, so that the visitor
+ * sees every family: the author's decision of 2026-12-12, while the families are drawn.
+ */
+export function proposeMarks(ordered: readonly Mark[], ranked = true): Mark[] {
+  if (!ranked) return [...ordered];
   const proposals: Mark[] = [];
   for (const candidate of ordered) {
     if (proposals.length === MARK_PROPOSAL_COUNT) break;

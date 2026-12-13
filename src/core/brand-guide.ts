@@ -99,7 +99,7 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, mar
   const name = nameOrExample(brandName);
   // The order never depends on the palette: keeping another one recolours the same marks, in the same order.
   const markCandidates = inOrder(drawMarkCandidates(name, intent, palette), markOrder);
-  const markProposals = proposeMarks(markCandidates);
+  const markProposals = proposeMarks(markCandidates, markOrder !== undefined);
   const accentShare = deriveAccentShare(intent);
   const typeScale = deriveTypeScale(intent);
   const composition = deriveComposition(intent);

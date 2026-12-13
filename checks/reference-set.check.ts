@@ -26,6 +26,8 @@ const contactSheetFile = join(here, 'contact-sheet.html');
 interface ReferenceImage {
   file: string;
   covers: string;
+  /** The brand name the image is checked under, so that the marks are seen drawing more than one name. */
+  brandName: string;
 }
 
 const { images } = JSON.parse(readFileSync(join(referenceSet, 'manifest.json'), 'utf8')) as { images: ReferenceImage[] };
@@ -66,7 +68,7 @@ it('covers every image of the reference set', () => {
   expect(images.length).toBeGreaterThan(0);
 });
 
-describe.each(images)('$file', ({ file, covers }) => {
+describe.each(images)('$file', ({ file, covers, brandName }) => {
   const image: ContactSheetImage = { address: `../reference-set/${file}`, file, covers, entries: [] };
   contactSheetImages.push(image);
   let pixels: Promise<SourcePixels> | undefined;
@@ -81,11 +83,11 @@ describe.each(images)('$file', ({ file, covers }) => {
     const brokenRules: string[] = [];
     try {
       const source = await (pixels ??= decode(file));
-      guide = generateBrandGuide({ pixels: source, intent });
+      guide = generateBrandGuide({ pixels: source, brandName, intent });
       brokenRules.push(...brokenContrastRules(guide));
       // The marks are drawn in the kept palette: each palette proposal is kept in turn.
       for (const [rank, { kind }] of guide.paletteProposals.entries()) {
-        const kept = rank === 0 ? guide : generateBrandGuide({ pixels: source, intent, keptProposals: { palette: rank } });
+        const kept = rank === 0 ? guide : generateBrandGuide({ pixels: source, brandName, intent, keptProposals: { palette: rank } });
         brokenRules.push(...brokenMarkRules(kept).map((rule) => `palette proposal ${rank + 1} (${kind}) kept: ${rule}`));
       }
     } catch (error) {

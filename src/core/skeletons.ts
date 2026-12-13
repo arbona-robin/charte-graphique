@@ -62,3 +62,8 @@ export const DRAWN_AS: Readonly<Record<string, string>> = { Œ: 'O', Æ: 'A', Ø
 
 /** What is drawn for a brand name with no character above: a ring as wide as it is high, which claims to be no letter. */
 export const NO_CHARACTER: readonly Stroke[] = [[[1, 1], [3, 1], [4, 2], [4, 4], [3, 5], [1, 5], [0, 4], [0, 2], [1, 1]]];
+
+/** The characters of a text the skeletons can draw, in order, as the capitals or digits they are drawn as: a letter loses its accent, a digit its width or style. */
+export function drawableCharacters(text: string): string[] {
+  return [...text.normalize('NFKD').toUpperCase()].map((written) => DRAWN_AS[written] ?? written).filter((character) => Object.hasOwn(SKELETONS, character));
+}

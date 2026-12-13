@@ -82,7 +82,15 @@ const fr = {
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
     paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce' },
     /** The name each family of marks is proposed by. Strokes, inline and cut-out are provisional families. */
-    markFamilies: { strokes: 'au trait', inline: 'filetée', 'cut-out': 'en creux', 'initial-in-pixels': 'initiale en pixels' },
+    markFamilies: {
+      'interlaced-initials': 'initiales entrelacées',
+      'joined-initials': 'initiales jointes',
+      'initial-in-hollow': 'initiale dans le creux',
+      strokes: 'au trait',
+      inline: 'filetée',
+      'cut-out': 'en creux',
+      'initial-in-pixels': 'initiale en pixels',
+    },
     /** What the status line can say. */
     status: {
       dropHere: 'déposez l’image sur la page',
@@ -251,7 +259,15 @@ const en: Messages = {
     typographySample: 'form follows intent: a line of running text, to judge how it reads.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
     paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft' },
-    markFamilies: { strokes: 'strokes', inline: 'inline', 'cut-out': 'cut-out', 'initial-in-pixels': 'initial in pixels' },
+    markFamilies: {
+      'interlaced-initials': 'interlaced initials',
+      'joined-initials': 'joined initials',
+      'initial-in-hollow': 'initial in the hollow',
+      strokes: 'strokes',
+      inline: 'inline',
+      'cut-out': 'cut-out',
+      'initial-in-pixels': 'initial in pixels',
+    },
     status: {
       dropHere: 'drop the image on the page',
       unreadable: 'this file is not an image that can be read',

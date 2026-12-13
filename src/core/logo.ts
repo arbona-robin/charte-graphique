@@ -1,7 +1,9 @@
 import { between, type Intent } from './intent.ts';
 import { MARK_FAMILIES, type Mark, type MarkFamily, type Repetition } from './marks.ts';
 import type { Palette, Role } from './palette.ts';
-import { DRAWN_AS, GRID, NO_CHARACTER, SKELETONS, type Point, type Stroke } from './skeletons.ts';
+import { drawStrokes, fingerprint, round, SHARES } from './mark-strokes.ts';
+import { drawMonograms, monogramInitials } from './monograms.ts';
+import { drawableCharacters, GRID, NO_CHARACTER, SKELETONS, type Stroke } from './skeletons.ts';
 
 export interface Logo {
   /** The brand name, to be set in the typeface of the headings. */
@@ -20,8 +22,6 @@ const MARGIN = 16;
 const BOX_HEIGHT = SIDE - 2 * MARGIN;
 const BOX_WIDTH = BOX_HEIGHT * 0.72;
 const BOX = { x: (SIDE - BOX_WIDTH) / 2, y: MARGIN, width: BOX_WIDTH, height: BOX_HEIGHT };
-/** How far a sharp corner may reach past its strokes, as a share of their width: beyond it the corner is cut, so that none leaves the square. */
-const MITER_LIMIT = 2;
 
 /** Stroke width of plain strokes, from a calm intent to an energetic one. Working values. */
 const CALM_WIDTH = 3.5;
@@ -59,16 +59,6 @@ const PIXEL_SAMPLES = 4 * Math.max(GRID.width, GRID.height);
 /** Pixels that fill their cells overlap by this much, so that no seam shows between two of them. */
 const PIXEL_OVERLAP = 0.3;
 
-/** How far a loose intent makes a stroke lean, in degrees, and drift, in units of the square. Working values. */
-const LEAN = 9;
-const DRIFT = 5;
-/** What each stroke, or each pixel, takes of that lean and drift, by its rank, so that no two neighbours move alike. */
-const SHARES: readonly (readonly [lean: number, driftX: number, driftY: number])[] = [
-  [1, -0.4, 0.6],
-  [-0.7, 0.9, -0.5],
-  [0.5, -0.8, -0.9],
-  [-1, 0.5, 0.7],
-];
 
 /** From where on classic–modern a mark holds three copies of its character, then four. Working values. */
 const THREE_COPIES_FROM = 0.5;
@@ -105,20 +95,35 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
     detail: palette[role === 'accent' ? 'secondary' : 'accent'].colour,
   };
 
-  const drawn: Record<MarkFamily, string> = {
-    strokes: repeated(drawStrokes(skeleton, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),
+  // A family that cannot draw the brand name is left out of the candidates.
+  const initials = monogramInitials(brandName);
+  const monograms = initials ? drawMonograms(initials, intent, colours) : undefined;
+  const drawn: Partial<Record<MarkFamily, { drawing: string; character: string | null; repetition: Repetition }>> = {
+    ...(monograms &&
+      Object.fromEntries(Object.entries(monograms).map(([family, drawing]) => [family, { drawing, character: initials![0], repetition: 1 as const }]))),
+  };
+  const provisional: Record<'strokes' | 'inline' | 'cut-out' | 'initial-in-pixels', string> = {
+    strokes: repeated(drawStrokes(skeleton, BOX, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),
     inline: repeated(drawInline(skeleton, intent, colours), repetition),
     'cut-out': drawCutOut(skeleton, intent, colours, repetition),
     'initial-in-pixels': repeated(drawPixels(skeleton, intent, colours.main), repetition),
   };
-  return MARK_FAMILIES.map((family) => ({
-    family,
-    variant: null,
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">${drawn[family]}</svg>`,
-    mainColour: colours.main,
-    character,
-    repetition,
-  }));
+  for (const [family, drawing] of Object.entries(provisional)) drawn[family as MarkFamily] = { drawing, character, repetition };
+
+  return MARK_FAMILIES.flatMap((family) => {
+    const mark = drawn[family];
+    if (!mark) return [];
+    return [
+      {
+        family,
+        variant: null,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIDE} ${SIDE}">${mark.drawing}</svg>`,
+        mainColour: colours.main,
+        character: mark.character,
+        repetition: mark.repetition,
+      },
+    ];
+  });
 }
 
 /** The role a mark takes the colour it is read by from: the first that can be told from the background, the text colour when none can. */
@@ -135,20 +140,16 @@ interface MarkColours {
 
 /** The first character of the name that can be drawn, as the capital or digit it is drawn as: a letter loses its accent, a digit its width or style. Null when there is none. */
 function drawnCharacter(brandName: string): string | null {
-  for (const written of brandName.normalize('NFKD').toUpperCase()) {
-    const character = DRAWN_AS[written] ?? written;
-    if (Object.hasOwn(SKELETONS, character)) return character;
-  }
-  return null;
+  return drawableCharacters(brandName)[0] ?? null;
 }
 
 /** Inline: the strokes drawn three times, one line inside the other: the main colour, the background, then the detail. */
 function drawInline(skeleton: readonly Stroke[], intent: Intent, colours: MarkColours): string {
   const width = between(CALM_INLINE_WIDTH, ENERGETIC_INLINE_WIDTH, intent.calmEnergetic);
   return (
-    drawStrokes(skeleton, intent, colours.main, width) +
-    drawStrokes(skeleton, intent, colours.background, width * INLINE_GAP) +
-    drawStrokes(skeleton, intent, colours.detail, width * INLINE_CORE)
+    drawStrokes(skeleton, BOX, intent, colours.main, width) +
+    drawStrokes(skeleton, BOX, intent, colours.background, width * INLINE_GAP) +
+    drawStrokes(skeleton, BOX, intent, colours.detail, width * INLINE_CORE)
   );
 }
 
@@ -163,7 +164,7 @@ function drawCutOut(skeleton: readonly Stroke[], intent: Intent, colours: MarkCo
   const radius = cornerRadius(intent, size);
   const container = `<rect x="${CONTAINER_MARGIN}" y="${CONTAINER_MARGIN}" width="${size}" height="${size}" rx="${radius}"`;
 
-  const strokes = drawStrokes(skeleton, intent, colours.background, between(CALM_CUT_WIDTH, ENERGETIC_CUT_WIDTH, intent.calmEnergetic));
+  const strokes = drawStrokes(skeleton, BOX, intent, colours.background, between(CALM_CUT_WIDTH, ENERGETIC_CUT_WIDTH, intent.calmEnergetic));
   const centre = SIDE / 2;
   const { scale, shiftX, shiftY } = repetition === 1 ? CUT_MONOGRAM : { scale: CUT_REPEATED_SCALE, shiftX: 0, shiftY: 0 };
   const cut = `<g transform="translate(${centre + shiftX} ${centre + shiftY}) scale(${scale}) translate(${-centre} ${-centre})">${repeated(strokes, repetition)}</g>`;
@@ -172,12 +173,6 @@ function drawCutOut(skeleton: readonly Stroke[], intent: Intent, colours: MarkCo
   return `<clipPath id="${id}">${container}/></clipPath>${container} fill="${colours.main}"/><g clip-path="url(#${id})">${cut}</g>`;
 }
 
-/** A short name for a piece of drawing, the same for the same drawing and, in practice, for no other. */
-function fingerprint(drawing: string): string {
-  let sum = 5381;
-  for (let at = 0; at < drawing.length; at++) sum = (sum * 33 + drawing.charCodeAt(at)) >>> 0;
-  return sum.toString(36);
-}
 
 /**
  * Pixels: the cells of a grid that the skeleton passes through, each a square that fills more
@@ -230,61 +225,6 @@ function cornerRadius(intent: Intent, size: number): number {
   return round(((1 - intent.organicGeometric) * size) / 2);
 }
 
-/** The strokes of a skeleton as SVG paths of a given width, in the box of the character. */
-function drawStrokes(skeleton: readonly Stroke[], intent: Intent, colour: string, strokeWidth: number): string {
-  const roundness = 1 - intent.organicGeometric;
-  const ends = roundness > 0.5 ? 'stroke-linecap="round" stroke-linejoin="round"' : `stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="${MITER_LIMIT}"`;
-  const width = round(strokeWidth);
-  const loose = intent.structuredLoose;
-
-  return skeleton
-    .map((stroke, rank) => {
-      const points = stroke.map(([x, y]): Point => [BOX.x + (x / GRID.width) * BOX.width, BOX.y + (y / GRID.height) * BOX.height]);
-      const [lean, driftX, driftY] = SHARES[rank % SHARES.length]!;
-      const centre = [0, 1].map((axis) => round(points.reduce((sum, point) => sum + point[axis]!, 0) / points.length));
-      const moved =
-        loose > 0
-          ? ` transform="translate(${round(loose * DRIFT * driftX)} ${round(loose * DRIFT * driftY)}) rotate(${round(loose * LEAN * lean)} ${centre[0]} ${centre[1]})"`
-          : '';
-      return `<path d="${pathThrough(points, roundness)}" fill="none" stroke="${colour}" stroke-width="${width}" ${ends}${moved}/>`;
-    })
-    .join('');
-}
-
-/**
- * A path through points, each corner cut round by `roundness`: 0 keeps it sharp, 1 rounds it as
- * far as its sides allow. A path that ends where it starts is closed, and that corner is one like the others.
- */
-function pathThrough(points: readonly Point[], roundness: number): string {
-  const at = ([x, y]: Point) => `${round(x)} ${round(y)}`;
-  const closed = points.length > 2 && distance(points[0]!, points.at(-1)!) === 0;
-  const corners = closed ? points.slice(0, -1) : points;
-  const neighbour = (rank: number) => corners[(rank + corners.length) % corners.length]!;
-
-  /** The way round one corner: a line to where the curve starts, then the curve; a line to the corner itself when it stays sharp. */
-  const turn = (rank: number): { from: Point; path: string } => {
-    const [before, corner, after] = [neighbour(rank - 1), neighbour(rank), neighbour(rank + 1)];
-    const radius = (roundness * Math.min(distance(corner, before), distance(corner, after))) / 2;
-    if (radius < 0.01) return { from: corner, path: `L${at(corner)}` };
-    const from = towards(corner, before, radius);
-    return { from, path: `L${at(from)}Q${at(corner)} ${at(towards(corner, after, radius))}` };
-  };
-
-  if (closed) {
-    const turns = corners.map((_, rank) => turn(rank));
-    return `M${at(turns[0]!.from)}${turns.map(({ path }) => path).join('').replace(/^L[^LQ]*/, '')}Z`;
-  }
-  const inner = corners.slice(1, -1).map((_, rank) => turn(rank + 1).path);
-  return `M${at(corners[0]!)}${inner.join('')}L${at(corners.at(-1)!)}`;
-}
-
-const distance = (p: Point, q: Point) => Math.hypot(q[0] - p[0], q[1] - p[1]);
-
-/** The point at `length` from one point on the way to another. */
-function towards(from: Point, to: Point, length: number): Point {
-  const share = length / distance(from, to);
-  return [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
-}
 
 /** The share of its size each copy of a repeated character is drawn at, and how far its head stays from the edge of the square. */
 const COPY_SCALE = 0.5;
@@ -300,5 +240,3 @@ function repeated(drawing: string, repetition: Repetition): string {
   ).join('');
 }
 
-/** A length to the hundredth of a unit, which is finer than a mark is ever drawn. */
-const round = (length: number) => Math.round(length * 100) / 100;

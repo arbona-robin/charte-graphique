@@ -101,6 +101,15 @@ async function reachPalette(vector = CLASSIC): Promise<void> {
   await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
 }
 
+/**
+ * Runs the page, and waits for its development controls, which load on their own after it: a load
+ * still pending when a test ends would add them to the next test's page, tied to nothing there.
+ */
+async function openPage(): Promise<void> {
+  await import('../main.ts');
+  await vi.waitFor(() => expect(document.querySelectorAll('input[type=range]')).toHaveLength(4));
+}
+
 beforeEach(async () => {
   vi.resetModules();
   worker.readings = [];
@@ -110,7 +119,7 @@ beforeEach(async () => {
   // The example image, as the tool's origin serves it: its bytes do not matter, the decoding is faked.
   vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }))));
   document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
-  await import('../main.ts');
+  await openPage();
 });
 
 afterEach(() => {
@@ -489,7 +498,7 @@ describe('a model the browser keeps already', () => {
     kept.model = true;
     vi.resetModules();
     document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
-    await import('../main.ts');
+    await openPage();
     // The page's check of the cache answers.
     await new Promise((settled) => setTimeout(settled));
   }
@@ -515,7 +524,7 @@ describe('a model the browser keeps already', () => {
     vi.doMock('../model/kept-model.ts', () => ({ modelIsKept: async () => (await answered, true) }));
     vi.resetModules();
     document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
-    await import('../main.ts');
+    await openPage();
     await reachReading();
 
     expect(consentLink().hidden).toBe(true);

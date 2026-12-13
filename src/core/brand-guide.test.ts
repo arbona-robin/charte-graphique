@@ -1156,7 +1156,7 @@ describe('the mark proposals of a brand guide', () => {
       { family: 'cut-out', variant: null },
     ] as const;
 
-    const guide = generateBrandGuide({ pixels, brandName: 'Rivage', markOrder: order });
+    const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
     expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, 'strokes', 'inline', 'initial-in-pixels']);
   });
@@ -1299,6 +1299,10 @@ describe('the monogram families', () => {
   /** The paths of a mark drawn in a colour, as its SVG gives them. */
   const pathsIn = (svg: string, colour: string) => [...svg.matchAll(/<path [^>]*stroke="(#[0-9a-f]{6})"/g)].filter(([, used]) => used === colour).length;
   const mainOf = (brandName: string) => generateBrandGuide({ pixels, brandName }).markCandidates[0]!.mainColour;
+
+  it.each(['Victoire', 'Club 7', 'Mariner 10', 'Minuit'])('leave the interlaced initials out when the second is a narrow upright, I, 1 or 7, with little to interlace: %s', (brandName) => {
+    expect(Object.keys(monogramsOf(brandName))).toEqual(['joined-initials', 'initial-in-hollow']);
+  });
 
   it('interlace the initials crossing by crossing, never cutting a letter along a line', () => {
     const svg = monogramsOf('Atelier Brume')['interlaced-initials']!;

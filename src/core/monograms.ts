@@ -2,7 +2,8 @@
  * The monogram families (#37): two initials of the brand name drawn together from their
  * skeletons, as the author kept them in the prototype of #34 (branch `prototype/mark-families`).
  * - Initials interlaced: at each crossing one letter passes over the other, in turn, the one
- *   under it broken by a little of the background around the crossing alone.
+ *   under it broken by a little of the background around the crossing alone. Left out when the
+ *   second initial is a narrow upright (I, 1, 7).
  * - Initials joined: side by side, overlapping by one stroke; two bars at about the same height
  *   become one shared bar, and no bar is ever added where a letter has none.
  * - Initial in the hollow: one colour; the second initial, as large as it can be, where it fits
@@ -36,6 +37,11 @@ const ENERGETIC_WEIGHT = 13;
 const INTERLACED_HEIGHT = 62;
 const INTERLACED_CENTRES = [39, 61] as const;
 const INTERLACED_MIN_WEIGHT = 2.5;
+/**
+ * Interlaced: the second initials that are a narrow upright, which leave little to interlace and
+ * read as two letters knocking together: the author marked every such monogram "no" on 2026-12-12.
+ */
+const NOT_INTERLACED = new Set(['I', '1', '7']);
 /** Joined: the height of the initials, and the heaviest stroke, beyond which the shared bar thickens into a block. Working values. */
 const JOINED_HEIGHT = 58;
 const JOINED_MAX_WEIGHT = 7.5;
@@ -72,7 +78,7 @@ export function drawMonograms([first, second]: [string, string], intent: Intent,
   const still = { ...intent, structuredLoose: 0 };
   const hollow = inHollow(a, b, still, colours);
   return {
-    'interlaced-initials': interlaced(a, b, still, colours),
+    ...(!NOT_INTERLACED.has(second) && { 'interlaced-initials': interlaced(a, b, still, colours) }),
     'joined-initials': joined(a, b, still, colours),
     ...(hollow && { 'initial-in-hollow': hollow }),
   };

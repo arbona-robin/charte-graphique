@@ -24,6 +24,7 @@ export const MARK_FAMILIES = [
   'counter-form',
   'cropping',
   'hatching',
+  'shrinking-scales',
   'strokes',
   'inline',
   'cut-out',

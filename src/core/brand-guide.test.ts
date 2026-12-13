@@ -1050,9 +1050,16 @@ describe('the mark proposals of a brand guide', () => {
   const WHOLE_NAME = ['name-stacked', 'name-in-band'];
   const NO_LETTER = ['concentric-arcs', 'blocks-of-primitives', 'containers', 'containers', 'containers'];
   const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'];
+  const SCALES = ['shrinking-scales', 'shrinking-scales', 'shrinking-scales', 'shrinking-scales'];
   const PROVISIONAL = ['strokes', 'inline', 'cut-out', 'initial-in-pixels'];
-  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...PROVISIONAL];
-  const VARIANTS: (string | null)[] = [...[...MONOGRAMS, ...WHOLE_NAME].map(() => null), null, null, 'shield', 'arch', 'circle', ...[...GESTURES, ...PROVISIONAL].map(() => null)];
+  const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...SCALES, ...PROVISIONAL];
+  const VARIANTS: (string | null)[] = [
+    ...[...MONOGRAMS, ...WHOLE_NAME].map(() => null),
+    ...[null, null, 'shield', 'arch', 'circle'],
+    ...GESTURES.map(() => null),
+    ...['corner', 'clearest', 'centred', 'row'],
+    ...PROVISIONAL.map(() => null),
+  ];
   const identities = (marks: { family: string; variant: string | null }[]) => marks.map(({ family, variant }) => ({ family, variant }));
   /** The proposals of the provisional families alone, in declaration order. */
   const provisionalOf = (brandName: string, intent?: GivenIntent) => proposalsOf(brandName, intent).filter(({ family }) => PROVISIONAL.includes(family));
@@ -1162,7 +1169,7 @@ describe('the mark proposals of a brand guide', () => {
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, 'strokes', 'inline', 'initial-in-pixels']);
+    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['cut-out', ...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...SCALES, 'strokes', 'inline', 'initial-in-pixels']);
   });
 
   it('keeps the kept mark, and the order, when another palette is kept: it only recolours the marks', () => {
@@ -1492,6 +1499,43 @@ describe('the gestures on the letter', () => {
 
     expect(copies(0)).toBe(3);
     expect(copies(1)).toBe(8);
+  });
+});
+
+describe('the shrinking scales', () => {
+  const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
+  const VARIANTS = ['corner', 'clearest', 'centred', 'row'];
+  /** The shrinking scales for a brand name, by variant. */
+  const scalesOf = (brandName: string, intent?: GivenIntent) =>
+    Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => family === 'shrinking-scales').map(({ variant, svg }) => [variant, svg]));
+
+  it('are four candidates, one for each arrangement', () => {
+    expect(Object.keys(scalesOf('Kiosque Sud'))).toEqual(VARIANTS);
+    expect(new Set(Object.values(scalesOf('Kiosque Sud'))).size).toBe(4);
+  });
+
+  it('are left out for a name with no drawable character', () => {
+    expect(scalesOf('東京')).toEqual({});
+  });
+
+  it('give one proposal at most once the model has ranked the marks, the proposals coming from different families', () => {
+    const order = VARIANTS.map((variant) => ({ family: 'shrinking-scales', variant })) as never[];
+
+    const { markProposals } = generateBrandGuide({ pixels, brandName: 'Kiosque Sud', markOrder: order });
+
+    expect(markProposals.filter(({ family }) => family === 'shrinking-scales').map(({ variant }) => variant)).toEqual(['corner']);
+  });
+
+  it('change nothing with classic–modern', () => {
+    expect(scalesOf('Kiosque Sud', { classicModern: 0 })).toEqual(scalesOf('Kiosque Sud', { classicModern: 1 }));
+  });
+
+  it.each(['calmEnergetic', 'organicGeometric'] as const)('follow %s', (axis) => {
+    const atStart = scalesOf('Kiosque Sud', { [axis]: 0 });
+    const atEnd = scalesOf('Kiosque Sud', { [axis]: 1 });
+
+    for (const variant of VARIANTS) expect(atEnd[variant], variant).not.toBe(atStart[variant]);
   });
 });
 

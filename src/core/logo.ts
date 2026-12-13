@@ -5,6 +5,7 @@ import { drawStrokes, fingerprint, round, SHARES } from './mark-strokes.ts';
 import { drawMonograms, monogramInitials } from './monograms.ts';
 import { drawGestures } from './gestures.ts';
 import { drawNoLetter } from './no-letter.ts';
+import { drawShrinkingScales } from './shrinking-scales.ts';
 import { drawWholeName } from './whole-name.ts';
 import { drawableCharacters, GRID, NO_CHARACTER, SKELETONS, type Stroke } from './skeletons.ts';
 
@@ -117,6 +118,9 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
   if (character) {
     for (const [family, drawing] of Object.entries(drawGestures(character, intent, colours))) {
       drawn.push({ family: family as MarkFamily, variant: null, drawing, character, repetition: 1, holdsName: false });
+    }
+    for (const [variant, drawing] of Object.entries(drawShrinkingScales(character, intent, colours))) {
+      drawn.push({ family: 'shrinking-scales', variant, drawing, character, repetition: 1, holdsName: false });
     }
     const provisional: Record<'strokes' | 'inline' | 'cut-out' | 'initial-in-pixels', string> = {
       strokes: repeated(drawStrokes(skeleton, BOX, intent, colours.main, between(CALM_WIDTH, ENERGETIC_WIDTH, intent.calmEnergetic)), repetition),

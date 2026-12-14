@@ -10,6 +10,8 @@ Ticket #42. Run on 2026-12-14, in Chrome 158 on the author's Mac, one run. `npm 
 - **In the tool itself** (Chrome 158, the visitor's image of a street in Kathmandu): the ranking took 2,176 ms, measured by the worker, after a reading of 160 ms. It was over before the visitor reached the mark step.
 - **SVG in a worker:** Chrome 158 does not decode an SVG blob in a worker ("InvalidStateError: The source image could not be decoded"). The page draws the marks, as the spec planned.
 
+- **The author's run, Chrome 158, same Mac, 2026-12-14:** reading 104 to 108 ms a mark, 2.4 to 2.5 s for the 21; drawing slower than in the first run, 28 to 56 ms a mark, 0.6 to 1.2 s for the 21. Ranking and drawing together may so take up to about 3.7 s. SVG in a worker: no, as above.
+
 ## Not measured yet
 
 - Firefox and Safari: the time, and whether their workers decode an SVG. Open the page in each and press "run".

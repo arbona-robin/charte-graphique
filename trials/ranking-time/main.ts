@@ -76,8 +76,21 @@ async function run(): Promise<void> {
     svgWorker.addEventListener('message', ({ data }) => done(data));
     svgWorker.postMessage(svg);
   });
-  log(`SVG decoded in a worker (${navigator.userAgent.match(/(Chrome|Firefox|Safari)\/[\d.]+/g)?.join(' ')}): ${answer.ok ? `yes, ${answer.ms!.toFixed(1)} ms` : `no, ${answer.error}`}`);
+  log(`SVG decoded in a worker (${browserName()}): ${answer.ok ? `yes, ${answer.ms!.toFixed(1)} ms` : `no, ${answer.error}`}`);
   state.textContent = 'done';
+}
+
+/** The browser and its version, as its user agent says: Chrome's and Edge's also name Safari, so the most specific is looked for first. */
+function browserName(): string {
+  const agent = navigator.userAgent;
+  const edge = /Edg\/([\d.]+)/.exec(agent);
+  const firefox = /Firefox\/([\d.]+)/.exec(agent);
+  const chrome = /Chrome\/([\d.]+)/.exec(agent);
+  const safari = /Version\/([\d.]+).*Safari/.exec(agent);
+  if (edge) return `Edge ${edge[1]}`;
+  if (firefox) return `Firefox ${firefox[1]}`;
+  if (chrome) return `Chrome ${chrome[1]}`;
+  return safari ? `Safari ${safari[1]}` : agent;
 }
 
 document.querySelector('#run')!.addEventListener('click', () => void run());

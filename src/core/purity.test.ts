@@ -41,8 +41,10 @@ describe('the page', () => {
 });
 
 /**
- * The one exception: the browser's Cache API, where the library keeps the model and the runtime,
- * never anything of the visitor's (spec #26). The model worker reads it to tell whether a file came
- * from the network or from the cache; the page reads it to tell whether the model is kept already (#31).
+ * The one exception: the browser's Cache API, which holds the site's own files, never anything of
+ * the visitor's. The library keeps the model and the runtime there (spec #26): the model worker
+ * reads it to tell whether a file came from the network or from the cache, and the page to tell
+ * whether the model is kept already (#31). The service worker keeps the site's other files there,
+ * as the page loads them, for offline use after a reload (#47).
  */
-const outsideModelCache = (use: string) => !/^model\/(model-worker|kept-model)\.ts:\d+ caches$/.test(use);
+const outsideModelCache = (use: string) => !/^(model\/(model-worker|kept-model)|offline\/service-worker)\.ts:\d+ caches$/.test(use);

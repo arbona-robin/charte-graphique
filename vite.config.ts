@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
 
@@ -20,8 +21,39 @@ const MODEL_DOWNLOAD_BYTES = [
   './node_modules/@huggingface/transformers/dist/transformers.web.min.js',
 ].reduce((total, path) => total + size(path), 0);
 
+/** Where the service worker's placeholder for the site's version stands, until the build replaces it. */
+const SITE_VERSION = '__SITE_VERSION_PLACEHOLDER__';
+
+/**
+ * The service worker (#47) is built at the site's root as sw.js, one file, and named after the
+ * version of the site: a fingerprint of the names of every file the build made, which change with
+ * their content. A new build of the tool so gets a new cache, and the old one goes.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'service-worker',
+    apply: 'build',
+    config: () => ({
+      build: {
+        rollupOptions: {
+          input: { index: fileURLToPath(new URL('./index.html', import.meta.url)), sw: fileURLToPath(new URL('./src/offline/service-worker.ts', import.meta.url)) },
+          output: { entryFileNames: (chunk: { name: string }) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js') },
+        },
+      },
+    }),
+    generateBundle(_options, bundle) {
+      const names = Object.keys(bundle).filter((name) => name !== 'sw.js').sort();
+      const version = createHash('sha256').update(names.join('\n')).digest('hex').slice(0, 12);
+      const worker = bundle['sw.js'];
+      if (worker?.type !== 'chunk') this.error('The service worker was not built as sw.js');
+      worker.code = worker.code.replaceAll(SITE_VERSION, version);
+    },
+  };
+}
+
 export default defineConfig({
-  define: { __MODEL_DOWNLOAD_BYTES__: String(MODEL_DOWNLOAD_BYTES) },
+  define: { __MODEL_DOWNLOAD_BYTES__: String(MODEL_DOWNLOAD_BYTES), __SITE_VERSION__: JSON.stringify(SITE_VERSION) },
+  plugins: [serviceWorker()],
   resolve: {
     // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,
     // with the plain build, half its weight (ADR 0008).

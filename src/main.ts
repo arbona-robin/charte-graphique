@@ -111,6 +111,12 @@ let latestRanking = 0;
 /** The development controls, once mounted: they show the intent in use. Never in production. */
 let intentControls: { show(intent: Intent): void } | undefined;
 
+// Offline after a reload (#47): the service worker keeps the site's own files as the page loads them.
+// In a production build only: in development the files change at every save.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error: unknown) => console.error(error));
+}
+
 /** The model, in its worker: started only by the first reading, after the visitor's consent. */
 const model = createModelReader();
 model.listen(onModelEvent);

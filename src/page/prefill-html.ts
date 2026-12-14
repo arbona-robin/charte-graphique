@@ -1,5 +1,5 @@
 /**
- * The page as it leaves the site, before any script (#52): every element that names an entry of the
+ * The page as it leaves the site, before any script: every element that names an entry of the
  * catalogue gets its French text, and the head gets the page's title, a description, the tags of a
  * link preview and the description of the tool as a web application. Search engines and link
  * previews that run no script so read the page; the script then writes it again in the visitor's

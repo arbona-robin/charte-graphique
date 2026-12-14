@@ -52,7 +52,7 @@ function serviceWorker(): Plugin {
   };
 }
 
-/** The page leaves the site with its French text and its head written in, for readers that run no script (#52). */
+/** The page leaves the site with its French text and its head written in, for readers that run no script. */
 function prefilledPage(): Plugin {
   return { name: 'prefilled-page', transformIndexHtml: { order: 'pre', handler: (html) => prefillHtml(html) } };
 }

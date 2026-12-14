@@ -265,7 +265,7 @@ describe('the step-by-step page', () => {
     expect(element('#step-reading h1').textContent).toBe('le modèle a lu l’image');
     // The link onwards names what follows, never a bare "continue".
     expect(element('#continue-reading').textContent).toBe('voir les palettes');
-    expect(element('#step-reading .step-explained').textContent).toBe('regardez ce que le modèle y a lu\u00a0: cette lecture guide les palettes, les typographies et les marques qui vous seront proposées.');
+    expect(element('#step-reading .step-explained').textContent).toContain('regardez ce que le modèle y a lu. cette lecture guide les palettes, les typographies et les marques qui vous seront proposées.');
     expect(element<HTMLImageElement>('#reading-preview').hidden).toBe(false);
     expect(element<HTMLImageElement>('#reading-preview').src).toBe(element<HTMLImageElement>('#source-preview').src);
     expect([...readingFigure().querySelectorAll('.reading-axis')]).toHaveLength(4);

@@ -282,11 +282,19 @@
     grid-column: 1;
     grid-row: 3;
   }
-  /* Too narrow to share a line with the title: where the step stands goes under it, on one line. */
-  .step > .step-count {
-    grid-column: 1 / -1;
-    grid-row: 2;
+  /*
+   * The steps one after the other, on a line or two, by their number and name only: what was chosen
+   * at each stays on a wider screen. The row of steps says where the visitor stands, so the step's own
+   * count goes; the step's title takes a breath after the row.
+   */
+  .step-column { margin-bottom: calc(var(--gap-groups) - var(--gap-statements)); }
+  .step-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
   }
+  .step-chosen,
+  .step > .step-count { display: none; }
 }
 
 /* The sheet pages, one under the other: empty space parts them, with no rule and no shadow. That space is the tool's own (docs/adr/0004). */

@@ -17,7 +17,8 @@ const REFERENCE_IMAGES = Object.fromEntries(
 );
 
 /**
- * Shows the controls in a corner of the page and reports every change: an intent set by hand
+ * Shows the controls in a corner of the page, folded to their legend so that they hide nothing of
+ * the tool until opened, and reports every change: an intent set by hand
  * overrides the one the model reads until the controls are reset. A reference image chosen is
  * fetched and handed over with the intent read in it, so that it shows without the model.
  * The page has the controls show the intent in use, so that a hand-set one starts from it.
@@ -29,8 +30,19 @@ export function mountIntentControls(
 ): { show(intent: Intent): void } {
   const current = completeIntent();
 
+  // The controls are folded by default: open, they cover the tool's own controls.
+  const body = document.createElement('div');
+  const fold = (open: boolean) => {
+    body.style.display = open ? 'contents' : 'none';
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  const toggle = Object.assign(document.createElement('a'), { href: '#', textContent: 'intent (development only)' });
+  toggle.addEventListener('click', (event) => {
+    event.preventDefault();
+    fold(body.style.display === 'none');
+  });
   const legend = document.createElement('legend');
-  legend.textContent = 'intent (development only)';
+  legend.append(toggle);
 
   const group = document.createElement('fieldset');
   // Placement only: the controls sit beside the tool without moving it, above the dashboard, in four columns
@@ -45,7 +57,9 @@ export function mountIntentControls(
     event.preventDefault();
     onReset();
   });
-  group.append(legend, referenceChoice(current, controls, onReferenceImage), ...controls.map(({ label }) => label), reset);
+  body.append(referenceChoice(current, controls, onReferenceImage), ...controls.map(({ label }) => label), reset);
+  fold(false);
+  group.append(legend, body);
   document.body.append(group);
   // A development instrument is no part of the printed sheet.
   window.addEventListener('beforeprint', () => (group.style.display = 'none'));

@@ -7,7 +7,7 @@ A browser tool that turns a source image and a brand name into a complete, expor
 ### Inputs
 
 **Source image**:
-The image the visitor provides, from which the palette is drawn. It belongs to the inputs: in the sheet it is shown in one place only, the figure of the specimen, and the brand guide object never holds it.
+The image the visitor provides, from which the palette is drawn. It belongs to the inputs: the brand guide object never holds it, and the sheet does not show it.
 _Avoid_: Photo, upload, picture
 
 **Brand name**:
@@ -62,7 +62,7 @@ The job a palette colour holds in the brand guide. There are five: background, t
 _Avoid_: Slot, token, usage
 
 **Accent share**:
-The share of a composition's surface that the accent colour holds.
+The share of a surface that the accent colour holds.
 _Avoid_: Accent ratio, accent weight
 
 **Typeface selection**:
@@ -85,7 +85,7 @@ The named steps of space between elements of a brand guide, each about twice the
 _Avoid_: Margins, gaps, grid
 
 **Brand guide**:
-The document the tool produces: palette, typography, type scale, spacing scale, composition principle, logo and specimen. It is fully determined by its inputs: the same source image, brand name, intent, order of the marks and kept proposals always give the same brand guide.
+The document the tool produces: palette, typography, type scale, spacing scale, corner radius and logo. It is fully determined by its inputs: the same source image, brand name, intent, order of the marks and kept proposals always give the same brand guide.
 _Avoid_: Charter, charte, style guide, brand book, design system
 
 **Logo**:
@@ -107,17 +107,9 @@ _Avoid_: Scoring, model choice, AI selection
 One of a few ranked alternatives the tool offers for the palette, the typography or the mark. The first is kept by default; the visitor may keep another. Choosing among proposals is the visitor's only way to change the brand guide.
 _Avoid_: Variant, option, random seed, suggestion
 
-**Composition principle**:
-How the elements of a brand guide are arranged, what form they take and how they are set off: centred on an axis, aligned on an edge or placed freely; in a regular or a varied rhythm; the image held within the margins or given all the room the page allows; curved, softened or angular; with its decoration. The brand guide states it in words and the specimen shows it.
-_Avoid_: Layout, layout rules, grid system
-
-**Decoration**:
-The part of the composition principle that sets surfaces and titles off: a rule around a surface or a shadow under it, soft or sharp, and a title that is underlined or highlighted.
-_Avoid_: Effects, ornaments, styling
-
-**Specimen**:
-The single example page inside the brand guide that applies all its elements together and makes the composition principle visible. Its figure shows the source image, cropped to the form of the composition and around its subject when the image has a plain ground: a contained image keeps the proportions of what it shows, within bounds, and only a square figure may be rounded fully.
-_Avoid_: Mockup, template, demo
+**Corner radius**:
+How round the corners of a surface are, in whole CSS pixels, from the roundest for an organic intent to square corners towards geometric. The one value kept of the composition principle the brand guide used to state (ADR 0013).
+_Avoid_: Form, rounding, composition principle
 
 **Derivation rule**:
 A rule that turns the palette and the intent into one element of the brand guide.
@@ -172,5 +164,5 @@ The bounded area of the page where the brand guide is displayed under its own ru
 _Avoid_: Preview, canvas, card, frame
 
 **Sheet page**:
-One page of the brand guide as the sheet shows it and as it is printed: A4 in landscape, a surface in the colours of the brand guide, complete in itself. A cover comes first, then one subject a page; the specimen takes the last one whole. Which sheet page holds what is presentation: the brand guide knows nothing of it. Plain "page" stays the page of the tool.
+One page of the brand guide as the sheet shows it and as it is printed: A4 in landscape, a surface in the colours of the brand guide, complete in itself. A cover comes first, then one subject a page; the type scale and the spacing scale share the last one. Which sheet page holds what is presentation: the brand guide knows nothing of it. Plain "page" stays the page of the tool.
 _Avoid_: Slide, screen, section, spread

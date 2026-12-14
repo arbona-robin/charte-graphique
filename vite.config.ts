@@ -25,9 +25,9 @@ const MODEL_DOWNLOAD_BYTES = [
 const SITE_VERSION = '__SITE_VERSION_PLACEHOLDER__';
 
 /**
- * The service worker (#47) is built at the site's root as sw.js, one file, and named after the
- * version of the site: a fingerprint of the names of every file the build made, which change with
- * their content. A new build of the tool so gets a new cache, and the old one goes.
+ * The service worker (#47) is built at the tool's root as sw.js, one file. Its cache is named
+ * after the version of the tool: a fingerprint of the names of every file the build made, which
+ * change with their content. A new build of the tool so gets a new cache, and the old one goes.
  */
 function serviceWorker(): Plugin {
   return {

@@ -199,6 +199,18 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 20px;
 }
+/*
+ * Side by side, the proposals share the rows of the list: a name that takes two lines leaves the
+ * drawings on one line, the names standing on them.
+ */
+.proposals--side-by-side .proposal-choice,
+.proposals--side-by-side .proposal {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
+}
+.proposals--side-by-side .proposal-caption { align-self: end; }
 
 .proposal {
   display: grid;

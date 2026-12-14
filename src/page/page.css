@@ -25,6 +25,17 @@
   gap: 16px;
 }
 
+/* The wordmark, then the name of the tool after a slash, in the size and ink of the wordmark: where the visitor is. */
+.tool-heading {
+  margin: 0;
+  font: 400 var(--size-large) / 1.15 var(--font);
+  letter-spacing: var(--track-wordmark);
+}
+.tool-name::before {
+  content: ' / ';
+  white-space: pre;
+}
+
 /* The column of steps stays in view while a long step, such as the sheet, scrolls beside it. */
 .step-column {
   grid-column: 1;
@@ -74,6 +85,7 @@
 .step > .step-count {
   grid-column: 2;
   grid-row: 1;
+  white-space: nowrap;
 }
 .step[hidden],
 .step [hidden] { display: none; }
@@ -269,6 +281,11 @@
   .step-area {
     grid-column: 1;
     grid-row: 3;
+  }
+  /* Too narrow to share a line with the title: where the step stands goes under it, on one line. */
+  .step > .step-count {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
 

@@ -30,6 +30,8 @@ const fr = {
   languageName: 'français',
   page: {
     title: 'charte graphique — arbona',
+    /** The name of the tool, after the wordmark and a slash. */
+    toolName: 'charte graphique',
     /** What the tool is, for search engines and link previews: the page as it leaves the site (#52). */
     description: 'un outil gratuit, sans inscription, qui crée une charte graphique à partir d’une image et du nom de votre marque\u00a0: palette, typographie, marque et logo, exportés en pdf, css et svg. le modèle d’IA tourne dans votre navigateur\u00a0; votre image ne le quitte pas.',
     sourceImage: 'image choisie',
@@ -236,6 +238,7 @@ const en: Messages = {
   languageName: 'english',
   page: {
     title: 'brand guide — arbona',
+    toolName: 'brand guide',
     description: 'a free tool, with no sign-up, that makes a brand guide from an image and your brand name: palette, typography, mark and logo, exported as pdf, css and svg. the AI model runs in your browser; your image never leaves it.',
     sourceImage: 'chosen image',
     chooseImage: 'choose an image',

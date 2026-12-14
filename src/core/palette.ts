@@ -1,7 +1,7 @@
 import { contrastRatio } from './contrast.ts';
 import type { ExtractedColour } from './extract-colours.ts';
 import { between, type Intent } from './intent.ts';
-import { chroma, hexFromRgb, rgbFromLab, withChroma, withLightness, type Lab } from './oklab.ts';
+import { chroma, hexFromRgb, rgbFromLab, withChroma, withLightness, type Lab, type Rgb } from './oklab.ts';
 
 export const ROLES = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
 
@@ -225,7 +225,20 @@ function looksDifferent(colour: Lab, others: Lab[]): boolean {
 
 /** Contrast between two colours as they will be displayed, that is, once rounded to sRGB bytes. */
 function contrastBetween(p: Lab, q: Lab): number {
-  return contrastRatio(rgbFromLab(p), rgbFromLab(q));
+  return contrastRatio(displayed(p), displayed(q));
+}
+
+/**
+ * The sRGB bytes of colours already converted, by the colour itself: the palette compares the same
+ * background and text colours with thousands of candidates. Each is forgotten with its colour.
+ */
+const DISPLAYED = new WeakMap<Lab, Rgb>();
+
+/** A colour as it will be displayed, rounded to sRGB bytes. */
+function displayed(colour: Lab): Rgb {
+  let rgb = DISPLAYED.get(colour);
+  if (!rgb) DISPLAYED.set(colour, (rgb = rgbFromLab(colour)));
+  return rgb;
 }
 
 function mostContrasting(candidates: Lab[], against: Lab): Lab | undefined {

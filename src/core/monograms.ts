@@ -180,8 +180,9 @@ function inHollow(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { 
       for (let x = box.x; x <= box.x + box.width; x += HOLLOW_STEP) {
         const small = characterBox(x, y, height);
         if (small.x < HOLLOW_EDGE || small.y < HOLLOW_EDGE || small.x + small.width > 100 - HOLLOW_EDGE || small.y + small.height > 100 - HOLLOW_EDGE) continue;
-        const clearance = clearanceBetween(segmentsIn(b, small), big, needed);
-        if (clearance !== undefined && (!best || clearance > best.clearance + 1e-6)) best = { box: small, clearance };
+        // A place must keep the gap, and beat the best found so far: one that cannot is given up as soon as that shows.
+        const clearance = clearanceBetween(b, small, big, needed, best ? best.clearance + 1e-6 : -Infinity);
+        if (clearance !== undefined) best = { box: small, clearance };
       }
     }
     if (best) return drawStrokes(a, box, intent, main, weight) + drawStrokes(b, best.box, intent, main, smallWeight);
@@ -190,18 +191,30 @@ function inHollow(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { 
 }
 
 /**
- * The least distance between two sets of straight pieces, from points along the first: close
- * enough for strokes a few units wide. None as soon as it falls under what is needed, so that a
- * place that cannot do is given up at once.
+ * The least distance between a skeleton drawn in a box and a set of straight pieces, from points
+ * along the skeleton's pieces: close enough for strokes a few units wide. None as soon as it falls
+ * under what is needed, or to what is to be beaten, so that a place that cannot do is given up at once. It runs for every place
+ * tried, so it works point by point, making no list: the same arithmetic as segmentsIn and
+ * distanceToSegment, in the same order, so the same places are found.
  */
-function clearanceBetween(one: [Point, Point][], other: [Point, Point][], needed: number): number | undefined {
+function clearanceBetween(skeleton: readonly Stroke[], box: Box, other: [Point, Point][], needed: number, toBeat: number): number | undefined {
   let nearest = Infinity;
-  for (const [p, q] of one) {
-    for (let step = 0; step <= CLEARANCE_SAMPLES; step++) {
-      const point: Point = [between(p[0], q[0], step / CLEARANCE_SAMPLES), between(p[1], q[1], step / CLEARANCE_SAMPLES)];
-      for (const [r, t] of other) {
-        nearest = Math.min(nearest, distanceToSegment(point, r, t));
-        if (nearest < needed) return undefined;
+  for (const stroke of skeleton) {
+    for (let rank = 1; rank < stroke.length; rank++) {
+      const [from, to] = [stroke[rank - 1]!, stroke[rank]!];
+      const px = box.x + (from[0] / GRID.width) * box.width;
+      const py = box.y + (from[1] / GRID.height) * box.height;
+      const qx = box.x + (to[0] / GRID.width) * box.width;
+      const qy = box.y + (to[1] / GRID.height) * box.height;
+      for (let step = 0; step <= CLEARANCE_SAMPLES; step++) {
+        const x = between(px, qx, step / CLEARANCE_SAMPLES);
+        const y = between(py, qy, step / CLEARANCE_SAMPLES);
+        for (const [r, t] of other) {
+          const [dx, dy] = [t[0] - r[0], t[1] - r[1]];
+          const along = Math.max(0, Math.min(1, ((x - r[0]) * dx + (y - r[1]) * dy) / (dx * dx + dy * dy || 1)));
+          nearest = Math.min(nearest, Math.hypot(r[0] + along * dx - x, r[1] + along * dy - y));
+          if (nearest < needed || nearest <= toBeat) return undefined;
+        }
       }
     }
   }

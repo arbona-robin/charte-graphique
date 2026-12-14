@@ -159,10 +159,11 @@ void modelIsKept()
   });
 brandNameField.placeholder = EXAMPLE_BRAND_NAME;
 
-// The one link that validates each step leads to the next.
+// The one link that validates each step leads to the next; greyed, it leads nowhere yet.
 const onFollow = (link: HTMLAnchorElement, action: () => void) =>
   link.addEventListener('click', (event) => {
     event.preventDefault();
+    if (link.getAttribute('aria-disabled') === 'true') return;
     action();
   });
 onFollow(element('#validate-name'), () => showStep('image'));
@@ -563,13 +564,14 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
 
   setShown(preview, hasImage);
   setShown(removeImageLink, hasImage);
-  setShown(validateImage, hasImage);
+  setEnabled(validateImage, hasImage);
   // Once an image is in place, the ways to choose one are hidden: its removal brings them back.
   setShown(input, !hasImage);
   setShown(chooseImage, !hasImage);
   setShown(useExample, !hasImage);
 
-  setShown(readImageLink, hasImage && !read && !readingUnderWay && keptModelChecked && (askBeforeReading || readingFailed));
+  const askingConsent = hasImage && !read && !readingUnderWay && keptModelChecked && (askBeforeReading || readingFailed);
+  setShown(readImageLink, askingConsent);
   // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words.
   const reading = messages().steps.reading;
   const inAdvance = intentInUseReadInAdvance();
@@ -587,14 +589,16 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
     readingPreview.src = preview.src;
     readingFigureHolder.replaceChildren(readingFigure(intent, messages().readingFigure));
   }
-  setShown(continueReading, read);
+  // The link onwards stands where the consent does not, greyed until the image is read.
+  setShown(continueReading, !askingConsent);
+  setEnabled(continueReading, read);
 
   if (guide && step === 'palette') showPaletteProposals(guide);
   if (guide && step === 'typography') showTypographyProposals(guide);
   // The marks wait for the model's order, saying so; the order once given, they are proposed in it.
   const waiting = marksAwaitOrder();
   setShown(marksWaiting, waiting);
-  setShown(element('#validate-mark'), !waiting);
+  setEnabled(element<HTMLAnchorElement>('#validate-mark'), !waiting);
   markProposals.hidden = waiting;
   if (guide && step === 'mark' && !waiting) showMarkProposals(guide);
 
@@ -607,6 +611,20 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   if (exporting) {
     renderSheet(sheet, guide, language);
     offerExports(guide);
+  }
+}
+
+/**
+ * Offers a validation in use, or greyed and out of use: shown either way, so that the visitor sees
+ * where the step leads, but out of the keyboard's way and followed nowhere until it can be.
+ */
+function setEnabled(link: HTMLAnchorElement, enabled: boolean): void {
+  if (enabled) {
+    link.removeAttribute('aria-disabled');
+    link.removeAttribute('tabindex');
+  } else {
+    link.setAttribute('aria-disabled', 'true');
+    link.tabIndex = -1;
   }
 }
 

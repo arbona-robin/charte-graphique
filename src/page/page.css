@@ -53,12 +53,28 @@
   min-width: 0;
 }
 
-/* The current step: where it stands, its title, the sentence that explains it, its control, and the one link that validates it. */
+/*
+ * The current step, in groups: its title and, on the same line, where it stands; the sentence that
+ * explains it, close under them; then, after a breath, its control; then, after another, the one
+ * link that validates it. Within a group the lines stay close; the space goes between the groups.
+ */
 .step {
   display: grid;
-  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 24px;
+  row-gap: 8px;
+  align-items: baseline;
   justify-items: start;
   max-width: 720px;
+}
+.step > * { grid-column: 1 / -1; }
+.step > .step-title {
+  grid-column: 1;
+  grid-row: 1;
+}
+.step > .step-count {
+  grid-column: 2;
+  grid-row: 1;
 }
 .step[hidden],
 .step [hidden] { display: none; }
@@ -69,12 +85,17 @@
   outline: 1px solid var(--focus);
   outline-offset: 4px;
 }
-.step-explained { margin-bottom: 8px; }
+.step > .step-explained { margin-bottom: calc(var(--gap-groups) - 8px); }
 .step .link { cursor: pointer; }
-/* The link that validates the step stands apart: lower down, on the right of the block. */
+/* The link that validates the step stands apart, in a group of its own: lower down, on the right of the block. */
 .step > .step-validate {
   justify-self: end;
-  margin-top: 40px;
+  margin-top: calc(var(--gap-groups) - 8px);
+}
+/* A validation not yet possible stays in sight, greyed as the steps ahead are, and leads nowhere. */
+.step .link[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* The source image in use, whole and undistorted. */

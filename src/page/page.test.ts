@@ -68,6 +68,9 @@ const column = () =>
 /** Follows a link, as a click does. */
 const follow = (selector: string) => element<HTMLAnchorElement>(selector).click();
 
+/** Whether a validation is offered greyed and out of use: shown, so that the visitor sees where the step leads, but not followed. */
+const disabled = (selector: string) => element(selector).getAttribute('aria-disabled') === 'true';
+
 /** The name of each typography proposal: the families it sets, without the sample shown large. */
 const typographyNames = () => [...document.querySelectorAll('#typography-proposals .proposal-name')].map((name) => name.textContent ?? '');
 
@@ -182,10 +185,14 @@ describe('the step-by-step page', () => {
     expect(column()[0]!.text).toBe('1 nom — Rivage');
   });
 
-  it('offers no validation of the image before one is in place', () => {
+  it('shows the validation of the image greyed and out of use before one is in place', () => {
     follow('#validate-name');
 
-    expect(element('#validate-image').hidden).toBe(true);
+    expect(element('#validate-image').hidden).toBe(false);
+    expect(disabled('#validate-image')).toBe(true);
+    expect(element<HTMLAnchorElement>('#validate-image').tabIndex).toBe(-1);
+    follow('#validate-image');
+    expect(shownSteps()).toEqual(['image']);
     expect(element('#choose-image').hidden).toBe(false);
     expect(element('#use-example').hidden).toBe(false);
   });
@@ -197,14 +204,14 @@ describe('the step-by-step page', () => {
     expect(element('#choose-image').hidden).toBe(true);
     expect(element('#use-example').hidden).toBe(true);
     expect(element('#remove-image').hidden).toBe(false);
-    expect(element('#validate-image').hidden).toBe(false);
+    expect(disabled('#validate-image')).toBe(false);
 
     follow('#remove-image');
 
     expect(element<HTMLImageElement>('#source-preview').hidden).toBe(true);
     expect(element('#choose-image').hidden).toBe(false);
     expect(element('#use-example').hidden).toBe(false);
-    expect(element('#validate-image').hidden).toBe(true);
+    expect(disabled('#validate-image')).toBe(true);
   });
 
   it('puts the steps after the image out of reach again once the image is removed', async () => {
@@ -256,6 +263,8 @@ describe('the step-by-step page', () => {
 
     await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
     expect(element('#step-reading h1').textContent).toBe('le modèle a lu l’image');
+    // The link onwards names what follows, never a bare "continue".
+    expect(element('#continue-reading').textContent).toBe('voir les palettes');
     expect(element('#step-reading .step-explained').textContent).toBe(
       'le modèle compare votre image à de courtes phrases décrivant chaque mot. cette lecture guide ensuite le choix des palettes, des typographies et des marques qui vous seront proposées.',
     );
@@ -825,7 +834,7 @@ describe('the marks ranked by the model', () => {
     expect(element('#marks-waiting').hidden).toBe(false);
     expect(element('#marks-waiting').textContent).toBe('le modèle classe les marques');
     expect(markNames()).toEqual([]);
-    expect(element('#validate-mark').hidden).toBe(true);
+    expect(disabled('#validate-mark')).toBe(true);
 
     rankAs((count) => Array.from({ length: count }, (_, rank) => count - 1 - rank));
 
@@ -833,7 +842,7 @@ describe('the marks ranked by the model', () => {
     expect(markNames()).toHaveLength(4);
     // The last candidate declared comes first: the initial in pixels.
     expect(markNames()[0]).toBe('initiale en pixels');
-    expect(element('#validate-mark').hidden).toBe(false);
+    expect(disabled('#validate-mark')).toBe(false);
   });
 
   it('ranks the marks again for a new brand name, and passes over an order that comes too late', async () => {

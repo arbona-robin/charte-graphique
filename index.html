@@ -49,10 +49,10 @@
           <!-- The native file control is a button, which the Arbona brand forbids:
                it stays focusable but out of sight, and its label carries the action. -->
           <input class="visually-hidden" type="file" id="source-image" accept="image/*" />
-          <label class="statement link" for="source-image" id="choose-image" data-message="chooseImage"></label>
+          <label class="detail link" for="source-image" id="choose-image" data-message="chooseImage"></label>
           <!-- An action is a link, never a button: the script gives it the address of the example image and reads that image in place. -->
           <p class="detail"><a class="link" id="use-example" data-message="useExample"></a></p>
-          <p class="step-validate"><a class="statement link" id="validate-image" href="#" data-message="steps.image.validate" hidden></a></p>
+          <p class="step-validate"><a class="statement link" id="validate-image" href="#" data-message="steps.image.validate"></a></p>
         </section>
 
         <section class="step" id="step-reading" data-step="reading" hidden>
@@ -66,7 +66,7 @@
           <div class="reading-figure" id="reading-figure" hidden></div>
           <!-- The consent to the model's download: nothing is fetched before the click. -->
           <p class="step-validate"><a class="statement link" id="read-image" href="#" data-message="steps.reading.validate" hidden></a></p>
-          <p class="step-validate"><a class="statement link" id="continue-reading" href="#" data-message="continue" hidden></a></p>
+          <p class="step-validate"><a class="statement link" id="continue-reading" href="#" data-message="toPalettes"></a></p>
         </section>
 
         <section class="step" id="step-palette" data-step="palette" hidden>

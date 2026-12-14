@@ -96,8 +96,8 @@ const fr = {
     },
     /** The mark step while the model ranks the marks. */
     rankingMarks: 'le modèle classe les marques',
-    /** The link onwards from a step that has no choice to validate, such as the reading. */
-    continue: 'continuer',
+    /** The link onwards from the reading, which has no choice to validate: it names what follows. */
+    toPalettes: 'voir les palettes',
     /** The line of running text under the brand name, in each typography proposal: a pangram, every letter shown (with accents in French). */
     typographySample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
@@ -283,7 +283,7 @@ const en: Messages = {
       between: (first: string, second: string) => `between ${first} and ${second}`,
     },
     rankingMarks: 'the model is ranking the marks',
-    continue: 'continue',
+    toPalettes: 'see the palettes',
     typographySample: 'The quick brown fox jumps over the lazy dog.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
     paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft' },

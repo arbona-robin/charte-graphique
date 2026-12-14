@@ -197,10 +197,11 @@ const fr = {
     spacingScale: 'échelle d’espacement',
     logo: 'logo',
     markOf: (brandName: string) => `marque dessinée pour ${brandName}`,
-    /** The sheet page of the type scale and the spacing scale together, the spacing shown between sizes of the type scale (#49). */
+    /** The sheet page of the type scale, the spacing shown applied between its sizes (#49, #51). */
     typeAndSpacing: 'typographie et espacement',
-    /** The text set at the sizes of the type scale: the brand name as its title, then two sections and a caption. */
+    /** The text set at the sizes of the type scale: the brand name, a title where the brand name takes the display size, two sections and a caption. */
     typeAndSpacingText: {
+      title: 'Carnet de printemps',
       sections: ['Une nouvelle collection', 'L’atelier'],
       paragraphs: [
         'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
@@ -208,6 +209,8 @@ const fr = {
       ],
       caption: 'Photographie de l’atelier, printemps.',
     },
+    /** The sheet page of the spacing scale and the corners (#51). */
+    spacingAndCorners: 'espacement et angles',
     corners: 'angles',
     /** How much larger than its true size the corner is drawn. */
     enlarged: (factor: string) => `dessin agrandi ×${factor}`,
@@ -370,6 +373,7 @@ const en: Messages = {
     markOf: (brandName: string) => `mark drawn for ${brandName}`,
     typeAndSpacing: 'type and spacing',
     typeAndSpacingText: {
+      title: 'Spring notebook',
       sections: ['A new collection', 'The workshop'],
       paragraphs: [
         'The quick brown fox jumps over the lazy dog, then judges my vow.',
@@ -377,6 +381,7 @@ const en: Messages = {
       ],
       caption: 'Photograph of the workshop, spring.',
     },
+    spacingAndCorners: 'spacing and corners',
     corners: 'corners',
     enlarged: (factor: string) => `drawing enlarged ×${factor}`,
     steps: { xs: 'extra small', s: 'small', m: 'medium', l: 'large', xl: 'extra large' },

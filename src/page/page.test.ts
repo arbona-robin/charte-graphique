@@ -346,16 +346,15 @@ describe('the step-by-step page', () => {
     expect(element('#export-links').hidden).toBe(false);
   });
 
-  it('shows the brand guide as five sheet pages, the last one the type scale and the spacing scale together, with no specimen', async () => {
+  it('shows the brand guide as six sheet pages: the type scale with the spacing applied, then the spacing scale and the corners', async () => {
     await reachPalette();
     follow('#validate-palette');
     await rankInDeclarationOrder();
     follow('#validate-typography');
     follow('#validate-mark');
 
-    const headings = [...sheet().querySelectorAll('.sheet-page .sheet-heading')].map((heading) => heading.textContent);
-    expect(headings.slice(1)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement']);
-    expect(sheet().querySelectorAll('.sheet-page')).toHaveLength(5);
+    const pages = [...sheet().querySelectorAll('.sheet-page')];
+    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles']);
     expect(sheet().querySelector('img')).toBeNull();
 
     // The palette: four roles as bars, the background the page itself, named without a bar.
@@ -364,12 +363,17 @@ describe('the step-by-step page', () => {
     expect(palette.querySelector('.sheet-role--background .sheet-role-bar')).toBeNull();
     expect(palette.querySelector('.sheet-role--background .sheet-role-name')!.textContent).toBe('fond');
 
-    const last = [...sheet().querySelectorAll('.sheet-page')].at(-1)!;
-    // The text opens with the brand name, set at the title size; every space between two lines is noted with its step.
-    expect(last.querySelector('.sheet-sample-text')!.textContent).toBe('Atelier Brume');
-    expect([...last.querySelectorAll('.sheet-sample-step')].every((note) => /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!))).toBe(true);
-    expect(last.querySelector('.sheet-corner-values code')!.textContent).toMatch(/^border-radius: (0|\d+px)$/);
-    expect([...last.querySelectorAll('.sheet-subheading')].map((heading) => heading.textContent)).toEqual(['angles', 'échelle typographique', 'échelle d’espacement']);
+    // The text opens with the brand name; every size of the example's scale is named in a note, and every space is noted with its step.
+    const type = pages[4]!;
+    expect(type.querySelector('.sheet-sample-text')!.textContent).toBe('Atelier Brume');
+    const named = new Set([...type.querySelectorAll('.sheet-sample-size')].map((note) => note.textContent!.split(' · ')[0]));
+    expect(named).toEqual(new Set(['titre', 'titre de section', 'texte courant', 'légende']));
+    expect([...type.querySelectorAll('.sheet-sample-step')].every((note) => /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!))).toBe(true);
+    expect(type.querySelector('.sheet-table')).toBeNull();
+
+    const corners = pages[5]!;
+    expect([...corners.querySelectorAll('.sheet-subheading')].map((heading) => heading.textContent)).toEqual(['échelle d’espacement', 'angles']);
+    expect(corners.querySelector('.sheet-corner-caption')!.textContent).toMatch(/^border-radius: (0|\d+px) · dessin agrandi ×6$/);
   });
 
   it('goes back to a step done through its link in the column, the steps reached staying done', async () => {

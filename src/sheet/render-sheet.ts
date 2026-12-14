@@ -86,19 +86,15 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   );
 
   // The tables of the type and spacing page: the sizes, largest first, the steps, smallest first, and the corners.
-  const sizes = element('ul', 'sheet-sizes');
-  sizes.append(...[...guide.typeScale.sizes].reverse().map((size) => sizeItem(size, messages, formats)));
-  const typeTable = table(messages.typeScale, sizes, element('p', 'sheet-note', messages.ratio(formats.thousandths(guide.typeScale.ratio))));
+  // The type scale, as a text set at its sizes with the spacing applied between them, and its ratio under it.
+  const typeAndSpacing = element('div', 'sheet-type-and-spacing');
+  typeAndSpacing.append(typeAndSpacingText(guide, messages, formats), element('p', 'sheet-note', messages.ratio(formats.thousandths(guide.typeScale.ratio))));
 
+  // The spacing scale on the left, the corners drawn large on the right.
   const steps = element('ul', 'sheet-steps');
   steps.append(...guide.spacingScale.map((step) => stepItem(step, messages)));
   const spacingTable = table(messages.spacingScale, steps);
-
-  // The text and, under it at the foot of the column, the corners; the type scale and the spacing scale beside them.
-  const textAndCorners = element('div', 'sheet-text-and-corners');
-  textAndCorners.append(typeAndSpacingText(guide, messages, formats), table(messages.corners, cornerItem(guide.cornerRadius, messages, formats)));
-  const tables = element('div', 'sheet-tables');
-  tables.append(typeTable, spacingTable);
+  const cornersTable = table(messages.corners, cornerItem(guide.cornerRadius, messages, formats));
 
   // The cover: the logo above, the name of the document below in the largest size, and when it was made;
   // behind them the mark, very large and faint, cut by the edge.
@@ -139,7 +135,8 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     sheetPage('logo', messages.logo, [largeLogo, markSizes]),
     sheetPage('palette', messages.palette, [roles]),
     sheetPage('typography', messages.typography, [families]),
-    sheetPage('type-and-spacing', messages.typeAndSpacing, [textAndCorners, tables]),
+    sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing]),
+    sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]),
   ];
 
   // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover has none.
@@ -219,13 +216,6 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandG
   return item;
 }
 
-/** One size of the type scale, as a row of its table: its name, its value and its leading. */
-function sizeItem({ name, size, leading }: TypeSize, messages: Messages, formats: Formats): HTMLElement {
-  const item = element('li', 'sheet-size');
-  item.append(element('span', 'sheet-size-name', messages.sizes[name].name), element('code', 'sheet-value', `${size}px`), element('code', 'sheet-value', formats.decimal(leading)));
-  return item;
-}
-
 /** One step of the spacing scale: a bar as wide as the space it holds, its name and its value. */
 function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement {
   const bar = element('div', 'sheet-step-bar');
@@ -244,16 +234,16 @@ function table(title: string, ...holds: HTMLElement[]): HTMLElement {
 }
 
 /**
- * The text of the type and spacing page: the brand name as its title, two sections and a caption,
- * each set at its size of the type scale, as far as the scale holds them; each line noted with its
- * size and leading, and each space between two of them shown as a band with its step of the spacing
- * scale. The notes of the sizes and those of the spaces stand in two columns, so that the note of a
- * small space never runs into that of a size.
+ * The text of the type and spacing page: the brand name at the largest size of the scale, then a
+ * title where that size is the display size, two sections and a caption, each set at its size of
+ * the type scale, as far as the scale holds them, so that every size appears once at least. Each line
+ * is noted with the name of its size, its size and leading, beside it; each space between two of them
+ * is drawn as a band, its step of the spacing scale noted at the end of the band.
  */
 function typeAndSpacingText(guide: BrandGuide, messages: Messages, formats: Formats): HTMLElement {
   const { settings, sizes: setAs } = guide.typography;
   const has = (name: SizeName) => guide.typeScale.sizes.some((size) => size.name === name);
-  const { sections, paragraphs, caption } = messages.typeAndSpacingText;
+  const { title, sections, paragraphs, caption } = messages.typeAndSpacingText;
   // The sections take the headings the scale holds under the title: the larger for the first, the smaller for the second.
   const sectionSizes = (['heading', 'subheading'] as const).filter(has);
 
@@ -262,15 +252,20 @@ function typeAndSpacingText(guide: BrandGuide, messages: Messages, formats: Form
     const { size, leading } = sizeNamed(guide, name);
     const set = setText(element('p', 'sheet-sample-text', words), settings[setAs[name]], leading);
     set.style.fontSize = `${size}px`;
-    text.append(set, element('code', 'sheet-sample-size', `${size}/${formats.decimal(leading)}`));
+    text.append(set, element('code', 'sheet-sample-size', `${messages.sizes[name].name} · ${size}/${formats.decimal(leading)}`));
   };
   const space = (step: SpacingStep['name']) => {
     const band = element('div', 'sheet-sample-space');
     band.style.height = `${stepOf(guide, step)}px`;
-    text.append(band, element('code', 'sheet-sample-step', `${step} · ${stepOf(guide, step)}px`));
+    band.append(element('code', 'sheet-sample-step', `${step} · ${stepOf(guide, step)}px`));
+    text.append(band);
   };
 
-  line('title', guide.logo.brandName);
+  if (has('display')) {
+    line('display', guide.logo.brandName);
+    space('m');
+    line('title', title);
+  } else line('title', guide.logo.brandName);
   sections.forEach((section, rank) => {
     space(rank === 0 ? 'l' : 'm');
     const sectionSize = sectionSizes[rank] ?? sectionSizes[0];
@@ -287,42 +282,43 @@ function typeAndSpacingText(guide: BrandGuide, messages: Messages, formats: Form
   return text;
 }
 
-/** How much larger than its true size the corner is drawn, so that its arc reads. */
-const CORNER_ZOOM = 2;
-/** The least side of the square the drawing of the corner holds, in CSS pixels: that of a square corner. A rounded one takes the circle of its radius, and the start of its straight lines. */
-const CORNER_SIDE = 64;
-const CORNER_LINES = 8;
+/** How much larger than its true size the corner is drawn, so that its arc holds half a sheet page. */
+const CORNER_ZOOM = 6;
+/** The side of the square the drawing of the corner holds, in CSS pixels: the circle of the largest radius fits in it, with the start of its straight lines. */
+const CORNER_SIDE = 380;
 
 /**
- * The corners of the brand guide: one corner drawn in hairlines and enlarged, the arc of its radius
- * and the whole circle it comes from, dotted, the radius itself in the accent; then its CSS value. A
- * square corner is drawn square.
+ * The corners of the brand guide: the top-right corner of a surface, drawn large, its edge thick,
+ * the whole circle of its radius dotted and the radius itself in the accent, noted; then, small, its
+ * CSS value and how much the drawing is enlarged. A square corner is drawn square, with no circle.
  */
 function cornerItem(radius: number, messages: Messages, formats: Formats): HTMLElement {
   const drawn = radius * CORNER_ZOOM;
-  const side = Math.max(CORNER_SIDE, 2 * drawn + CORNER_LINES);
+  const centre = { x: CORNER_SIDE - drawn, y: drawn };
   const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
   svg.setAttribute('class', 'sheet-corner');
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('viewBox', `0 0 ${side} ${side}`);
-  svg.setAttribute('width', String(side));
-  svg.setAttribute('height', String(side));
-  const shape = (tag: string, attributes: Record<string, string | number>) => {
+  svg.setAttribute('viewBox', `0 0 ${CORNER_SIDE} ${CORNER_SIDE}`);
+  svg.setAttribute('width', String(CORNER_SIDE));
+  svg.setAttribute('height', String(CORNER_SIDE));
+  const shape = (tag: string, attributes: Record<string, string | number>, text?: string) => {
     const made = document.createElementNS(SVG_NAMESPACE, tag);
     for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, String(value));
+    if (text) made.textContent = text;
     svg.append(made);
   };
   if (drawn > 0) {
-    const end = drawn * (1 - Math.SQRT1_2);
-    shape('circle', { class: 'sheet-corner-circle', cx: drawn, cy: drawn, r: drawn });
-    shape('line', { class: 'sheet-corner-radius', x1: drawn, y1: drawn, x2: end, y2: end });
+    const reach = drawn * Math.SQRT1_2;
+    shape('circle', { class: 'sheet-corner-circle', cx: centre.x, cy: centre.y, r: drawn });
+    shape('line', { class: 'sheet-corner-radius', x1: centre.x, y1: centre.y, x2: centre.x + reach, y2: centre.y - reach });
+    shape('circle', { class: 'sheet-corner-centre', cx: centre.x, cy: centre.y, r: 3 });
+    shape('text', { class: 'sheet-corner-label', x: centre.x - 12, y: centre.y + 22, 'text-anchor': 'end' }, `r ${radius}px`);
   }
-  shape('path', { class: 'sheet-corner-edge', d: `M0 ${side} V${drawn} A${drawn} ${drawn} 0 0 1 ${drawn} 0 H${side}` });
+  shape('path', { class: 'sheet-corner-edge', d: `M0 0 H${CORNER_SIDE - drawn} A${drawn} ${drawn} 0 0 1 ${CORNER_SIDE} ${drawn} V${CORNER_SIDE}` });
 
-  const values = element('div', 'sheet-corner-values');
-  values.append(element('code', 'sheet-value', `border-radius: ${radius}${radius > 0 ? 'px' : ''}`), element('p', 'sheet-note', messages.enlarged(formats.decimal(CORNER_ZOOM))));
+  const caption = element('p', 'sheet-corner-caption', `border-radius: ${radius}${radius > 0 ? 'px' : ''} · ${messages.enlarged(formats.decimal(CORNER_ZOOM))}`);
   const item = element('div', 'sheet-corner-item');
-  item.append(svg, values);
+  item.append(svg, caption);
   return item;
 }
 

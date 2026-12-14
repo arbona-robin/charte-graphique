@@ -33,18 +33,20 @@ function mount(language: 'fr' | 'en' = 'fr'): void {
 }
 
 const hear = (...events: ModelEvent[]) => events.forEach((event) => dashboard.hear(event));
+/** The state the dashboard heard last, at once, whatever it shows yet. */
 const state = () => dashboard.dataset.state;
-/** What an indicator says, its label and value as they are read, or undefined when it is hidden. */
-const indicator = (name: string) => {
-  const shown = dashboard.querySelector<HTMLElement>(`[data-indicator="${name}"]`);
-  // Only ordinary spaces are folded: the no-break spaces of a value are part of it.
-  return shown && !shown.hidden ? shown.textContent!.replace(/[ \n\t]+/g, ' ').trim() : undefined;
-};
-/** The dashes of the band: how many there are, and how many are filled. */
-const dashes = () => {
+/** What the dashboard says it does now, on its first line. */
+const doing = () => dashboard.querySelector('.dashboard-doing')!.textContent;
+/** Its one value, and the full sentence it carries as a tooltip. */
+const value = () => dashboard.querySelector('.dashboard-value')!.textContent;
+const sentence = () => dashboard.querySelector('.dashboard-value')!.getAttribute('title') ?? '';
+/** The dashes of the heap: how many there are, and how many are filled. */
+const heap = () => {
   const all = [...dashboard.querySelectorAll<HTMLElement>('.dashboard-dash')];
   return { count: all.length, filled: all.filter((dash) => dash.classList.contains('is-filled')).length };
 };
+/** Lets every phase waiting its turn show, each for its least time. */
+const settle = () => vi.advanceTimersByTime(10_000);
 
 const progress = (received: number, total: number, origin: 'network' | 'cache' = 'network', file = 'onnx/vision_model_quantized.onnx'): ModelEvent => ({
   type: 'download-progress',
@@ -55,59 +57,65 @@ const progress = (received: number, total: number, origin: 'network' | 'cache' =
 });
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   resources.entries = [];
   vi.stubGlobal('PerformanceObserver', FakePerformanceObserver);
   mount();
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('the dashboard', () => {
   it('shows nothing before the model does anything', () => {
     expect(state()).toBe('empty');
   });
 
-  it('shows the loading: where the model comes from, what is received of the total, and where it runs', () => {
+  it('says it downloads the model, with what is received of the total, where it comes from and where it runs', () => {
     hear(progress(12_400_000, 23_700_000), progress(4_000, 4_000, 'network', 'config.json'));
 
     expect(state()).toBe('loading');
-    expect(dashboard.querySelector('.dashboard-state')!.textContent).toBe('chargement');
-    expect(indicator('origin')).toBe('origine réseau');
-    expect(indicator('received')).toBe('modèle reçu 12,4 sur 23,7 Mo');
-    expect(indicator('engine')).toBe('moteur webassembly, dans ce navigateur');
-    // About half the dashes are filled, as half the bytes are received.
-    const { count, filled } = dashes();
-    expect(filled / count).toBeCloseTo(0.52, 1);
+    expect(doing()).toBe('téléchargement du modèle…');
+    expect(value()).toBe('12,4 / 23,7 Mo');
+    expect(sentence()).toContain('réseau');
+    expect(sentence()).toContain('webassembly');
+    // About half the heap is filled, as half the bytes are received.
+    const { count, filled } = heap();
+    expect(count).toBe(12);
+    expect(filled).toBe(6);
   });
 
   it('says the model comes from the browser’s cache when every file does', () => {
     hear(progress(23_700_000, 23_700_000, 'cache'), progress(4_000, 4_000, 'cache', 'config.json'));
 
-    expect(indicator('origin')).toBe('origine cache du navigateur');
+    expect(doing()).toBe('chargement du modèle depuis le cache…');
   });
 
-  it('hides what is received of the total when the total is unknown, never estimating it', () => {
+  it('gives no figure of what is received when the total is unknown, never estimating it', () => {
     hear(progress(12_400_000, 0));
 
-    expect(indicator('received')).toBeUndefined();
-    expect(indicator('origin')).toBe('origine réseau');
+    expect(value()).toBe('—');
   });
 
-  it('shows the computing: the step under way, then the measured duration of each step done', () => {
+  it('names the step under way, then gives the measured duration of the step done', () => {
     hear(progress(23_700_000, 23_700_000), { type: 'step', name: STEPS.loading, durationMs: 900 }, { type: 'ready' });
+    settle();
 
     expect(state()).toBe('computing');
-    expect(indicator('step')).toBe('étape décodage de l’image');
-    expect(dashes().filled).toBe(0);
+    expect(doing()).toBe('décodage de l’image…');
+    expect(value()).toBe('…');
 
     hear({ type: 'step', name: STEPS.decoding, durationMs: 31.6 });
+    settle();
 
-    expect(indicator('step')).toBe('étape lecture de l’image');
-    expect(indicator('decoding')).toBe('décodage de l’image 32 ms');
-    expect(dashes()).toEqual({ count: 2, filled: 1 });
+    expect(doing()).toBe('lecture de l’image…');
+    expect(value()).toBe('32 ms');
+    expect(sentence()).toBe('décodage de l’image 32 ms');
   });
 
-  it('shows the rest once read: the model in memory, the reading’s duration, and the page’s requests during it', () => {
+  it('says the model is loaded once read, with the count of the page’s requests during the reading, claiming nothing of one', () => {
     vi.spyOn(performance, 'now').mockReturnValue(10_000);
     resources.entries = [
       { name: 'https://example.test/before', startTime: 9_000 },
@@ -116,14 +124,13 @@ describe('the dashboard', () => {
     // The browser reports the page's resources to a dashboard that is in the page.
     mount();
     hear({ type: 'ready' }, { type: 'step', name: STEPS.decoding, durationMs: 30 }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    settle();
 
     expect(state()).toBe('rest');
-    expect(dashboard.querySelector('.dashboard-state')!.textContent).toBe('au repos');
-    expect(indicator('model')).toBe('modèle en mémoire');
-    expect(indicator('last-reading')).toBe('dernière lecture 141 ms');
-    // A request during the reading is counted, and nothing is claimed of it.
-    expect(indicator('requests')).toBe('requêtes de la page pendant la lecture 1');
-    expect(dashboard.querySelector('.dashboard-invitation')).toBeNull();
+    expect(doing()).toBe('modèle chargé');
+    expect(value()).toBe('1 requête');
+    expect(sentence()).toBe('requêtes de la page pendant la lecture : 1 · dernière lecture 141 ms');
+    expect(heap().filled).toBe(12);
   });
 
   it('says what no request during the reading proves: the image has not left the browser', () => {
@@ -131,18 +138,21 @@ describe('the dashboard', () => {
     resources.entries = [{ name: 'https://example.test/before', startTime: 9_000 }];
     mount();
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    settle();
 
-    expect(indicator('requests')).toBe('aucune requête pendant la lecture\u00a0: votre image n’a pas quitté ce navigateur');
+    expect(value()).toBe('0 requête');
+    expect(sentence()).toBe('aucune requête pendant la lecture : votre image n’a pas quitté ce navigateur · dernière lecture 141 ms');
   });
 
-  it('hides the count of requests in a browser that cannot measure them', () => {
+  it('gives the reading’s duration in a browser that cannot count the requests', () => {
     vi.stubGlobal('PerformanceObserver', undefined);
     mount();
 
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    settle();
 
-    expect(indicator('requests')).toBeUndefined();
-    expect(indicator('last-reading')).toBe('dernière lecture 141 ms');
+    expect(value()).toBe('141 ms');
+    expect(sentence()).toBe('dernière lecture 141 ms');
   });
 
   it('goes back to rest after a failed reading once the model is in memory, and to nothing before', () => {
@@ -154,88 +164,104 @@ describe('the dashboard', () => {
     expect(state()).toBe('rest');
   });
 
-  it('shows the computing from the start of a step, not only once it is done', () => {
+  it('names a step from its start, not only once it is done', () => {
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    settle();
 
     hear({ type: 'started', name: STEPS.decoding });
+    settle();
 
     expect(state()).toBe('computing');
-    expect(indicator('step')).toBe('étape décodage de l’image');
+    expect(doing()).toBe('décodage de l’image…');
   });
 
-  it('fills its dashes with the progress of a step, one item at a time, at its own pace', () => {
+  it('counts the items of a step that counts them, at its own pace', () => {
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
-
     hear({ type: 'started', name: STEPS.ranking }, { type: 'progress', name: STEPS.ranking, done: 5, total: 21 });
+    settle();
 
-    expect(indicator('step')).toBe('étape classement des marques');
-    expect(dashes()).toEqual({ count: 21, filled: 5 });
+    expect(doing()).toBe('classement des marques…');
+    expect(value()).toBe('5 / 21');
   });
 
-  it('shows the ranking’s measured duration once done, then the rest once the order has come', () => {
+  it('keeps the ranking’s duration with the reading’s, to be read at rest', () => {
+    vi.stubGlobal('PerformanceObserver', undefined);
+    mount();
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
-    hear({ type: 'started', name: STEPS.ranking }, { type: 'progress', name: STEPS.ranking, done: 21, total: 21 }, { type: 'step', name: STEPS.ranking, durationMs: 2412.4 });
+    hear({ type: 'started', name: STEPS.ranking }, { type: 'step', name: STEPS.ranking, durationMs: 2412.4 }, { type: 'ranked', ranking: 1, order: [0], durationMs: 2412.4 });
+    settle();
 
-    expect(indicator('ranking')).toBe('classement des marques 2\u00a0412\u00a0ms');
-    // Between the end of the ranking and its order, no reading is said to be under way.
-    expect(indicator('step')).toBe('étape classement des marques');
-
-    hear({ type: 'ranked', ranking: 1, order: [0], durationMs: 2412.4 });
     expect(state()).toBe('rest');
-    expect(indicator('last-reading')).toBe('dernière lecture 141\u00a0ms');
-    // The ranking's duration stays to be read at rest.
-    expect(indicator('last-ranking')).toBe('dernier classement 2\u00a0412\u00a0ms');
+    expect(sentence()).toBe('dernière lecture 141 ms · dernier classement 2 412 ms');
+  });
+
+  it('shows each phase at least a second, then the next, skipping none', () => {
+    const shown: string[] = [];
+    new MutationObserver(() => shown.at(-1) !== doing() && shown.push(doing()!)).observe(dashboard, { subtree: true, childList: true, characterData: true });
+    hear({ type: 'ready' });
+    hear({ type: 'step', name: STEPS.decoding, durationMs: 20 });
+    hear({ type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 60 });
+
+    expect(doing()).toBe('décodage de l’image…');
+    vi.advanceTimersByTime(999);
+    expect(doing()).toBe('décodage de l’image…');
+    vi.advanceTimersByTime(1);
+    expect(doing()).toBe('lecture de l’image…');
+    vi.advanceTimersByTime(1000);
+    expect(doing()).toBe('modèle chargé');
   });
 
   it('speaks English, and changes language in place', () => {
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    settle();
 
     dashboard.speak(CATALOGUE.en.dashboard, formatsFor('en').tenths);
 
-    expect(dashboard.querySelector('.dashboard-state')!.textContent).toBe('at rest');
-    expect(indicator('model')).toBe('model in memory');
+    expect(doing()).toBe('model loaded');
     expect(dashboard.getAttribute('aria-label')).toBe('the model’s dashboard');
   });
 
-  it('draws its dashes in sand alone, those not yet filled too', () => {
+  it('draws its heap in sand alone, the dashes not yet filled too', () => {
     hear(progress(12_400_000, 23_700_000));
 
     const colours = [...dashboard.querySelectorAll<HTMLElement>('.dashboard-dash')].map((dash) => dash.style.backgroundColor);
     expect(colours.every((colour) => colour.startsWith('var(--sand-'))).toBe(true);
   });
 
-  it('announces each change of its state to assistive technology, and nothing more', () => {
+  it('announces each phase to assistive technology, in words, and nothing more', () => {
     const announced = () => dashboard.querySelector('[aria-live="polite"]')!.textContent;
     hear(progress(1_000_000, 23_700_000));
-    expect(announced()).toBe('chargement');
+    expect(announced()).toBe('téléchargement du modèle…');
 
     hear(progress(2_000_000, 23_700_000), { type: 'ready' });
-    expect(announced()).toBe('calcul');
+    settle();
+    expect(announced()).toBe('décodage de l’image…');
   });
 
-  it('shows no reading when the tool says the result in use was read by no model here, the model staying in memory', () => {
+  it('gives no reading when the tool says the result in use was read by no model here, the model staying loaded', () => {
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    settle();
 
     dashboard.readingShown = false;
 
-    expect(indicator('model')).toBe('modèle en mémoire');
-    expect(indicator('last-reading')).toBeUndefined();
-    expect(indicator('requests')).toBeUndefined();
+    expect(doing()).toBe('modèle chargé');
+    expect(value()).toBe('');
   });
 
   it('forgets what a broken download had received: a retry counts from nothing', () => {
     hear(progress(5_000_000, 23_700_000, 'network'), { type: 'error', reading: 1, kind: 'download', detail: 'network' });
 
     hear(progress(1_000_000, 23_700_000, 'cache'));
+    settle();
 
-    expect(indicator('origin')).toBe('origine cache du navigateur');
-    expect(indicator('received')).toBe('modèle reçu 1 sur 23,7\u00a0Mo');
+    expect(doing()).toBe('chargement du modèle depuis le cache…');
+    expect(value()).toBe('1 / 23,7 Mo');
   });
 
-  it('keeps its dashes from assistive technology, which reads the values', () => {
+  it('keeps its heap from assistive technology, which hears the phases', () => {
     hear(progress(12_400_000, 23_700_000));
 
-    expect(dashboard.querySelector('.dashboard-dashes')!.getAttribute('aria-hidden')).toBe('true');
+    expect(dashboard.querySelector('.dashboard-heap')!.getAttribute('aria-hidden')).toBe('true');
     expect(dashboard.getAttribute('role')).toBe('region');
   });
 });

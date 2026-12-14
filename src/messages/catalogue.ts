@@ -146,25 +146,22 @@ const fr = {
    * written in the language's numbers by the dashboard itself. Draft texts, to be written with the author.
    */
   dashboard: {
-    /** How assistive technology names the band. */
+    /** How assistive technology names the dashboard. */
     label: 'tableau de bord du modèle',
-    states: { loading: 'chargement', computing: 'calcul', rest: 'au repos' },
-    origin: 'origine',
-    origins: { network: 'réseau', cache: 'cache du navigateur' },
+    /** What it does now: the steps say themselves, followed by an ellipsis. */
+    doing: { loading: 'téléchargement du modèle…', loadingFromCache: 'chargement du modèle depuis le cache…', rest: 'modèle chargé' },
+    steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image', ranking: 'classement des marques' },
+    origins: { network: 'depuis le réseau', cache: 'depuis le cache du navigateur' },
     /** The library reports the files of the model alone: not the runtime nor its own code, which the 23,7 Mo of the reading step count too. */
     received: 'modèle reçu',
-    megabytesOf: (received: string, total: string) => `${received} sur ${total}\u00a0Mo`,
-    engine: 'moteur',
+    megabytesOf: (received: string, total: string) => `${received} / ${total}\u00a0Mo`,
     engineValue: 'webassembly, dans ce navigateur',
-    step: 'étape',
-    steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image', ranking: 'classement des marques' },
     milliseconds: (value: string) => `${value}\u00a0ms`,
-    model: 'modèle',
-    inMemory: 'en mémoire',
     lastReading: 'dernière lecture',
     lastRanking: 'dernier classement',
     requests: 'requêtes de la page pendant la lecture',
-    /** What no request during the reading proves, said in place of the count of nought. */
+    requestCount: (count: number) => `${count} ${count > 1 ? 'requêtes' : 'requête'}`,
+    /** What no request during the reading proves, the sentence of a count of nought. */
     nothingSent: 'aucune requête pendant la lecture\u00a0: votre image n’a pas quitté ce navigateur',
   },
   /** The names and the comments of the files the visitor downloads; their code keeps the names of CSS and SVG. */
@@ -327,21 +324,17 @@ const en: Messages = {
   },
   dashboard: {
     label: 'the model’s dashboard',
-    states: { loading: 'loading', computing: 'computing', rest: 'at rest' },
-    origin: 'origin',
-    origins: { network: 'network', cache: 'browser’s cache' },
-    received: 'model received',
-    megabytesOf: (received: string, total: string) => `${received} of ${total}\u00a0MB`,
-    engine: 'engine',
-    engineValue: 'webassembly, in this browser',
-    step: 'step',
+    doing: { loading: 'downloading the model…', loadingFromCache: 'loading the model from the cache…', rest: 'model loaded' },
     steps: { decoding: 'decoding the image', reading: 'reading the image', ranking: 'ranking the marks' },
+    origins: { network: 'from the network', cache: 'from the browser’s cache' },
+    received: 'model received',
+    megabytesOf: (received: string, total: string) => `${received} / ${total}\u00a0MB`,
+    engineValue: 'webassembly, in this browser',
     milliseconds: (value: string) => `${value}\u00a0ms`,
-    model: 'model',
-    inMemory: 'in memory',
     lastReading: 'last reading',
     lastRanking: 'last ranking',
     requests: 'requests of the page during the reading',
+    requestCount: (count: number) => `${count} ${count === 1 ? 'request' : 'requests'}`,
     nothingSent: 'no request during the reading: your image has not left this browser',
   },
   exports: {

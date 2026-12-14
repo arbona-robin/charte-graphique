@@ -740,10 +740,9 @@ describe('the dashboard of the model', () => {
     follow('#use-example');
     await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
 
-    // The model stays in memory, which is true; the last reading was of another image.
-    expect(dashboard().querySelector<HTMLElement>('[data-indicator="model"]')!.hidden).toBe(false);
-    expect(dashboard().querySelector<HTMLElement>('[data-indicator="last-reading"]')!.hidden).toBe(true);
-    expect(dashboard().querySelector<HTMLElement>('[data-indicator="requests"]')?.hidden ?? true).toBe(true);
+    // The model stays loaded, which is true; the last reading was of another image, and none is given.
+    await vi.waitFor(() => expect(dashboard().querySelector('.dashboard-doing')!.textContent).toBe('modèle chargé'), { timeout: 5000 });
+    expect(dashboard().querySelector('.dashboard-value')!.textContent).toBe('');
   });
 
   it('shows nothing for the example image chosen first: the model has done nothing', async () => {
@@ -759,7 +758,8 @@ describe('the dashboard of the model', () => {
 
     follow('#language-switch');
 
-    expect(dashboard().querySelector('.dashboard-state')!.textContent).toBe('at rest');
+    // The phase shown is said in the new language at once, never queued as a new phase.
+    expect(dashboard().querySelector('.dashboard-doing')!.textContent).toBe('model loaded');
   });
 });
 

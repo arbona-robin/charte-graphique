@@ -1,20 +1,23 @@
 /**
- * The dashboard, `<arbona-dashboard>` (#32): a thin band at the foot of the page that shows, in
- * measured values only, what the model does in the visitor's browser. It hears the model worker's
- * normalized events, whose step names it knows (model-events.ts), and is given its texts; it knows
- * nothing else of the tool, so that it can move into the shared core of the arbona.app tools.
+ * The dashboard, `<arbona-dashboard>` (#32, #53): at the foot of the left column, what the model does
+ * in the visitor's browser, in two short lines. It hears the model worker's normalized events, whose
+ * step names it knows (model-events.ts), and is given its texts; it knows nothing else of the tool,
+ * so that it can move into the shared core of the arbona.app tools.
  *
- * Three states: loading (where the model's files come from, what is received of them, where it
- * runs), computing (the step under way, the duration of each step done) and at rest (the model in
- * memory, the duration of the last reading, and the page's requests during it: none said as what
- * it proves, that the image has not left the browser). Before any event it shows nothing. A value the browser does not
- * give is hidden, never estimated. The engine is no measure but a fact of the worker's
- * configuration, WebAssembly in the browser (ADR 0008). The requests are the page's only: the
- * browser does not show the page those of the worker, which the airplane mode checks instead.
+ * The first line says what it does now: downloading the model (from the network or the browser's
+ * cache), each step of a reading by name, and "model loaded" at rest. The second holds a heap of
+ * sand dashes and one value: what is received of the model while loading, the last duration
+ * measured while computing, and at rest the page's requests during the reading, none said as what
+ * it proves, that the image has not left the browser. Each value carries its full sentence as a
+ * tooltip. A value the browser does not give is never estimated. The engine is no measure but a fact
+ * of the worker's configuration, WebAssembly in the browser (ADR 0008). The requests are the page's
+ * only: the browser does not show the page those of the worker.
  *
- * Drawn in sand dashes: cool while loading and at rest, warm while computing. The dashes fill
- * with the measured progress, at its own pace, and never move on their own: there is no motion
- * for `prefers-reduced-motion` to stop.
+ * Each phase shows at least a second, so that it can be read: phases that come faster wait their
+ * turn, and none is skipped. What it hears is kept at once; only what it shows waits.
+ *
+ * The heap is cool sand while loading and at rest, filled from its bottom row with the bytes
+ * received; warm while computing, a wave running up it, which `prefers-reduced-motion` stills.
  */
 import { STEPS, type ModelEvent } from '../model/model-events.ts';
 import './arbona-dashboard.css';
@@ -22,28 +25,29 @@ import './arbona-dashboard.css';
 /** The texts of the dashboard, in one language: the tool gives them from its message catalogue. */
 export interface DashboardMessages {
   label: string;
-  states: Record<DashboardState, string>;
-  origin: string;
+  /** What it does now, beside the steps, which say themselves. */
+  doing: { loading: string; loadingFromCache: string; rest: string };
+  steps: { decoding: string; reading: string; ranking: string };
   origins: { network: string; cache: string };
   received: string;
   megabytesOf: (received: string, total: string) => string;
-  engine: string;
   engineValue: string;
-  step: string;
-  steps: { decoding: string; reading: string; ranking: string };
   milliseconds: (value: string) => string;
-  model: string;
-  inMemory: string;
   lastReading: string;
   lastRanking: string;
   requests: string;
+  requestCount: (count: number) => string;
   nothingSent: string;
 }
 
 type DashboardState = 'loading' | 'computing' | 'rest';
 
-/** How many dashes the progress of the download takes; the computing takes one per step. */
-const LOADING_DASHES = 24;
+/** The dashes of the heap, four across and three high. */
+const HEAP_DASHES = 12;
+/** The order the heap fills in, from its bottom row up, as sand settles. */
+const FILL_ORDER = [8, 9, 10, 11, 4, 5, 6, 7, 0, 1, 2, 3];
+/** The least time a phase shows, so that it can be read. A working value. */
+const MIN_PHASE_MS = 1000;
 /** The steps of a reading, in order, by the names the worker gives them. */
 const READING_STEPS = [STEPS.decoding, STEPS.reading] as const;
 /** The steps the dashboard names, by the names the worker gives them: those of a reading, and the ranking of images that may follow it. */
@@ -53,6 +57,17 @@ const isNamed = (name: string): name is StepName => name in STEP_KEYS;
 /** Sand, as the Arbona brand gives it: cool tones for loading and rest, warm for computing. */
 const COOL = ['--sand-3', '--sand-4', '--sand-5', '--sand-6'];
 const WARM = ['--sand-1', '--sand-2'];
+
+/** What the dashboard shows of a phase: its words, its heap, and its value with its sentence. */
+interface View {
+  doing: string;
+  sand: 'cool' | 'warm';
+  /** How many dashes of the heap are filled; while computing, the wave runs instead. */
+  filled: number;
+  moving: boolean;
+  value: string;
+  sentence: string;
+}
 
 export class ArbonaDashboard extends HTMLElement {
   private text?: DashboardMessages;
@@ -72,8 +87,12 @@ export class ArbonaDashboard extends HTMLElement {
   private shownReading = true;
   /** The page's resources of the last minute, as the browser reports them: none when it cannot measure them. */
   private resources?: { startTime: number }[];
-  /** The state last announced to assistive technology, which hears a change of state, never every byte. */
+  /** The phase announced to assistive technology, which hears a change of phase, never every byte. */
   private announced = document.createElement('span');
+  /** The phase shown, the phases waiting their turn, and the timer of the shown one's least time. */
+  private shown?: View;
+  private waiting: View[] = [];
+  private turn?: ReturnType<typeof setTimeout>;
 
   constructor() {
     super();
@@ -87,10 +106,6 @@ export class ArbonaDashboard extends HTMLElement {
         seen = [...seen.filter(({ startTime }) => startTime >= minuteAgo), ...list.getEntries()];
         this.resources = seen;
       }).observe({ type: 'resource', buffered: true });
-    }
-    // The page leaves the band room at its foot, whatever its height: it grows on a phone.
-    if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(() => document.documentElement.style.setProperty('--arbona-dashboard-height', `${this.offsetHeight}px`)).observe(this);
     }
   }
 
@@ -109,7 +124,12 @@ export class ArbonaDashboard extends HTMLElement {
   speak(text: DashboardMessages, tenths: (value: number) => string): void {
     this.text = text;
     this.number = tenths;
-    this.render();
+    // A new language says the state heard at once: the phases waiting, in the old words, give way to it.
+    if (this.shown && this.state !== 'empty') {
+      this.setAttribute('aria-label', text.label);
+      this.waiting = [];
+      this.show(this.view(text), true);
+    } else this.render();
   }
 
   /** Hears one event of the model worker. */
@@ -180,100 +200,121 @@ export class ArbonaDashboard extends HTMLElement {
     };
   }
 
+  /** Takes in what was heard: the state at once, the phase shown in its turn. */
   private render(): void {
     this.dataset.state = this.state;
     const text = this.text;
     if (!text || this.state === 'empty') {
+      this.waiting = [];
+      this.shown = undefined;
+      clearTimeout(this.turn);
+      this.turn = undefined;
       this.replaceChildren(this.announced);
       return;
     }
     this.setAttribute('aria-label', text.label);
-    if (this.announced.textContent !== text.states[this.state]) this.announced.textContent = text.states[this.state];
-
-    const stateName = Object.assign(document.createElement('span'), { className: 'dashboard-state', textContent: text.states[this.state] });
-    // Assistive technology reads the state once, from the announcement.
-    stateName.setAttribute('aria-hidden', 'true');
-    const left = document.createElement('div');
-    left.className = 'dashboard-left';
-    left.append(stateName, this.dashes());
-
-    const values = document.createElement('div');
-    values.className = 'dashboard-values';
-    values.append(...this.indicators(text));
-
-    this.replaceChildren(this.announced, left, values);
+    const view = this.view(text);
+    // The same phase, its figures moved on: it is updated where it stands, shown or waiting.
+    const last = this.waiting.at(-1) ?? this.shown;
+    if (last && last.doing === view.doing) {
+      if (this.waiting.length > 0) this.waiting[this.waiting.length - 1] = view;
+      else this.show(view, false);
+      return;
+    }
+    this.waiting.push(view);
+    if (!this.turn) this.next();
   }
 
-  /** The indicators of the state shown, each a label and its value; one the browser cannot measure is hidden. */
-  private indicators(text: DashboardMessages): HTMLElement[] {
+  /** Shows the next phase waiting, and holds it its least time. */
+  private next(): void {
+    const view = this.waiting.shift();
+    if (!view) {
+      this.turn = undefined;
+      return;
+    }
+    this.show(view, true);
+    this.turn = setTimeout(() => this.next(), MIN_PHASE_MS);
+  }
+
+  /** Draws a phase: its words, its heap, and its value with its sentence; a new phase is announced. */
+  private show(view: View, newPhase: boolean): void {
+    this.shown = view;
+    if (newPhase && this.announced.textContent !== view.doing) this.announced.textContent = view.doing;
+    const doing = Object.assign(document.createElement('span'), { className: 'dashboard-doing', textContent: view.doing });
+    // Assistive technology hears the phase once, from the announcement.
+    doing.setAttribute('aria-hidden', 'true');
+    const value = Object.assign(document.createElement('span'), { className: 'dashboard-value', textContent: view.value });
+    if (view.sentence) value.title = view.sentence;
+    const line = document.createElement('span');
+    line.className = 'dashboard-line';
+    line.append(this.heap(view), value);
+    this.replaceChildren(this.announced, doing, line);
+  }
+
+  /** What the state heard last shows. */
+  private view(text: DashboardMessages): View {
     const ms = (value: number) => text.milliseconds(this.number(Math.round(value)));
     if (this.state === 'loading') {
       const { received, total, knownTotal } = this.loaded();
       const fromCache = [...this.files.values()].every(({ origin }) => origin === 'cache');
-      return [
-        indicator('origin', text.origin, text.origins[fromCache ? 'cache' : 'network']),
-        indicator('received', text.received, text.megabytesOf(this.number(received / 1e6), this.number(total / 1e6)), knownTotal),
-        indicator('engine', text.engine, text.engineValue),
-      ];
+      const megabytes = knownTotal ? text.megabytesOf(this.number(received / 1e6), this.number(total / 1e6)) : undefined;
+      return {
+        doing: fromCache ? text.doing.loadingFromCache : text.doing.loading,
+        sand: 'cool',
+        filled: knownTotal && total > 0 ? Math.round((received / total) * HEAP_DASHES) : 0,
+        moving: false,
+        value: megabytes ?? '—',
+        sentence: [megabytes && `${text.received} ${megabytes}`, text.origins[fromCache ? 'cache' : 'network'], text.engineValue].filter(Boolean).join(' · '),
+      };
     }
     if (this.state === 'computing') {
       // The step heard starting; without one, a ranking that has just finished, or the first step of a reading not yet done.
       const underWay: StepName =
         this.underWay?.name ?? (this.stepsDone.has(STEPS.ranking) ? STEPS.ranking : (READING_STEPS.find((step) => !this.stepsDone.has(step)) ?? STEPS.reading));
-      return [
-        indicator('step', text.step, text.steps[STEP_KEYS[underWay]]),
-        ...[...this.stepsDone].map(([step, durationMs]) => indicator(STEP_KEYS[step as StepName], text.steps[STEP_KEYS[step as StepName]], ms(durationMs))),
-      ];
+      const done = [...this.stepsDone];
+      const counted = this.underWay?.total !== undefined ? `${this.underWay.done ?? 0} / ${this.underWay.total}` : undefined;
+      return {
+        doing: `${text.steps[STEP_KEYS[underWay]]}…`,
+        sand: 'warm',
+        filled: 0,
+        moving: true,
+        value: counted ?? (done.length > 0 ? ms(done.at(-1)![1]) : '…'),
+        sentence: done.map(([step, durationMs]) => `${text.steps[STEP_KEYS[step as StepName]]} ${ms(durationMs)}`).join(' · '),
+      };
     }
     const reading = this.shownReading ? this.lastReading : undefined;
-    return [
-      indicator('model', text.model, text.inMemory),
-      indicator('last-reading', text.lastReading, reading ? ms(reading.durationMs) : '', reading !== undefined),
-      indicator('last-ranking', text.lastRanking, this.lastRanking !== undefined ? ms(this.lastRanking) : '', this.lastRanking !== undefined && this.shownReading),
-      // No request says what it proves, in the ink of a value; any other count is given as it is, with nothing claimed of it.
-      reading?.requests === 0
-        ? indicator('requests', '', text.nothingSent)
-        : indicator('requests', text.requests, String(reading?.requests ?? ''), reading?.requests !== undefined),
-    ];
+    const durations = reading ? [`${text.lastReading} ${ms(reading.durationMs)}`, ...(this.lastRanking !== undefined ? [`${text.lastRanking} ${ms(this.lastRanking)}`] : [])] : [];
+    const requests = reading?.requests;
+    return {
+      doing: text.doing.rest,
+      sand: 'cool',
+      filled: HEAP_DASHES,
+      moving: false,
+      value: !reading ? '' : requests === undefined ? ms(reading.durationMs) : text.requestCount(requests),
+      // No request says what it proves; any other count is given as it is, with nothing claimed of it.
+      sentence: [...(requests === undefined ? [] : [requests === 0 ? text.nothingSent : `${text.requests}\u00a0: ${requests}`]), ...durations].join(' · '),
+    };
   }
 
-  /** The row of dashes: the bytes received while loading, the steps done while computing, full at rest. */
-  private dashes(): HTMLElement {
-    let count = LOADING_DASHES;
-    let filled = count;
-    if (this.state === 'loading') {
-      const { received, total } = this.loaded();
-      filled = total > 0 ? Math.round((received / total) * count) : 0;
-    } else if (this.state === 'computing') {
-      // A step that counts its items fills a dash for each one done; a reading, a dash for each of its steps.
-      const counted = this.underWay?.total !== undefined;
-      count = counted ? this.underWay!.total! : READING_STEPS.length;
-      filled = counted ? this.underWay!.done! : this.stepsDone.size;
-    }
-    const ramp = this.state === 'computing' ? WARM : COOL;
-    const row = document.createElement('span');
-    row.className = 'dashboard-dashes';
-    row.setAttribute('aria-hidden', 'true');
-    for (let index = 0; index < count; index++) {
+  /** The heap of sand dashes, four across and three high, filled from its bottom row, or moving with a wave. */
+  private heap(view: View): HTMLElement {
+    const ramp = view.sand === 'warm' ? WARM : COOL;
+    const heap = document.createElement('span');
+    heap.className = `dashboard-heap${view.moving ? ' is-moving' : ''}`;
+    heap.setAttribute('aria-hidden', 'true');
+    const filled = new Set(FILL_ORDER.slice(0, view.filled));
+    for (let index = 0; index < HEAP_DASHES; index++) {
       const dash = document.createElement('span');
       dash.className = 'dashboard-dash';
       // Sand alone: a dash not yet filled is the same sand, faint.
       dash.style.backgroundColor = `var(${ramp[index % ramp.length]})`;
-      if (index < filled) dash.classList.add('is-filled');
-      row.append(dash);
+      // The wave rises from the bottom row, along each row.
+      dash.style.setProperty('--wave', String((2 - Math.floor(index / 4)) * 3 + (index % 4)));
+      if (filled.has(index)) dash.classList.add('is-filled');
+      heap.append(dash);
     }
-    return row;
+    return heap;
   }
-}
-
-/** One indicator: its label, lighter, and its value; hidden when the browser could not measure it. */
-function indicator(name: string, label: string, value: string, measured = true): HTMLElement {
-  const pair = document.createElement('span');
-  pair.className = 'dashboard-indicator';
-  pair.dataset.indicator = name;
-  pair.hidden = !measured;
-  pair.append(Object.assign(document.createElement('span'), { className: 'dashboard-label', textContent: label }), ' ', Object.assign(document.createElement('span'), { className: 'dashboard-value', textContent: value }));
-  return pair;
 }
 
 if (!customElements.get('arbona-dashboard')) customElements.define('arbona-dashboard', ArbonaDashboard);

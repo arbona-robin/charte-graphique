@@ -1,32 +1,27 @@
 /*
- * The dashboard: a thin band fixed at the foot of the page, in the Arbona brand. On the page's grid
- * (#32, variant C of its prototype): the state and its dashes in the column of the steps, the values
- * where the step's block starts, the state on their last line, so that nothing moves from one state
- * to the next. Small text, spaced, its numbers aligned; no motion.
+ * The dashboard (#32, #53): at the foot of the left column, under the steps, with no background, so
+ * that it lays nothing over the page that scrolls beside it. Two lines: what it does now, small and
+ * lighter, its height kept; then a heap of sand dashes and one value, in places of fixed width, so
+ * that nothing moves from one phase to the next. Not shown on a phone, where there is no column.
  */
 arbona-dashboard {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: var(--margin);
+  bottom: var(--margin);
   z-index: 1;
+  /* As wide as the column of steps: a quarter of the page, less its margins and its gap. */
+  width: calc((100vw - 3 * var(--margin)) / 4);
   display: grid;
-  /* The columns of the page's grid, whatever they hold: the values always start where the step's block does. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-  gap: 4px var(--margin);
-  /* The state on the last line of the values: when they take a second line, the state stays at the foot, where it always stands. */
-  align-items: last baseline;
-  padding: 14px var(--margin) 18px;
-  background: var(--bg);
+  gap: 6px;
   color: var(--ink);
-  font: 400 var(--size-small) / 1.5 var(--font);
-  letter-spacing: 0.04em;
+  font: 400 var(--size-small) / 1.4 var(--font);
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
 arbona-dashboard[data-state='empty'],
 arbona-dashboard[hidden] { display: none; }
 
-/* What is announced to assistive technology: out of sight, its values being on screen already. */
+/* What is announced to assistive technology: out of sight, its words being on screen already. */
 .dashboard-announced {
   position: absolute;
   width: 1px;
@@ -36,23 +31,29 @@ arbona-dashboard[hidden] { display: none; }
   white-space: nowrap;
 }
 
-.dashboard-left {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  min-width: 0;
+.dashboard-doing {
+  min-height: 1.4em;
+  opacity: 0.6;
 }
-.dashboard-state { white-space: nowrap; }
 
-/* Sand dashes, as in the brand: 7 by 2 pixels. One not yet filled is its sand, faint. */
-.dashboard-dashes {
-  display: inline-flex;
-  align-self: center;
-  gap: 3px;
+.dashboard-line {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  /* The dashes start after the state and are cut at the column's edge, never widening it. */
-  min-width: 0;
+  column-gap: 14px;
+}
+.dashboard-value {
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dashboard-value[title] { cursor: help; }
+
+/* The heap: sand dashes, as in the brand, 7 by 2 pixels, four across and three high. One not yet filled is its sand, faint. */
+.dashboard-heap {
+  display: grid;
+  grid-template-columns: repeat(4, 7px);
+  gap: 3px;
 }
 .dashboard-dash {
   display: block;
@@ -61,20 +62,25 @@ arbona-dashboard[hidden] { display: none; }
   opacity: 0.25;
 }
 .dashboard-dash.is-filled { opacity: 1; }
-
-.dashboard-values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 32px;
-  align-items: baseline;
+/* While computing, a wave runs up the heap, as sand on a plate that vibrates. */
+.dashboard-heap.is-moving .dashboard-dash {
+  animation: dashboard-wave 1.4s ease-in-out infinite;
+  animation-delay: calc(var(--wave, 0) * 60ms);
 }
-.dashboard-indicator[hidden] { display: none; }
-/* A label is the ink, lighter: the value is what is measured. */
-.dashboard-label { opacity: 0.6; }
+@keyframes dashboard-wave {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-heap.is-moving .dashboard-dash {
+    animation: none;
+    opacity: 1;
+  }
+}
 
-/* On a phone, one column: the state and its dashes, the values under them. */
+/* On a phone the page is one column, with no room at its foot for the dashboard. */
 @media (max-width: 720px) {
-  arbona-dashboard { grid-template-columns: 1fr; }
+  arbona-dashboard { display: none; }
 }
 
 /* A part of the tool, never of the printed sheet. */

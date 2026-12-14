@@ -324,13 +324,6 @@
   body { background: none; }
 }
 
-/*
- * While the dashboard shows at the foot of the page, the page leaves it room, so that it covers nothing.
- * On screen only: printed, the dashboard is gone, and the room left would add a blank page after the sheet.
- */
-@media screen {
-  body:has(> arbona-dashboard:not([hidden]):not([data-state='empty'])) .page { padding-bottom: calc(var(--margin) + var(--arbona-dashboard-height, 72px)); }
-}
 
 /* The status line takes no room while it has nothing to say. */
 #status:empty { display: none; }

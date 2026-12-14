@@ -76,6 +76,8 @@ const fr = {
     chosen: { exampleImage: 'image d’exemple', ownImage: 'votre image', read: 'lue', readInAdvance: 'lue d’avance' },
     /** The reading step once the image is read, and its link onwards. */
     readingDone: 'l’image est lue.',
+    /** The mark step while the model ranks the marks. */
+    rankingMarks: 'le modèle classe les marques',
     continue: 'continuer',
     /** The line of running text under the brand name, in each typography proposal. */
     typographySample: 'la forme suit l’intention\u00a0: une ligne de texte courant, pour juger la lecture.',
@@ -111,6 +113,7 @@ const fr = {
       unsupported: 'ce navigateur ne peut pas faire tourner le modèle\u00a0: sans lui, pas de charte.',
       downloadFailed: 'le téléchargement du modèle s’est interrompu.',
       readingFailed: 'le modèle n’a pas pu lire cette image.',
+      rankingFailed: 'le modèle n’a pas pu classer les marques.',
     },
     /** How assistive technology names the sheet. */
     sheetLabel: 'charte graphique',
@@ -131,7 +134,7 @@ const fr = {
     engine: 'moteur',
     engineValue: 'webassembly, dans ce navigateur',
     step: 'étape',
-    steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image' },
+    steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image', ranking: 'classement des marques' },
     milliseconds: (value: string) => `${value}\u00a0ms`,
     model: 'modèle',
     inMemory: 'en mémoire',
@@ -264,6 +267,7 @@ const en: Messages = {
     },
     chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read', readInAdvance: 'read in advance' },
     readingDone: 'the image is read.',
+    rankingMarks: 'the model is ranking the marks',
     continue: 'continue',
     typographySample: 'form follows intent: a line of running text, to judge how it reads.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
@@ -295,6 +299,7 @@ const en: Messages = {
       unsupported: 'this browser cannot run the model: without it, there is no brand guide.',
       downloadFailed: 'the model’s download broke off.',
       readingFailed: 'the model could not read this image.',
+      rankingFailed: 'the model could not rank the marks.',
     },
     sheetLabel: 'brand guide',
   },
@@ -308,7 +313,7 @@ const en: Messages = {
     engine: 'engine',
     engineValue: 'webassembly, in this browser',
     step: 'step',
-    steps: { decoding: 'decoding the image', reading: 'reading the image' },
+    steps: { decoding: 'decoding the image', reading: 'reading the image', ranking: 'ranking the marks' },
     milliseconds: (value: string) => `${value}\u00a0ms`,
     model: 'model',
     inMemory: 'in memory',

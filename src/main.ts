@@ -18,6 +18,7 @@ import { fontFilesOf } from './page/font-files.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
 import { readSourceImage } from './page/read-source-image.ts';
+import { renderForModel } from './page/render-mark.ts';
 import { canReach, goTo, startFlow, STEPS, stepState, withoutImage, type Flow, type Given, type Step } from './page/step-flow.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
 
@@ -35,6 +36,7 @@ const brandNameField = element<HTMLInputElement>('#brand-name');
 const readingExplained = element('#reading-explained');
 const readingDone = element('#reading-done');
 const readingTitle = element('#reading-title');
+const marksWaiting = element('#marks-waiting');
 const readImageLink = element<HTMLAnchorElement>('#read-image');
 const continueReading = element<HTMLAnchorElement>('#continue-reading');
 const status = element('#status');
@@ -94,6 +96,18 @@ let keptModelChecked = false;
 let readingUnderWay = false;
 /** The number of the reading the page waits for: that of the source image in use. A reading of any other image is never shown. */
 let awaitedReading = 0;
+/** The vector the model gave for the source image in use, which the marks are ranked by closeness to. None for an image no model read here. */
+let imageVector: Float32Array | undefined;
+/**
+ * The order of the marks the model gave (#42), for what it ranked: the source image, the brand
+ * name and the intent the marks were drawn for, by a key. None, or another key, until it is given.
+ */
+let markOrder: { key: string; order: MarkIdentity[] | undefined } | undefined;
+/** The ranking asked of the model and not yet answered: its number, its key, and the candidates its images show, in the order sent. */
+let rankingUnderWay: { ranking: number; key: string; candidates: MarkIdentity[] } | undefined;
+/** Counts the rankings asked, so that only the answer to the latest is kept. */
+let latestRanking = 0;
+
 /** The development controls, once mounted: they show the intent in use. Never in production. */
 let intentControls: { show(intent: Intent): void } | undefined;
 
@@ -288,6 +302,7 @@ async function useSourceImage(
   awaitedReading = selection;
   readingUnderWay = false;
   readingFailed = false;
+  imageVector = undefined;
   flow = withoutImage(flow);
   // The kept proposals stay, where the next brand guide still offers them.
   readIntentOfImage = readInAdvance;
@@ -306,6 +321,7 @@ function removeSourceImage(): void {
   awaitedReading = 0;
   readingUnderWay = false;
   readingFailed = false;
+  imageVector = undefined;
   pixels = undefined;
   sourceImage = undefined;
   readIntentOfImage = undefined;
@@ -343,13 +359,26 @@ const FAILURES: Record<ModelErrorKind, Status> = { unsupported: 'unsupported', d
 /** What the model worker says. Only the reading of the image in use changes the page; once read, the reading step leads to the palette. */
 function onModelEvent(event: ModelEvent): void {
   if (event.type === 'done' && event.reading === awaitedReading) {
+    imageVector = event.vector;
     readIntentOfImage = readIntent(event.vector, CALIBRATION);
     readingUnderWay = false;
     if (!handSetIntent) intentControls?.show(readIntentOfImage);
     showStatus(undefined);
     if (flow.current === 'reading') showStep('palette');
     else render();
-  } else if (event.type === 'error' && event.reading === awaitedReading) {
+  } else if (event.type === 'ranked' && event.ranking === rankingUnderWay?.ranking) {
+    const { key, candidates } = rankingUnderWay;
+    markOrder = { key, order: event.order.map((rank) => candidates[rank]!) };
+    rankingUnderWay = undefined;
+    render();
+  } else if (event.type === 'error' && 'ranking' in event) {
+    if (event.ranking !== rankingUnderWay?.ranking) return;
+    // Without the model's order every candidate is offered: an order it did not give is never shown.
+    markOrder = { key: rankingUnderWay.key, order: undefined };
+    rankingUnderWay = undefined;
+    showStatus('rankingFailed');
+    render();
+  } else if (event.type === 'error' && 'reading' in event && event.reading === awaitedReading) {
     readingUnderWay = false;
     showStatus(FAILURES[event.kind]);
     // A download that failed is asked for again; a reading that failed may be tried again on the same image.
@@ -398,11 +427,45 @@ function currentGuide(): BrandGuide | undefined {
   const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
   // The mark is kept by its family and variant, which the core finds among its proposals itself.
-  return generateBrandGuide({ pixels, brandName, intent, keptProposals: { palette, typography, mark: keptMark } });
+  const order = markOrder?.key === rankingKey() ? markOrder.order : undefined;
+  return generateBrandGuide({ pixels, brandName, intent, markOrder: order, keptProposals: { palette, typography, mark: keptMark } });
+}
+
+/** What an order of the marks is for: the image the model read, the brand name and the intent the marks are drawn for. */
+function rankingKey(): string {
+  return `${awaitedReading}|${brandNameOrExample()}|${JSON.stringify(intentInUse())}`;
+}
+
+/** Whether the marks wait for the model's order: an image it read here, whose order for these marks has not come. */
+function marksAwaitOrder(): boolean {
+  return imageVector !== undefined && intentInUse() !== undefined && markOrder?.key !== rankingKey();
+}
+
+/**
+ * Asks the model to rank the marks by closeness to the source image (#42), once for an image, a
+ * brand name and an intent: every candidate drawn in the first palette, as the model reads it.
+ * A ranking already asked or given for them is not asked again; one for other inputs is let go.
+ */
+async function rankMarks(): Promise<void> {
+  const intent = intentInUse();
+  const key = rankingKey();
+  if (!pixels || !intent || !imageVector || !marksAwaitOrder() || rankingUnderWay?.key === key) return;
+  const ranking = ++latestRanking;
+  const { markCandidates, paletteProposals } = generateBrandGuide({ pixels, brandName: brandNameOrExample(), intent });
+  const candidates = markCandidates.map(({ family, variant }) => ({ family, variant }));
+  rankingUnderWay = { ranking, key, candidates };
+  const background = paletteProposals[0]!.palette.background.colour;
+  const images = [];
+  for (const { svg } of markCandidates) images.push(await renderForModel(svg, background));
+  // Inputs changed while the marks were drawn: their ranking is no longer the one awaited.
+  if (rankingUnderWay?.ranking !== ranking || !imageVector) return;
+  model.rank(ranking, imageVector, images);
 }
 
 /** The brand name, or the example name that stands in for a name that is missing or blank. */
-const brandNameOrExample = () => brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
+function brandNameOrExample(): string {
+  return brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
+}
 
 /** Draws the page for where the visitor is: the column of steps, and the current step alone. */
 function render(): void {
@@ -419,6 +482,8 @@ function render(): void {
   const validation = section.querySelector('.step-validate');
   if (validation) validation.before(status);
   else section.append(status);
+  // Inputs the marks have no order for yet are ranked: once the image is read, and after a new brand name or intent.
+  void rankMarks();
 }
 
 /** Writes the column of steps: a step done is a link back to it with what was chosen, the current one plain, those ahead greyed. */
@@ -495,7 +560,12 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
 
   if (guide && step === 'palette') showPaletteProposals(guide);
   if (guide && step === 'typography') showTypographyProposals(guide);
-  if (guide && step === 'mark') showMarkProposals(guide);
+  // The marks wait for the model's order, saying so; the order once given, they are proposed in it.
+  const waiting = marksAwaitOrder();
+  setShown(marksWaiting, waiting);
+  setShown(element('#validate-mark'), !waiting);
+  markProposals.hidden = waiting;
+  if (guide && step === 'mark' && !waiting) showMarkProposals(guide);
 
   // The sheet shows at the export step only, with the exports.
   const exporting = guide !== undefined && step === 'export';

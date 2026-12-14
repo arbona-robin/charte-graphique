@@ -144,6 +144,37 @@ describe('the dashboard', () => {
     expect(state()).toBe('rest');
   });
 
+  it('shows the computing from the start of a step, not only once it is done', () => {
+    hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+
+    hear({ type: 'started', name: STEPS.decoding });
+
+    expect(state()).toBe('computing');
+    expect(indicator('step')).toBe('étape décodage de l’image');
+  });
+
+  it('fills its dashes with the progress of a step, one item at a time, at its own pace', () => {
+    hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+
+    hear({ type: 'started', name: STEPS.ranking }, { type: 'progress', name: STEPS.ranking, done: 5, total: 21 });
+
+    expect(indicator('step')).toBe('étape classement des marques');
+    expect(dashes()).toEqual({ count: 21, filled: 5 });
+  });
+
+  it('shows the ranking’s measured duration once done, then the rest once the order has come', () => {
+    hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    hear({ type: 'started', name: STEPS.ranking }, { type: 'progress', name: STEPS.ranking, done: 21, total: 21 }, { type: 'step', name: STEPS.ranking, durationMs: 2412.4 });
+
+    expect(indicator('ranking')).toBe('classement des marques 2\u00a0412\u00a0ms');
+    // Between the end of the ranking and its order, no reading is said to be under way.
+    expect(indicator('step')).toBe('étape classement des marques');
+
+    hear({ type: 'ranked', ranking: 1, order: [0], durationMs: 2413 });
+    expect(state()).toBe('rest');
+    expect(indicator('last-reading')).toBe('dernière lecture 141\u00a0ms');
+  });
+
   it('speaks English, and changes language in place', () => {
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
 

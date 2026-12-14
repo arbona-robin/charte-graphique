@@ -8,7 +8,8 @@
 /// <reference lib="webworker" />
 import { CLIPVisionModelWithProjection, env, Tensor } from '@huggingface/transformers';
 import { MODEL_INPUT_SIDE, prepareModelInput } from '../core/model-input.ts';
-import { STEPS, type ModelEvent, type ModelRequest } from './model-events.ts';
+import { rankByCloseness } from '../core/ranking.ts';
+import { STEPS, type ModelEvent, type ModelRequest, type Pixels } from './model-events.ts';
 import { MODEL, MODEL_CACHE, modelsFolder, runtimeFiles } from './model-files.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -27,8 +28,9 @@ wasm.proxy = false;
 
 const send = (event: ModelEvent, transfer: Transferable[] = []) => self.postMessage(event, transfer);
 
-/** How long a step takes, sent as a `step` event. */
+/** A step: its start sent as a `started` event, then how long it took as a `step` event. */
 async function timed<Result>(name: string, step: () => Promise<Result>): Promise<Result> {
+  send({ type: 'started', name });
   const started = performance.now();
   const result = await step();
   send({ type: 'step', name, durationMs: performance.now() - started });
@@ -84,17 +86,21 @@ self.addEventListener('message', ({ data: request }: MessageEvent<ModelRequest>)
   queue = queue.then(() => answer(request)).catch(() => undefined);
 });
 
-/** Loads the model if need be, then reads the image of a request and answers it. */
-async function answer({ reading, image }: ModelRequest): Promise<void> {
+/** Loads the model if need be, then answers a request: a reading, or a ranking. */
+async function answer(request: ModelRequest): Promise<void> {
+  // The number an answer to this request is known by.
+  const answering = request.type === 'read' ? { reading: request.reading } : { ranking: request.ranking };
   let loaded;
   try {
     loaded = await loadModel();
   } catch (error) {
     model = undefined;
     const unsupported = typeof WebAssembly === 'undefined';
-    send({ type: 'error', reading, kind: unsupported ? 'unsupported' : 'download', detail: String(error) });
+    send({ type: 'error', ...answering, kind: unsupported ? 'unsupported' : 'download', detail: String(error) });
     return;
   }
+  if (request.type === 'rank') return rank(request, loaded);
+  const { reading, image } = request;
   try {
     const started = performance.now();
     const pixels = await timed(STEPS.decoding, () => decode(image));
@@ -106,5 +112,33 @@ async function answer({ reading, image }: ModelRequest): Promise<void> {
     send({ type: 'done', reading, vector, durationMs: performance.now() - started }, [vector.buffer]);
   } catch (error) {
     send({ type: 'error', reading, kind: 'reading', detail: String(error) });
+  }
+}
+
+/** The vector the model gives for decoded pixels, prepared by the core as for any image (ADR 0010). */
+async function vectorOf(loaded: CLIPVisionModelWithProjection, pixels: Pixels): Promise<Float32Array> {
+  const input = new Tensor('float32', prepareModelInput(pixels), [1, 3, MODEL_INPUT_SIDE, MODEL_INPUT_SIDE]);
+  const output = await loaded({ pixel_values: input });
+  return new Float32Array(output.image_embeds.data as Float32Array);
+}
+
+/**
+ * Ranks images by closeness to a vector (#42): each read by the model in turn, its progress sent,
+ * then put in order by the core's ranking. Used for the marks, nearest to the source image first.
+ */
+async function rank({ ranking, vector, images }: Extract<ModelRequest, { type: 'rank' }>, loaded: CLIPVisionModelWithProjection): Promise<void> {
+  try {
+    const started = performance.now();
+    const order = await timed(STEPS.ranking, async () => {
+      const vectors: Float32Array[] = [];
+      for (const image of images) {
+        vectors.push(await vectorOf(loaded, image));
+        send({ type: 'progress', name: STEPS.ranking, done: vectors.length, total: images.length });
+      }
+      return rankByCloseness(vector, vectors);
+    });
+    send({ type: 'ranked', ranking, order, durationMs: performance.now() - started });
+  } catch (error) {
+    send({ type: 'error', ranking, kind: 'reading', detail: String(error) });
   }
 }

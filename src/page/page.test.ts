@@ -14,6 +14,7 @@ import { CALIBRATION } from '../model/calibration.ts';
 /** The readings the page asked of the fake worker, and a way to answer as the worker would. */
 const worker = vi.hoisted(() => ({
   readings: [] as { reading: number; image: Blob }[],
+  rankings: [] as { ranking: number; vector: Float32Array; images: unknown[] }[],
   listeners: [] as ((event: ModelEvent) => void)[],
   send(event: ModelEvent) {
     for (const listener of this.listeners) listener(event);
@@ -27,9 +28,13 @@ vi.mock('../model/kept-model.ts', () => ({ modelIsKept: async () => kept.model }
 vi.mock('../model/model-reader.ts', () => ({
   createModelReader: () => ({
     read: (reading: number, image: Blob) => worker.readings.push({ reading, image }),
+    rank: (ranking: number, vector: Float32Array, images: unknown[]) => worker.rankings.push({ ranking, vector, images }),
     listen: (listener: (event: ModelEvent) => void) => worker.listeners.push(listener),
   }),
 }));
+
+// A mark rendered as the model reads it: canvas drawing is beyond happy-dom; the pixels do not matter to the fake worker.
+vi.mock('./render-mark.ts', () => ({ renderForModel: async () => ({ width: 224, height: 224, data: new Uint8ClampedArray(4) }) }));
 
 // Decoding for the palette: a small image of mid-tones, whatever the file.
 vi.mock('./read-source-image.ts', async (original) => ({
@@ -93,6 +98,13 @@ function answer(vector: Float32Array): void {
   worker.send({ type: 'done', reading, vector, durationMs: 50 });
 }
 
+/** The worker's answer to the last ranking of the marks, once asked: the candidates in the order they were sent, their declaration order. */
+async function rankInDeclarationOrder(): Promise<void> {
+  await vi.waitFor(() => expect(worker.rankings.length).toBeGreaterThan(0));
+  const { ranking, images } = worker.rankings.at(-1)!;
+  worker.send({ type: 'ranked', ranking, order: images.map((_, rank) => rank), durationMs: 2400 });
+}
+
 /** From the start to the palette, the image read as `vector`. */
 async function reachPalette(vector = CLASSIC): Promise<void> {
   await reachReading();
@@ -113,6 +125,7 @@ async function openPage(): Promise<void> {
 beforeEach(async () => {
   vi.resetModules();
   worker.readings = [];
+  worker.rankings = [];
   worker.listeners = [];
   kept.model = false;
   Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
@@ -269,6 +282,7 @@ describe('the step-by-step page', () => {
     expect(shownSteps()).toEqual(['typography']);
     expect(document.querySelectorAll('#typography-proposals .type-sample').length).toBeGreaterThan(1);
 
+    await rankInDeclarationOrder();
     follow('#validate-typography');
     expect(shownSteps()).toEqual(['mark']);
     expect(document.querySelectorAll('#mark-proposals .mark-drawing svg').length).toBeGreaterThan(1);
@@ -636,6 +650,11 @@ describe('the marks offered on the page', () => {
 
   it('sets a mark that holds the brand name as the logo on its own on the sheet, with no name beside it', async () => {
     await reachPalette();
+    // The model ranks the whole name first, so that it is among the four proposals.
+    await vi.waitFor(() => expect(worker.rankings).toHaveLength(1));
+    const { ranking, images } = worker.rankings[0]!;
+    const stackedFirst = [3, ...images.map((_, rank) => rank).filter((rank) => rank !== 3)];
+    worker.send({ type: 'ranked', ranking, order: stackedFirst, durationMs: 2400 });
     follow('#validate-palette');
     follow('#validate-typography');
     const stacked = [...document.querySelectorAll<HTMLInputElement>('#mark-proposals input')].find((input) => input.labels![0]!.textContent!.includes('nom empilé'))!;
@@ -652,6 +671,7 @@ describe('the marks offered on the page', () => {
     field.value = '東京';
     field.dispatchEvent(new Event('input'));
     await reachPalette();
+    await rankInDeclarationOrder();
     follow('#validate-palette');
     follow('#validate-typography');
 
@@ -660,5 +680,92 @@ describe('the marks offered on the page', () => {
     expect(shownSteps()).toEqual(['export']);
     expect(sheet().hidden).toBe(false);
     expect(element('#export-links').hidden).toBe(false);
+  });
+});
+
+describe('the marks ranked by the model', () => {
+  /** The proposals of the mark step, by the name each is read by. */
+  const markNames = () => [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
+  /** The worker's answer to the last ranking asked: the images in the given order, by their indices. */
+  const rankAs = (order: (count: number) => number[]) => {
+    const { ranking, images } = worker.rankings.at(-1)!;
+    worker.send({ type: 'started', name: 'ranking the images' });
+    worker.send({ type: 'ranked', ranking, order: order(images.length), durationMs: 2400 });
+  };
+  /** From the start to the mark step, the image read, its marks not ranked yet. */
+  async function reachMarks(): Promise<void> {
+    await reachPalette();
+    await vi.waitFor(() => expect(worker.rankings).toHaveLength(1));
+    follow('#validate-palette');
+    follow('#validate-typography');
+  }
+
+  it('asks the worker, once the image is read, to rank one image of each candidate by closeness to the image’s vector', async () => {
+    await reachPalette();
+
+    await vi.waitFor(() => expect(worker.rankings).toHaveLength(1));
+    const { vector, images } = worker.rankings[0]!;
+    expect([...vector!]).toEqual([...CLASSIC]);
+    expect(images.length).toBeGreaterThan(4);
+  });
+
+  it('waits at the mark step, saying so, until the order comes, then proposes its first four', async () => {
+    await reachMarks();
+
+    expect(element('#marks-waiting').hidden).toBe(false);
+    expect(element('#marks-waiting').textContent).toBe('le modèle classe les marques');
+    expect(markNames()).toEqual([]);
+    expect(element('#validate-mark').hidden).toBe(true);
+
+    rankAs((count) => Array.from({ length: count }, (_, rank) => count - 1 - rank));
+
+    expect(element('#marks-waiting').hidden).toBe(true);
+    expect(markNames()).toHaveLength(4);
+    // The last candidate declared comes first: the initial in pixels.
+    expect(markNames()[0]).toBe('initiale en pixels');
+    expect(element('#validate-mark').hidden).toBe(false);
+  });
+
+  it('ranks the marks again for a new brand name, and passes over an order that comes too late', async () => {
+    await reachMarks();
+    const first = worker.rankings[0]!;
+    follow('#step-list li:nth-child(1) a');
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Kiosque Sud';
+    field.dispatchEvent(new Event('input'));
+    follow('#validate-name');
+
+    await vi.waitFor(() => expect(worker.rankings).toHaveLength(2));
+    worker.send({ type: 'ranked', ranking: first.ranking, order: first.images.map((_, rank) => rank), durationMs: 2400 });
+    follow('#step-list li:nth-child(6) a');
+    expect(element('#marks-waiting').hidden).toBe(false);
+
+    rankAs((count) => Array.from({ length: count }, (_, rank) => count - 1 - rank));
+    expect(markNames()[0]).toBe('initiale en pixels');
+  });
+
+  it('keeps the order of the marks when another palette is kept', async () => {
+    await reachMarks();
+    rankAs((count) => Array.from({ length: count }, (_, rank) => count - 1 - rank));
+    const before = markNames();
+    follow('#step-list li:nth-child(4) a');
+
+    document.querySelectorAll<HTMLInputElement>('#palette-proposals input')[1]!.click();
+    follow('#validate-palette');
+    follow('#validate-typography');
+
+    expect(markNames()).toEqual(before);
+    expect(worker.rankings).toHaveLength(1);
+  });
+
+  it('says so when the ranking fails, and offers every candidate', async () => {
+    await reachMarks();
+    const { ranking } = worker.rankings[0]!;
+
+    worker.send({ type: 'error', ranking, kind: 'reading', detail: 'fabricated' });
+
+    expect(status()).toBe('le modèle n’a pas pu classer les marques.');
+    expect(element('#marks-waiting').hidden).toBe(true);
+    expect(markNames().length).toBeGreaterThan(4);
   });
 });

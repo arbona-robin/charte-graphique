@@ -30,7 +30,7 @@ export interface DashboardMessages {
   engine: string;
   engineValue: string;
   step: string;
-  steps: { decoding: string; reading: string };
+  steps: { decoding: string; reading: string; ranking: string };
   milliseconds: (value: string) => string;
   model: string;
   inMemory: string;
@@ -45,7 +45,10 @@ type DashboardState = 'loading' | 'computing' | 'rest';
 const LOADING_DASHES = 24;
 /** The steps of a reading, in order, by the names the worker gives them. */
 const READING_STEPS = [STEPS.decoding, STEPS.reading] as const;
-const STEP_KEYS = { [STEPS.decoding]: 'decoding', [STEPS.reading]: 'reading' } as const;
+/** The steps the dashboard names, by the names the worker gives them: those of a reading, and the ranking of images that may follow it. */
+const STEP_KEYS = { [STEPS.decoding]: 'decoding', [STEPS.reading]: 'reading', [STEPS.ranking]: 'ranking' } as const;
+type StepName = keyof typeof STEP_KEYS;
+const isNamed = (name: string): name is StepName => name in STEP_KEYS;
 /** Sand, as the Arbona brand gives it: cool tones for loading and rest, warm for computing. */
 const COOL = ['--sand-3', '--sand-4', '--sand-5', '--sand-6'];
 const WARM = ['--sand-1', '--sand-2'];
@@ -59,6 +62,8 @@ export class ArbonaDashboard extends HTMLElement {
   private modelInMemory = false;
   /** The steps of the reading under way that are done, with their measured duration. */
   private stepsDone = new Map<string, number>();
+  /** The step under way since its start, and how many of its items are done, out of how many, when it says. */
+  private underWay?: { name: StepName; done?: number; total?: number };
   private lastReading?: { durationMs: number; requests?: number };
   /** Whether the result the tool shows was read by the model here: when not, no reading is shown. */
   private shownReading = true;
@@ -115,12 +120,25 @@ export class ArbonaDashboard extends HTMLElement {
         this.modelInMemory = true;
         this.startReading();
         break;
-      case 'step':
+      case 'started':
         // The loading of the model is a step of its own, which the loading state shows.
-        if (!(event.name in STEP_KEYS)) break;
-        // A step of a new reading, the model being in memory already, starts that reading.
+        if (!isNamed(event.name)) break;
+        // A step that starts while nothing is computed starts a task of its own: a reading, or a ranking.
+        if (this.state !== 'computing') this.startReading();
+        this.underWay = { name: event.name };
+        break;
+      case 'progress':
+        if (this.underWay?.name === event.name) this.underWay = { name: event.name, done: event.done, total: event.total };
+        break;
+      case 'step':
+        if (!isNamed(event.name)) break;
+        // A step of a new task, its start not heard, starts that task.
         if (this.state !== 'computing') this.startReading();
         this.stepsDone.set(event.name, event.durationMs);
+        if (this.underWay?.name === event.name) this.underWay = undefined;
+        break;
+      case 'ranked':
+        this.state = 'rest';
         break;
       case 'done':
         this.lastReading = { durationMs: event.durationMs, requests: this.requestsInTheLast(event.durationMs) };
@@ -138,6 +156,7 @@ export class ArbonaDashboard extends HTMLElement {
   private startReading(): void {
     this.state = 'computing';
     this.stepsDone.clear();
+    this.underWay = undefined;
   }
 
   /** The requests of the page that started in the last milliseconds of a reading, as the browser counted them. */
@@ -195,10 +214,12 @@ export class ArbonaDashboard extends HTMLElement {
       ];
     }
     if (this.state === 'computing') {
-      const underWay = READING_STEPS.find((step) => !this.stepsDone.has(step)) ?? STEPS.reading;
+      // The step heard starting; without one, a ranking that has just finished, or the first step of a reading not yet done.
+      const underWay: StepName =
+        this.underWay?.name ?? (this.stepsDone.has(STEPS.ranking) ? STEPS.ranking : (READING_STEPS.find((step) => !this.stepsDone.has(step)) ?? STEPS.reading));
       return [
         indicator('step', text.step, text.steps[STEP_KEYS[underWay]]),
-        ...[...this.stepsDone].map(([step, durationMs]) => indicator(STEP_KEYS[step as keyof typeof STEP_KEYS], text.steps[STEP_KEYS[step as keyof typeof STEP_KEYS]], ms(durationMs))),
+        ...[...this.stepsDone].map(([step, durationMs]) => indicator(STEP_KEYS[step as StepName], text.steps[STEP_KEYS[step as StepName]], ms(durationMs))),
       ];
     }
     const reading = this.shownReading ? this.lastReading : undefined;
@@ -217,8 +238,10 @@ export class ArbonaDashboard extends HTMLElement {
       const { received, total } = this.loaded();
       filled = total > 0 ? Math.round((received / total) * count) : 0;
     } else if (this.state === 'computing') {
-      count = READING_STEPS.length;
-      filled = this.stepsDone.size;
+      // A step that counts its items fills a dash for each one done; a reading, a dash for each of its steps.
+      const counted = this.underWay?.total !== undefined;
+      count = counted ? this.underWay!.total! : READING_STEPS.length;
+      filled = counted ? this.underWay!.done! : this.stepsDone.size;
     }
     const ramp = this.state === 'computing' ? WARM : COOL;
     const row = document.createElement('span');

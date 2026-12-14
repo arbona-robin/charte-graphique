@@ -74,7 +74,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   const families = element('ul', 'sheet-families');
   families.append(...guide.typography.families.map((family) => familyItem(family, guide, messages, formats)));
 
-  // The roles as wide as each other (sheet.css): the accent's share of a surface is said in its text.
+  // Four roles as bars of the same width, the background as the page itself (sheet.css, #50); the accent's share of a surface is said in its text.
   const roles = element('ul', 'sheet-roles');
   const accentShare = formats.percent(guide.accentShare);
   roles.append(
@@ -161,15 +161,18 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
 }
 
 /**
- * One role: a surface of its colour carrying, in the colour it is paired with,
- * its name, its value and the contrast between the two. The text is its own proof.
+ * One role: a bar of its colour, then its name, its value and the contrast it reaches with the
+ * role it is paired with. The background has no bar: the sheet page is its colour.
  */
 function roleItem(guide: BrandGuide, role: Role, messages: Messages, formats: Formats): HTMLElement {
   const { colour, pairedWith, contrast } = guide.palette[role];
 
-  const item = element('li', 'sheet-role');
-  item.style.backgroundColor = colour;
-  item.style.color = guide.palette[pairedWith].colour;
+  const item = element('li', `sheet-role sheet-role--${role}`);
+  if (role !== 'background') {
+    const bar = element('div', 'sheet-role-bar');
+    bar.style.backgroundColor = colour;
+    item.append(bar);
+  }
   item.append(
     element('span', 'sheet-role-name', messages.roles[role]),
     element('code', 'sheet-value', colour),

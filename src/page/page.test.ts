@@ -358,6 +358,12 @@ describe('the step-by-step page', () => {
     expect(sheet().querySelectorAll('.sheet-page')).toHaveLength(5);
     expect(sheet().querySelector('img')).toBeNull();
 
+    // The palette: four roles as bars, the background the page itself, named without a bar.
+    const palette = sheet().querySelector('.sheet-page--palette')!;
+    expect(palette.querySelectorAll('.sheet-role-bar')).toHaveLength(4);
+    expect(palette.querySelector('.sheet-role--background .sheet-role-bar')).toBeNull();
+    expect(palette.querySelector('.sheet-role--background .sheet-role-name')!.textContent).toBe('fond');
+
     const last = [...sheet().querySelectorAll('.sheet-page')].at(-1)!;
     // The text opens with the brand name, set at the title size; every space between two lines is noted with its step.
     expect(last.querySelector('.sheet-sample-text')!.textContent).toBe('Atelier Brume');

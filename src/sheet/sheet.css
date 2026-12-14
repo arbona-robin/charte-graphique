@@ -117,29 +117,36 @@
 }
 
 /*
- * The palette: the five roles side by side over the whole height of the sheet page, as wide as each
- * other so that each one's text has room, apart, on a page of white paper rather than the background
- * of the brand guide, which is one of the colours shown. The page's own text is a neutral ink, legible
- * on white whatever the palette.
+ * The palette (#50): the four roles other than the background as bars of the same width at the top,
+ * each named under its bar; the lower half of the sheet page left empty, for it is the background,
+ * its name in the middle of it.
  */
-.sheet-page--palette {
-  background: #ffffff;
-  color: #1c1c1c;
-}
 .sheet-roles {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 16px;
   height: 100%;
 }
-
 .sheet-role {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 16px;
   overflow-wrap: anywhere;
 }
+.sheet-role-bar {
+  height: 240px;
+  margin-bottom: 14px;
+}
+.sheet-role-contrast,
+.sheet-role-share { opacity: 0.75; }
+.sheet-role--background {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  align-self: center;
+  align-items: center;
+  text-align: center;
+}
+.sheet-role--background ~ .sheet-role { grid-row: 1; }
 
 .sheet-subheading {
   margin: 0 0 16px;

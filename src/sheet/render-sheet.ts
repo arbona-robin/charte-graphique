@@ -282,18 +282,24 @@ function typeAndSpacingText(guide: BrandGuide, messages: Messages, formats: Form
   return text;
 }
 
-/** How much larger than its true size the corner is drawn, so that its arc holds half a sheet page. */
-const CORNER_ZOOM = 6;
+/**
+ * The radius the corner's arc is drawn at, whatever its true radius: the drawing is enlarged by the
+ * whole factor that brings it nearest, so that a small radius shows as well as a large one, and the
+ * straight lines are only the start of the edges. 24 pixels drawn ten times larger, as the author chose.
+ */
+const CORNER_ARC = 240;
 /** The side of the square the drawing of the corner holds, in CSS pixels: the circle of the largest radius fits in it, with the start of its straight lines. */
 const CORNER_SIDE = 380;
 
 /**
- * The corners of the brand guide: the top-right corner of a surface, drawn large, its edge thick,
- * the whole circle of its radius dotted and the radius itself in the accent, noted; then, small, its
- * CSS value and how much the drawing is enlarged. A square corner is drawn square, with no circle.
+ * The corners of the brand guide: the top-right corner of a surface, drawn large and close on the arc,
+ * its edge thick, the circle of its radius dotted and cut at the edges of the drawing, the radius itself
+ * in the accent, noted; then, small, its CSS value and how much the drawing is enlarged. A square corner
+ * is drawn square, with no circle.
  */
 function cornerItem(radius: number, messages: Messages, formats: Formats): HTMLElement {
-  const drawn = radius * CORNER_ZOOM;
+  const zoom = radius > 0 ? Math.max(1, Math.round(CORNER_ARC / radius)) : 1;
+  const drawn = radius * zoom;
   const centre = { x: CORNER_SIDE - drawn, y: drawn };
   const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
   svg.setAttribute('class', 'sheet-corner');
@@ -307,16 +313,23 @@ function cornerItem(radius: number, messages: Messages, formats: Formats): HTMLE
     if (text) made.textContent = text;
     svg.append(made);
   };
+  // The circle of the radius is cut at the edges of the drawing, as large as the zoom makes it.
+  const clip = document.createElementNS(SVG_NAMESPACE, 'clipPath');
+  clip.id = 'sheet-corner-frame';
+  const frame = document.createElementNS(SVG_NAMESPACE, 'rect');
+  for (const [name, value] of Object.entries({ x: 0, y: 0, width: CORNER_SIDE, height: CORNER_SIDE })) frame.setAttribute(name, String(value));
+  clip.append(frame);
+  svg.append(clip);
   if (drawn > 0) {
     const reach = drawn * Math.SQRT1_2;
-    shape('circle', { class: 'sheet-corner-circle', cx: centre.x, cy: centre.y, r: drawn });
+    shape('circle', { class: 'sheet-corner-circle', cx: centre.x, cy: centre.y, r: drawn, 'clip-path': 'url(#sheet-corner-frame)' });
     shape('line', { class: 'sheet-corner-radius', x1: centre.x, y1: centre.y, x2: centre.x + reach, y2: centre.y - reach });
     shape('circle', { class: 'sheet-corner-centre', cx: centre.x, cy: centre.y, r: 3 });
     shape('text', { class: 'sheet-corner-label', x: centre.x - 12, y: centre.y + 22, 'text-anchor': 'end' }, `r ${radius}px`);
   }
   shape('path', { class: 'sheet-corner-edge', d: `M0 0 H${CORNER_SIDE - drawn} A${drawn} ${drawn} 0 0 1 ${CORNER_SIDE} ${drawn} V${CORNER_SIDE}` });
 
-  const caption = element('p', 'sheet-corner-caption', `border-radius: ${radius}${radius > 0 ? 'px' : ''} · ${messages.enlarged(formats.decimal(CORNER_ZOOM))}`);
+  const caption = element('p', 'sheet-corner-caption', `border-radius: ${radius}${radius > 0 ? 'px' : ''} · ${messages.enlarged(formats.decimal(zoom))}`);
   const item = element('div', 'sheet-corner-item');
   item.append(svg, caption);
   return item;

@@ -380,7 +380,9 @@ describe('the step-by-step page', () => {
 
     const corners = pages[5]!;
     expect([...corners.querySelectorAll('.sheet-subheading')].map((heading) => heading.textContent)).toEqual(['échelle d’espacement', 'angles']);
-    expect(corners.querySelector('.sheet-corner-caption')!.textContent).toMatch(/^border-radius: (0|\d+px) · dessin agrandi ×6$/);
+    // The arc is drawn at about 240 pixels whatever the radius: the enlargement is the whole factor that brings it nearest.
+    const [, radius, zoom] = /^border-radius: (\d+)px · dessin agrandi ×(\d+)$/.exec(corners.querySelector('.sheet-corner-caption')!.textContent!)!.map(Number);
+    expect(Math.abs(radius! * zoom! - 240)).toBeLessThanOrEqual(radius! / 2);
   });
 
   it('goes back to a step done through its link in the column, the steps reached staying done', async () => {

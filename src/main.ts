@@ -113,8 +113,13 @@ let intentControls: { show(intent: Intent): void } | undefined;
 
 // Offline after a reload (#47): the service worker keeps the site's own files as the page loads them.
 // In a production build only: in development the files change at every save.
+// The page tells it the files it loaded before it was ready, so that a first visit is kept too.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error: unknown) => console.error(error));
+  void navigator.serviceWorker.ready.then(({ active }) => {
+    const loaded = [location.href, ...performance.getEntriesByType('resource').map(({ name }) => name)].filter((address) => address.startsWith(location.origin));
+    active?.postMessage({ loaded });
+  });
 }
 
 /** The model, in its worker: started only by the first reading, after the visitor's consent. */

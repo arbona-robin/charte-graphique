@@ -48,33 +48,33 @@ const fr = {
      * link that validates it. The reading's sentence gives the size of what its link downloads.
      */
     steps: {
-      name: { label: 'nom', title: 'le nom de votre marque', explained: 'il compose le logo. sans nom, un nom d’exemple tient sa place.', validate: 'valider le nom' },
+      name: { label: 'nom', title: 'le nom de votre marque', explained: 'écrivez le nom de votre marque\u00a0: il compose le logo. laissé vide, un nom d’exemple tient sa place.', validate: 'valider le nom' },
       image: {
         label: 'image',
         title: 'une image qui porte votre intention',
-        explained: 'une photo, une œuvre, une matière\u00a0: ses couleurs font la palette, et le modèle y lit une intention.',
+        explained: 'choisissez une image qui vous ressemble\u00a0: une photo, une œuvre, une matière. ses couleurs feront la palette.',
         validate: 'valider l’image',
       },
       reading: {
         label: 'lecture',
         title: 'le modèle lit l’image',
         explained: (megabytes: string) =>
-          `il y lit une intention\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. il tourne dans ce navigateur\u00a0; l’image ne le quitte pas. il pèse ${megabytes}\u00a0Mo, téléchargés une fois.`,
+          `lancez la lecture\u00a0: le modèle lit votre image dans ce navigateur, sans l’envoyer nulle part. il pèse ${megabytes}\u00a0Mo, téléchargés une fois.`,
         /** The consent to the model's download: the sentence above gives its size. */
         validate: 'lire l’image',
         /** The step for the example image, whose intent ships with the tool (ADR 0007): never presented as read on the visitor's device. */
         titleReadInAdvance: 'le modèle a déjà lu l’image',
         explainedReadInAdvance:
-          'il y lit une intention\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. le même modèle l’a lue d’avance\u00a0: rien à télécharger. votre propre image, elle, sera lue ici, sans quitter ce navigateur.',
+          'regardez ce que le même modèle y a lu d’avance, sans rien télécharger\u00a0: cette lecture guide les propositions qui suivent. votre propre image sera lue ici, sans quitter ce navigateur.',
         /** The step once the model has read the visitor's image, above the figure of what it read. */
         titleRead: 'le modèle a lu l’image',
         explainedRead:
-          'le modèle compare votre image à de courtes phrases décrivant chaque mot. cette lecture guide ensuite le choix des palettes, des typographies et des marques qui vous seront proposées.',
+          'regardez ce que le modèle y a lu\u00a0: cette lecture guide les palettes, les typographies et les marques qui vous seront proposées.',
       },
-      palette: { label: 'palette', title: 'la palette', explained: 'les couleurs de l’image, chacune à un rôle\u00a0: fond, texte, principale, secondaire, accent. gardez celle qui vous parle.', validate: 'valider la palette' },
-      typography: { label: 'typographie', title: 'la typographie', explained: 'les familles les plus proches de l’intention lue dans l’image, essayées sur votre nom.', validate: 'valider la typographie' },
-      mark: { label: 'marque', title: 'la marque', explained: 'des marques dessinées à partir de votre nom, sur le fond de la palette gardée. gardez-en une\u00a0: elle compose le logo.', validate: 'valider la marque' },
-      export: { label: 'export', title: 'votre charte', explained: 'enregistrez-la en pdf, et emportez ses valeurs et son logo.' },
+      palette: { label: 'palette', title: 'la palette', explained: 'choisissez la palette qui vous parle\u00a0: les couleurs de l’image, chacune à un rôle (fond, texte, principale, secondaire, accent).', validate: 'valider la palette' },
+      typography: { label: 'typographie', title: 'la typographie', explained: 'choisissez une typographie\u00a0: les familles les plus proches de votre image, essayées sur votre nom.', validate: 'valider la typographie' },
+      mark: { label: 'marque', title: 'la marque', explained: 'choisissez une marque\u00a0: elle compose le logo. chacune est dessinée à partir de votre nom, sur le fond de la palette gardée.', validate: 'valider la marque' },
+      export: { label: 'export', title: 'votre charte', explained: 'enregistrez votre charte en pdf, et téléchargez ses valeurs et son logo.' },
     },
     /** What the column says was chosen at the image and reading steps. */
     chosen: { exampleImage: 'image d’exemple', ownImage: 'votre image', read: 'lue', readInAdvance: 'lue d’avance' },
@@ -245,29 +245,29 @@ const en: Messages = {
     stepsLabel: 'steps',
     stepCount: (step: number, steps: number) => `step ${step} of ${steps}`,
     steps: {
-      name: { label: 'name', title: 'the name of your brand', explained: 'it makes up the logo. without a name, an example name stands in.', validate: 'confirm the name' },
+      name: { label: 'name', title: 'the name of your brand', explained: 'write the name of your brand: it makes up the logo. left empty, an example name stands in.', validate: 'confirm the name' },
       image: {
         label: 'image',
         title: 'an image that carries your intent',
-        explained: 'a photo, a work of art, a material: its colours make the palette, and the model reads an intent in it.',
+        explained: 'choose an image that resembles you: a photo, a work of art, a material. its colours will make the palette.',
         validate: 'confirm the image',
       },
       reading: {
         label: 'reading',
         title: 'the model reads the image',
         explained: (megabytes: string) =>
-          `it reads an intent in it: calm or energetic, classic or modern, structured or loose, organic or geometric. it runs in this browser; the image never leaves it. it weighs ${megabytes}\u00a0MB, downloaded once.`,
+          `start the reading: the model reads your image in this browser, without sending it anywhere. it weighs ${megabytes}\u00a0MB, downloaded once.`,
         validate: 'read the image',
         titleReadInAdvance: 'the model has already read the image',
         explainedReadInAdvance:
-          'it reads an intent in it: calm or energetic, classic or modern, structured or loose, organic or geometric. the same model read this one in advance: nothing to download. your own image will be read here, without leaving this browser.',
+          'look at what the same model read in it in advance, with nothing to download: this reading guides the proposals that follow. your own image will be read here, without leaving this browser.',
         titleRead: 'the model has read the image',
-        explainedRead: 'the model compares your image with short phrases describing each word. this reading then guides the choice of the palettes, typefaces and marks you will be offered.',
+        explainedRead: 'look at what the model read in it: this reading guides the palettes, typefaces and marks you will be offered.',
       },
-      palette: { label: 'palette', title: 'the palette', explained: 'the colours of the image, each given a role: background, text, primary, secondary, accent. keep the one that speaks to you.', validate: 'confirm the palette' },
-      typography: { label: 'typography', title: 'the typography', explained: 'the families nearest to the intent read in the image, tried on your name.', validate: 'confirm the typography' },
-      mark: { label: 'mark', title: 'the mark', explained: 'marks drawn from your name, on the background of the kept palette. keep one: it makes up the logo.', validate: 'confirm the mark' },
-      export: { label: 'export', title: 'your brand guide', explained: 'save it as pdf, and take its values and its logo with you.' },
+      palette: { label: 'palette', title: 'the palette', explained: 'choose the palette that speaks to you: the colours of the image, each given a role (background, text, primary, secondary, accent).', validate: 'confirm the palette' },
+      typography: { label: 'typography', title: 'the typography', explained: 'choose a typography: the families nearest to your image, tried on your name.', validate: 'confirm the typography' },
+      mark: { label: 'mark', title: 'the mark', explained: 'choose a mark: it makes up the logo. each is drawn from your name, on the background of the kept palette.', validate: 'confirm the mark' },
+      export: { label: 'export', title: 'your brand guide', explained: 'save your brand guide as pdf, and download its values and its logo.' },
     },
     chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read', readInAdvance: 'read in advance' },
     readingFigure: {

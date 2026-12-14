@@ -265,9 +265,7 @@ describe('the step-by-step page', () => {
     expect(element('#step-reading h1').textContent).toBe('le modèle a lu l’image');
     // The link onwards names what follows, never a bare "continue".
     expect(element('#continue-reading').textContent).toBe('voir les palettes');
-    expect(element('#step-reading .step-explained').textContent).toBe(
-      'le modèle compare votre image à de courtes phrases décrivant chaque mot. cette lecture guide ensuite le choix des palettes, des typographies et des marques qui vous seront proposées.',
-    );
+    expect(element('#step-reading .step-explained').textContent).toBe('regardez ce que le modèle y a lu\u00a0: cette lecture guide les palettes, les typographies et les marques qui vous seront proposées.');
     expect(element<HTMLImageElement>('#reading-preview').hidden).toBe(false);
     expect(element<HTMLImageElement>('#reading-preview').src).toBe(element<HTMLImageElement>('#source-preview').src);
     expect([...readingFigure().querySelectorAll('.reading-axis')]).toHaveLength(4);
@@ -529,7 +527,7 @@ describe('the example image', () => {
 
     expect(shownSteps()).toEqual(['reading']);
     expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
-    expect(element('#step-reading .step-explained').textContent).toContain('le même modèle l’a lue d’avance\u00a0: rien à télécharger.');
+    expect(element('#step-reading .step-explained').textContent).toContain('le même modèle y a lu d’avance, sans rien télécharger');
     expect(element('#step-reading .step-explained').textContent).not.toContain('Mo');
     expect(consentLink().hidden).toBe(true);
     expect(worker.readings).toEqual([]);
@@ -592,7 +590,7 @@ describe('the example image', () => {
     await reachReadingWithExample();
 
     expect(element('#step-reading h1').textContent).toBe('the model has already read the image');
-    expect(element('#step-reading .step-explained').textContent).toContain('the same model read this one in advance: nothing to download.');
+    expect(element('#step-reading .step-explained').textContent).toContain('the same model read in it in advance, with nothing to download');
     follow('#continue-reading');
     expect(column()[2]!.text).toBe('3 reading — read in advance');
   });

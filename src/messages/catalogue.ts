@@ -105,7 +105,7 @@ const fr = {
     /** The line of running text under the brand name, in each typography proposal: a pangram, every letter shown (with accents in French). */
     typographySample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
-    paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce' },
+    paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce', singular: 'singulière' },
     /** The name each family of marks is proposed by. */
     markFamilies: {
       'interlaced-initials': 'initiales entrelacées',
@@ -293,7 +293,7 @@ const en: Messages = {
     toPalettes: 'see the palettes',
     typographySample: 'The quick brown fox jumps over the lazy dog.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
-    paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft' },
+    paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft', singular: 'singular' },
     markFamilies: {
       'interlaced-initials': 'interlaced initials',
       'joined-initials': 'joined initials',

@@ -74,9 +74,10 @@ const MOST_PROPOSALS = 4;
 /**
  * What sets a palette proposal apart, which is its background: light, dark, the most
  * present colour of the image, its most colourful colour, another of its colours,
- * or a softer version of the light or dark one.
+ * or a softer version of the light or dark one. The singular proposal is set apart by its
+ * accent instead: a colour of the image that the extraction left out (#52).
  */
-export type PaletteKind = 'light' | 'dark' | 'dominant' | 'vivid' | 'other' | 'soft';
+export type PaletteKind = 'light' | 'dark' | 'dominant' | 'vivid' | 'other' | 'soft' | 'singular';
 
 export interface PaletteProposal {
   kind: PaletteKind;
@@ -102,7 +103,7 @@ interface BackgroundChoice {
  * they will be shown. A proposal may still come or go with the intent, when its background
  * starts or stops looking like another's.
  */
-export function proposePalettes(extracted: ExtractedColour[], intent: Intent): PaletteProposal[] {
+export function proposePalettes(extracted: ExtractedColour[], intent: Intent, leftOut?: ExtractedColour): PaletteProposal[] {
   const saturation = between(CALM_SATURATION, ENERGETIC_SATURATION, intent.calmEnergetic);
 
   const weighted = extracted.length > 0 ? extracted : [NEUTRAL];
@@ -136,14 +137,24 @@ export function proposePalettes(extracted: ExtractedColour[], intent: Intent): P
   // Proposals differ by their background: one whose background looks like another's is not offered.
   const proposals: PaletteProposal[] = [];
   const backgrounds: Lab[] = [];
+  const chosen: BackgroundChoice[] = [];
   const offer = (choice: BackgroundChoice) => {
     const { palette, background } = buildPalette(sources, choice, saturation);
     if (!looksDifferent(background, backgrounds)) return;
     proposals.push({ kind: choice.kind, palette });
     backgrounds.push(background);
+    chosen.push(choice);
   };
   for (const choice of preferred) if (proposals.length < MOST_PROPOSALS) offer(choice);
   for (const choice of fillers) if (proposals.length < FEWEST_PROPOSALS) offer(choice);
+
+  // The singular proposal (#52): the first proposal's background and text, the colour left out as the
+  // accent; offered last, and only when it differs from every proposal before it.
+  if (leftOut) {
+    const { palette } = buildPalette(sources, { ...chosen[0]!, kind: 'singular' }, saturation, leftOut.lab);
+    const shown = JSON.stringify(palette);
+    if (proposals.every((proposal) => JSON.stringify(proposal.palette) !== shown)) proposals.push({ kind: 'singular', palette });
+  }
   return proposals;
 }
 
@@ -156,13 +167,14 @@ export function deriveAccentShare(intent: Intent): number {
 }
 
 /**
- * Gives each of the five roles a colour, around a chosen background. Hues come from
+ * Gives each of the five roles a colour, around a chosen background, and an accent from a
+ * given colour when there is one. Hues come from
  * the extracted colours; only lightness is corrected, and by the smallest change that
  * makes text legible. When the source image has fewer colours than roles, the hues it
  * has are reused at other lightnesses: no hue is invented. Every colour is `saturation`
  * times as colourful as its source, before its lightness is corrected.
  */
-function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: number): { palette: Palette; background: Lab } {
+function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: number, accentFrom?: Lab): { palette: Palette; background: Lab } {
   const saturated = (source: Lab) => withChroma(source, saturation);
   const colourful = (list: Lab[]) => list.filter((lab) => chroma(lab) >= COLOURFUL);
 
@@ -173,9 +185,10 @@ function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: numb
     saturated(textSource),
   );
 
-  const others = sources.filter((source) => source !== backgroundSource && source !== textSource).slice(0, 3);
-  // The accent is the most colourful colour left, if any has a hue of its own.
-  const accentSource = colourful(others).length > 0 ? mostColourful(others) : undefined;
+  // A colour given for the accent takes the place of the third colour left.
+  const others = [...sources.filter((source) => source !== backgroundSource && source !== textSource).slice(0, accentFrom ? 2 : 3), ...(accentFrom ? [accentFrom] : [])];
+  // The accent is the colour given for it, or else the most colourful colour left, if any has a hue of its own.
+  const accentSource = accentFrom ?? (colourful(others).length > 0 ? mostColourful(others) : undefined);
   const [primarySource, secondarySource] = others.filter((source) => source !== accentSource);
 
   // Hues to reuse for the roles the image leaves empty: those of the text and the background

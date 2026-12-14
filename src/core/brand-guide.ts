@@ -4,7 +4,7 @@
  */
 
 import { deriveCornerRadius } from './corners.ts';
-import { extractColours } from './extract-colours.ts';
+import { extractColours, findDistinctColour } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
 import { drawMarkCandidates, nameOrExample, type Logo } from './logo.ts';
 import { findKeptMark, inOrder, proposeMarks, type Mark, type MarkIdentity } from './marks.ts';
@@ -89,7 +89,8 @@ export interface BrandGuide {
 export function generateBrandGuide({ pixels, brandName, intent: givenIntent, markOrder, keptProposals }: BrandGuideInputs): BrandGuide {
   const intent = completeIntent(givenIntent);
   const extracted = extractColours(pixels);
-  const paletteProposals = proposePalettes(extracted, intent);
+  // A colour of the image the extraction left out, if any, makes a proposal of its own (#52).
+  const paletteProposals = proposePalettes(extracted, intent, findDistinctColour(pixels, extracted.map(({ lab }) => lab)));
   const typographyProposals = proposeTypographies(intent);
   const { palette } = kept(paletteProposals, keptProposals?.palette);
   const name = nameOrExample(brandName);

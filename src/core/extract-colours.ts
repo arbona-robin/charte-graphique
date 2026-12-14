@@ -182,3 +182,88 @@ function mean(cluster: WeightedColour[]): Lab {
   }
   return [sum[0]! / weight, sum[1]! / weight, sum[2]! / weight];
 }
+
+/**
+ * Chroma from which a pixel counts as colourful enough to stand out (#52). A working value, set on
+ * the author's photograph of Casa Luis Barragán and the reference set.
+ */
+const DISTINCT_CHROMA = 0.06;
+
+/**
+ * Distance, in the a–b plane of OKLab, from every kept colour beyond which a colourful pixel is
+ * left out by the extraction. A working value, set as above.
+ */
+const DISTINCT_FROM_KEPT = 0.05;
+
+/**
+ * Share of the image that the colourful pixels left out must cover, together, for their colour to
+ * count: below, they are a detail. A working value, judged by the author on the colours it finds in
+ * the reference set and in their photograph of Casa Luis Barragán, read at the page's size.
+ */
+const DISTINCT_SHARE = 0.01;
+
+/**
+ * Least difference of hue, in degrees, from every colourful kept colour, unless the pixel is far more
+ * colourful than it: a darker or duller version of a kept hue (a red wall in shadow beside the red
+ * kept) is no colour left out, a vivid one beside a dull kept one (a red umbrella beside a brown) is.
+ * A working value:
+ * the pink of Casa Luis Barragán stands 25° from the nearest brown kept, a dark red of Casa Gilardi
+ * 5° from the red Chrome keeps (Node and Chrome on the author's Mac, one run each).
+ */
+const DISTINCT_HUE_ANGLE = 15;
+
+/** Chroma from which a kept colour has a hue of its own, to be told apart by. A working value. */
+const KEPT_HUE_FROM = 0.04;
+
+/** Sectors of hue in which the colourful pixels left out are counted; a colour is a sector and its two neighbours. */
+const HUE_SECTORS = 24;
+
+/**
+ * A colour of the image that the extraction left out, for a palette proposal of its own (#52):
+ * among the pixels colourful enough, far from every kept colour and of another hue than each
+ * colourful one, the hue that the most
+ * of them share, as the mean of its pixels, when they cover enough of the image together. The
+ * extraction groups pixels by the area they cover, so a small but vivid colour, a red wall at the
+ * end of a corridor, can be averaged into a larger one and lost.
+ */
+export function findDistinctColour({ data }: SourcePixels, kept: Lab[]): ExtractedColour | undefined {
+  const hueOf = (lab: Lab) => (Math.atan2(lab[2], lab[1]) * 180) / Math.PI;
+  const chromaOf = (lab: Lab) => Math.hypot(lab[1], lab[2]);
+  const keptHues = kept.filter((colour) => chromaOf(colour) >= KEPT_HUE_FROM).map((colour) => ({ hue: hueOf(colour), chroma: chromaOf(colour) }));
+  const hueApart = (hue: number, other: number) => {
+    const difference = Math.abs(hue - other) % 360;
+    return Math.min(difference, 360 - difference) >= DISTINCT_HUE_ANGLE;
+  };
+  const sectors = Array.from({ length: HUE_SECTORS }, () => ({ count: 0, sum: [0, 0, 0] as [number, number, number] }));
+  let opaque = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3]! < MIN_ALPHA) continue;
+    opaque++;
+    const lab = labFromRgb(data[i]!, data[i + 1]!, data[i + 2]!);
+    if (Math.hypot(lab[1], lab[2]) < DISTINCT_CHROMA) continue;
+    if (kept.some((colour) => Math.hypot(lab[1] - colour[1], lab[2] - colour[2]) < DISTINCT_FROM_KEPT)) continue;
+    const hue = hueOf(lab);
+    // A kept hue holds back the pixels of its hue that are no more vivid than it, by the distance that tells two colours apart.
+    if (keptHues.some((other) => !hueApart(hue, other.hue) && chromaOf(lab) < other.chroma + DISTINCT_FROM_KEPT)) continue;
+    const turn = (Math.atan2(lab[2], lab[1]) + Math.PI) / (2 * Math.PI);
+    const sector = sectors[Math.floor(turn * HUE_SECTORS) % HUE_SECTORS]!;
+    sector.count++;
+    for (let k = 0; k < 3; k++) sector.sum[k]! += lab[k]!;
+  }
+  if (opaque === 0) return undefined;
+
+  // A hue is a sector with its two neighbours, so that a colour across the edge of a sector is not cut in two.
+  const around = (at: number) => [-1, 0, 1].map((step) => sectors[(at + step + HUE_SECTORS) % HUE_SECTORS]!);
+  let best: ReturnType<typeof around> | undefined;
+  let bestCount = 0;
+  sectors.forEach((_, at) => {
+    const count = around(at).reduce((total, { count }) => total + count, 0);
+    if (count > bestCount) {
+      best = around(at);
+      bestCount = count;
+    }
+  });
+  if (!best || bestCount / opaque < DISTINCT_SHARE) return undefined;
+  const lab = [0, 1, 2].map((k) => best!.reduce((total, { sum }) => total + sum[k]!, 0) / bestCount) as unknown as Lab;
+  return { lab, share: bestCount / opaque };
+}

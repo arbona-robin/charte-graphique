@@ -2,19 +2,19 @@
  * The orders of the marks read in advance (#42): for each reference image, the order the model
  * gives its mark candidates, computed by the visitor's path. The browser decodes the image for the
  * palette, as the page does; the tool's worker reads it for its vector; the marks are drawn for
- * the image's brand name at the intent read in advance (the calibration's), on the first palette,
- * by the page's own drawing; the worker ranks them. Nothing is sent anywhere: the JSON is shown,
+ * the image's brand name at the intent read in advance (the calibration's) by the page's own
+ * marksForModel, on the first palette; the worker ranks them. Nothing is sent anywhere: the JSON is shown,
  * to be saved by hand.
  */
 import manifest from '../../../reference-set/manifest.json';
-import { generateBrandGuide, type MarkIdentity } from '../../../src/core/brand-guide.ts';
+import type { MarkIdentity } from '../../../src/core/brand-guide.ts';
 import { intentOfScores } from '../../../src/core/reading.ts';
 import { CALIBRATION } from '../../../src/model/calibration.ts';
 import calibration from '../../../src/model/calibration.json';
-import type { ModelEvent, Pixels } from '../../../src/model/model-events.ts';
+import type { ModelEvent } from '../../../src/model/model-events.ts';
 import { createModelReader } from '../../../src/model/model-reader.ts';
 import { readSourceImage } from '../../../src/page/read-source-image.ts';
-import { renderForModel } from '../../../src/page/render-mark.ts';
+import { marksForModel } from '../../../src/page/marks-for-model.ts';
 
 const out = document.querySelector('#out')!;
 const state = document.querySelector('#state')!;
@@ -42,17 +42,15 @@ async function compute(): Promise<void> {
     if (done.type !== 'done') throw new Error(`${file}: the model could not read it`);
 
     const intent = intentOfScores(CALIBRATION.references[file]!, CALIBRATION);
-    const { markCandidates, paletteProposals } = generateBrandGuide({ pixels, brandName, intent });
-    const background = paletteProposals[0]!.palette.background.colour;
-    const images: Pixels[] = [];
-    for (const { svg } of markCandidates) images.push(await renderForModel(svg, background));
+    const { candidates, images: draw } = marksForModel(pixels, brandName, intent);
+    const images = await draw();
 
     const ranking = ++requests;
     const ranked = answered(ranking);
     model.rank(ranking, done.vector, images);
     const answer = await ranked;
     if (answer.type !== 'ranked') throw new Error(`${file}: the model could not rank its marks`);
-    orders[file] = { brandName, order: answer.order.map((rank) => ({ family: markCandidates[rank]!.family, variant: markCandidates[rank]!.variant })) };
+    orders[file] = { brandName, order: answer.order.map((rank) => candidates[rank]!) };
   }
   const result = {
     about:

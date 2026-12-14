@@ -35,6 +35,7 @@ export interface DashboardMessages {
   model: string;
   inMemory: string;
   lastReading: string;
+  lastRanking: string;
   requests: string;
   invitation: string;
 }
@@ -65,6 +66,8 @@ export class ArbonaDashboard extends HTMLElement {
   /** The step under way since its start, and how many of its items are done, out of how many, when it says. */
   private underWay?: { name: StepName; done?: number; total?: number };
   private lastReading?: { durationMs: number; requests?: number };
+  /** The duration of the last ranking of images, which the rest shows beside the last reading. */
+  private lastRanking?: number;
   /** Whether the result the tool shows was read by the model here: when not, no reading is shown. */
   private shownReading = true;
   /** The page's resources of the last minute, as the browser reports them: none when it cannot measure them. */
@@ -138,6 +141,7 @@ export class ArbonaDashboard extends HTMLElement {
         if (this.underWay?.name === event.name) this.underWay = undefined;
         break;
       case 'ranked':
+        this.lastRanking = event.durationMs;
         this.state = 'rest';
         break;
       case 'done':
@@ -226,6 +230,7 @@ export class ArbonaDashboard extends HTMLElement {
     return [
       indicator('model', text.model, text.inMemory),
       indicator('last-reading', text.lastReading, reading ? ms(reading.durationMs) : '', reading !== undefined),
+      indicator('last-ranking', text.lastRanking, this.lastRanking !== undefined ? ms(this.lastRanking) : '', this.lastRanking !== undefined && this.shownReading),
       indicator('requests', text.requests, String(reading?.requests ?? ''), reading?.requests !== undefined),
     ];
   }

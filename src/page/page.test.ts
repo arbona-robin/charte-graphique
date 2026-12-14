@@ -785,6 +785,58 @@ describe('the marks ranked by the model', () => {
     expect(worker.rankings).toHaveLength(1);
   });
 
+  it('shows no mark at the export step nor in the column while a new name’s marks are ranked: no order the model did not give', async () => {
+    await reachMarks();
+    rankAs((count) => Array.from({ length: count }, (_, rank) => count - 1 - rank));
+    follow('#validate-mark');
+    expect(sheet().hidden).toBe(false);
+    follow('#step-list li:nth-child(1) a');
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Kiosque Sud';
+    field.dispatchEvent(new Event('input'));
+    follow('#validate-name');
+
+    follow('#step-list li:nth-child(7) a');
+
+    expect(shownSteps()).toEqual(['export']);
+    expect(sheet().hidden).toBe(true);
+    expect(element('#export-waiting').hidden).toBe(false);
+    expect(column()[5]!.text).toBe('6 marque');
+    await vi.waitFor(() => expect(worker.rankings).toHaveLength(2));
+    rankAs((count) => Array.from({ length: count }, (_, rank) => rank));
+    expect(sheet().hidden).toBe(false);
+    expect(element('#export-waiting').hidden).toBe(true);
+  });
+
+  it('ranks no name the visitor is still typing: not from the name step', async () => {
+    await reachMarks();
+    rankAs((count) => Array.from({ length: count }, (_, rank) => rank));
+    follow('#step-list li:nth-child(1) a');
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Kiosq';
+    field.dispatchEvent(new Event('input'));
+
+    follow('#language-switch');
+    await new Promise((settled) => setTimeout(settled));
+
+    expect(worker.rankings).toHaveLength(1);
+  });
+
+  it('clears the message of a ranking that failed once a later ranking succeeds', async () => {
+    await reachMarks();
+    worker.send({ type: 'error', ranking: worker.rankings[0]!.ranking, kind: 'reading', detail: 'fabricated' });
+    follow('#step-list li:nth-child(1) a');
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Kiosque Sud';
+    field.dispatchEvent(new Event('input'));
+    follow('#validate-name');
+
+    await vi.waitFor(() => expect(worker.rankings).toHaveLength(2));
+    rankAs((count) => Array.from({ length: count }, (_, rank) => rank));
+
+    expect(status()).toBe('');
+  });
+
   it('says so when the ranking fails, and offers every candidate', async () => {
     await reachMarks();
     const { ranking } = worker.rankings[0]!;

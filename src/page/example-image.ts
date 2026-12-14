@@ -1,6 +1,5 @@
 import address from '../../reference-set/medici-ewer.jpg?url';
 import { intentOfScores } from '../core/reading.ts';
-import { EXAMPLE_BRAND_NAME } from '../core/brand-guide.ts';
 import { CALIBRATION } from '../model/calibration.ts';
 import { orderReadInAdvance } from '../model/mark-orders.ts';
 
@@ -16,5 +15,5 @@ export const EXAMPLE_IMAGE = {
   address,
   intent: intentOfScores(CALIBRATION.references[file]!, CALIBRATION),
   /** The order of the marks read in advance for a brand name: the example name's, none for another. */
-  markOrderFor: (brandName: string) => (brandName === EXAMPLE_BRAND_NAME ? orderReadInAdvance(file, brandName) : undefined),
+  markOrderFor: (brandName: string) => orderReadInAdvance(file, brandName),
 };

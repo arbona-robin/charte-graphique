@@ -1,7 +1,8 @@
 /**
- * The page's side of the model worker: asks it to read an image and passes its events on.
- * The worker, and so the library and the runtime, start only at the first reading, after the
- * visitor's consent: nothing of the model is fetched before.
+ * The page's side of the model worker: asks it to read an image, or to rank images by closeness
+ * to a vector, and passes its events on. The worker, and so the library and the runtime, start
+ * only at the first request, after the visitor's consent: a ranking needs the vector of a reading,
+ * so nothing of the model is fetched before.
  */
 import type { ModelEvent, ModelRequest, Pixels } from './model-events.ts';
 

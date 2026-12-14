@@ -1,8 +1,8 @@
 /**
  * A mark as the model reads it when it ranks the marks (#42): its SVG drawn on the background of
- * the palette it is drawn for, 224 × 224 pixels, on a canvas of the page. A worker cannot decode
- * an SVG in every browser (Chrome 158 refuses, measured on 2026-12-14), so the page draws it. The
- * SVG is read from a local address: nothing is sent.
+ * the palette it is drawn for, 224 × 224 pixels, on a canvas of the page. No source says a worker
+ * can decode an SVG, and Chrome 158 refused to (2026-12-14; Firefox and Safari not checked), so
+ * the page draws it. The SVG is read from a local address: nothing is sent.
  */
 import { MODEL_INPUT_SIDE } from '../core/model-input.ts';
 import type { Pixels } from '../model/model-events.ts';

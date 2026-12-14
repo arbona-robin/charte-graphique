@@ -1,5 +1,6 @@
 /**
- * The model worker: the visitor's source image is read here, never on the page's thread.
+ * The model worker: the visitor's source image is read here, and the marks ranked by closeness
+ * to it (#42), never on the page's thread.
  * TinyCLIP's image encoder (ADR 0008) runs with the pinned Transformers.js on the plain WASM
  * build of the runtime, on one thread, as the calibration was computed (ADR 0010). The model
  * and the runtime come from the site's own origin, never from another host; the library keeps

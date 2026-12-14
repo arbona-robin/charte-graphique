@@ -170,9 +170,11 @@ describe('the dashboard', () => {
     // Between the end of the ranking and its order, no reading is said to be under way.
     expect(indicator('step')).toBe('étape classement des marques');
 
-    hear({ type: 'ranked', ranking: 1, order: [0], durationMs: 2413 });
+    hear({ type: 'ranked', ranking: 1, order: [0], durationMs: 2412.4 });
     expect(state()).toBe('rest');
     expect(indicator('last-reading')).toBe('dernière lecture 141\u00a0ms');
+    // The ranking's duration stays to be read at rest.
+    expect(indicator('last-ranking')).toBe('dernier classement 2\u00a0412\u00a0ms');
   });
 
   it('speaks English, and changes language in place', () => {

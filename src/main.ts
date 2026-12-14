@@ -18,7 +18,7 @@ import { fontFilesOf } from './page/font-files.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
 import { readSourceImage } from './page/read-source-image.ts';
-import { renderForModel } from './page/render-mark.ts';
+import { marksForModel } from './page/marks-for-model.ts';
 import { canReach, goTo, startFlow, STEPS, stepState, withoutImage, type Flow, type Given, type Step } from './page/step-flow.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
 
@@ -303,6 +303,7 @@ async function useSourceImage(
   readingUnderWay = false;
   readingFailed = false;
   imageVector = undefined;
+  rankingUnderWay = undefined;
   flow = withoutImage(flow);
   // The kept proposals stay, where the next brand guide still offers them.
   readIntentOfImage = readInAdvance;
@@ -322,6 +323,7 @@ function removeSourceImage(): void {
   readingUnderWay = false;
   readingFailed = false;
   imageVector = undefined;
+  rankingUnderWay = undefined;
   pixels = undefined;
   sourceImage = undefined;
   readIntentOfImage = undefined;
@@ -370,6 +372,7 @@ function onModelEvent(event: ModelEvent): void {
     const { key, candidates } = rankingUnderWay;
     markOrder = { key, order: event.order.map((rank) => candidates[rank]!) };
     rankingUnderWay = undefined;
+    if (shownStatus === 'rankingFailed') showStatus(undefined);
     render();
   } else if (event.type === 'error' && 'ranking' in event) {
     if (event.ranking !== rankingUnderWay?.ranking) return;
@@ -455,14 +458,12 @@ function marksAwaitOrder(): boolean {
 async function rankMarks(): Promise<void> {
   const intent = intentInUse();
   const key = rankingKey();
-  if (!pixels || !intent || !imageVector || !marksAwaitOrder() || rankingUnderWay?.key === key) return;
+  // Not from the name step: a name still being typed is not ranked.
+  if (flow.current === 'name' || !pixels || !intent || !imageVector || !marksAwaitOrder() || rankingUnderWay?.key === key) return;
   const ranking = ++latestRanking;
-  const { markCandidates, paletteProposals } = generateBrandGuide({ pixels, brandName: brandNameOrExample(), intent });
-  const candidates = markCandidates.map(({ family, variant }) => ({ family, variant }));
+  const { candidates, images: draw } = marksForModel(pixels, brandNameOrExample(), intent);
   rankingUnderWay = { ranking, key, candidates };
-  const background = paletteProposals[0]!.palette.background.colour;
-  const images = [];
-  for (const { svg } of markCandidates) images.push(await renderForModel(svg, background));
+  const images = await draw();
   // Inputs changed while the marks were drawn: their ranking is no longer the one awaited.
   if (rankingUnderWay?.ranking !== ranking || !imageVector) return;
   model.rank(ranking, imageVector, images);
@@ -532,7 +533,8 @@ function chosenAt(step: Step, guide: BrandGuide | undefined): string | undefined
     case 'typography':
       return guide && familiesOf(guide.typography);
     case 'mark':
-      return guide && text.markFamilies[guide.logo.mark.family];
+      // No mark is named before the model has given the order it is chosen from.
+      return guide && !marksAwaitOrder() ? text.markFamilies[guide.logo.mark.family] : undefined;
     case 'export':
       return undefined;
   }
@@ -574,7 +576,9 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   if (guide && step === 'mark' && !waiting) showMarkProposals(guide);
 
   // The sheet shows at the export step only, with the exports.
-  const exporting = guide !== undefined && step === 'export';
+  // The sheet waits for the model's order too: its logo is a mark the order chooses.
+  setShown(element('#export-waiting'), step === 'export' && waiting);
+  const exporting = guide !== undefined && step === 'export' && !waiting;
   sheet.hidden = !exporting;
   exportLinks.hidden = !exporting;
   if (exporting) {

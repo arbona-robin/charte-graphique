@@ -12,7 +12,14 @@ Ticket #42. Run on 2026-12-14, in Chrome 158 on the author's Mac, one run. `npm 
 
 - **The author's run, Chrome 158, same Mac, 2026-12-14:** reading 104 to 108 ms a mark, 2.4 to 2.5 s for the 21; drawing slower than in the first run, 28 to 56 ms a mark, 0.6 to 1.2 s for the 21. Ranking and drawing together may so take up to about 3.7 s. SVG in a worker: no, as above.
 
+- **The author's runs in Firefox 162 and Safari 27.2, same Mac, 2026-12-14:**
+  - Firefox: drawing 1.9 to 2.0 ms a mark; reading 105 to 109 ms a mark, 2.6 to 2.7 s for the 21; SVG in a worker: no ("InvalidStateError: The image could not be decoded").
+  - Safari: drawing 2.8 to 5.1 ms a mark; reading 101 to 111 ms a mark, 2.4 to 2.6 s for the 21; SVG in a worker: no ("InvalidStateError: Cannot decode the data in the argument to createImageBitmap").
+
+## Finding
+
+No current browser of the three decodes an SVG in a worker: the page draws the marks, as the spec planned. The ranking of 21 marks takes about 2.5 s in each, the model already loaded.
+
 ## Not measured yet
 
-- Firefox and Safari: the time, and whether their workers decode an SVG. Open the page in each and press "run".
 - Reading the marks as one batch rather than one by one, which might be faster.

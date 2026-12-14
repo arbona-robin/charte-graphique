@@ -64,7 +64,7 @@ const SOFT_DARK_BACKGROUND = 0.3;
 const CALM_SATURATION = 0.5;
 const ENERGETIC_SATURATION = 1.5;
 
-/** The share of a composition's surface that the accent holds, from a calm intent to an energetic one. Working values. */
+/** The share of a surface that the accent holds, from a calm intent to an energetic one. Working values. */
 const CALM_ACCENT_SHARE = 0.05;
 const ENERGETIC_ACCENT_SHARE = 0.2;
 
@@ -148,7 +148,7 @@ export function proposePalettes(extracted: ExtractedColour[], intent: Intent): P
 }
 
 /**
- * Derivation rule of the accent's share: how much of a composition's surface the
+ * Derivation rule of the accent's share: how much of a surface the
  * accent colour holds, from 0 to 1. The more energetic the intent, the larger it is.
  */
 export function deriveAccentShare(intent: Intent): number {

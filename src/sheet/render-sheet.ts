@@ -1,4 +1,4 @@
-import { LICENCE_NAMES, ROLES, type BrandGuide, type Composition, type Logo, type Role, type SpecimenBlock, type Specimen, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
+import { LICENCE_NAMES, ROLES, type BrandGuide, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
 import './sheet.css';
@@ -12,6 +12,9 @@ import './typefaces.css';
  * size and scaled as a whole to the width the sheet has. The style sheet holds the same number.
  */
 const SHEET_PAGE_WIDTH = 1123;
+
+/** The namespace of the drawings the sheet makes itself. */
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
 /** The sheets whose width is already watched: a sheet is drawn many times, and watched once. */
 const watched = new WeakSet<HTMLElement>();
@@ -28,11 +31,10 @@ function fitSheetPages(sheet: HTMLElement): void {
 
 /**
  * Draws a brand guide into the sheet, as its sheet pages: a cover, then one subject a sheet
- * page, the spacing scale beside the composition principle it serves. It displays the object and decides nothing: which sheet page holds what is presentation.
- * The source image is not part of the brand guide: its address is handed over for the one
- * place it is shown, the figure of the specimen.
+ * page, the type scale and the spacing scale together on one (#49). It displays the object and
+ * decides nothing: which sheet page holds what is presentation.
  */
-export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Language, sourceImage?: string): void {
+export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Language): void {
   const messages = CATALOGUE[language].sheet;
   const formats = formatsFor(language);
 
@@ -42,7 +44,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   sheet.style.setProperty('--guide-accent', guide.palette.accent.colour);
 
   // And their own typefaces: running text everywhere, the setting of a heading on the headings.
-  const { settings, sizes: setAs } = guide.typography;
+  const { settings } = guide.typography;
   setText(sheet, settings.body, leadingOf(guide, 'body'));
   const titleSize = sizeOf(guide, 'title');
   const titleLeading = leadingOf(guide, 'title');
@@ -58,14 +60,13 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     return set;
   };
 
-  /** One sheet page: its heading, then what it holds. A bare one shows what it holds over its whole surface, its heading out of sight. */
-  const sheetPage = (kind: string, title: string, holds: HTMLElement[], bare = false): HTMLElement => {
+  /** One sheet page: its heading, then what it holds. */
+  const sheetPage = (kind: string, title: string, holds: HTMLElement[]): HTMLElement => {
     const body = element('div', 'sheet-page-body');
     body.append(...holds);
     const content = element('div', 'sheet-page-content');
     content.append(heading(title), body);
     const drawn = element('section', `sheet-page sheet-page--${kind}`);
-    if (bare) drawn.classList.add('is-bare');
     drawn.append(content);
     return drawn;
   };
@@ -84,11 +85,20 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     }),
   );
 
+  // The tables of the type and spacing page: the sizes, largest first, the steps, smallest first, and the corners.
   const sizes = element('ul', 'sheet-sizes');
-  sizes.append(...[...guide.typeScale.sizes].reverse().map((size) => sizeItem(size, settings[setAs[size.name]], messages, formats)));
+  sizes.append(...[...guide.typeScale.sizes].reverse().map((size) => sizeItem(size, messages, formats)));
+  const typeTable = table(messages.typeScale, sizes, element('p', 'sheet-note', messages.ratio(formats.thousandths(guide.typeScale.ratio))));
 
   const steps = element('ul', 'sheet-steps');
   steps.append(...guide.spacingScale.map((step) => stepItem(step, messages)));
+  const spacingTable = table(messages.spacingScale, steps);
+
+  // The text and, under it at the foot of the column, the corners; the type scale and the spacing scale beside them.
+  const textAndCorners = element('div', 'sheet-text-and-corners');
+  textAndCorners.append(typeAndSpacingText(guide, messages, formats), table(messages.corners, cornerItem(guide.cornerRadius, messages, formats)));
+  const tables = element('div', 'sheet-tables');
+  tables.append(typeTable, spacingTable);
 
   // The cover: the logo above, the name of the document below in the largest size, and when it was made;
   // behind them the mark, very large and faint, cut by the edge.
@@ -124,23 +134,18 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     }),
   );
 
-  const spacing = element('div', 'sheet-spacing');
-  spacing.append(element('h3', 'sheet-subheading', messages.spacingScale), steps);
-
   const pages = [
     cover,
     sheetPage('logo', messages.logo, [largeLogo, markSizes]),
     sheetPage('palette', messages.palette, [roles]),
     sheetPage('typography', messages.typography, [families]),
-    sheetPage('type-scale', messages.typeScale, [sizes, element('p', 'sheet-note', messages.ratio(formats.thousandths(guide.typeScale.ratio)))]),
-    sheetPage('composition', messages.composition, [compositionSchema(guide), spacing, compositionItem(guide.composition, messages)]),
-    sheetPage('specimen', messages.specimen, [specimenItem(guide, sourceImage, messages)], true),
+    sheetPage('type-and-spacing', messages.typeAndSpacing, [textAndCorners, tables]),
   ];
 
-  // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover and a bare one have none.
+  // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover has none.
   // Said once by the cover and by the order of the sheet pages: it is kept from assistive technology.
   pages.forEach((drawn, rank) => {
-    if (drawn === cover || drawn.classList.contains('is-bare')) return;
+    if (drawn === cover) return;
     const foot = element('p', 'sheet-page-foot');
     foot.setAttribute('aria-hidden', 'true');
     foot.append(
@@ -211,18 +216,10 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandG
   return item;
 }
 
-/** One size of the type scale: its name set at that size as the brand guide sets it, then its value, its leading and what it is used for. */
-function sizeItem({ name, size, leading }: TypeSize, setting: TypeSetting, messages: Messages, formats: Formats): HTMLElement {
-  const sample = setText(element('span', 'sheet-size-sample', messages.sizes[name].name), setting, leading);
-  sample.style.fontSize = `${size}px`;
-
+/** One size of the type scale, as a row of its table: its name, its value and its leading. */
+function sizeItem({ name, size, leading }: TypeSize, messages: Messages, formats: Formats): HTMLElement {
   const item = element('li', 'sheet-size');
-  item.append(
-    sample,
-    element('code', 'sheet-value', `${size}px`),
-    element('span', 'sheet-size-leading', messages.leading(formats.decimal(leading))),
-    element('span', 'sheet-size-use', messages.sizes[name].use),
-  );
+  item.append(element('span', 'sheet-size-name', messages.sizes[name].name), element('code', 'sheet-value', `${size}px`), element('code', 'sheet-value', formats.decimal(leading)));
   return item;
 }
 
@@ -233,6 +230,96 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
 
   const item = element('li', 'sheet-step');
   item.append(bar, element('code', 'sheet-value', name), element('span', 'sheet-step-name', messages.steps[name]), element('code', 'sheet-value', `${size}px`));
+  return item;
+}
+
+/** A table of the type and spacing page: its heading over a rule, then what it holds. */
+function table(title: string, ...holds: HTMLElement[]): HTMLElement {
+  const drawn = element('div', 'sheet-table');
+  drawn.append(element('h3', 'sheet-subheading', title), ...holds);
+  return drawn;
+}
+
+/**
+ * The text of the type and spacing page: the brand name as its title, two sections and a caption,
+ * each set at its size of the type scale, as far as the scale holds them; each line noted with its
+ * size and leading, and each space between two of them shown as a band with its step of the spacing
+ * scale. The notes of the sizes and those of the spaces stand in two columns, so that the note of a
+ * small space never runs into that of a size.
+ */
+function typeAndSpacingText(guide: BrandGuide, messages: Messages, formats: Formats): HTMLElement {
+  const { settings, sizes: setAs } = guide.typography;
+  const has = (name: SizeName) => guide.typeScale.sizes.some((size) => size.name === name);
+  const { sections, paragraphs, caption } = messages.typeAndSpacingText;
+  // The sections take the headings the scale holds under the title: the larger for the first, the smaller for the second.
+  const sectionSizes = (['heading', 'subheading'] as const).filter(has);
+
+  const text = element('div', 'sheet-sample');
+  const line = (name: SizeName, words: string) => {
+    const { size, leading } = sizeNamed(guide, name);
+    const set = setText(element('p', 'sheet-sample-text', words), settings[setAs[name]], leading);
+    set.style.fontSize = `${size}px`;
+    text.append(set, element('code', 'sheet-sample-size', `${size}/${formats.decimal(leading)}`));
+  };
+  const space = (step: SpacingStep['name']) => {
+    const band = element('div', 'sheet-sample-space');
+    band.style.height = `${stepOf(guide, step)}px`;
+    text.append(band, element('code', 'sheet-sample-step', `${step} · ${stepOf(guide, step)}px`));
+  };
+
+  line('title', guide.logo.brandName);
+  sections.forEach((section, rank) => {
+    space(rank === 0 ? 'l' : 'm');
+    const sectionSize = sectionSizes[rank] ?? sectionSizes[0];
+    if (sectionSize) {
+      line(sectionSize, section);
+      space('s');
+    }
+    line('body', paragraphs[rank]!);
+  });
+  if (has('caption')) {
+    space('m');
+    line('caption', caption);
+  }
+  return text;
+}
+
+/** How much larger than its true size the corner is drawn, so that its arc reads. */
+const CORNER_ZOOM = 2;
+/** The least side of the square the drawing of the corner holds, in CSS pixels: that of a square corner. A rounded one takes the circle of its radius, and the start of its straight lines. */
+const CORNER_SIDE = 64;
+const CORNER_LINES = 8;
+
+/**
+ * The corners of the brand guide: one corner drawn in hairlines and enlarged, the arc of its radius
+ * and the whole circle it comes from, dotted, the radius itself in the accent; then its CSS value. A
+ * square corner is drawn square.
+ */
+function cornerItem(radius: number, messages: Messages, formats: Formats): HTMLElement {
+  const drawn = radius * CORNER_ZOOM;
+  const side = Math.max(CORNER_SIDE, 2 * drawn + CORNER_LINES);
+  const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
+  svg.setAttribute('class', 'sheet-corner');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', `0 0 ${side} ${side}`);
+  svg.setAttribute('width', String(side));
+  svg.setAttribute('height', String(side));
+  const shape = (tag: string, attributes: Record<string, string | number>) => {
+    const made = document.createElementNS(SVG_NAMESPACE, tag);
+    for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, String(value));
+    svg.append(made);
+  };
+  if (drawn > 0) {
+    const end = drawn * (1 - Math.SQRT1_2);
+    shape('circle', { class: 'sheet-corner-circle', cx: drawn, cy: drawn, r: drawn });
+    shape('line', { class: 'sheet-corner-radius', x1: drawn, y1: drawn, x2: end, y2: end });
+  }
+  shape('path', { class: 'sheet-corner-edge', d: `M0 ${side} V${drawn} A${drawn} ${drawn} 0 0 1 ${drawn} 0 H${side}` });
+
+  const values = element('div', 'sheet-corner-values');
+  values.append(element('code', 'sheet-value', `border-radius: ${radius}${radius > 0 ? 'px' : ''}`), element('p', 'sheet-note', messages.enlarged(formats.decimal(CORNER_ZOOM))));
+  const item = element('div', 'sheet-corner-item');
+  item.append(svg, values);
   return item;
 }
 
@@ -264,257 +351,6 @@ function drawnMark({ mark }: Logo): Element {
 
 /** The sizes the mark is shown at when it stands alone, in CSS pixels: down to those of a tab icon, 32 and 16. */
 const MARK_SIZES = [96, 48, 32, 16];
-
-/** The sheet page of the composition principle is drawn smaller than the specimen it sums up, by this much. */
-const SCHEMA_SCALE = 0.5;
-
-/**
- * The composition principle, drawn: the specimen with each block as a plain bar, so that only
- * the arrangement shows. Every block stands where the brand guide puts it in the specimen.
- */
-function compositionSchema(guide: BrandGuide): HTMLElement {
-  const { specimen, composition } = guide;
-  const scaled = (pixels: number) => `${pixels * SCHEMA_SCALE}px`;
-  const padding = stepOf(guide, specimen.padding);
-
-  const schema = element('div', 'sheet-schema');
-  schema.setAttribute('aria-hidden', 'true');
-  schema.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
-  schema.style.columnGap = scaled(stepOf(guide, specimen.gap));
-  schema.style.gridTemplateRows = specimenRows(specimen);
-  schema.style.padding = scaled(padding);
-
-  schema.append(
-    ...specimen.blocks.map((block) => {
-      const bar = element('div', `sheet-schema-block sheet-schema-${block.content}`);
-      bar.style.gridColumn = `${block.column} / span ${block.span}`;
-      bar.style.gridRow = specimenRow(block, specimen);
-      if (block.content === 'figure') {
-        if (specimen.figure.fills) bar.style.placeSelf = 'stretch';
-        else {
-          if (specimen.figure.fitsRow) fitRow(bar, specimen.figure.side);
-          else bar.style.width = `${specimen.figure.side * 100}%`;
-          bar.style.justifySelf = block.align;
-        }
-        bar.style.aspectRatio = String(specimen.figure.aspect);
-        setCorners(bar, specimen.figure.cornerRadius * SCHEMA_SCALE, specimen.figure.cornerShare);
-      } else bar.style.justifySelf = block.align;
-      if (block.spaceBefore) bar.style.marginTop = scaled(stepOf(guide, block.spaceBefore));
-      for (const edge of block.bleed ?? []) bar.style.setProperty(`margin-${edge}`, scaled(-padding));
-      bar.style.transform = `translate(${scaled(block.shift.x)}, ${scaled(block.shift.y)}) rotate(${block.turn}deg)`;
-      return bar;
-    }),
-  );
-  return schema;
-}
-
-/** The composition principle, in words, as three notes: the arrangement and the rhythm; the room of the image; the form and the decoration. */
-function compositionItem({ arrangement, rhythm, columns, image, form, cornerRadius, decoration }: Composition, messages: Messages): HTMLElement {
-  const { frame, shadow, underline, titleEmphasis } = decoration;
-  const surfaces =
-    frame > 0 ? messages.frame(frame) : shadow.offset > 0 ? messages.shadows[shadow.blur > 0 ? 'soft' : 'sharp'](shadow.offset) : messages.bare;
-
-  const note = (title: string, ...sentences: string[]) => {
-    const item = element('li', 'sheet-composition-note');
-    item.append(element('strong', 'sheet-composition-note-title', title), element('p', '', sentences.join(' ')));
-    return item;
-  };
-  const principle = element('ul', 'sheet-composition');
-  principle.append(
-    // A band of image above the text takes the free height: the text is then not in the middle of the height.
-    note(messages.notes.arrangement, (arrangement === 'axis' && image === 'expansive' ? messages.arrangements.axisUnderImage : messages.arrangements[arrangement])(columns), messages.rhythms[rhythm]),
-    note(messages.notes.image, messages.images[image]),
-    note(messages.notes.forms, messages.forms[form](cornerRadius), surfaces, titleEmphasis === 'highlight' ? messages.highlight : messages.underline(underline)),
-  );
-  return principle;
-}
-
-/**
- * The specimen: one page on the grid of the composition principle. Each block is put where the
- * brand guide says, in the size, the colours and the typeface it says.
- */
-function specimenItem(guide: BrandGuide, sourceImage: string | undefined, messages: Messages): HTMLElement {
-  const { specimen, composition, palette } = guide;
-  const { settings, sizes: setAs } = guide.typography;
-  const padding = stepOf(guide, specimen.padding);
-
-  const page = element('div', 'sheet-specimen');
-  page.style.gridTemplateColumns = `repeat(${composition.columns}, 1fr)`;
-  page.style.columnGap = `${stepOf(guide, specimen.gap)}px`;
-  page.style.gridTemplateRows = specimenRows(specimen);
-  page.style.padding = `${padding}px`;
-
-  page.append(
-    ...specimen.blocks.map((block) => {
-      const drawn = specimenBlock(block, guide, sourceImage, messages);
-      drawn.classList.add('sheet-specimen-block');
-      drawn.style.gridColumn = `${block.column} / span ${block.span}`;
-      drawn.style.gridRow = specimenRow(block, specimen);
-      // A figure that fills its place takes all its columns, and what it runs to beyond them; any other block stands where it is aligned.
-      drawn.style.justifySelf = block.content === 'figure' && specimen.figure.fills ? 'stretch' : block.align;
-      drawn.style.textAlign = block.align;
-      if (block.spaceBefore) drawn.style.marginTop = `${stepOf(guide, block.spaceBefore)}px`;
-      // A block that runs to an edge of the page crosses the padding of the page on that side.
-      for (const edge of block.bleed ?? []) drawn.style.setProperty(`margin-${edge}`, `${-padding}px`);
-      drawn.style.transform = `translate(${block.shift.x}px, ${block.shift.y}px) rotate(${block.turn}deg)`;
-      // The logo sets its own brand name; every other text is the block itself.
-      if (block.size && block.content !== 'logo') {
-        setText(drawn, settings[setAs[block.size]], leadingOf(guide, block.size));
-        drawn.style.fontSize = `${sizeOf(guide, block.size)}px`;
-      }
-      if (block.colour) drawn.style.color = palette[block.colour].colour;
-      // The band behind a highlighted title follows its lines, not the block, and the figure shows its colour on its own surface: each draws it itself.
-      if (block.surface && block.content !== 'title' && block.content !== 'figure') drawn.style.backgroundColor = palette[block.surface].colour;
-      return drawn;
-    }),
-  );
-  return page;
-}
-
-/**
- * The rows of the grid of the specimen: a track for each gap and each row of the brand guide, top to
- * bottom, the gap above the first row first. A gap is no higher than its share of the free height;
- * a row is as high as what it holds, and grows by its share. The shares are counted in hundredths:
- * tracks whose shares add up to less than one would leave a part of the height to no one.
- */
-function specimenRows({ freeHeight }: Specimen): string {
-  return freeHeight.map((share, at) => (at % 2 === 0 ? `minmax(0, ${share * 100}fr)` : share > 0 ? `minmax(auto, ${share * 100}fr)` : 'auto')).join(' ');
-}
-
-/**
- * Where a block stands in those rows: row `n` of the brand guide is track `2n`, between two gaps. A
- * block that runs to the top or the bottom edge of the page runs over the gap there too.
- */
-function specimenRow({ row, rows, bleed = [] }: SpecimenBlock, { freeHeight }: Specimen): string {
-  const start = bleed.includes('top') ? 1 : 2 * row;
-  const end = bleed.includes('bottom') ? freeHeight.length + 1 : 2 * (row + rows - 1) + 1;
-  return `${start} / ${end}`;
-}
-
-/** What one block of the specimen shows, before it is placed. */
-function specimenBlock(block: SpecimenBlock, guide: BrandGuide, sourceImage: string | undefined, messages: Messages): HTMLElement {
-  const { specimen, composition, palette, logo } = guide;
-  const texts = messages.specimenTexts;
-  switch (block.content) {
-    case 'logo':
-      return logoItem(logo, guide.typography.settings.headings, sizeNamed(guide, block.size ?? 'title'), messages);
-    case 'figure': {
-      // The source image, cropped to the form of the brand guide; where there is none, the name of what belongs there,
-      // unless the figure is the backdrop of the page: the name would lie under the text.
-      // The figure is the place; its surface, inside it, is what shows: rounded, framed, holding the image.
-      const figure = element('div', 'sheet-specimen-figure');
-      const surface = element('div', 'sheet-specimen-figure-surface', sourceImage || specimen.figure.veil ? '' : texts.figure);
-      figure.append(surface);
-      figure.style.aspectRatio = String(specimen.figure.aspect);
-      // A figure that fills its place is as high as the rows it spans; when the page is full, it gives up height to the text (sheet.css).
-      if (specimen.figure.fills) figure.style.alignSelf = 'stretch';
-      else if (specimen.figure.fitsRow) fitRow(figure, specimen.figure.side);
-      else figure.style.width = `${specimen.figure.side * 100}%`;
-      setCorners(figure, specimen.figure.cornerRadius, specimen.figure.cornerShare);
-      if (block.surface) surface.style.backgroundColor = palette[block.surface].colour;
-      // An image that runs to an edge of the page has no edge of its own there to frame or to cast a shadow.
-      if (!block.bleed) setOff(surface, guide);
-      if (sourceImage) {
-        const image = document.createElement('img');
-        image.src = sourceImage;
-        image.alt = texts.figure;
-        if (!specimen.figure.veil) cropAround(image, specimen.figure.focus);
-        if (specimen.figure.veil) {
-          // Blurred, and a little larger than the figure, so that the blur has no soft edge to show.
-          const { blur } = specimen.figure.veil;
-          image.style.filter = `blur(${blur}px)`;
-          image.style.inset = `${-2 * blur}px`;
-          image.style.width = image.style.height = `calc(100% + ${4 * blur}px)`;
-        }
-        surface.append(image);
-      }
-      if (specimen.figure.veil) {
-        const veil = element('div', 'sheet-specimen-veil');
-        veil.style.backgroundColor = palette[specimen.figure.veil.role].colour;
-        veil.style.opacity = String(specimen.figure.veil.opacity);
-        if (specimen.figure.veil.fadeFrom !== undefined) {
-          // Whole under the text, then thinner and thinner to the far edge of the page.
-          const fading = `linear-gradient(to right, #000 ${specimen.figure.veil.fadeFrom * 100}%, transparent)`;
-          veil.style.setProperty('-webkit-mask-image', fading);
-          veil.style.setProperty('mask-image', fading);
-        }
-        surface.append(veil);
-      }
-      return figure;
-    }
-    case 'action': {
-      const action = element('span', 'sheet-specimen-action', texts.action);
-      action.style.borderRadius = `${composition.cornerRadius}px`;
-      action.style.padding = `${stepOf(guide, specimen.surfacePadding.block)}px ${stepOf(guide, specimen.surfacePadding.inline)}px`;
-      setOff(action, guide);
-      return action;
-    }
-    case 'caption':
-      return element('p', 'sheet-specimen-text', texts.caption(logo.brandName));
-    case 'title': {
-      const title = element('p', 'sheet-specimen-title');
-      const words = element('span', 'sheet-specimen-title-words', texts.title);
-      if (block.surface) {
-        words.classList.add('is-highlighted');
-        words.style.backgroundColor = palette[block.surface].colour;
-      } else title.style.borderBottom = `${composition.decoration.underline}px solid ${palette[specimen.underline].colour}`;
-      title.append(words);
-      return title;
-    }
-    case 'body':
-      return element('p', 'sheet-specimen-text', texts.body);
-  }
-}
-
-/**
- * Makes a figure as high as its row, its width following from its proportions, and no wider than the
- * share of its columns the brand guide gives it.
- */
-function fitRow(figure: HTMLElement, side: number): void {
-  figure.style.alignSelf = 'stretch';
-  figure.style.width = 'auto';
-  figure.style.maxWidth = `${side * 100}%`;
-}
-
-/**
- * Crops the image around the part the brand guide shows: that part fills the figure, centred, and the
- * image never ends inside it. The style sheet does the arithmetic from the size of the figure; it
- * needs the proportions of the image, known once it is decoded. Until then the image fills the figure from its centre.
- */
-function cropAround(image: HTMLImageElement, { x, y, width, height }: Specimen['figure']['focus']): void {
-  for (const [name, value] of Object.entries({ x, y, width, height })) image.style.setProperty(`--focus-${name}`, String(value));
-  const crop = () => {
-    image.style.setProperty('--image-aspect', String(image.naturalWidth / image.naturalHeight));
-    image.classList.add('is-cropped');
-  };
-  if (image.complete && image.naturalWidth > 0) crop();
-  else image.addEventListener('load', crop, { once: true });
-}
-
-/**
- * Gives a figure the corners of the brand guide: a share of its shorter side, never less than a
- * radius in pixels. Only the page knows the size of a figure that fills its place: the style sheet
- * reads the two values from the figure, measured as a container.
- */
-function setCorners(figure: HTMLElement, radius: number, share: number): void {
-  figure.style.setProperty('--corner-radius', `${radius}px`);
-  figure.style.setProperty('--corner-share', String(share));
-}
-
-/** Sets a surface off as the composition principle says: a rule around it, or a shadow under it. */
-function setOff(surface: HTMLElement, guide: BrandGuide): void {
-  const { frame, shadow } = guide.composition.decoration;
-  const colour = guide.palette[guide.specimen.outline].colour;
-  if (frame > 0) surface.style.border = `${frame}px solid ${colour}`;
-  if (shadow.offset > 0) {
-    // The farthest layer as the brand guide states it; each nearer one a third as far and as spread.
-    const tint = `color-mix(in srgb, ${colour} ${shadow.strength * 100}%, transparent)`;
-    surface.style.boxShadow = Array.from({ length: shadow.layers }, (_, nearer) => {
-      const share = 1 / 3 ** nearer;
-      return `${shadow.offset * share}px ${shadow.offset * share}px ${shadow.blur * share}px ${tint}`;
-    }).join(', ');
-  }
-}
 
 /** The space a step of the spacing scale holds, in CSS pixels. */
 function stepOf(guide: BrandGuide, name: SpacingStep['name']): number {

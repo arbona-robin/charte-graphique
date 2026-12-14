@@ -3,8 +3,7 @@
  * No DOM, no randomness, no clock: the same inputs always give the same brand guide.
  */
 
-import { findFocus } from './focus.ts';
-import { deriveComposition, deriveSpecimen, type Composition, type Specimen } from './composition.ts';
+import { deriveCornerRadius } from './corners.ts';
 import { extractColours } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
 import { drawMarkCandidates, nameOrExample, type Logo } from './logo.ts';
@@ -17,7 +16,6 @@ import { proposeTypographies, type Typography } from './typography.ts';
 
 export type { Palette, PaletteColour, PaletteKind, PaletteProposal, Role } from './palette.ts';
 export { ROLES } from './palette.ts';
-export type { Arrangement, Composition, Specimen, SpecimenBlock, SpecimenContent } from './composition.ts';
 export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
@@ -68,7 +66,7 @@ export interface BrandGuide {
   paletteProposals: PaletteProposal[];
   /** The kept proposal: the colour of each role, the role it is legible against and the contrast reached. */
   palette: Palette;
-  /** The share of a composition's surface that the accent colour holds, from 0 to 1. */
+  /** The share of a surface that the accent colour holds, from 0 to 1. */
   accentShare: number;
   /** The typography proposals, best first: the families nearest to the intent. */
   typographyProposals: Typography[];
@@ -78,10 +76,8 @@ export interface BrandGuide {
   typeScale: TypeScale;
   /** The named steps of space between elements, smallest first. */
   spacingScale: SpacingScale;
-  /** The composition principle: how elements are arranged and what form they take. */
-  composition: Composition;
-  /** The single example page that applies every element of the brand guide together. */
-  specimen: Specimen;
+  /** The radius of the corners of a surface, in CSS pixels, a whole number; none for square corners. */
+  cornerRadius: number;
   /** Every candidate mark, in the order of the marks, drawn in the colours of the kept palette. */
   markCandidates: Mark[];
   /** The mark proposals: the first candidates of the order from different families, four at most. */
@@ -102,7 +98,6 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, mar
   const markProposals = proposeMarks(markCandidates, markOrder !== undefined);
   const accentShare = deriveAccentShare(intent);
   const typeScale = deriveTypeScale(intent);
-  const composition = deriveComposition(intent);
   return {
     extractedColours: extracted.map(({ lab }) => hexFromLab(lab)),
     paletteProposals,
@@ -112,9 +107,7 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, mar
     typography: kept(typographyProposals, keptProposals?.typography),
     typeScale,
     spacingScale: deriveSpacingScale(intent),
-    composition,
-    // The proportions of the source image shape the figure; the image itself stays out of the brand guide.
-    specimen: deriveSpecimen(intent, composition, palette, typeScale, pixels.width / pixels.height, findFocus(pixels)),
+    cornerRadius: deriveCornerRadius(intent),
     markCandidates,
     markProposals,
     logo: { brandName: name, mark: findKeptMark(markProposals, keptProposals?.mark) },

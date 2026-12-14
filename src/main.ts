@@ -605,8 +605,7 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   sheet.hidden = !exporting;
   exportLinks.hidden = !exporting;
   if (exporting) {
-    // The source image is shown once more in the specimen, from the same local address as the preview.
-    renderSheet(sheet, guide, language, preview.src);
+    renderSheet(sheet, guide, language);
     offerExports(guide);
   }
 }

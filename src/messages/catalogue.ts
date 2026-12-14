@@ -197,41 +197,20 @@ const fr = {
     spacingScale: 'échelle d’espacement',
     logo: 'logo',
     markOf: (brandName: string) => `marque dessinée pour ${brandName}`,
-    composition: 'principe de composition',
-    notes: { arrangement: 'disposition', image: 'image', forms: 'formes' },
-    arrangements: {
-      axis: (columns: number) => `Les éléments se centrent sur un même axe, au milieu de la hauteur, dans une grille de ${columns} colonnes.`,
-      axisUnderImage: (columns: number) => `Les éléments se centrent sur un même axe, sous l’image qui prend toute la hauteur libre, dans une grille de ${columns} colonnes.`,
-      edge: (columns: number) => `Les éléments s’alignent sur un même bord, le logo en haut et le reste en bas, dans une grille de ${columns} colonnes.`,
-      free: (columns: number) => `Les éléments se placent librement dans une grille de ${columns} colonnes, sur toute la hauteur\u00a0: décalés, parfois inclinés, sans axe commun.`,
+    /** The sheet page of the type scale and the spacing scale together, the spacing shown between sizes of the type scale (#49). */
+    typeAndSpacing: 'typographie et espacement',
+    /** The text set at the sizes of the type scale: the brand name as its title, then two sections and a caption. */
+    typeAndSpacingText: {
+      sections: ['Une nouvelle collection', 'L’atelier'],
+      paragraphs: [
+        'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
+        'Le vif zéphyr jubile sur les kumquats du clown gracieux.',
+      ],
+      caption: 'Photographie de l’atelier, printemps.',
     },
-    rhythms: { regular: 'Un même espace sépare tous les éléments.', varied: 'Les espaces entre les éléments varient.' },
-    images: {
-      contained: 'L’image tient dans les marges, à côté du texte.',
-      expansive: 'L’image prend tout un côté de la page\u00a0: toute la largeur, ou toute la hauteur à côté du texte.',
-      backdrop: 'L’image occupe tout le fond de la page, légèrement floutée, sous un voile léger de la couleur de fond.',
-    },
-    frame: (width: number) => `Les surfaces sont encadrées d’un filet de ${width}\u00a0px.`,
-    shadows: {
-      sharp: (offset: number) => `Les surfaces portent une ombre nette, décalée de ${offset}\u00a0px.`,
-      soft: (offset: number) => `Les surfaces portent une ombre douce, décalée de ${offset}\u00a0px.`,
-    },
-    bare: 'Les surfaces sont nues\u00a0: ni filet, ni ombre.',
-    underline: (thickness: number) => `Le titre est souligné d’un filet de ${thickness}\u00a0px.`,
-    highlight: 'Le titre est surligné d’une bande de couleur.',
-    forms: {
-      curved: (radius: number) => `Les formes sont courbes, les coins arrondis de ${radius}\u00a0px.`,
-      soft: (radius: number) => `Les formes sont adoucies, les coins arrondis de ${radius}\u00a0px.`,
-      angular: () => 'Les formes sont anguleuses, les coins vifs.',
-    },
-    specimen: 'spécimen',
-    specimenTexts: {
-      figure: 'image source',
-      title: 'La forme suit l’intention.',
-      body: 'Cette page applique la palette, la typographie, l’échelle d’espacement et le principe de composition de la charte graphique, tous ensemble.',
-      action: 'en savoir plus',
-      caption: (brandName: string) => `${brandName}, page spécimen`,
-    },
+    corners: 'angles',
+    /** How much larger than its true size the corner is drawn. */
+    enlarged: (factor: string) => `dessin agrandi ×${factor}`,
     steps: { xs: 'très petit', s: 'petit', m: 'moyen', l: 'grand', xl: 'très grand' },
   },
 };
@@ -389,41 +368,17 @@ const en: Messages = {
     spacingScale: 'spacing scale',
     logo: 'logo',
     markOf: (brandName: string) => `mark drawn for ${brandName}`,
-    composition: 'composition principle',
-    notes: { arrangement: 'arrangement', image: 'image', forms: 'forms' },
-    arrangements: {
-      axis: (columns: number) => `Elements are centred on one axis, in the middle of the height, in a grid of ${columns} columns.`,
-      axisUnderImage: (columns: number) => `Elements are centred on one axis, under the image, which takes all the free height, in a grid of ${columns} columns.`,
-      edge: (columns: number) => `Elements are aligned on one edge, the logo at the top and the rest at the bottom, in a grid of ${columns} columns.`,
-      free: (columns: number) => `Elements are placed freely in a grid of ${columns} columns, over the whole height: shifted, sometimes tilted, with no shared axis.`,
+    typeAndSpacing: 'type and spacing',
+    typeAndSpacingText: {
+      sections: ['A new collection', 'The workshop'],
+      paragraphs: [
+        'The quick brown fox jumps over the lazy dog, then judges my vow.',
+        'Jackdaws love my big sphinx of quartz.',
+      ],
+      caption: 'Photograph of the workshop, spring.',
     },
-    rhythms: { regular: 'The same space separates all the elements.', varied: 'The spaces between the elements vary.' },
-    images: {
-      contained: 'The image is held within the margins, beside the text.',
-      expansive: 'The image takes a whole side of the page: the whole width, or the whole height beside the text.',
-      backdrop: 'The image is the backdrop of the whole page, slightly blurred, under a light veil of the background colour.',
-    },
-    frame: (width: number) => `Surfaces are framed by a rule of ${width}\u00a0px.`,
-    shadows: {
-      sharp: (offset: number) => `Surfaces cast a sharp shadow, offset by ${offset}\u00a0px.`,
-      soft: (offset: number) => `Surfaces cast a soft shadow, offset by ${offset}\u00a0px.`,
-    },
-    bare: 'Surfaces are bare: no rule and no shadow.',
-    underline: (thickness: number) => `The title is underlined by a rule of ${thickness}\u00a0px.`,
-    highlight: 'The title is highlighted by a band of colour.',
-    forms: {
-      curved: (radius: number) => `Forms are curved, with corners rounded by ${radius}\u00a0px.`,
-      soft: (radius: number) => `Forms are softened, with corners rounded by ${radius}\u00a0px.`,
-      angular: () => 'Forms are angular, with sharp corners.',
-    },
-    specimen: 'specimen',
-    specimenTexts: {
-      figure: 'source image',
-      title: 'Form follows intent.',
-      body: 'This page applies the palette, the typography, the spacing scale and the composition principle of the brand guide, all together.',
-      action: 'find out more',
-      caption: (brandName: string) => `${brandName}, specimen page`,
-    },
+    corners: 'corners',
+    enlarged: (factor: string) => `drawing enlarged ×${factor}`,
     steps: { xs: 'extra small', s: 'small', m: 'medium', l: 'large', xl: 'extra large' },
   },
 };

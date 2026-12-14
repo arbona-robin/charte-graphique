@@ -121,8 +121,18 @@ describe('the dashboard', () => {
     expect(dashboard.querySelector('.dashboard-state')!.textContent).toBe('au repos');
     expect(indicator('model')).toBe('modèle en mémoire');
     expect(indicator('last-reading')).toBe('dernière lecture 141 ms');
+    // A request during the reading is counted, and nothing is claimed of it.
     expect(indicator('requests')).toBe('requêtes de la page pendant la lecture 1');
-    expect(dashboard.querySelector('.dashboard-invitation')!.textContent).toBe('passez en mode avion, puis lisez une autre image');
+    expect(dashboard.querySelector('.dashboard-invitation')).toBeNull();
+  });
+
+  it('says what no request during the reading proves: the image has not left the browser', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(10_000);
+    resources.entries = [{ name: 'https://example.test/before', startTime: 9_000 }];
+    mount();
+    hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+
+    expect(indicator('requests')).toBe('aucune requête pendant la lecture\u00a0: votre image n’a pas quitté ce navigateur');
   });
 
   it('hides the count of requests in a browser that cannot measure them', () => {

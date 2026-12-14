@@ -162,7 +162,8 @@ const fr = {
     lastReading: 'dernière lecture',
     lastRanking: 'dernier classement',
     requests: 'requêtes de la page pendant la lecture',
-    invitation: 'passez en mode avion, puis lisez une autre image',
+    /** What no request during the reading proves, said in place of the count of nought. */
+    nothingSent: 'aucune requête pendant la lecture\u00a0: votre image n’a pas quitté ce navigateur',
   },
   /** The names and the comments of the files the visitor downloads; their code keeps the names of CSS and SVG. */
   exports: {
@@ -338,7 +339,7 @@ const en: Messages = {
     lastReading: 'last reading',
     lastRanking: 'last ranking',
     requests: 'requests of the page during the reading',
-    invitation: 'switch to airplane mode, then read another image',
+    nothingSent: 'no request during the reading: your image has not left this browser',
   },
   exports: {
     tokensFile: 'brand-guide-tokens.css',

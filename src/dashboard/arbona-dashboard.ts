@@ -6,8 +6,8 @@
  *
  * Three states: loading (where the model's files come from, what is received of them, where it
  * runs), computing (the step under way, the duration of each step done) and at rest (the model in
- * memory, the duration of the last reading, the page's requests during it, and an invitation to
- * check with the network off). Before any event it shows nothing. A value the browser does not
+ * memory, the duration of the last reading, and the page's requests during it: none said as what
+ * it proves, that the image has not left the browser). Before any event it shows nothing. A value the browser does not
  * give is hidden, never estimated. The engine is no measure but a fact of the worker's
  * configuration, WebAssembly in the browser (ADR 0008). The requests are the page's only: the
  * browser does not show the page those of the worker, which the airplane mode checks instead.
@@ -37,7 +37,7 @@ export interface DashboardMessages {
   lastReading: string;
   lastRanking: string;
   requests: string;
-  invitation: string;
+  nothingSent: string;
 }
 
 type DashboardState = 'loading' | 'computing' | 'rest';
@@ -200,7 +200,6 @@ export class ArbonaDashboard extends HTMLElement {
     const values = document.createElement('div');
     values.className = 'dashboard-values';
     values.append(...this.indicators(text));
-    if (this.state === 'rest') values.append(Object.assign(document.createElement('span'), { className: 'dashboard-invitation', textContent: text.invitation }));
 
     this.replaceChildren(this.announced, left, values);
   }
@@ -231,7 +230,10 @@ export class ArbonaDashboard extends HTMLElement {
       indicator('model', text.model, text.inMemory),
       indicator('last-reading', text.lastReading, reading ? ms(reading.durationMs) : '', reading !== undefined),
       indicator('last-ranking', text.lastRanking, this.lastRanking !== undefined ? ms(this.lastRanking) : '', this.lastRanking !== undefined && this.shownReading),
-      indicator('requests', text.requests, String(reading?.requests ?? ''), reading?.requests !== undefined),
+      // No request says what it proves; any other count is given as it is, with nothing claimed of it.
+      reading?.requests === 0
+        ? indicator('requests', text.nothingSent, '')
+        : indicator('requests', text.requests, String(reading?.requests ?? ''), reading?.requests !== undefined),
     ];
   }
 

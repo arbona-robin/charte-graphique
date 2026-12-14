@@ -71,7 +71,6 @@ arbona-dashboard[hidden] { display: none; }
 .dashboard-indicator[hidden] { display: none; }
 /* A label is the ink, lighter: the value is what is measured. */
 .dashboard-label { opacity: 0.6; }
-.dashboard-invitation { flex-basis: 100%; }
 
 /* On a phone, one column: the state and its dashes, the values under them. */
 @media (max-width: 720px) {

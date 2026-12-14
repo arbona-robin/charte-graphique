@@ -170,12 +170,17 @@
   height: 100%;
 }
 
-/* The two letters at the top, everything said about the family at the bottom. */
+/*
+ * The two letters at the top, everything said about the family at the bottom. The families share the
+ * rows of the list, so that their names start on one line whatever the length of what follows them.
+ */
+.sheet-families { grid-template-rows: minmax(0, 1fr) auto; }
 .sheet-family {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
 }
+.sheet-family-details { align-self: start; }
 
 .sheet-family p { margin: 0; }
 

@@ -79,8 +79,8 @@ const fr = {
     /** The mark step while the model ranks the marks. */
     rankingMarks: 'le modèle classe les marques',
     continue: 'continuer',
-    /** The line of running text under the brand name, in each typography proposal. */
-    typographySample: 'la forme suit l’intention\u00a0: une ligne de texte courant, pour juger la lecture.',
+    /** The line of running text under the brand name, in each typography proposal: a pangram, every letter shown (with accents in French). */
+    typographySample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
     paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce' },
     /** The name each family of marks is proposed by. */
@@ -270,7 +270,7 @@ const en: Messages = {
     readingDone: 'the image is read.',
     rankingMarks: 'the model is ranking the marks',
     continue: 'continue',
-    typographySample: 'form follows intent: a line of running text, to judge how it reads.',
+    typographySample: 'The quick brown fox jumps over the lazy dog.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
     paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft' },
     markFamilies: {

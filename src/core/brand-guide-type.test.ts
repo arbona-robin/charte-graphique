@@ -1,6 +1,7 @@
 /** The brand guide: its scales, its intent and its typography. */
 import { describe, expect, it } from 'vitest';
-import { generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
+import { completeIntent, generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
+import { proposeTypographies } from './typography.ts';
 import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, rgbOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
 
 describe('the type scale of a brand guide', () => {
@@ -328,6 +329,17 @@ describe('the typography of a brand guide', () => {
     expect(settings.headings.weight).toBeGreaterThan(settings.body.weight);
     expect(settings.headings.uppercase).toBe(false);
     expect(settings.headings.tracking).toBeLessThanOrEqual(0);
+  });
+
+  it('never gives the headings a tracking of negative zero, which the sheet would write "-0 em"', () => {
+    // The example image's sheet showed "interlettrage -0 em": every position of the two axes that set the tracking, a hundredth apart.
+    const positions = Array.from({ length: 101 }, (_, step) => step / 100);
+    for (const classicModern of positions)
+      for (const calmEnergetic of positions) {
+        // The rule alone, the whole brand guide being too slow to make ten thousand times.
+        const { tracking } = proposeTypographies(completeIntent({ classicModern, calmEnergetic }))[0]!.settings.headings;
+        expect(Object.is(tracking, -0), `classic–modern ${classicModern}, calm–energetic ${calmEnergetic}`).toBe(false);
+      }
   });
 
   it('carries the hierarchy of a modern intent by tracked capitals of the weight of the text', () => {

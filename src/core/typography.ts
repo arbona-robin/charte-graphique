@@ -73,7 +73,8 @@ export function proposeTypographies(intent: Intent): Typography[] {
   const bodyWeight = between(CALM_BODY_WEIGHT, ENERGETIC_BODY_WEIGHT, intent.calmEnergetic);
   const headingWeight = modern ? bodyWeight : between(CALM_HEADING_WEIGHT, ENERGETIC_HEADING_WEIGHT, intent.calmEnergetic);
   const forBody = suiting('body');
-  const hundredth = (value: number) => Math.round(value * 100) / 100;
+  // To the nearest hundredth, never the negative zero a small negative value rounds to: the sheet would write it "-0".
+  const hundredth = (value: number) => Math.round(value * 100) / 100 || 0;
   const headingTracking = modern
     ? between(CALM_CAPITALS_TRACKING, ENERGETIC_CAPITALS_TRACKING, intent.calmEnergetic)
     : between(CALM_HEADING_TRACKING, ENERGETIC_HEADING_TRACKING, intent.calmEnergetic);

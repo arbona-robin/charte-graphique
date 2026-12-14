@@ -1,0 +1,15 @@
+{
+  "about": "Images that show a weakness of the palette, kept apart from the reference set so that they change neither the calibration of the model nor any brand guide (#52). Each image is in the public domain or under CC0. Images larger than 1200 pixels on their longest side were reduced to that size. Rights were read on 2026-12-14 from the place named in each entry.",
+  "images": [
+    {
+      "file": "casa-gilardi.jpg",
+      "title": "Interior of Casa Gilardi, by Luis Barragán, Mexico City",
+      "maker": "Ulises00 (Wikimedia Commons user)",
+      "date": "2008-06-26",
+      "source": "https://commons.wikimedia.org/wiki/File:Casa_Liraldi_Luis_Barrag%C3%A1n.JPG",
+      "licence": "Public domain",
+      "rights": "Wikimedia Commons: released into the public domain worldwide by the copyright holder (PD-self), own work by the uploader. The page says nothing of the rights in the building or the painting it shows.",
+      "covers": "a small, vivid red wall at the end of a yellow corridor, which the extraction of today merges into a brown"
+    }
+  ]
+}

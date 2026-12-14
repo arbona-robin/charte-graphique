@@ -427,8 +427,14 @@ function currentGuide(): BrandGuide | undefined {
   const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
   // The mark is kept by its family and variant, which the core finds among its proposals itself.
-  const order = markOrder?.key === rankingKey() ? markOrder.order : undefined;
+  // The model's order for these marks: ranked here, or, for the example image, read in advance under its own name.
+  const order = markOrder?.key === rankingKey() ? markOrder.order : exampleOrder();
   return generateBrandGuide({ pixels, brandName, intent, markOrder: order, keptProposals: { palette, typography, mark: keptMark } });
+}
+
+/** The order of the example image's marks read in advance, while its intent read in advance is in use: none under another brand name. */
+function exampleOrder(): MarkIdentity[] | undefined {
+  return exampleInUse && intentInUseReadInAdvance() ? EXAMPLE_IMAGE.markOrderFor(brandNameOrExample()) : undefined;
 }
 
 /** What an order of the marks is for: the image the model read, the brand name and the intent the marks are drawn for. */

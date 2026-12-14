@@ -15,6 +15,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { generateBrandGuide, type BrandGuide, type Intent, type SourcePixels } from '../src/core/brand-guide.ts';
 import { intentOfScores } from '../src/core/reading.ts';
 import { CALIBRATION } from '../src/model/calibration.ts';
+import { orderReadInAdvance } from '../src/model/mark-orders.ts';
 import { analysedSize } from '../src/page/read-source-image.ts';
 import { contactSheet, describeIntent, type ContactSheetImage } from '../src/reference-check/contact-sheet.ts';
 import { brokenContrastRules, brokenMarkRules } from '../src/reference-check/contrast-rules.ts';
@@ -83,11 +84,13 @@ describe.each(images)('$file', ({ file, covers, brandName }) => {
     const brokenRules: string[] = [];
     try {
       const source = await (pixels ??= decode(file));
-      guide = generateBrandGuide({ pixels: source, brandName, intent });
+      // At the read intent, the marks in the order the model gave them in advance (#42); at an extreme, in declaration order.
+      const markOrder = read ? orderReadInAdvance(file, brandName) : undefined;
+      guide = generateBrandGuide({ pixels: source, brandName, intent, markOrder });
       brokenRules.push(...brokenContrastRules(guide));
       // The marks are drawn in the kept palette: each palette proposal is kept in turn.
       for (const [rank, { kind }] of guide.paletteProposals.entries()) {
-        const kept = rank === 0 ? guide : generateBrandGuide({ pixels: source, brandName, intent, keptProposals: { palette: rank } });
+        const kept = rank === 0 ? guide : generateBrandGuide({ pixels: source, brandName, intent, markOrder, keptProposals: { palette: rank } });
         brokenRules.push(...brokenMarkRules(kept).map((rule) => `palette proposal ${rank + 1} (${kind}) kept: ${rule}`));
       }
     } catch (error) {

@@ -47,3 +47,5 @@ Today every mark draws the same thing: the first character of the brand name, re
 ## Done
 
 The sixteen families were drawn in #37, each judged by the author on the contact sheet on 2026-12-12 and 2026-12-13, and the treatments and the repetition were then removed: classic–modern no longer acts on any mark. Until the model ranks the marks (#42), every candidate is proposed (the author's decision of 2026-12-12).
+
+The ranking runs in the browser since #42: the page draws every candidate on the first palette's background, 224 × 224 (Chrome 158 cannot decode an SVG in a worker, measured on 2026-12-14), and the worker reads them one by one, about 108 ms a mark, 2.2 to 2.5 s for 21 candidates, usually over before the visitor reaches the mark step (trials/ranking-time/REPORT.md). The orders the visitor does not compute, the example image's and the contact sheet's, are computed in a browser by the same path and shipped in src/model/mark-orders.json (scripts/model/mark-orders/); each holds for its image's brand name only.

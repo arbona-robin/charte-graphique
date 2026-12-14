@@ -24,7 +24,7 @@ export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
 export type { Logo } from './logo.ts';
 export { EXAMPLE_BRAND_NAME } from './logo.ts';
 export type { Mark, MarkFamily, MarkIdentity } from './marks.ts';
-export { MARK_FAMILIES, markName } from './marks.ts';
+export { isSameMark, MARK_FAMILIES, markName } from './marks.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
 export type { Typeface, TypefaceUse } from './typefaces.ts';
 export { LICENCE_NAMES, TYPEFACE_SELECTION, TYPEFACE_USES } from './typefaces.ts';

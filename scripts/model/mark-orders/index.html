@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>Mark orders read in advance</title></head>
+<body style="font: 14px system-ui; padding: 20px">
+<!--
+  Computes the order of the marks of every reference image, as a visitor's browser would (#42), for
+  src/model/mark-orders.json. How: `npm run dev`, open /scripts/model/mark-orders/ in Chrome, press
+  "compute", then save the JSON shown into src/model/mark-orders.json. Compute it again whenever a
+  family of marks, the calibration, the model or a reference image or its brand name changes.
+-->
+<h1>Mark orders read in advance (#42)</h1>
+<p><button id="compute">compute</button> <span id="state"></span></p>
+<pre id="out" style="white-space: pre-wrap"></pre>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

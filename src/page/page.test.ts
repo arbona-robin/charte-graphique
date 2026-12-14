@@ -468,6 +468,33 @@ describe('the example image', () => {
     expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
   });
 
+  it('proposes its marks in the order read in advance, with no reading and no ranking', async () => {
+    await reachReadingWithExample();
+    follow('#continue-reading');
+    follow('#validate-palette');
+    follow('#validate-typography');
+
+    const names = [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
+    // The first four families of the order the model gave the example image under its brand name, Atelier Brume.
+    expect(names).toEqual(['rotation', 'initiales jointes', 'pavage', 'miroir']);
+    expect(element('#marks-waiting').hidden).toBe(true);
+    expect(worker.readings).toEqual([]);
+    expect(worker.rankings).toEqual([]);
+  });
+
+  it('proposes every candidate under another brand name, whose marks the model has not ranked', async () => {
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Rivage Sud';
+    field.dispatchEvent(new Event('input'));
+    await reachReadingWithExample();
+    follow('#continue-reading');
+    follow('#validate-palette');
+    follow('#validate-typography');
+
+    expect(document.querySelectorAll('#mark-proposals .proposal-name').length).toBeGreaterThan(4);
+    expect(worker.rankings).toEqual([]);
+  });
+
   it('says so in English for an English visitor', async () => {
     follow('#language-switch');
     await reachReadingWithExample();

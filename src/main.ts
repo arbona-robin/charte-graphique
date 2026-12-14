@@ -18,6 +18,7 @@ import { fontFilesOf } from './page/font-files.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
 import { readSourceImage } from './page/read-source-image.ts';
+import { readingFigure } from './page/reading-figure.ts';
 import { marksForModel } from './page/marks-for-model.ts';
 import { canReach, goTo, startFlow, STEPS, stepState, withoutImage, type Flow, type Given, type Step } from './page/step-flow.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
@@ -34,7 +35,8 @@ const removeImageLink = element<HTMLAnchorElement>('#remove-image');
 const validateImage = element<HTMLAnchorElement>('#validate-image');
 const brandNameField = element<HTMLInputElement>('#brand-name');
 const readingExplained = element('#reading-explained');
-const readingDone = element('#reading-done');
+const readingPreview = element<HTMLImageElement>('#reading-preview');
+const readingFigureHolder = element('#reading-figure');
 const readingTitle = element('#reading-title');
 const marksWaiting = element('#marks-waiting');
 const readImageLink = element<HTMLAnchorElement>('#read-image');
@@ -369,7 +371,7 @@ function readSourceImageWithModel(): void {
 /** What the status line says of each kind of failure of the model. */
 const FAILURES: Record<ModelErrorKind, Status> = { unsupported: 'unsupported', download: 'downloadFailed', reading: 'readingFailed' };
 
-/** What the model worker says. Only the reading of the image in use changes the page; once read, the reading step leads to the palette. */
+/** What the model worker says. Only the reading of the image in use changes the page; once read, the reading step shows what the model read, and its link leads on. */
 function onModelEvent(event: ModelEvent): void {
   if (event.type === 'done' && event.reading === awaitedReading) {
     imageVector = event.vector;
@@ -377,8 +379,7 @@ function onModelEvent(event: ModelEvent): void {
     readingUnderWay = false;
     if (!handSetIntent) intentControls?.show(readIntentOfImage);
     showStatus(undefined);
-    if (flow.current === 'reading') showStep('palette');
-    else render();
+    render();
   } else if (event.type === 'ranked' && event.ranking === rankingUnderWay?.ranking) {
     const { key, candidates } = rankingUnderWay;
     markOrder = { key, order: event.order.map((rank) => candidates[rank]!) };
@@ -569,12 +570,23 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   setShown(useExample, !hasImage);
 
   setShown(readImageLink, hasImage && !read && !readingUnderWay && keptModelChecked && (askBeforeReading || readingFailed));
-  // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words, and needs no line that the image is read.
+  // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words.
   const reading = messages().steps.reading;
   const inAdvance = intentInUseReadInAdvance();
-  readingTitle.textContent = inAdvance ? reading.titleReadInAdvance : reading.title;
-  readingExplained.textContent = inAdvance ? reading.explainedReadInAdvance : reading.explained(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
-  setShown(readingDone, read && !inAdvance);
+  readingTitle.textContent = inAdvance ? reading.titleReadInAdvance : read ? reading.titleRead : reading.title;
+  readingExplained.textContent = inAdvance
+    ? reading.explainedReadInAdvance
+    : read
+      ? reading.explainedRead
+      : reading.explained(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
+  // Once read, the step shows the image and what the model read in it, from the intent in use (#48).
+  setShown(readingPreview, read);
+  setShown(readingFigureHolder, read);
+  const intent = intentInUse();
+  if (step === 'reading' && intent) {
+    readingPreview.src = preview.src;
+    readingFigureHolder.replaceChildren(readingFigure(intent, messages().readingFigure));
+  }
   setShown(continueReading, read);
 
   if (guide && step === 'palette') showPaletteProposals(guide);

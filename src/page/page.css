@@ -133,6 +133,37 @@
   opacity: 0.6;
 }
 
+/* The source image again at the reading step, once read, above what the model read in it: smaller than at the image step. */
+.reading-preview { max-height: 30vh; }
+
+/*
+ * What the model read (#48): a semantic differential in hairlines, one row per axis, its first pole
+ * on the left, its rule, its second pole on the right. Ink only: the rule light, the stroke at the
+ * position read in the full ink.
+ */
+.reading-differential {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 340px) auto;
+  grid-auto-rows: 44px;
+  column-gap: 16px;
+  align-items: center;
+  margin-top: 8px;
+}
+.reading-axis { display: contents; }
+.reading-pole--first { text-align: right; }
+.reading-rule {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.reading-rule line {
+  stroke: currentColor;
+  stroke-width: 1px;
+}
+.reading-hairline,
+.reading-middle { stroke-opacity: 0.35; }
+
 /* The proposals of a step, shown large as what is chosen: each under its number and its name; the number of the kept one is underlined. */
 .proposal-group {
   justify-self: stretch;

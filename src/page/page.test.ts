@@ -105,12 +105,17 @@ async function rankInDeclarationOrder(): Promise<void> {
   worker.send({ type: 'ranked', ranking, order: images.map((_, rank) => rank), durationMs: 2400 });
 }
 
-/** From the start to the palette, the image read as `vector`. */
+/** The figure of what the model read, on the reading step. */
+const readingFigure = () => element('#reading-figure');
+
+/** From the start to the palette, the image read as `vector`, the reading seen and left through its link. */
 async function reachPalette(vector = CLASSIC): Promise<void> {
   await reachReading();
   consentLink().click();
   answer(vector);
-  await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+  await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+  follow('#continue-reading');
+  expect(shownSteps()).toEqual(['palette']);
 }
 
 /**
@@ -221,14 +226,17 @@ describe('the step-by-step page', () => {
     expect(worker.readings).toEqual([]);
   });
 
-  it('keeps the keyboard focus on the reading step while the model reads, then gives it to the palette', async () => {
+  it('keeps the keyboard focus on the reading step while the model reads and once it has read, then gives it to the palette', async () => {
     await reachReading();
     consentLink().focus();
     consentLink().click();
 
     expect(document.activeElement).toBe(element('#step-reading h1'));
     answer(CLASSIC);
-    await vi.waitFor(() => expect(document.activeElement).toBe(element('#step-palette h1')));
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+    expect(document.activeElement).toBe(element('#step-reading h1'));
+    follow('#continue-reading');
+    expect(document.activeElement).toBe(element('#step-palette h1'));
   });
 
   it('gives the focus to the title of the image step once the image is removed', async () => {
@@ -238,6 +246,47 @@ describe('the step-by-step page', () => {
     follow('#remove-image');
 
     expect(document.activeElement).toBe(element('#step-image h1'));
+  });
+
+  it('shows what the model read once it has read: the image, a sentence on what the reading is for, and the four axes', async () => {
+    await reachReading();
+    expect(readingFigure().hidden).toBe(true);
+    consentLink().click();
+    answer(CLASSIC);
+
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+    expect(element('#step-reading h1').textContent).toBe('le modèle a lu l’image');
+    expect(element('#step-reading .step-explained').textContent).toBe(
+      'le modèle compare votre image à de courtes phrases décrivant chaque mot. cette lecture guide ensuite le choix des palettes, des typographies et des marques qui vous seront proposées.',
+    );
+    expect(element<HTMLImageElement>('#reading-preview').hidden).toBe(false);
+    expect(element<HTMLImageElement>('#reading-preview').src).toBe(element<HTMLImageElement>('#source-preview').src);
+    expect([...readingFigure().querySelectorAll('.reading-axis')]).toHaveLength(4);
+  });
+
+  it('shows the intent in use: one set by hand with the development controls is the one drawn', async () => {
+    await reachReading();
+    consentLink().click();
+    answer(CLASSIC);
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+
+    const classicModern = document.querySelectorAll<HTMLInputElement>('input[type=range]')[1]!;
+    classicModern.value = '1';
+    classicModern.dispatchEvent(new Event('input'));
+
+    expect(readingFigure().querySelectorAll('.visually-hidden li')[1]!.textContent).toBe('très moderne');
+    expect(readingFigure().querySelectorAll('.reading-stroke')[1]!.getAttribute('x1')).toBe('100%');
+  });
+
+  it('words what the model read in English for an English visitor', async () => {
+    follow('#language-switch');
+    await reachReading();
+    consentLink().click();
+    answer(CLASSIC);
+
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+    expect(element('#step-reading h1').textContent).toBe('the model has read the image');
+    expect([...readingFigure().querySelectorAll('.reading-pole')].slice(0, 2).map((pole) => pole.textContent)).toEqual(['calm', 'energetic']);
   });
 
   it('offers the reading again after it failed on the device, so that the step is never a dead end', async () => {
@@ -250,14 +299,17 @@ describe('the step-by-step page', () => {
     expect(consentLink().hidden).toBe(false);
   });
 
-  it('says the model is reading, then goes to the palette, the palettes shown as bands of their five colours', async () => {
+  it('says the model is reading, shows what it read, then goes to the palette through its link, the palettes shown as bands of their five colours', async () => {
     await reachReading();
     consentLink().click();
 
     expect(status()).toBe('le modèle lit l’image dans ce navigateur');
     answer(CLASSIC);
 
-    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+    expect(shownSteps()).toEqual(['reading']);
+    follow('#continue-reading');
+    expect(shownSteps()).toEqual(['palette']);
     const bands = [...document.querySelectorAll('#palette-proposals .palette-band')];
     expect(bands.length).toBeGreaterThan(1);
     expect(bands.every((band) => band.children.length === 5)).toBe(true);
@@ -329,7 +381,8 @@ describe('a visitor’s source image', () => {
     expect(worker.readings[0]!.image).toBe(image);
     answer(CLASSIC);
 
-    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+    follow('#continue-reading');
     follow('#validate-palette');
     // A classic intent pairs two families; a modern one sets everything in one.
     expect(typographyNames().every((name) => name.includes('+'))).toBe(true);
@@ -419,7 +472,7 @@ describe('a visitor’s source image', () => {
 
     worker.send({ type: 'done', reading, vector: CLASSIC, durationMs: 50 });
 
-    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
   });
 });
 
@@ -439,9 +492,9 @@ describe('the example image', () => {
     expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
     expect(element('#step-reading .step-explained').textContent).toContain('le même modèle l’a lue d’avance\u00a0: rien à télécharger.');
     expect(element('#step-reading .step-explained').textContent).not.toContain('Mo');
-    expect(element('#reading-done').hidden).toBe(true);
     expect(consentLink().hidden).toBe(true);
     expect(worker.readings).toEqual([]);
+    expect(readingFigure().hidden).toBe(false);
   });
 
   it('leads to the proposals of the intent read in advance, still with no reading', async () => {
@@ -555,7 +608,7 @@ describe('a model the browser keeps already', () => {
     expect(consentLink().hidden).toBe(true);
     expect(status()).toBe('le modèle lit l’image dans ce navigateur');
     answer(CLASSIC);
-    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
   });
 
   it('reads an image chosen before the check of the cache answered, as soon as it answers', async () => {
@@ -618,7 +671,7 @@ describe('a reading that fails', () => {
     expect(worker.readings).toHaveLength(2);
     expect(status()).toBe('le modèle lit l’image dans ce navigateur');
     answer(CLASSIC);
-    await vi.waitFor(() => expect(shownSteps()).toEqual(['palette']));
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
   });
 });
 

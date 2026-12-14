@@ -1,0 +1,80 @@
+/**
+ * The figure of what the model read in the source image (#48): a semantic differential in
+ * hairlines, one row per axis between its two poles, a short stroke at the position read. It is
+ * part of the page, in the Arbona brand: ink only, no colour, drawn with the current colour so that
+ * it follows the light and dark themes. Screen readers get the reading in words, not the drawing.
+ */
+import { AXES, type Axis, type Intent } from '../core/brand-guide.ts';
+import type { PageMessages } from '../messages/catalogue.ts';
+
+type FigureMessages = PageMessages['readingFigure'];
+
+/**
+ * Up to where from a pole a position is said to be very near it, then rather near it; the rest of
+ * the axis, around the middle, is said to be between the two. Working values.
+ */
+const VERY = 0.15;
+const RATHER = 0.35;
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** A position on an axis, from 0 at its first pole to 1 at its second, said in words. */
+export function positionInWords(axis: Axis, position: number, words: FigureMessages): string {
+  const [first, second] = words.poles[axis];
+  if (position < VERY) return words.very(first!);
+  if (position < RATHER) return words.rather(first!);
+  if (position <= 1 - RATHER) return words.between(first!, second!);
+  if (position <= 1 - VERY) return words.rather(second!);
+  return words.very(second!);
+}
+
+/** The figure of an intent: each axis as a row, its first pole, its rule with the stroke at the position read, its second pole. */
+export function readingFigure(intent: Intent, words: FigureMessages): HTMLElement {
+  const figure = document.createElement('div');
+  figure.className = 'reading-differential';
+  figure.setAttribute('role', 'group');
+  figure.setAttribute('aria-label', words.label);
+
+  const said = document.createElement('ul');
+  said.className = 'visually-hidden';
+  said.append(...AXES.map((axis) => Object.assign(document.createElement('li'), { textContent: positionInWords(axis, intent[axis], words) })));
+
+  figure.append(said, ...AXES.map((axis) => axisRow(axis, intent[axis], words)));
+  return figure;
+}
+
+/** One axis: its two poles and, between them, its rule drawn. */
+function axisRow(axis: Axis, position: number, words: FigureMessages): HTMLElement {
+  const [first, second] = words.poles[axis];
+  const pole = (text: string, side: 'first' | 'second') => {
+    const span = document.createElement('span');
+    span.className = `detail reading-pole reading-pole--${side}`;
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = text;
+    return span;
+  };
+  const row = document.createElement('div');
+  row.className = 'reading-axis';
+  row.append(pole(first!, 'first'), rule(position), pole(second!, 'second'));
+  return row;
+}
+
+/** The rule of an axis: a light hairline across, a small tick at its middle, and the stroke at the position read. */
+function rule(position: number): SVGSVGElement {
+  const drawing = document.createElementNS(SVG, 'svg');
+  drawing.setAttribute('class', 'reading-rule');
+  drawing.setAttribute('aria-hidden', 'true');
+  const line = (className: string, x1: string, x2: string, y1: string, y2: string) => {
+    const drawn = document.createElementNS(SVG, 'line');
+    drawn.setAttribute('class', className);
+    for (const [name, value] of Object.entries({ x1, x2, y1, y2 })) drawn.setAttribute(name, value);
+    return drawn;
+  };
+  const at = `${Math.round(position * 100)}%`;
+  drawing.append(
+    line('reading-hairline', '0%', '100%', '50%', '50%'),
+    line('reading-middle', '50%', '50%', '35%', '65%'),
+    line('reading-stroke', at, at, '15%', '85%'),
+  );
+  return drawing;
+}

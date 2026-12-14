@@ -1,0 +1,56 @@
+// @vitest-environment happy-dom
+import { describe, expect, it } from 'vitest';
+import { CATALOGUE } from '../messages/catalogue.ts';
+import { positionInWords, readingFigure } from './reading-figure.ts';
+
+const fr = CATALOGUE.fr.page.readingFigure;
+const en = CATALOGUE.en.page.readingFigure;
+
+describe('a position on an axis, in words', () => {
+  it.each([
+    [0.05, 'très calme'],
+    [0.3, 'plutôt calme'],
+    [0.5, 'entre calme et énergique'],
+    [0.7, 'plutôt énergique'],
+    [0.95, 'très énergique'],
+  ])('reads %s on calm–energetic as "%s"', (position, words) => {
+    expect(positionInWords('calmEnergetic', position, fr)).toBe(words);
+  });
+
+  it('says it in English for an English visitor', () => {
+    expect(positionInWords('structuredLoose', 0.9, en)).toBe('very loose');
+    expect(positionInWords('classicModern', 0.5, en)).toBe('between classic and modern');
+  });
+});
+
+describe('the figure of the reading', () => {
+  const intent = { calmEnergetic: 0.2, classicModern: 0.5, structuredLoose: 1, organicGeometric: 0 };
+
+  it('shows one row per axis, the first pole on the left and the second on the right', () => {
+    const figure = readingFigure(intent, fr);
+    const rows = [...figure.querySelectorAll('.reading-axis')].map((row) => [...row.querySelectorAll('.reading-pole')].map((pole) => pole.textContent));
+    expect(rows).toEqual([
+      ['calme', 'énergique'],
+      ['classique', 'moderne'],
+      ['structurée', 'libre'],
+      ['organique', 'géométrique'],
+    ]);
+  });
+
+  it('puts the stroke of each axis at the position read, as a share of the rule', () => {
+    const figure = readingFigure(intent, fr);
+    const strokes = [...figure.querySelectorAll<SVGLineElement>('.reading-stroke')].map((stroke) => stroke.getAttribute('x1'));
+    expect(strokes).toEqual(['20%', '50%', '100%', '0%']);
+  });
+
+  it('gives screen readers the reading in words, the drawing kept from them', () => {
+    const figure = readingFigure(intent, fr);
+    expect([...figure.querySelectorAll('.visually-hidden li')].map((item) => item.textContent)).toEqual([
+      'plutôt calme',
+      'entre classique et moderne',
+      'très libre',
+      'très organique',
+    ]);
+    expect([...figure.querySelectorAll('svg')].every((drawing) => drawing.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+});

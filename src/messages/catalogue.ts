@@ -66,6 +66,10 @@ const fr = {
         titleReadInAdvance: 'le modèle a déjà lu l’image',
         explainedReadInAdvance:
           'il y lit une intention\u00a0: calme ou énergique, classique ou moderne, structuré ou libre, organique ou géométrique. le même modèle l’a lue d’avance\u00a0: rien à télécharger. votre propre image, elle, sera lue ici, sans quitter ce navigateur.',
+        /** The step once the model has read the visitor's image, above the figure of what it read. */
+        titleRead: 'le modèle a lu l’image',
+        explainedRead:
+          'le modèle compare votre image à de courtes phrases décrivant chaque mot. cette lecture guide ensuite le choix des palettes, des typographies et des marques qui vous seront proposées.',
       },
       palette: { label: 'palette', title: 'la palette', explained: 'les couleurs de l’image, chacune à un rôle\u00a0: fond, texte, principale, secondaire, accent. gardez celle qui vous parle.', validate: 'valider la palette' },
       typography: { label: 'typographie', title: 'la typographie', explained: 'les familles les plus proches de l’intention lue dans l’image, essayées sur votre nom.', validate: 'valider la typographie' },
@@ -74,10 +78,25 @@ const fr = {
     },
     /** What the column says was chosen at the image and reading steps. */
     chosen: { exampleImage: 'image d’exemple', ownImage: 'votre image', read: 'lue', readInAdvance: 'lue d’avance' },
-    /** The reading step once the image is read, and its link onwards. */
-    readingDone: 'l’image est lue.',
+    /**
+     * The figure of what the model read: the two poles of each axis, said of an image, and how a
+     * position on an axis is said in words for screen readers.
+     */
+    readingFigure: {
+      label: 'ce que le modèle lit dans l’image',
+      poles: {
+        calmEnergetic: ['calme', 'énergique'],
+        classicModern: ['classique', 'moderne'],
+        structuredLoose: ['structurée', 'libre'],
+        organicGeometric: ['organique', 'géométrique'],
+      },
+      very: (pole: string) => `très ${pole}`,
+      rather: (pole: string) => `plutôt ${pole}`,
+      between: (first: string, second: string) => `entre ${first} et ${second}`,
+    },
     /** The mark step while the model ranks the marks. */
     rankingMarks: 'le modèle classe les marques',
+    /** The link onwards from a step that has no choice to validate, such as the reading. */
     continue: 'continuer',
     /** The line of running text under the brand name, in each typography proposal: a pangram, every letter shown (with accents in French). */
     typographySample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
@@ -260,6 +279,8 @@ const en: Messages = {
         titleReadInAdvance: 'the model has already read the image',
         explainedReadInAdvance:
           'it reads an intent in it: calm or energetic, classic or modern, structured or loose, organic or geometric. the same model read this one in advance: nothing to download. your own image will be read here, without leaving this browser.',
+        titleRead: 'the model has read the image',
+        explainedRead: 'the model compares your image with short phrases describing each word. this reading then guides the choice of the palettes, typefaces and marks you will be offered.',
       },
       palette: { label: 'palette', title: 'the palette', explained: 'the colours of the image, each given a role: background, text, primary, secondary, accent. keep the one that speaks to you.', validate: 'confirm the palette' },
       typography: { label: 'typography', title: 'the typography', explained: 'the families nearest to the intent read in the image, tried on your name.', validate: 'confirm the typography' },
@@ -267,7 +288,18 @@ const en: Messages = {
       export: { label: 'export', title: 'your brand guide', explained: 'save it as pdf, and take its values and its logo with you.' },
     },
     chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read', readInAdvance: 'read in advance' },
-    readingDone: 'the image is read.',
+    readingFigure: {
+      label: 'what the model reads in the image',
+      poles: {
+        calmEnergetic: ['calm', 'energetic'],
+        classicModern: ['classic', 'modern'],
+        structuredLoose: ['structured', 'loose'],
+        organicGeometric: ['organic', 'geometric'],
+      },
+      very: (pole: string) => `very ${pole}`,
+      rather: (pole: string) => `rather ${pole}`,
+      between: (first: string, second: string) => `between ${first} and ${second}`,
+    },
     rankingMarks: 'the model is ranking the marks',
     continue: 'continue',
     typographySample: 'The quick brown fox jumps over the lazy dog.',

@@ -61,7 +61,9 @@
                written by the script. -->
           <h1 class="statement step-title" tabindex="-1" id="reading-title"></h1>
           <p class="detail step-explained" id="reading-explained"></p>
-          <p class="detail" id="reading-done" data-message="readingDone" hidden></p>
+          <!-- Once the image is read: the image, and the figure of what the model read in it (#48), drawn by the script. -->
+          <img class="source-preview reading-preview" id="reading-preview" alt="" data-message-alt="sourceImage" hidden />
+          <div class="reading-figure" id="reading-figure" hidden></div>
           <!-- The consent to the model's download: nothing is fetched before the click. -->
           <p class="step-validate"><a class="statement link" id="read-image" href="#" data-message="steps.reading.validate" hidden></a></p>
           <p class="step-validate"><a class="statement link" id="continue-reading" href="#" data-message="continue" hidden></a></p>

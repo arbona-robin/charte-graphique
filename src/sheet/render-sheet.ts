@@ -73,12 +73,8 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   const families = element('ul', 'sheet-families');
   families.append(...guide.typography.families.map((family) => familyItem(family, guide, messages, formats)));
 
+  // The roles as wide as each other (sheet.css): the accent's share of a surface is said in its text.
   const roles = element('ul', 'sheet-roles');
-  // The accent is as wide as its share of a surface, and never too narrow to read; the other roles share the rest.
-  roles.style.gridTemplateColumns = ROLES.map((role) =>
-    // In hundredths: tracks whose shares add up to less than one would leave a part of the width empty.
-    role === 'accent' ? `minmax(150px, ${guide.accentShare * 100}fr)` : `minmax(0, ${((1 - guide.accentShare) * 100) / (ROLES.length - 1)}fr)`,
-  ).join(' ');
   const accentShare = formats.percent(guide.accentShare);
   roles.append(
     ...ROLES.map((role) => {

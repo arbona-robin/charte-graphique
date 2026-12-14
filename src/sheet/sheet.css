@@ -147,9 +147,13 @@
   align-items: flex-end;
   text-align: right;
 }
-/* The background named large, twice the size of the other roles: it holds most of the sheet page. */
+/* The background named large, twice the size of the other roles: it holds most of the sheet page. Its contrast, a figure and no name, stays at the size of the others'. */
 .sheet-role--background,
 .sheet-role--background .sheet-value { font-size: 32px; }
+.sheet-role--background .sheet-role-contrast {
+  margin-top: 6px;
+  font-size: 16px;
+}
 .sheet-role--background ~ .sheet-role { grid-row: 1; }
 
 .sheet-subheading {

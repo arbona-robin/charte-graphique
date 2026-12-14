@@ -201,7 +201,7 @@
 }
 /*
  * Side by side, the proposals share the rows of the list: a name that takes two lines leaves the
- * drawings on one line, the names standing on them.
+ * drawings on one line, the names starting on one line above them.
  */
 .proposals--side-by-side .proposal-choice,
 .proposals--side-by-side .proposal {
@@ -210,7 +210,7 @@
   grid-template-rows: subgrid;
   row-gap: 6px;
 }
-.proposals--side-by-side .proposal-caption { align-self: end; }
+.proposals--side-by-side .proposal-caption { align-self: start; }
 
 .proposal {
   display: grid;

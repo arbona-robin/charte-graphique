@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { prefillHtml } from './src/page/prefill-html.ts';
 
 const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
 
@@ -51,9 +52,14 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** The page leaves the site with its French text and its head written in, for readers that run no script (#52). */
+function prefilledPage(): Plugin {
+  return { name: 'prefilled-page', transformIndexHtml: { order: 'pre', handler: (html) => prefillHtml(html) } };
+}
+
 export default defineConfig({
   define: { __MODEL_DOWNLOAD_BYTES__: String(MODEL_DOWNLOAD_BYTES), __SITE_VERSION__: JSON.stringify(SITE_VERSION) },
-  plugins: [serviceWorker()],
+  plugins: [prefilledPage(), serviceWorker()],
   resolve: {
     // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,
     // with the plain build, half its weight (ADR 0008).

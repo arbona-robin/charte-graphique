@@ -14,7 +14,6 @@
   min-height: 100dvh;
   padding: var(--margin);
 }
-.page[hidden] { display: none; }
 
 /* The wordmark, and the link to the other language at the end of its line, against the right margin of the page: a setting of the whole page, where a visitor looks for it. */
 .page-header {

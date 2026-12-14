@@ -25,7 +25,6 @@ import { renderSheet } from './sheet/render-sheet.ts';
 
 const element = <Element extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<Element>(selector)!;
 
-const pageElement = element('.page');
 const stepList = element('#step-list');
 const input = element<HTMLInputElement>('#source-image');
 const preview = element<HTMLImageElement>('#source-preview');
@@ -722,6 +721,7 @@ function applyLanguage(): void {
   const text = messages();
   document.documentElement.lang = language;
   document.title = text.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', text.description);
   sheet.setAttribute('aria-label', text.sheetLabel);
   stepList.parentElement!.setAttribute('aria-label', text.stepsLabel);
   // Each element of the document names the entry it shows (index.html).
@@ -740,7 +740,6 @@ function applyLanguage(): void {
 
   showStatus(shownStatus);
   render();
-  pageElement.hidden = false;
 }
 
 /** Has the status line say something, or nothing. */

@@ -14,8 +14,8 @@
       <p class="statement" lang="fr">cet outil a besoin de javascript, qui reste désactivé dans ce navigateur.</p>
       <p class="statement" lang="en">this tool needs javascript, which this browser keeps turned off.</p>
     </noscript>
-    <!-- Hidden until the script has written its texts, so that no empty label shows. -->
-    <div class="page" hidden>
+    <!-- Shown from the start: the site sends it with its French texts written in (src/page/prefill-html.ts), and the script writes them again in the visitor's language. -->
+    <div class="page">
       <!-- The wordmark, and on its line the link to the other language. -->
       <header class="page-header">
         <a class="wordmark" href="https://arbona.app/">arbona</a>

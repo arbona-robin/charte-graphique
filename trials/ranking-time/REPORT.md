@@ -20,6 +20,21 @@ Ticket #42. Run on 2026-12-14, in Chrome 158 on the author's Mac, one run. `npm 
 
 No current browser of the three decodes an SVG in a worker: the page draws the marks, as the spec planned. The ranking of 21 marks takes about 2.5 s in each, the model already loaded.
 
+## The four proposals across browsers (#44)
+
+Every reference image's four mark proposals computed by the visitor's path (scripts/model/mark-orders/, "copy the proposals") in Chrome 158, Firefox 162 and Safari 27.2 on the author's Mac, 2026-12-14, one run each: `proposals-chrome.txt`, `proposals-firefox.txt`, `proposals-safari.txt`.
+
+| browsers | same set of four | families in common | same first |
+|---|---|---|---|
+| Chrome / Firefox | 9 of 26 | 3.12 of 4 | 17 of 26 |
+| Chrome / Safari | 13 of 26 | 3.42 of 4 | 21 of 26 |
+| Firefox / Safari | 7 of 26 | 3.00 of 4 | 17 of 26 |
+| all three | 6 of 26 | 2.85 of 4 | |
+
+Within one browser the ranking is stable: Chrome's run gave the very proposals, in the same order, as the orders computed in Chrome earlier the same day and shipped in src/model/mark-orders.json. Across browsers the last places change: the marks are a few thousandths apart for the model, and each browser draws the SVGs and decodes the image a little differently.
+
+**The author's decision, 2026-12-14:** each browser keeps its own ranking. A visitor uses one browser and gets the same proposals there every time; the marks that change between browsers are those the model finds nearly as close.
+
 ## Not measured yet
 
 - Reading the marks as one batch rather than one by one, which might be faster.

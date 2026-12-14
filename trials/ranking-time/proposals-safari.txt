@@ -1,0 +1,27 @@
+Safari 27.2, 2026-12-14
+medici-ewer.jpg: rotation, tiling, joined-initials, hatching
+saint-gaudens-victory.jpg: initial-in-hollow, rotation, mirror, shrinking-scales
+chase-at-the-seaside.jpg: tiling, concentric-arcs, initial-in-pixels, blocks-of-primitives
+winnipeg-tower.jpg: rotation, counter-form, concentric-arcs, initial-in-pixels
+kathmandu-street.jpg: shrinking-scales, concentric-arcs, mirror, blocks-of-primitives
+kathmandu-street-greyscale.jpg: concentric-arcs, blocks-of-primitives, mirror, interlaced-initials
+wikimedia-misprint-effect.png: tiling, initial-in-pixels, mirror, joined-initials
+croquet-caddy.jpg: mirror, cropping, joined-initials, initial-in-hollow
+myers-italians-in-jefferson-park.jpg: concentric-arcs, tiling, initial-in-pixels, rotation
+phenakistoscope-disc.jpg: rotation, tiling, concentric-arcs, blocks-of-primitives
+blackstone-figure-toy.jpg: shrinking-scales, mirror, rotation, tiling
+flag-one-hundred-years.jpg: cropping, blocks-of-primitives, concentric-arcs, containers
+cox-classical-statue-sketch.jpg: mirror, rotation, containers, blocks-of-primitives
+church-cotopaxi.jpg: blocks-of-primitives, concentric-arcs, mirror, shrinking-scales
+mariner-10-spacecraft.jpg: initial-in-pixels, blocks-of-primitives, rotation, cropping
+maurer-two-women.jpg: initial-in-pixels, concentric-arcs, tiling, blocks-of-primitives
+duncanson-romantic-landscape.jpg: concentric-arcs, blocks-of-primitives, initial-in-pixels, containers
+platt-cornish-landscape.jpg: concentric-arcs, blocks-of-primitives, containers, mirror
+dougherty-sun-and-storm.jpg: concentric-arcs, initial-in-pixels, mirror, blocks-of-primitives
+elsberg-midnight-sun.jpg: counter-form, tiling, concentric-arcs, initial-in-pixels
+dove-sun.jpg: concentric-arcs, blocks-of-primitives, tiling, initial-in-pixels
+synthetic-flat-mark-transparent.png: blocks-of-primitives, containers, shrinking-scales, name-in-band
+synthetic-nearly-white.png: concentric-arcs, tiling, counter-form, blocks-of-primitives
+synthetic-vivid-bands.png: concentric-arcs, blocks-of-primitives, counter-form, initial-in-pixels
+synthetic-smooth-gradient.png: containers, blocks-of-primitives, concentric-arcs
+synthetic-two-hues-one-lightness.png: tiling, concentric-arcs, counter-form, initial-in-pixels

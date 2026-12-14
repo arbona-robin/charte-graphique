@@ -7,7 +7,7 @@
  * to be saved by hand.
  */
 import manifest from '../../../reference-set/manifest.json';
-import type { MarkIdentity } from '../../../src/core/brand-guide.ts';
+import { MARK_PROPOSAL_COUNT, type MarkIdentity } from '../../../src/core/brand-guide.ts';
 import { intentOfScores } from '../../../src/core/reading.ts';
 import { CALIBRATION } from '../../../src/model/calibration.ts';
 import calibration from '../../../src/model/calibration.json';
@@ -61,7 +61,36 @@ async function compute(): Promise<void> {
     orders,
   };
   out.textContent = JSON.stringify(result, null, 2);
+  proposals.textContent = [
+    `${browserName()}, ${result.computedOn}`,
+    ...Object.entries(orders).map(([file, { order }]) => `${file}: ${proposalsOf(order).join(', ')}`),
+  ].join('\n');
+  copy.disabled = false;
   state.textContent = 'done';
+}
+
+const proposals = document.querySelector('#proposals')!;
+const copy = document.querySelector<HTMLButtonElement>('#copy')!;
+copy.addEventListener('click', () => void navigator.clipboard.writeText(proposals.textContent ?? '').then(() => (copy.textContent = 'copied')));
+
+/** The proposals an order gives: its first candidates from different families, as many as the tool proposes. */
+function proposalsOf(order: MarkIdentity[]): string[] {
+  const families: string[] = [];
+  for (const { family } of order) if (families.length < MARK_PROPOSAL_COUNT && !families.includes(family)) families.push(family);
+  return families;
+}
+
+/** The browser and its version, as its user agent says: Chrome's and Edge's also name Safari, so the most specific is looked for first. */
+function browserName(): string {
+  const agent = navigator.userAgent;
+  const edge = /Edg\/([\d.]+)/.exec(agent);
+  const firefox = /Firefox\/([\d.]+)/.exec(agent);
+  const chrome = /Chrome\/([\d.]+)/.exec(agent);
+  const safari = /Version\/([\d.]+).*Safari/.exec(agent);
+  if (edge) return `Edge ${edge[1]}`;
+  if (firefox) return `Firefox ${firefox[1]}`;
+  if (chrome) return `Chrome ${chrome[1]}`;
+  return safari ? `Safari ${safari[1]}` : agent;
 }
 
 document.querySelector('#compute')!.addEventListener('click', () => void compute().catch((error) => (state.textContent = String(error))));

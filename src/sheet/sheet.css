@@ -243,8 +243,8 @@
 
 /*
  * The spacing and corners page (#51): the spacing scale on the left, larger, centred in the height;
- * one corner drawn large on the right, the top-right corner of a surface set in the top-right corner
- * of the page.
+ * one corner drawn large on the right, the top-right corner of a surface, high on the page and set
+ * back from its right margin.
  */
 .sheet-page--spacing-and-corners .sheet-page-body {
   display: grid;
@@ -260,10 +260,12 @@
 }
 .sheet-page--spacing-and-corners .sheet-step { margin-bottom: 26px; }
 .sheet-page--spacing-and-corners .sheet-step-bar { height: 28px; }
+/* The corner stands back from the right margin, as far as the spacing scale's own room on the left: against the margin, it pulled the page to that edge. */
 .sheet-page--spacing-and-corners .sheet-table:last-child {
   display: grid;
   justify-items: end;
   align-content: start;
+  padding-right: 96px;
 }
 .sheet-page--spacing-and-corners .sheet-table:last-child .sheet-subheading {
   border-bottom: 0;

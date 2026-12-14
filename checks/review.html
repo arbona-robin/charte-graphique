@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Revue de l’auteur</title>
+<!--
+  The author's review of marks, a development instrument, never published. It reads the contact sheet,
+  so run `npm run check:reference-set` first, then `npm run dev`, and open in the author's own browser:
+    /checks/review.html?families=<id>:<label>;<id>:<label>   one section per family or variant, every reference image in each
+                                                            (a variant as "containers (arch)"; families parted by ";", so a label may hold a comma)
+    /checks/review.html?proposals                           every reference image beside the four marks the model proposes for it
+  Optional: &title=…, &intro=…. The author clicks ok / moyen / non, a verdict per family, then "copier mes choix" and pastes the text.
+-->
+<style>
+  body { margin: 0; background: #f3f0e6; font: 13px system-ui; color: #111; }
+  main { padding: 20px 24px 80px; }
+  h1 { margin: 0 0 4px; font: 600 18px system-ui; }
+  .intro { margin: 0 0 16px; color: #555; max-width: 900px; }
+  section { margin: 0 0 20px; padding: 12px; background: #fff; border-radius: 8px; }
+  h2 { margin: 0 0 8px; font: 600 15px system-ui; }
+  .head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .tile { text-align: center; }
+  .name { font-size: 11px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  svg { width: 100%; height: auto; display: block; }
+  .none { color: #888; padding: 40px 0; font-size: 11px; }
+  .row { display: grid; grid-template-columns: 180px 1fr 220px; gap: 16px; align-items: start; }
+  .row img { width: 180px; height: auto; display: block; }
+  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-size: 11px; text-align: center; }
+  .choices { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin: 4px 0; }
+  .choices button { font: 12px system-ui; padding: 2px 8px; border: 1px solid #999; border-radius: 10px; background: #fff; cursor: pointer; }
+  textarea { font: 13px system-ui; padding: 6px; box-sizing: border-box; }
+  #copy { position: fixed; right: 24px; bottom: 20px; font: 600 15px system-ui; padding: 10px 18px; border-radius: 8px; border: 0; background: #1d48a0; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<main id="root"><h1 id="title"></h1><p class="intro" id="intro"></p></main>
+<button id="copy">copier mes choix</button>
+<script type="module">
+  const params = new URLSearchParams(location.search);
+  const proposalsMode = params.has('proposals');
+  const families = (params.get('families') ?? '').split(';').filter(Boolean).map((pair) => [pair.slice(0, pair.indexOf(':')), pair.slice(pair.indexOf(':') + 1)]);
+  const title = params.get('title') ?? (proposalsMode ? 'Revue des propositions de marques' : 'Revue des familles de marques');
+  document.querySelector('#title').textContent = title;
+  document.querySelector('#intro').textContent = `${params.get('intro') ?? ''} Clique ok / moyen / non sous ce qui te frappe, puis le bouton bleu « copier mes choix » en bas à droite, et colle dans le chat.`;
+
+  const el = (tag, className, text) => Object.assign(document.createElement(tag), className ? { className } : {}, text ? { textContent: text } : {});
+  const colourOf = (v) => (['ok', 'garder'].includes(v) ? '#b7e4b0' : ['non', 'abandonner'].includes(v) ? '#f2b0a8' : '#f5dc8c');
+  const marks = {}, verdicts = {}, notes = {};
+  function choices(options, store, key) {
+    const row = el('div', 'choices');
+    for (const value of options) {
+      const button = el('button', '', value);
+      button.dataset.value = value;
+      button.onclick = () => {
+        store[key] = store[key] === value ? undefined : value;
+        for (const other of row.children) other.style.background = store[key] === other.dataset.value ? colourOf(other.dataset.value) : '#fff';
+      };
+      row.append(button);
+    }
+    return row;
+  }
+  const note = (key, placeholder) => {
+    const area = el('textarea');
+    area.placeholder = placeholder;
+    area.oninput = () => (notes[key] = area.value);
+    return area;
+  };
+
+  // Each reference image of the contact sheet: its brand name, its picture, and its candidates in the model's order.
+  const sheet = new DOMParser().parseFromString(await (await fetch('./contact-sheet.html')).text(), 'text/html');
+  const images = [...sheet.querySelectorAll('.marks')].map((marks) => {
+    const figures = [...marks.querySelectorAll('figure')].map((figure) => ({
+      // The caption reads "rank. family (variant), proposed": what a family or variant is looked up by.
+      label: figure.querySelector('figcaption').textContent.replace(/^\d+\.\s*/, ''),
+      svg: figure.querySelector('svg').outerHTML,
+    }));
+    // The palette's background: the second colour the concentric arcs fill with, every name having arcs.
+    const arcs = figures.find(({ label }) => label.startsWith('concentric-arcs'))?.svg ?? '';
+    const background = [...arcs.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(([, colour]) => colour)[1] ?? '#ffffff';
+    const picture = [...sheet.querySelectorAll('img')].filter((img) => img.compareDocumentPosition(marks) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1);
+    return { name: (marks.previousElementSibling?.textContent ?? '').trim(), picture: picture?.getAttribute('src'), background, figures };
+  });
+  const drawn = (svg, background) => {
+    const holder = el('div');
+    holder.innerHTML = svg;
+    holder.firstElementChild.style.background = background;
+    return holder;
+  };
+
+  const root = document.querySelector('#root');
+  if (proposalsMode) {
+    for (const image of images) {
+      const section = el('section', 'row');
+      const left = el('div');
+      const picture = el('img');
+      picture.src = image.picture ?? '';
+      left.append(picture, el('p', 'name', image.name));
+      const four = el('div', 'four');
+      for (const { label, svg } of image.figures.filter(({ label }) => /, (proposed|kept)$/.test(label))) {
+        const figure = el('div');
+        figure.append(drawn(svg, image.background), el('div', '', label.replace(/, (proposed|kept)$/, '')));
+        four.append(figure);
+      }
+      const right = el('div');
+      right.append(el('div', '', 'ces quatre marques pour cette image'), choices(['ok', 'moyen', 'non'], verdicts, image.name), note(image.name, 'un mot (facultatif)'));
+      section.append(left, four, right);
+      root.append(section);
+    }
+  } else {
+    for (const [id, label] of families) {
+      const section = el('section');
+      section.append(el('h2', '', label));
+      const head = el('div', 'head');
+      const verdict = el('div');
+      verdict.append(el('div', '', 'verdict'), choices(['garder', 'reprendre', 'abandonner'], verdicts, id));
+      const comment = note(id, 'commentaire (facultatif)');
+      comment.style.cssText = 'flex:1;min-width:300px;height:44px';
+      head.append(verdict, comment);
+      const grid = el('div', 'grid');
+      for (const image of images) {
+        const tile = el('div', 'tile');
+        tile.append(el('div', 'name', image.name));
+        const figure = image.figures.find((candidate) => candidate.label === id || candidate.label.startsWith(`${id},`));
+        if (figure) tile.append(drawn(figure.svg, image.background), choices(['ok', 'moyen', 'non'], marks, `${id}|${image.name}`));
+        else tile.append(el('div', 'none', 'pas proposée pour ce nom'));
+        grid.append(tile);
+      }
+      section.append(head, grid);
+      root.append(section);
+    }
+  }
+  const other = note('autre', 'autre remarque, valeurs de travail… (facultatif)');
+  other.style.cssText = 'width:100%;height:60px';
+  const last = el('section');
+  last.append(other);
+  root.append(last);
+
+  const copy = document.querySelector('#copy');
+  copy.onclick = async () => {
+    const lines = [title];
+    if (proposalsMode) {
+      for (const value of ['ok', 'moyen', 'non']) {
+        const picked = images.map(({ name }) => name).filter((name) => verdicts[name] === value);
+        if (picked.length) lines.push(`${value} : ${picked.join(', ')}`);
+      }
+      for (const { name } of images) if (notes[name]) lines.push(`${name} : ${notes[name]}`);
+    } else {
+      for (const [id, label] of families) {
+        lines.push('', `## ${label} — ${verdicts[id] ?? '(pas de verdict)'}`);
+        if (notes[id]) lines.push(`commentaire : ${notes[id]}`);
+        for (const value of ['ok', 'moyen', 'non']) {
+          const picked = Object.entries(marks).filter(([key, chosen]) => chosen === value && key.startsWith(`${id}|`)).map(([key]) => key.split('|')[1]);
+          if (picked.length) lines.push(`${value} : ${picked.join(', ')}`);
+        }
+      }
+    }
+    if (notes.autre) lines.push('', `autre : ${notes.autre}`);
+    await navigator.clipboard.writeText(lines.join('\n'));
+    copy.textContent = 'copié ✓ colle-le dans le chat';
+    setTimeout(() => (copy.textContent = 'copier mes choix'), 4000);
+  };
+</script>
+</body>
+</html>

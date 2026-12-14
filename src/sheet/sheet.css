@@ -118,7 +118,7 @@
 
 /*
  * The palette (#50): the four roles other than the background as narrow bars of the same width,
- * at the top left, each named under its bar. The rest of the sheet page is left empty, for it is the
+ * at the top left, high, each named under its bar. The rest of the sheet page is left empty, for it is the
  * background: a column on the right and a band at the foot, an L on its side, the background named in
  * its corner, at the bottom right.
  */
@@ -135,7 +135,7 @@
   overflow-wrap: anywhere;
 }
 .sheet-role-bar {
-  height: 288px;
+  height: 360px;
   margin-bottom: 14px;
 }
 .sheet-role-contrast,
@@ -147,6 +147,9 @@
   align-items: flex-end;
   text-align: right;
 }
+/* The background named large, twice the size of the other roles: it holds most of the sheet page. */
+.sheet-role--background,
+.sheet-role--background .sheet-value { font-size: 32px; }
 .sheet-role--background ~ .sheet-role { grid-row: 1; }
 
 .sheet-subheading {

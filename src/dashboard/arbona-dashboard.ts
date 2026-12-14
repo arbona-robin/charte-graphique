@@ -230,9 +230,9 @@ export class ArbonaDashboard extends HTMLElement {
       indicator('model', text.model, text.inMemory),
       indicator('last-reading', text.lastReading, reading ? ms(reading.durationMs) : '', reading !== undefined),
       indicator('last-ranking', text.lastRanking, this.lastRanking !== undefined ? ms(this.lastRanking) : '', this.lastRanking !== undefined && this.shownReading),
-      // No request says what it proves; any other count is given as it is, with nothing claimed of it.
+      // No request says what it proves, in the ink of a value; any other count is given as it is, with nothing claimed of it.
       reading?.requests === 0
-        ? indicator('requests', text.nothingSent, '')
+        ? indicator('requests', '', text.nothingSent)
         : indicator('requests', text.requests, String(reading?.requests ?? ''), reading?.requests !== undefined),
     ];
   }

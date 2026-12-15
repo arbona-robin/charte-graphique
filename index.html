@@ -98,7 +98,8 @@
         <section class="step" id="step-export" data-step="export" hidden>
           <p class="detail step-count"></p>
           <h1 class="statement step-title" tabindex="-1" data-message="steps.export.title"></h1>
-          <p class="detail step-explained" data-message="steps.export.explained"></p>
+          <!-- What is saved, then, in the same paragraph, that the brand guide is a starting point for a graphic designer. -->
+          <p class="detail step-explained"><span data-message="steps.export.explained"></span> <span data-message="notice"></span></p>
           <!-- The exports, one link each. The PDF: the print dialog of the browser, where the visitor saves the sheet. The script opens it; the address of the sheet is there for the link to take the keyboard focus. -->
           <!-- The token export and the logo export: files made in the page, at a local address. -->
           <!-- While the model ranks the marks of a new brand name, the sheet waits for their order, as the mark step does. -->
@@ -108,7 +109,6 @@
             <a class="link" id="token-export" download data-message="tokenExport"></a><br />
             <a class="link" id="logo-export" href="#sheet" download data-message="logoExport"></a>
           </p>
-          <p class="detail notice" id="notice" data-message="notice"></p>
         </section>
 
         <!-- What the page has to say, in the step shown: the script places it above the step's validating link, or at its end when it has none. -->

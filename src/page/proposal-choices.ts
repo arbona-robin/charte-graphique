@@ -1,8 +1,8 @@
 /**
  * A group of choices among ranked proposals, in the Arbona brand: each proposal is shown
  * large, as what is chosen (a palette as a band of its colours, a typography set in its
- * faces, a mark drawn), under its number and its name; the number of the kept one is
- * underlined. Built on native radio buttons, so the arrow keys move from one proposal to the next.
+ * faces, a mark drawn), under its number and its name; the kept one says it is chosen
+ * beside its name, its number underlined, and the others fade. Built on native radio buttons, so the arrow keys move from one proposal to the next.
  */
 
 /** One proposal of a group: what it is called, and what shows it large. */
@@ -22,6 +22,8 @@ export interface ProposalChoices {
   /** The proposals in rank order. */
   proposals: ProposalChoice[];
   kept: number;
+  /** The word said beside the name of the kept proposal: 'choisie', 'chosen'. */
+  chosenWord: string;
   onKeep: (kept: number) => void;
 }
 
@@ -60,7 +62,12 @@ function proposalChoice(choices: ProposalChoices, proposal: ProposalChoice, rank
   // A space parts the number from the name, so that assistive technology reads two words, not one ("1 claire", not "1claire").
   const caption = document.createElement('span');
   caption.className = 'detail proposal-caption';
-  caption.append(number, ' ', name);
+  // Shown by the page beside the checked proposal alone; assistive technology says which is checked itself.
+  const chosen = document.createElement('span');
+  chosen.className = 'proposal-chosen';
+  chosen.setAttribute('aria-hidden', 'true');
+  chosen.textContent = ` — ${choices.chosenWord}`;
+  caption.append(number, ' ', name, chosen);
 
   const label = document.createElement('label');
   label.className = 'proposal';

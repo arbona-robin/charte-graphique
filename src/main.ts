@@ -645,6 +645,7 @@ function showPaletteProposals(guide: BrandGuide): void {
     })),
     kept: guide.paletteProposals.findIndex(({ palette }) => palette === guide.palette),
     // The choices stay as they are, so that the keyboard focus is not lost: the column alone is written again, with what is kept.
+    chosenWord: messages().chosenProposal,
     onKeep: (rank) => {
       keptPalette = guide.paletteProposals[rank]!.kind;
       renderColumn();
@@ -662,6 +663,7 @@ function showTypographyProposals(guide: BrandGuide): void {
       view: typeSample(typography.settings.headings, typography.settings.body, guide.logo.brandName, messages().typographySample),
     })),
     kept: guide.typographyProposals.indexOf(guide.typography),
+    chosenWord: messages().chosenProposal,
     onKeep: (rank) => {
       keptTypography = guide.typographyProposals[rank]!.settings.headings.family;
       renderColumn();
@@ -680,6 +682,7 @@ function showMarkProposals(guide: BrandGuide): void {
       view: markDrawing(mark, guide.palette.background.colour),
     })),
     kept: guide.markProposals.indexOf(guide.logo.mark),
+    chosenWord: messages().chosenProposal,
     onKeep: (rank) => {
       const { family, variant } = guide.markProposals[rank]!;
       keptMark = { family, variant };

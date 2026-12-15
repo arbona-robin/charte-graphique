@@ -246,6 +246,19 @@ describe('the step-by-step page', () => {
     expect(document.activeElement).toBe(element('#step-palette h1'));
   });
 
+  it('draws the figure of a reading once, so that its strokes come in once, however often the page is drawn again', async () => {
+    await reachReading();
+    consentLink().click();
+    answer(CLASSIC);
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+    const drawn = readingFigure().firstElementChild;
+
+    follow('#continue-reading');
+    follow('#step-list li:nth-child(3) a');
+
+    expect(readingFigure().firstElementChild).toBe(drawn);
+  });
+
   it('gives the focus to the title of the image step once the image is removed', async () => {
     follow('#validate-name');
     await chooseImage();

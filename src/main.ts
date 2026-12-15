@@ -36,6 +36,8 @@ const brandNameField = element<HTMLInputElement>('#brand-name');
 const readingExplained = element('#reading-explained');
 const readingPreview = element<HTMLImageElement>('#reading-preview');
 const readingFigureHolder = element('#reading-figure');
+/** The intent and language the reading figure was last drawn for. */
+let readingFigureDrawn = '';
 const readingTitle = element('#reading-title');
 const marksWaiting = element('#marks-waiting');
 const readImageLink = element<HTMLAnchorElement>('#read-image');
@@ -591,7 +593,12 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   const intent = intentInUse();
   if (step === 'reading' && intent) {
     readingPreview.src = preview.src;
-    readingFigureHolder.replaceChildren(readingFigure(intent, messages().readingFigure));
+    // Drawn again only when what it says changes: drawn anew, its strokes would come in a second time.
+    const drawn = `${JSON.stringify(intent)}|${language}`;
+    if (drawn !== readingFigureDrawn) {
+      readingFigureHolder.replaceChildren(readingFigure(intent, messages().readingFigure));
+      readingFigureDrawn = drawn;
+    }
   }
   // The link onwards stands where the consent does not, greyed until the image is read.
   setShown(continueReading, !askingConsent);

@@ -247,14 +247,15 @@ describe('the intent of a brand guide', () => {
       }
     });
 
-    it('keeps every other colour legible against the role it is paired with, in every proposal', () => {
+    it('keeps every other colour legible against the role it is paired with, the accent as a graphic, in every proposal', () => {
       for (const { paletteProposals } of guides()) {
         for (const { palette } of paletteProposals) {
           for (const role of ['primary', 'secondary', 'accent'] as const) {
             const { colour, pairedWith, contrast } = palette[role];
             const measured = contrastBetween(colour, palette[pairedWith].colour);
 
-            expect(measured).toBeGreaterThanOrEqual(4.5);
+            // The accent is drawn, never set as text: it needs the contrast of a graphic (#54).
+            expect(measured).toBeGreaterThanOrEqual(role === 'accent' ? 3 : 4.5);
             expect(contrast).toBeLessThanOrEqual(measured);
           }
         }

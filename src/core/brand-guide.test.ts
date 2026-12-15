@@ -70,13 +70,14 @@ describe('the palette of a brand guide', () => {
       }
     });
 
-    it('makes every other colour legible against the role it is paired with, in every proposal', () => {
+    it('makes every other colour legible against the role it is paired with, the accent as a graphic, in every proposal', () => {
       for (const palette of proposals()) {
         for (const role of ['primary', 'secondary', 'accent'] as const) {
           const { colour, pairedWith } = palette[role];
 
           expect(['background', 'text']).toContain(pairedWith);
-          expect(contrastBetween(colour, palette[pairedWith].colour)).toBeGreaterThanOrEqual(4.5);
+          // The accent is drawn, never set as text: it needs the contrast of a graphic (#54).
+          expect(contrastBetween(colour, palette[pairedWith].colour)).toBeGreaterThanOrEqual(role === 'accent' ? 3 : 4.5);
         }
       }
     });

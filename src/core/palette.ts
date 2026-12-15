@@ -1,7 +1,7 @@
 import { contrastRatio } from './contrast.ts';
 import type { ExtractedColour } from './extract-colours.ts';
 import { between, type Intent } from './intent.ts';
-import { chroma, hexFromRgb, rgbFromLab, withChroma, withLightness, type Lab, type Rgb } from './oklab.ts';
+import { chroma, distanceSquared, hexFromRgb, labFromRgb, rgbFromLab, withChroma, withLightness, type Lab, type Rgb } from './oklab.ts';
 
 export const ROLES = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
 
@@ -25,6 +25,9 @@ const BODY_TEXT_CONTRAST = 7;
 /** Contrast that any other text must reach against the surface it sits on (WCAG 2 AA). */
 const OTHER_TEXT_CONTRAST = 4.5;
 
+/** Contrast the accent must reach against the background or the text: it is drawn, never set as text (WCAG 2 non-text contrast). */
+const ACCENT_CONTRAST = 3;
+
 /**
  * Two roles must not look the same. They are told apart either by their hue and
  * colourfulness (distance in the a–b plane of OKLab) or by how light they are
@@ -38,6 +41,15 @@ const DISTINCT_CONTRAST = 1.25;
  * tells it apart. A working value, not a measured one.
  */
 const HUE_VISIBLE_FROM = 0.25;
+
+/**
+ * The accent must be seen on the background, more than any two roles must be told apart (#54):
+ * by its lightness, or by its colour (OKLab distance) when both are light enough for a hue to show.
+ * Set from the author's verdict on the accents of the reference set, at the page's size: every accent
+ * nearer than these looked lost on its background, a near black on black included.
+ */
+const ACCENT_APART_CONTRAST = 1.75;
+const ACCENT_APART_DISTANCE = 0.16;
 
 /** Chroma above which a colour counts as having a hue of its own. A working value, not a measured one. */
 const COLOURFUL = 0.04;
@@ -198,14 +210,17 @@ function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: numb
   const reuse = () => spare[reused++ % spare.length]!;
 
   const settled: Lab[] = [background, text];
-  const settle = (source: Lab) => {
-    const colour = legibleAndDistinct(saturated(source), background, text, settled);
+  const settle = (source: Lab, accent = false) => {
+    const colour = accent
+      ? legibleAndDistinct(saturated(source), background, text, settled, ACCENT_CONTRAST, (candidate) => apartFrom(candidate, background))
+      : legibleAndDistinct(saturated(source), background, text, settled);
     settled.push(colour);
     return colour;
   };
   // Colours the image provides settle first, so that they are the ones least corrected.
-  const provided = [primarySource, secondarySource, accentSource].map((source) => source && settle(source));
-  const [primary, secondary, accent] = provided.map((colour) => colour ?? settle(reuse())) as [Lab, Lab, Lab];
+  // The accent, drawn and never set as text, has its own contrast and must be seen on the background.
+  const provided = [primarySource, secondarySource, accentSource].map((source, role) => source && settle(source, role === 2));
+  const [primary, secondary, accent] = provided.map((colour, role) => colour ?? settle(reuse(), role === 2)) as [Lab, Lab, Lab];
 
   const colours: Record<Role, Lab> = { background, text, primary, secondary, accent };
   const describe = (role: Role, pairedWith: Role): PaletteColour => ({
@@ -233,6 +248,19 @@ function looksDifferent(colour: Lab, others: Lab[]): boolean {
       contrastBetween(colour, other) >= DISTINCT_CONTRAST ||
       (Math.min(colour[0], other[0]) >= HUE_VISIBLE_FROM &&
         Math.hypot(colour[1] - other[1], colour[2] - other[2]) >= DISTINCT_HUE),
+  );
+}
+
+/**
+ * Whether an accent is seen on the background: by its lightness, or by its colour when a hue can show;
+ * both measured on the colours as they will be displayed, rounded to sRGB bytes, as the contrast is.
+ */
+function apartFrom(colour: Lab, background: Lab): boolean {
+  if (contrastBetween(colour, background) >= ACCENT_APART_CONTRAST) return true;
+  const [shown, shownBackground] = [colour, background].map((lab) => labFromRgb(...displayed(lab))) as [Lab, Lab];
+  return (
+    Math.min(shown[0], shownBackground[0]) >= HUE_VISIBLE_FROM &&
+    Math.sqrt(distanceSquared(shown, shownBackground)) >= ACCENT_APART_DISTANCE
   );
 }
 
@@ -299,19 +327,31 @@ function legiblePair(backgroundSource: Lab, textSource: Lab): [background: Lab, 
 
 /**
  * The nearest version of a colour that text can be read with, against the background
- * or against the text colour, and that does not look like a colour already settled.
+ * or against the text colour, that does not look like a colour already settled, and that is apart
+ * from the background when the role asks it.
  */
-function legibleAndDistinct(source: Lab, background: Lab, text: Lab, settled: Lab[]): Lab {
-  const legible = (colour: Lab) =>
-    Math.max(contrastBetween(colour, background), contrastBetween(colour, text)) >= OTHER_TEXT_CONTRAST;
+function legibleAndDistinct(
+  source: Lab,
+  background: Lab,
+  text: Lab,
+  settled: Lab[],
+  contrast = OTHER_TEXT_CONTRAST,
+  apart: (colour: Lab) => boolean = () => true,
+): Lab {
+  const legible = (colour: Lab) => Math.max(contrastBetween(colour, background), contrastBetween(colour, text)) >= contrast;
   const distinct = (colour: Lab) => looksDifferent(colour, settled);
 
-  let fallback: Lab | undefined;
+  let apartOnly: Lab | undefined;
+  let legibleOnly: Lab | undefined;
   for (const colour of nearestLightnessFirst(source)) {
     if (!legible(colour)) continue;
+    if (!apart(colour)) {
+      legibleOnly ??= colour;
+      continue;
+    }
     if (distinct(colour)) return colour;
-    fallback ??= colour;
+    apartOnly ??= colour;
   }
-  // No lightness is both legible and distinct: legibility comes first.
-  return fallback ?? text;
+  // No lightness is legible, distinct and apart: legibility comes first, then standing apart from the background.
+  return apartOnly ?? legibleOnly ?? text;
 }

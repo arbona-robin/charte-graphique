@@ -372,7 +372,7 @@ describe('the step-by-step page', () => {
     expect(element('#export-links').hidden).toBe(false);
   });
 
-  it('shows the brand guide as six sheet pages: the type scale with the spacing applied, then the spacing scale and the corners', async () => {
+  it('shows the brand guide as seven sheet pages: the type scale with the spacing applied, the spacing scale and the corners, then the brand guide in use', async () => {
     await reachPalette();
     follow('#validate-palette');
     await rankInDeclarationOrder();
@@ -380,7 +380,13 @@ describe('the step-by-step page', () => {
     follow('#validate-mark');
 
     const pages = [...sheet().querySelectorAll('.sheet-page')];
-    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles']);
+    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles', 'mise en situation']);
+
+    // In use: the top of a website, its call to action and its two buttons, the date as the card's title.
+    const inUse = sheet().querySelector('.sheet-page--in-use')!;
+    expect(inUse.querySelectorAll('.sheet-use-button')).toHaveLength(3);
+    expect(inUse.querySelector('.sheet-use-card-title')!.textContent).toBe('Samedi 14 juin');
+    expect(inUse.querySelector('.sheet-use-title')!.textContent).toBe('Des lieux pensés pour durer');
     expect(sheet().querySelector('img')).toBeNull();
 
     // The palette: four roles as bars, the background the page itself, named without a bar.

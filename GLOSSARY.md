@@ -111,6 +111,10 @@ _Avoid_: Variant, option, random seed, suggestion
 How round the corners of a surface are, in whole CSS pixels, from the roundest for an organic intent to square corners towards geometric. The one value kept of the composition principle the brand guide used to state (ADR 0013).
 _Avoid_: Form, rounding, composition principle
 
+**Application page**:
+The sheet page that shows the brand guide in use, as the top of a website: a composition drawn once, the same for every brand guide, filled with its values alone (ADR 0016). Not a specimen: nothing of its layout follows from the intent.
+_Avoid_: Specimen, mock-up, example page
+
 **Derivation rule**:
 A rule that turns the palette and the intent into one element of the brand guide.
 _Avoid_: Generator, heuristic, mapping

@@ -108,6 +108,69 @@
   height: 58px;
 }
 
+/*
+ * The brand guide in use (#61): the top of a website, a composition drawn once. The bar at the top, the
+ * opening and the card at the foot of the room, side by side.
+ */
+.sheet-use {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+.sheet-use p { margin: 0; }
+.sheet-use-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet-use-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sheet-use-mark {
+  width: 40px;
+  height: 40px;
+}
+.sheet-use-navigation {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.sheet-use-hero {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 64px;
+  align-items: end;
+}
+.sheet-use-opening { display: grid; }
+.sheet-use-rule {
+  width: 56px;
+  height: 4px;
+  background: var(--guide-accent);
+}
+.sheet-use-text { max-width: 34em; }
+.sheet-use-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sheet-use-button {
+  display: inline-block;
+  padding: 14px 22px;
+}
+.sheet-use-card {
+  display: grid;
+  gap: 16px;
+  padding: 32px;
+}
+/*
+ * In the buttons and the card, each line is trimmed to its letters, from the top of the capitals to the
+ * baseline: the space around them is the same above and below, whatever the face (the author's verdicts).
+ */
+.sheet-use-button,
+.sheet-use-card > * { text-box: trim-both cap alphabetic; }
+
 /* Printed, a sheet page is a page of paper, at its true size. */
 @page {
   size: A4 landscape;

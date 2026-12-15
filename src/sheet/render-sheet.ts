@@ -1,6 +1,7 @@
 import { LICENCE_NAMES, ROLES, type BrandGuide, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
+import { cardTitleSize, filledButton, outlinedButton, titleSizeInUse, withLabels } from './application.ts';
 import { fittingSizeUpTheScale, sizesUpTheScale } from './cover-title.ts';
 import './sheet.css';
 import './typefaces.css';
@@ -176,6 +177,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     sheetPage('typography', messages.typography, [families]),
     sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing]),
     sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]),
+    sheetPage('in-use', messages.inUse, [inUse(guide, messages)]),
   ];
 
   // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover has none.
@@ -403,6 +405,80 @@ function drawnMark({ mark }: Logo): Element {
 
 /** The sizes the mark is shown at when it stands alone, in CSS pixels: down to those of a tab icon, 32 and 16. */
 const MARK_SIZES = [96, 48, 32, 16];
+
+/** The largest size the title of the application page may take, in CSS pixels: three lines of it fit beside the card. */
+const LARGEST_TITLE_IN_USE = 72;
+
+/**
+ * The brand guide in use (#61, docs/adr/0016): the top of a website, in a composition drawn once, filled with the
+ * brand guide's values alone (application.ts): the logo and a navigation with a call to action, the accent rule, a
+ * title, a paragraph and two buttons, and a card in the secondary colour. Sample content: assistive technology reads
+ * it as text, the mark kept from it.
+ */
+function inUse(guide: BrandGuide, messages: Messages): HTMLElement {
+  const text = messages.inUseText;
+  const { headings, body: running } = guide.typography.settings;
+  const body = sizeNamed(guide, 'body');
+  const caption = guide.typeScale.sizes.find((size) => size.name === 'caption') ?? body;
+  const sized = <Target extends HTMLElement>(target: Target, setting: TypeSetting, { size, leading }: Pick<TypeSize, 'size' | 'leading'>) => {
+    setText(target, setting, leading).style.fontSize = `${size}px`;
+    return target;
+  };
+  const radius = `${guide.cornerRadius}px`;
+  const filled = filledButton(guide.palette);
+  const button = (label: string, outlined: boolean) => {
+    const drawn = sized(element('span', 'sheet-use-button', label), running, { size: body.size, leading: 1 });
+    drawn.style.borderRadius = radius;
+    if (outlined) {
+      const outline = outlinedButton(guide.palette);
+      drawn.style.color = outline;
+      drawn.style.boxShadow = `inset 0 0 0 1.5px ${outline}`;
+    } else {
+      drawn.style.background = filled.fill;
+      drawn.style.color = filled.label;
+    }
+    return drawn;
+  };
+  const labels = withLabels(guide.typography.hierarchy);
+  const label = (said: string) => sized(element('p', 'sheet-use-label', said), headings, { size: caption.size, leading: 1 });
+
+  // The bar: the logo, small, and the navigation ending on the call to action.
+  const mark = drawnMark(guide.logo);
+  mark.setAttribute('class', 'sheet-use-mark');
+  mark.setAttribute('aria-hidden', 'true');
+  const brand = element('div', 'sheet-use-brand');
+  brand.append(mark);
+  if (!guide.logo.mark.holdsName) brand.append(sized(element('span', '', guide.logo.brandName), headings, { size: body.size, leading: 1 }));
+  const navigation = element('div', 'sheet-use-navigation');
+  navigation.append(...text.navigation.map((item) => element('span', '', item)), button(text.call, false));
+  const bar = element('div', 'sheet-use-bar');
+  bar.append(brand, navigation);
+
+  // The opening: the accent rule, the label where the brand guide sets its levels apart by case, the title, the paragraph, the two buttons.
+  const title = sized(element('p', 'sheet-use-title', text.title), headings, { size: titleSizeInUse(guide.typeScale, LARGEST_TITLE_IN_USE), leading: guide.typeScale.sizes.at(-1)!.leading });
+  const actions = element('div', 'sheet-use-actions');
+  actions.append(button(text.primary, false), button(text.secondary, true));
+  const opening = element('div', 'sheet-use-opening');
+  opening.style.gap = `${stepOf(guide, 'm')}px`;
+  opening.append(element('div', 'sheet-use-rule'), ...(labels ? [label(text.label)] : []), title, element('p', 'sheet-use-text', text.text), actions);
+
+  // The card, in the secondary colour: the date as its title, under the label where there is one.
+  const card = element('div', 'sheet-use-card');
+  card.style.background = guide.palette.secondary.colour;
+  card.style.color = guide.palette[guide.palette.secondary.pairedWith].colour;
+  card.style.borderRadius = radius;
+  card.append(
+    ...(labels ? [label(text.cardLabel)] : []),
+    sized(element('p', 'sheet-use-card-title', text.cardTitle), headings, cardTitleSize(guide.typeScale)),
+    element('p', 'sheet-use-card-text', labels ? text.cardText : text.cardTextAlone),
+  );
+  const hero = element('div', 'sheet-use-hero');
+  hero.append(opening, card);
+
+  const composition = element('div', 'sheet-use');
+  composition.append(bar, hero);
+  return composition;
+}
 
 /** The space a step of the spacing scale holds, in CSS pixels. */
 function stepOf(guide: BrandGuide, name: SpacingStep['name']): number {

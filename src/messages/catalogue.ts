@@ -217,6 +217,22 @@ const fr = {
     corners: 'angles',
     /** How much larger than its true size the corner is drawn. */
     enlarged: (factor: string) => `dessin agrandi ×${factor}`,
+    /** The sheet page of the brand guide in use, the top of a website (#61): its heading, then its sample texts, in sentence case. */
+    inUse: 'mise en situation',
+    inUseText: {
+      navigation: ['Projets', 'Atelier', 'Contact'],
+      call: 'Nous écrire',
+      label: 'Architectes · depuis 2008',
+      title: 'Des lieux pensés pour durer',
+      text: 'Nous dessinons des maisons, des ateliers et des jardins avec les matières du site, pour ceux qui les habiteront longtemps.',
+      primary: 'Voir les projets',
+      secondary: 'Notre démarche',
+      cardLabel: 'Prochaine visite',
+      cardTitle: 'Samedi 14 juin',
+      /** The card's text under its label, and without one, where it says what the label would. */
+      cardText: 'À l’atelier. Sur inscription, douze places.',
+      cardTextAlone: 'Prochaine visite à l’atelier. Sur inscription, douze places.',
+    },
     steps: { xs: 'très petit', s: 'petit', m: 'moyen', l: 'grand', xl: 'très grand' },
   },
 };
@@ -386,6 +402,20 @@ const en: Messages = {
     spacingAndCorners: 'spacing and corners',
     corners: 'corners',
     enlarged: (factor: string) => `drawing enlarged ×${factor}`,
+    inUse: 'in use',
+    inUseText: {
+      navigation: ['Projects', 'Studio', 'Contact'],
+      call: 'Write to us',
+      label: 'Architects · since 2008',
+      title: 'Places made to last',
+      text: 'We design houses, workshops and gardens with the materials of their site, for those who will live in them for a long time.',
+      primary: 'See the projects',
+      secondary: 'Our approach',
+      cardLabel: 'Next visit',
+      cardTitle: 'Saturday 14 June',
+      cardText: 'At the studio. On booking, twelve places.',
+      cardTextAlone: 'Next visit at the studio. On booking, twelve places.',
+    },
     steps: { xs: 'extra small', s: 'small', m: 'medium', l: 'large', xl: 'extra large' },
   },
 };

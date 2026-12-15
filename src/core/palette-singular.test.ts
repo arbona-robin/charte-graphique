@@ -31,6 +31,15 @@ describe('the singular palette proposal', () => {
     expect(Math.abs(hue(accent) - hue(PINK.lab))).toBeLessThan(0.15);
   });
 
+  it('makes room for its accent by leaving out the colour nearest to it, so that the gold stays', () => {
+    const singular = proposePalettes(EXTRACTED, intent, PINK).at(-1)!;
+    const hue = (colour: Lab) => Math.atan2(colour[2], colour[1]);
+    const gold = lab('#d6b868');
+    const kept = [singular.palette.primary, singular.palette.secondary].map(({ colour }) => lab(colour));
+    // The gold keeps its hue, whatever lightness the palette gives it.
+    expect(kept.some((colour) => Math.abs(hue(colour) - hue(gold)) < 0.15)).toBe(true);
+  });
+
   it('leaves every other proposal as it is', () => {
     expect(proposePalettes(EXTRACTED, intent, PINK).slice(0, -1)).toEqual(proposePalettes(EXTRACTED, intent));
   });

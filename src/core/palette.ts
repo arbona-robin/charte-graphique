@@ -197,8 +197,11 @@ function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: numb
     saturated(textSource),
   );
 
-  // A colour given for the accent takes the place of the third colour left.
-  const others = [...sources.filter((source) => source !== backgroundSource && source !== textSource).slice(0, accentFrom ? 2 : 3), ...(accentFrom ? [accentFrom] : [])];
+  // A colour given for the accent takes the place of the colour left that is nearest to it: the one
+  // it would repeat, rather than the least present, which may be the one that sets the image apart.
+  const left = sources.filter((source) => source !== backgroundSource && source !== textSource).slice(0, 3);
+  const replaced = accentFrom && left.length === 3 ? nearest(left, accentFrom) : undefined;
+  const others = accentFrom ? [...left.filter((source) => source !== replaced), accentFrom] : left;
   // The accent is the colour given for it, or else the most colourful colour left, if any has a hue of its own.
   const accentSource = accentFrom ?? (colourful(others).length > 0 ? mostColourful(others) : undefined);
   const [primarySource, secondarySource] = others.filter((source) => source !== accentSource);
@@ -286,6 +289,15 @@ function mostContrasting(candidates: Lab[], against: Lab): Lab | undefined {
   let best: Lab | undefined;
   for (const candidate of candidates) {
     if (!best || contrastBetween(candidate, against) > contrastBetween(best, against)) best = candidate;
+  }
+  return best;
+}
+
+/** The candidate nearest to a colour, in OKLab; the last when two are as near. Undefined when there is none. */
+function nearest(candidates: Lab[], to: Lab): Lab | undefined {
+  let best: Lab | undefined;
+  for (const candidate of candidates) {
+    if (!best || distanceSquared(candidate, to) <= distanceSquared(best, to)) best = candidate;
   }
   return best;
 }

@@ -51,6 +51,17 @@
   padding: 0;
   list-style: none;
 }
+/*
+ * Each step on one line, cut with an ellipsis at the column's edge, so that a long brand name does
+ * not move the steps below as it is typed. The padding keeps the underline of a link from being cut.
+ */
+.step-list > li {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-bottom: 6px;
+  margin-bottom: -6px;
+}
 /* A step ahead cannot be reached yet: the same ink, lighter, as the example name of an empty field. */
 .step-ahead { opacity: 0.45; }
 

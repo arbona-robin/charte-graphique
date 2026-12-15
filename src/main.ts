@@ -18,7 +18,7 @@ import { fontFilesOf } from './page/font-files.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
 import { readSourceImage } from './page/read-source-image.ts';
-import { readingFigure } from './page/reading-figure.ts';
+import { readingFigure, strongestTrait } from './page/reading-figure.ts';
 import { marksForModel } from './page/marks-for-model.ts';
 import { canReach, goTo, startFlow, STEPS, stepState, withoutImage, type Flow, type Given, type Step } from './page/step-flow.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
@@ -527,6 +527,10 @@ function renderColumn(guide = currentGuide()): void {
       return line;
     }),
   );
+  // A line cut short at the column's edge (page.css) says itself whole under the pointer.
+  for (const line of stepList.children) {
+    if (line.scrollWidth > line.clientWidth) (line as HTMLElement).title = line.textContent!;
+  }
 }
 
 /** What was chosen at a step, in words, for the column. */
@@ -539,7 +543,8 @@ function chosenAt(step: Step, guide: BrandGuide | undefined): string | undefined
       return pixels ? (exampleInUse ? text.chosen.exampleImage : text.chosen.ownImage) : undefined;
     case 'reading':
       if (!intentInUse()) return undefined;
-      return intentInUseReadInAdvance() ? text.chosen.readInAdvance : text.chosen.read;
+      // The intent of the example image was read in advance, and is said to be; the visitor's own reading by its strongest trait.
+      return intentInUseReadInAdvance() ? text.chosen.readInAdvance : (strongestTrait(intentInUse()!, text.readingFigure) ?? text.chosen.read);
     case 'palette':
       return guide && text.paletteKinds[guide.paletteProposals.find(({ palette }) => palette === guide.palette)!.kind];
     case 'typography':

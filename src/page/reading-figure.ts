@@ -28,6 +28,16 @@ export function positionInWords(axis: Axis, position: number, words: FigureMessa
   return words.very(second!);
 }
 
+/**
+ * The strongest trait of a reading, in words: the axis read farthest from its middle, as the column
+ * of steps says what was read. Nothing when every axis is read between its poles.
+ */
+export function strongestTrait(intent: Intent, words: FigureMessages): string | undefined {
+  const strongest = AXES.reduce((best, axis) => (Math.abs(intent[axis] - 0.5) > Math.abs(intent[best] - 0.5) ? axis : best));
+  const position = intent[strongest];
+  return position < RATHER || position > 1 - RATHER ? positionInWords(strongest, position, words) : undefined;
+}
+
 /** The figure of an intent: each axis as a row, its first pole, its rule with the stroke at the position read, its second pole. */
 export function readingFigure(intent: Intent, words: FigureMessages): HTMLElement {
   const figure = document.createElement('div');

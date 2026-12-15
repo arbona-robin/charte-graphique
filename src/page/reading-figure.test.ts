@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE } from '../messages/catalogue.ts';
-import { positionInWords, readingFigure } from './reading-figure.ts';
+import { positionInWords, readingFigure, strongestTrait } from './reading-figure.ts';
 
 const fr = CATALOGUE.fr.page.readingFigure;
 const en = CATALOGUE.en.page.readingFigure;
@@ -20,6 +20,17 @@ describe('a position on an axis, in words', () => {
   it('says it in English for an English visitor', () => {
     expect(positionInWords('structuredLoose', 0.9, en)).toBe('very loose');
     expect(positionInWords('classicModern', 0.5, en)).toBe('between classic and modern');
+  });
+});
+
+describe('the strongest trait of a reading', () => {
+  it('is the axis read farthest from its middle, in words', () => {
+    expect(strongestTrait({ calmEnergetic: 0.3, classicModern: 0.5, structuredLoose: 0.92, organicGeometric: 0.4 }, fr)).toBe('très libre');
+    expect(strongestTrait({ calmEnergetic: 0.3, classicModern: 0.5, structuredLoose: 0.55, organicGeometric: 0.4 }, en)).toBe('rather calm');
+  });
+
+  it('is nothing when every axis is read between its poles', () => {
+    expect(strongestTrait({ calmEnergetic: 0.45, classicModern: 0.5, structuredLoose: 0.6, organicGeometric: 0.4 }, fr)).toBeUndefined();
   });
 });
 

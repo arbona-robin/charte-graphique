@@ -320,7 +320,13 @@ describe('the step-by-step page', () => {
     const bands = [...document.querySelectorAll('#palette-proposals .palette-band')];
     expect(bands.length).toBeGreaterThan(1);
     expect(bands.every((band) => band.children.length === 5)).toBe(true);
-    expect(column()[2]).toEqual({ text: '3 lecture — lue', link: true });
+    // The column says the reading by its strongest trait, one of the axes said in words under the figure.
+    const said = [...readingFigure().querySelectorAll('.visually-hidden li')].map((item) => item.textContent);
+    const reading = column()[2]!;
+    expect(reading.link).toBe(true);
+    expect(reading.text).toMatch(/^3 lecture — /);
+    const trait = reading.text.replace('3 lecture — ', '');
+    expect(trait === 'lue' || (said.includes(trait) && !trait.startsWith('entre'))).toBe(true);
   });
 
   it('notes the kept palette in the column', async () => {

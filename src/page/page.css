@@ -176,8 +176,7 @@
   opacity: 0.6;
 }
 
-/* The source image again at the reading step, once read, above what the model read in it: smaller than at the image step. */
-.reading-preview { max-height: 30vh; }
+/* The source image again at the reading step, once read, above what the model read in it, at the size it had at the image step: it does not jump from one step to the next. */
 
 /*
  * What the model read (#48): a semantic differential in hairlines, one row per axis, its first pole
@@ -206,6 +205,34 @@
 }
 .reading-hairline,
 .reading-middle { stroke-opacity: 0.35; }
+
+/*
+ * Transitions (#60, ADR 0015): text shows at once, as the brand has it; only a change of state moves,
+ * in 150 ms, fading, never bouncing. The strokes of a reading are the one longer move: each leaves the
+ * middle of its axis for the position read, so that the reading is seen to come down on one side.
+ * Nothing moves when the visitor asks for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --motion: 150ms; }
+  @keyframes step-in {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes stroke-in {
+    from { transform: translateX(var(--from)); }
+  }
+  .step:not([hidden]) { animation: step-in var(--motion) ease-out; }
+  .source-preview:not([hidden]) { animation: fade-in calc(var(--motion) * 1.5) ease-out; }
+  .proposal,
+  .link { transition: opacity var(--motion) ease-out; }
+  .reading-stroke {
+    transform-box: view-box;
+    animation: stroke-in calc(var(--motion) * 4) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--rank) * 80ms);
+  }
+}
 
 /* The proposals of a step, shown large as what is chosen: each under its number and its name; the number of the kept one is underlined. */
 .proposal-group {

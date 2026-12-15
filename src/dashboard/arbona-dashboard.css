@@ -35,6 +35,13 @@ arbona-dashboard[hidden] { display: none; }
   min-height: 1.4em;
   opacity: 0.6;
 }
+/* A new phase fades in (#60): the line is written anew for each phase only. */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-doing { animation: dashboard-doing-in 150ms ease-out; }
+  @keyframes dashboard-doing-in {
+    from { opacity: 0; }
+  }
+}
 
 .dashboard-line {
   display: grid;

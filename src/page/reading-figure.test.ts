@@ -54,6 +54,12 @@ describe('the figure of the reading', () => {
     expect(strokes).toEqual(['20%', '50%', '100%', '0%']);
   });
 
+  it('tells each stroke how far it stands from the middle and its rank, for it to come in from the middle, one after the other', () => {
+    const strokes = [...readingFigure(intent, fr).querySelectorAll<SVGLineElement>('.reading-stroke')];
+    expect(strokes.map((stroke) => stroke.style.getPropertyValue('--from'))).toEqual(['30%', '0%', '-50%', '50%']);
+    expect(strokes.map((stroke) => stroke.style.getPropertyValue('--rank'))).toEqual(['0', '1', '2', '3']);
+  });
+
   it('gives screen readers the reading in words, the drawing kept from them', () => {
     const figure = readingFigure(intent, fr);
     expect([...figure.querySelectorAll('.visually-hidden li')].map((item) => item.textContent)).toEqual([

@@ -49,12 +49,12 @@ export function readingFigure(intent: Intent, words: FigureMessages): HTMLElemen
   said.className = 'visually-hidden';
   said.append(...AXES.map((axis) => Object.assign(document.createElement('li'), { textContent: positionInWords(axis, intent[axis], words) })));
 
-  figure.append(said, ...AXES.map((axis) => axisRow(axis, intent[axis], words)));
+  figure.append(said, ...AXES.map((axis, rank) => axisRow(axis, intent[axis], words, rank)));
   return figure;
 }
 
 /** One axis: its two poles and, between them, its rule drawn. */
-function axisRow(axis: Axis, position: number, words: FigureMessages): HTMLElement {
+function axisRow(axis: Axis, position: number, words: FigureMessages, rank: number): HTMLElement {
   const [first, second] = words.poles[axis];
   const pole = (text: string, side: 'first' | 'second') => {
     const span = document.createElement('span');
@@ -65,12 +65,15 @@ function axisRow(axis: Axis, position: number, words: FigureMessages): HTMLEleme
   };
   const row = document.createElement('div');
   row.className = 'reading-axis';
-  row.append(pole(first!, 'first'), rule(position), pole(second!, 'second'));
+  row.append(pole(first!, 'first'), rule(position, rank), pole(second!, 'second'));
   return row;
 }
 
-/** The rule of an axis: a light hairline across, a small tick at its middle, and the stroke at the position read. */
-function rule(position: number): SVGSVGElement {
+/**
+ * The rule of an axis: a light hairline across, a small tick at its middle, and the stroke at the position read.
+ * The stroke is told how far it stands from the middle and its axis's rank, for it to come in from there (page.css).
+ */
+function rule(position: number, rank: number): SVGSVGElement {
   const drawing = document.createElementNS(SVG, 'svg');
   drawing.setAttribute('class', 'reading-rule');
   drawing.setAttribute('aria-hidden', 'true');
@@ -86,5 +89,8 @@ function rule(position: number): SVGSVGElement {
     line('reading-middle', '50%', '50%', '35%', '65%'),
     line('reading-stroke', at, at, '15%', '85%'),
   );
+  const stroke = drawing.lastElementChild as SVGLineElement;
+  stroke.style.setProperty('--from', `${Math.round((0.5 - position) * 100)}%`);
+  stroke.style.setProperty('--rank', String(rank));
   return drawing;
 }

@@ -159,7 +159,7 @@ describe('the step-by-step page', () => {
       { text: '4 palette', link: false },
       { text: '5 typographie', link: false },
       { text: '6 marque', link: false },
-      { text: '7 export', link: false },
+      { text: '7 charte', link: false },
     ]);
   });
 

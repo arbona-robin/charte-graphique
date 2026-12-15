@@ -30,9 +30,17 @@ describe('the contrast rules of a brand guide', () => {
     palette.accent.colour = palette[palette.accent.pairedWith].colour;
 
     expect(brokenContrastRules(guide)).toEqual([
-      expect.stringMatching(/^palette proposal 1 \(\w+\): accent reaches 1:1 against the \w+, under 4\.5:1$/),
+      expect.stringMatching(/^palette proposal 1 \(\w+\): accent reaches 1:1 against the \w+, under 3:1$/),
       expect.stringMatching(/^palette proposal 1 \(\w+\): accent states a contrast of .+:1 but reaches 1:1$/),
     ]);
+  });
+
+  it('names the accent that cannot be seen on the background', () => {
+    const guide = blackOnWhite();
+    const { palette } = guide.paletteProposals[0]!;
+    palette.accent.colour = palette.background.colour;
+
+    expect(brokenContrastRules(guide)).toContainEqual(expect.stringMatching(/^palette proposal 1 \(\w+\): accent cannot be seen on the background$/));
   });
 
   it('names the role that states more contrast than it reaches', () => {

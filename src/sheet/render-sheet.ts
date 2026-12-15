@@ -456,10 +456,14 @@ function inUse(guide: BrandGuide, messages: Messages): HTMLElement {
   card.style.background = guide.palette.secondary.colour;
   card.style.color = guide.palette[guide.palette.secondary.pairedWith].colour;
   card.style.borderRadius = radius;
+  // A label in the card only when it is smaller than the card's title: on a scale of running text and the title alone, both
+  // would be at the size of running text, the same twice.
+  const cardTitle = cardTitleSize(guide.typeScale);
+  const cardLabel = labels && caption.size < cardTitle.size;
   card.append(
-    ...(labels ? [label(text.cardLabel)] : []),
-    sized(element('p', 'sheet-use-card-title', text.cardTitle), headings, cardTitleSize(guide.typeScale)),
-    element('p', 'sheet-use-card-text', labels ? text.cardText : text.cardTextAlone),
+    ...(cardLabel ? [label(text.cardLabel)] : []),
+    sized(element('p', 'sheet-use-card-title', text.cardTitle), headings, cardTitle),
+    element('p', 'sheet-use-card-text', cardLabel ? text.cardText : text.cardTextAlone),
   );
   const hero = element('div', 'sheet-use-hero');
   hero.append(opening, card);

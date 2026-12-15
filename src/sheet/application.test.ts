@@ -34,8 +34,12 @@ describe('the sizes of the application page', () => {
     expect(titleSizeInUse(scale, 72)).toBe(61);
   });
 
-  it('sets the title of the card at the first size above running text, never running text', () => {
+  it('sets the title of the card at the first size between running text and the title', () => {
     expect(cardTitleSize(scale).size).toBe(25);
+  });
+
+  it('sets it at the size of running text when the scale holds nothing between running text and the title', () => {
+    expect(cardTitleSize({ ratio: 1.5, sizes: [size('body', 16), size('title', 54)] }).size).toBe(16);
   });
 });
 

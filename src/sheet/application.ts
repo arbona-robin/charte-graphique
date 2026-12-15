@@ -28,10 +28,15 @@ export function titleSizeInUse(scale: TypeScale, bound: number): number {
   return sizesUpTheScale(largest, scale.ratio, Math.max(bound, largest)).at(-1)!;
 }
 
-/** The size of the title of the card: the first size of the scale above running text, never running text itself. */
+/**
+ * The size of the title of the card: the first size of the scale between running text and the title. A scale
+ * that holds none, running text and the title alone, leaves the card's title at the size of running text: set
+ * in the headings' own case, tracking and weight, it stands apart by them, never at the size of the page's title.
+ */
 export function cardTitleSize(scale: TypeScale): TypeSize {
   const body = scale.sizes.find((size) => size.name === 'body')!;
-  return scale.sizes.find((size) => size.size > body.size && size.name !== 'caption') ?? scale.sizes.at(-1)!;
+  const between = scale.sizes.find((size) => size.size > body.size && !['caption', 'title', 'display'].includes(size.name));
+  return between ?? body;
 }
 
 /** Labels, in the setting of the headings at the size of captions, only where the brand guide sets its levels apart by case and tracking. */

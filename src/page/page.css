@@ -204,7 +204,7 @@
   stroke-width: 1px;
 }
 .reading-hairline,
-.reading-middle { stroke-opacity: 0.35; }
+.reading-tick { stroke-opacity: 0.35; }
 
 /*
  * Transitions (#60, ADR 0015): text shows at once, as the brand has it; only a change of state moves,

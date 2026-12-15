@@ -54,6 +54,16 @@ describe('the figure of the reading', () => {
     expect(strokes).toEqual(['20%', '50%', '100%', '0%']);
   });
 
+  it('graduates each rule in tenths, its ends included, the ticks taller toward the poles and shortest at the middle', () => {
+    const rule = readingFigure(intent, fr).querySelector('.reading-rule')!;
+    const ticks = [...rule.querySelectorAll('.reading-tick')];
+    expect(ticks.map((tick) => tick.getAttribute('x1'))).toEqual(['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%']);
+    const height = (tick: Element) => parseFloat(tick.getAttribute('y2')!) - parseFloat(tick.getAttribute('y1')!);
+    expect(height(ticks[5]!)).toBeLessThan(height(ticks[4]!));
+    expect(height(ticks[0]!)).toBe(height(ticks[10]!));
+    expect(height(ticks[0]!)).toBeGreaterThan(height(ticks[1]!));
+  });
+
   it('tells each stroke how far it stands from the middle and its rank, for it to come in from the middle, one after the other', () => {
     const strokes = [...readingFigure(intent, fr).querySelectorAll<SVGLineElement>('.reading-stroke')];
     expect(strokes.map((stroke) => stroke.style.getPropertyValue('--from'))).toEqual(['30%', '0%', '-50%', '50%']);

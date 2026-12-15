@@ -18,6 +18,9 @@ const RATHER = 0.35;
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+/** The ticks of a rule, in tenths, its ends included. */
+const TICKS = Array.from({ length: 11 }, (_, tenth) => tenth / 10);
+
 /** A position on an axis, from 0 at its first pole to 1 at its second, said in words. */
 export function positionInWords(axis: Axis, position: number, words: FigureMessages): string {
   const [first, second] = words.poles[axis];
@@ -70,7 +73,8 @@ function axisRow(axis: Axis, position: number, words: FigureMessages, rank: numb
 }
 
 /**
- * The rule of an axis: a light hairline across, a small tick at its middle, and the stroke at the position read.
+ * The rule of an axis: a light hairline across, graduated in tenths, and the stroke at the position read.
+ * The ticks grow from the middle, almost a point, to the ends, which close the rule: the nearer a pole, the taller.
  * The stroke is told how far it stands from the middle and its axis's rank, for it to come in from there (page.css).
  */
 function rule(position: number, rank: number): SVGSVGElement {
@@ -86,7 +90,10 @@ function rule(position: number, rank: number): SVGSVGElement {
   const at = `${Math.round(position * 100)}%`;
   drawing.append(
     line('reading-hairline', '0%', '100%', '50%', '50%'),
-    line('reading-middle', '50%', '50%', '35%', '65%'),
+    ...TICKS.map((at) => {
+      const half = 2 + 12 * Math.abs(at - 0.5) * 2;
+      return line('reading-tick', `${at * 100}%`, `${at * 100}%`, `${50 - half}%`, `${50 + half}%`);
+    }),
     line('reading-stroke', at, at, '15%', '85%'),
   );
   const stroke = drawing.lastElementChild as SVGLineElement;

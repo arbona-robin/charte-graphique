@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SizeName, TypeScale } from '../core/brand-guide.ts';
-import { cardTitleSize, filledButton, outlinedButton, titleSizeInUse, withLabels } from './application.ts';
+import { cardFaces, cardTitleSize, filledButton, motifInOneColour, outlinedButton, titleSizeInUse, withLabels } from './application.ts';
 
 const colour = (hex: string, pairedWith: 'background' | 'text') => ({ colour: hex, pairedWith, contrast: 5 });
 const palette = (primaryWith: 'background' | 'text', secondaryWith: 'background' | 'text') => ({
@@ -47,5 +47,24 @@ describe('the labels of the application page', () => {
   it('are set where the brand guide sets its levels apart by case and tracking, and nowhere else', () => {
     expect(withLabels('case-and-tracking')).toBe(true);
     expect(withLabels('size-and-weight')).toBe(false);
+  });
+});
+
+describe('the business card', () => {
+  const withColours = (primary: string, secondary: string) => ({
+    ...palette('background', 'text'),
+    background: colour('#f4f1ea', 'text'),
+    primary: colour(primary, 'background'),
+    secondary: colour(secondary, 'text'),
+  });
+
+  it('gives the recto to whichever of the primary and the secondary stands farther from the background, the verso to the other', () => {
+    expect(cardFaces(withColours('#2a3d66', '#c9c3b5'))).toEqual({ recto: 'primary', verso: 'secondary' });
+    expect(cardFaces(withColours('#c9c3b5', '#2a3d66'))).toEqual({ recto: 'secondary', verso: 'primary' });
+  });
+
+  it('draws the mark in one colour on the recto only where one of its own colours is the colour of the field', () => {
+    expect(motifInOneColour('<svg><path fill="#2A3D66"/></svg>', '#2a3d66')).toBe(true);
+    expect(motifInOneColour('<svg><path fill="#111111" stroke="#555555"/></svg>', '#2a3d66')).toBe(false);
   });
 });

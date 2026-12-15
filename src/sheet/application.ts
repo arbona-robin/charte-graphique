@@ -5,6 +5,7 @@
  */
 import type { Palette, TypeScale, TypeSize } from '../core/brand-guide.ts';
 import type { Hierarchy } from '../core/typography.ts';
+import { labFromRgb } from '../core/oklab.ts';
 import { sizesUpTheScale } from './cover-title.ts';
 
 /**
@@ -42,4 +43,29 @@ export function cardTitleSize(scale: TypeScale): TypeSize {
 /** Labels, in the setting of the headings at the size of captions, only where the brand guide sets its levels apart by case and tracking. */
 export function withLabels(hierarchy: Hierarchy): boolean {
   return hierarchy === 'case-and-tracking';
+}
+
+/** A colour's place in OKLab, from its hexadecimal value. */
+function labOf(hex: string) {
+  return labFromRgb(...([1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as [number, number, number]));
+}
+
+/**
+ * The faces of the business card (#62): the recto a field of whichever of the primary and the secondary stands
+ * farther from the background (OKLab distance), the verso a field of the other. Drawn from the author's picks
+ * on the 26 reference images: 19 of 26 follow it, the others where both colours stand about as far.
+ */
+export function cardFaces(palette: Palette): { recto: 'primary' | 'secondary'; verso: 'primary' | 'secondary' } {
+  const background = labOf(palette.background.colour);
+  const distance = (role: 'primary' | 'secondary') => {
+    const [l, a, b] = labOf(palette[role].colour);
+    return Math.hypot(l - background[0], a - background[1], b - background[2]);
+  };
+  return distance('primary') >= distance('secondary') ? { recto: 'primary', verso: 'secondary' } : { recto: 'secondary', verso: 'primary' };
+}
+
+/** Whether the faint mark behind the recto's name is drawn in one colour: only where one of its own colours is that of the field, where it would vanish. */
+export function motifInOneColour(svg: string, field: string): boolean {
+  const colours = [...svg.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{6})"/g)].map(([, hex]) => hex!.toLowerCase());
+  return colours.includes(field.toLowerCase());
 }

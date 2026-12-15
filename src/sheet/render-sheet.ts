@@ -1,7 +1,7 @@
 import { LICENCE_NAMES, ROLES, type BrandGuide, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
-import { cardTitleSize, filledButton, outlinedButton, titleSizeInUse, withLabels } from './application.ts';
+import { cardFaces, cardTitleSize, filledButton, motifInOneColour, outlinedButton, titleSizeInUse, withLabels } from './application.ts';
 import { fittingSizeUpTheScale, sizesUpTheScale } from './cover-title.ts';
 import './sheet.css';
 import './typefaces.css';
@@ -49,6 +49,25 @@ function fitCoverTitle(title: HTMLElement, sizes: number[]): void {
   fit();
   coverWatch = new ResizeObserver(fit);
   coverWatch.observe(line);
+  void document.fonts?.ready.then(fit);
+}
+
+/**
+ * Sets the brand name on the recto at the largest size up the scale at which it holds on one line; a name too
+ * long for one line at the scale's largest size goes on two, at that size. Again once the typefaces have loaded.
+ */
+function fitCardName(name: HTMLElement, sizes: number[]): void {
+  const fit = () => {
+    name.style.whiteSpace = 'nowrap';
+    const fits = (size: number) => {
+      name.style.fontSize = `${size}px`;
+      return name.scrollWidth <= CARD_NAME_WIDTH;
+    };
+    const size = fittingSizeUpTheScale(sizes, fits);
+    name.style.fontSize = `${size}px`;
+    if (!fits(size)) name.style.whiteSpace = 'normal';
+  };
+  fit();
   void document.fonts?.ready.then(fit);
 }
 
@@ -170,6 +189,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     }),
   );
 
+  const card = businessCard(guide, messages);
   const pages = [
     cover,
     sheetPage('logo', messages.logo, [largeLogo, markSizes]),
@@ -178,6 +198,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing]),
     sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]),
     sheetPage('in-use', messages.inUse, [inUse(guide, messages)]),
+    sheetPage('business-card', messages.businessCard, [card.drawn]),
   ];
 
   // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover has none.
@@ -195,6 +216,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
 
   sheet.replaceChildren(...pages);
   fitCoverTitle(coverTitle, coverSizes);
+  fitCardName(card.name, card.sizes);
   sheet.hidden = false;
   fitSheetPages(sheet);
 }
@@ -471,6 +493,74 @@ function inUse(guide: BrandGuide, messages: Messages): HTMLElement {
   const composition = element('div', 'sheet-use');
   composition.append(hero);
   return composition;
+}
+
+/** The width the brand name may take on the recto of the business card, at the card's own size, in CSS pixels. */
+const CARD_NAME_WIDTH = 642 - 2 * 56;
+
+/** The largest size the brand name may take on the recto, in CSS pixels. */
+const LARGEST_CARD_NAME = 220;
+
+/**
+ * The business card (#62, docs/adr/0017): a recto and a verso, each a field of one colour. The recto a field of
+ * whichever of the primary and the secondary stands farther from the background, the brand name as large as the
+ * card lets it be up the type scale, and behind it the mark, very large and faint, cut by the edge, as on the cover;
+ * the verso a field of the other, a name, a role and three lines, in the colour the palette pairs with the field.
+ */
+function businessCard(guide: BrandGuide, messages: Messages): { drawn: HTMLElement; name: HTMLElement; sizes: number[] } {
+  const { headings, body: running } = guide.typography.settings;
+  const faces = cardFaces(guide.palette);
+  const on = (role: 'primary' | 'secondary') => guide.palette[guide.palette[role].pairedWith].colour;
+  const caption = guide.typeScale.sizes.find((size) => size.name === 'caption') ?? sizeNamed(guide, 'body');
+  const sized = <Target extends HTMLElement>(target: Target, setting: TypeSetting, size: number, leading = 1) => {
+    setText(target, setting, leading).style.fontSize = `${size}px`;
+    return target;
+  };
+  const face = (role: 'primary' | 'secondary') => {
+    const drawn = element('div', 'sheet-card');
+    drawn.style.background = guide.palette[role].colour;
+    drawn.style.color = on(role);
+    return drawn;
+  };
+
+  // The recto: the faint mark, in its own colours unless one of them is the field's, then the brand name.
+  const recto = face(faces.recto);
+  const motif = drawnMark(guide.logo);
+  motif.setAttribute('class', 'sheet-card-motif');
+  motif.setAttribute('aria-hidden', 'true');
+  if (motifInOneColour(guide.logo.mark.svg, guide.palette[faces.recto].colour)) {
+    for (const part of motif.querySelectorAll('*')) {
+      for (const attribute of ['fill', 'stroke']) {
+        const value = part.getAttribute(attribute);
+        if (!value || value === 'none') continue;
+        part.setAttribute(attribute, value.toLowerCase() === guide.palette.background.colour.toLowerCase() ? 'none' : 'currentColor');
+      }
+    }
+  }
+  const largest = guide.typeScale.sizes.at(-1)!;
+  const name = sized(element('p', 'sheet-card-name', guide.logo.brandName), headings, largest.size, largest.leading);
+  recto.append(motif, name);
+
+  // The verso: a name, a role and three lines.
+  const verso = face(faces.verso);
+  const text = messages.cardText;
+  const lines = element('div', 'sheet-card-lines');
+  lines.append(...text.lines.map((line) => sized(element('p', '', line), running, caption.size)));
+  const details = element('div', 'sheet-card-details');
+  details.append(sized(element('p', '', text.name), headings, cardTitleSize(guide.typeScale).size), sized(element('p', '', text.role), headings, caption.size), lines);
+  verso.append(details);
+
+  // Each face at three quarters of the card's own size, named under it.
+  const shown = (drawn: HTMLElement, said: string) => {
+    const holder = element('figure', 'sheet-card-face');
+    const frame = element('div', 'sheet-card-frame');
+    frame.append(drawn);
+    holder.append(frame, element('figcaption', 'sheet-note', said));
+    return holder;
+  };
+  const both = element('div', 'sheet-card-faces');
+  both.append(shown(recto, messages.cardFaces.recto), shown(verso, messages.cardFaces.verso));
+  return { drawn: both, name, sizes: sizesUpTheScale(largest.size, guide.typeScale.ratio, LARGEST_CARD_NAME) };
 }
 
 /** The space a step of the spacing scale holds, in CSS pixels. */

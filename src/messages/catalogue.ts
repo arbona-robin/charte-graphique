@@ -217,6 +217,10 @@ const fr = {
     corners: 'angles',
     /** How much larger than its true size the corner is drawn. */
     enlarged: (factor: string) => `dessin agrandi ×${factor}`,
+    /** The sheet page of the business card (#62): its heading, the names of its faces, its sample texts. */
+    businessCard: 'carte de visite',
+    cardFaces: { recto: 'recto', verso: 'verso' },
+    cardText: { name: 'Prénom Nom', role: 'Fonction', lines: ['+33 1 23 45 67 89', 'prenom@domaine.fr', 'domaine.fr'] },
     /** The sheet page of the brand guide in use, the opening of a website (#61): its heading, then its sample texts, in sentence case. */
     inUse: 'mise en situation',
     /** Each text says what it is, at the length a real one would have, the composition drawn for those lengths. */
@@ -401,6 +405,9 @@ const en: Messages = {
     spacingAndCorners: 'spacing and corners',
     corners: 'corners',
     enlarged: (factor: string) => `drawing enlarged ×${factor}`,
+    businessCard: 'business card',
+    cardFaces: { recto: 'front', verso: 'back' },
+    cardText: { name: 'First Last', role: 'Position', lines: ['+44 20 1234 5678', 'first@domain.com', 'domain.com'] },
     inUse: 'in use',
     inUseText: {
       label: 'Section label',

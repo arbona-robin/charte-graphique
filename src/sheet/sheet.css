@@ -144,6 +144,61 @@
 .sheet-use-button,
 .sheet-use-card > * { text-box: trim-both cap alphabetic; }
 
+/*
+ * The business card (#62): its two faces side by side, each 85 by 55 millimetres drawn at 642 by 416 pixels and
+ * shown at three quarters of that, named under it. Each face is one field of colour; nothing frames it.
+ */
+.sheet-card-faces {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  height: 100%;
+}
+.sheet-card-face { margin: 0; }
+.sheet-card-face .sheet-note { margin-top: 12px; }
+.sheet-card-frame {
+  width: 482px;
+  height: 312px;
+  overflow: hidden;
+}
+.sheet-card {
+  position: relative;
+  width: 642px;
+  height: 416px;
+  overflow: hidden;
+  transform: scale(0.75);
+  transform-origin: 0 0;
+}
+.sheet-card p { margin: 0; }
+.sheet-card-motif {
+  position: absolute;
+  top: 50%;
+  right: -150px;
+  width: 520px;
+  height: 520px;
+  translate: 0 -50%;
+  opacity: 0.12;
+}
+.sheet-card-name {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  bottom: 64px;
+}
+.sheet-card-details {
+  position: absolute;
+  left: 56px;
+  bottom: 56px;
+  display: grid;
+  gap: 14px;
+}
+.sheet-card-lines {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.sheet-card-details p { text-box: trim-both cap alphabetic; }
+
 /* Printed, a sheet page is a page of paper, at its true size. */
 @page {
   size: A4 landscape;

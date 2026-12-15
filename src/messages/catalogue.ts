@@ -78,7 +78,7 @@ const fr = {
       palette: { label: 'palette', title: 'la palette', explained: 'choisissez la palette qui vous parle. elle donne à chaque couleur de l’image un rôle\u00a0: fond, texte, principale, secondaire, accent. chaque couple de couleurs est vérifié pour rester lisible. quand elle est proposée, la dernière, singulière, prend pour accent une couleur rare de l’image.', validate: 'valider la palette' },
       typography: { label: 'typographie', title: 'la typographie', explained: 'choisissez une typographie. elle fixe les familles de lettres des titres et du texte. ce sont les familles les plus proches de votre image, toutes libres d’usage, essayées sur votre nom.', validate: 'valider la typographie' },
       mark: { label: 'marque', title: 'la marque', explained: 'choisissez une marque. elle compose le logo, avec votre nom. chacune est dessinée à partir de votre nom, puis classée par le modèle selon sa proximité avec votre image.', validate: 'valider la marque' },
-      export: { label: 'charte', title: 'votre charte', explained: 'enregistrez votre charte\u00a0: en pdf pour la partager, ses valeurs en css et son logo en svg pour l’appliquer. c’est un point de départ\u00a0: un graphiste saura en tirer l’essentiel de votre projet.' },
+      export: { label: 'charte', title: 'votre charte', explained: 'enregistrez votre charte\u00a0: en pdf pour la partager, ses valeurs en css et son logo en svg pour l’appliquer.' },
     },
     /** What the column says was chosen at the image and reading steps. */
     chosen: { exampleImage: 'image d’exemple', ownImage: 'votre image', read: 'lue', readInAdvance: 'lue d’avance' },
@@ -272,7 +272,7 @@ const en: Messages = {
       palette: { label: 'palette', title: 'the palette', explained: 'choose the palette that speaks to you. it gives each colour of the image a role: background, text, primary, secondary, accent. every pair of colours is checked to stay legible. when it is offered, the last one, singular, takes a rare colour of the image as its accent.', validate: 'confirm the palette' },
       typography: { label: 'typography', title: 'the typography', explained: 'choose a typography. it sets the families of the headings and of the text. they are the families nearest to your image, all free to use, tried on your name.', validate: 'confirm the typography' },
       mark: { label: 'mark', title: 'the mark', explained: 'choose a mark. it makes up the logo, with your name. each is drawn from your name, then ranked by the model by how close it is to your image.', validate: 'confirm the mark' },
-      export: { label: 'brand guide', title: 'your brand guide', explained: 'save your brand guide: as pdf to share it, its values as css and its logo as svg to apply it. it is a starting point: a graphic designer will draw the essence of your project from it.' },
+      export: { label: 'brand guide', title: 'your brand guide', explained: 'save your brand guide: as pdf to share it, its values as css and its logo as svg to apply it.' },
     },
     chosen: { exampleImage: 'example image', ownImage: 'your image', read: 'read', readInAdvance: 'read in advance' },
     readingFigure: {

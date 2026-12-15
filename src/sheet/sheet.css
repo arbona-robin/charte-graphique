@@ -78,7 +78,11 @@
   grid-template-rows: auto 1fr auto;
   position: relative;
 }
-.sheet-cover-title { grid-row: 3; }
+.sheet-cover-title {
+  grid-row: 3;
+  /* As wide as the sheet page lets it be, never as wide as its title: the title is measured against it. */
+  min-width: 0;
+}
 .sheet-page--cover .sheet-logo,
 .sheet-cover-title { position: relative; }
 /* Very large and faint, to the right, cut by the edge of the sheet page. */
@@ -91,7 +95,18 @@
   translate: 0 -50%;
   opacity: 0.12;
 }
-.sheet-cover-title .sheet-heading { margin-bottom: 8px; }
+.sheet-cover-title .sheet-heading { margin-bottom: 14px; }
+/* The title of the cover holds on one line; its size is set to fit it (render-sheet.ts). */
+.sheet-cover-heading {
+  white-space: nowrap;
+  line-height: 1;
+}
+/* The logo on the cover, as a signature: all of it at 60% of its size elsewhere. */
+.sheet-logo.is-signature { gap: 10px; }
+.sheet-logo.is-signature .sheet-mark {
+  width: 58px;
+  height: 58px;
+}
 
 /* Printed, a sheet page is a page of paper, at its true size. */
 @page {

@@ -1,6 +1,7 @@
 import { LICENCE_NAMES, ROLES, type BrandGuide, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
+import { fittingSizeUpTheScale, sizesUpTheScale } from './cover-title.ts';
 import './sheet.css';
 import './typefaces.css';
 
@@ -15,6 +16,40 @@ const SHEET_PAGE_WIDTH = 1123;
 
 /** The namespace of the drawings the sheet makes itself. */
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+/** The logo on the cover is a signature: the whole logo, its mark, its gap and its name, at this share of its size elsewhere. */
+const SIGNATURE = 0.6;
+
+/** Text is never set under this size (the type scale's own floor). */
+const SMALLEST_TEXT = 12;
+
+/** What watches the line of the title of the cover drawn last. */
+let coverWatch: ResizeObserver | undefined;
+
+/** The largest size the title of the cover may take, in CSS pixels. */
+const LARGEST_COVER_TITLE = 240;
+
+/**
+ * Sets the title of the cover at the largest size up the scale at which it holds on its line, measured as laid out:
+ * again when its line changes width, as when the sheet is first shown, and once the typefaces have loaded.
+ */
+function fitCoverTitle(title: HTMLElement, sizes: number[]): void {
+  // The sheet is drawn anew at every change: the line of the cover drawn before is no longer watched.
+  coverWatch?.disconnect();
+  const line = title.parentElement!;
+  const fit = () => {
+    if (line.clientWidth === 0) return;
+    const fits = (size: number) => {
+      title.style.fontSize = `${size}px`;
+      return title.scrollWidth <= line.clientWidth;
+    };
+    title.style.fontSize = `${fittingSizeUpTheScale(sizes, fits)}px`;
+  };
+  fit();
+  coverWatch = new ResizeObserver(fit);
+  coverWatch.observe(line);
+  void document.fonts?.ready.then(fit);
+}
 
 /** The sheets whose width is already watched: a sheet is drawn many times, and watched once. */
 const watched = new WeakSet<HTMLElement>();
@@ -96,22 +131,26 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   const spacingTable = table(messages.spacingScale, steps);
   const cornersTable = table(messages.corners, cornerItem(guide.cornerRadius, messages, formats));
 
-  // The cover: the logo above, the name of the document below in the largest size, and when it was made;
-  // behind them the mark, very large and faint, cut by the edge.
+  // The cover (#57): the logo above, small, as a signature; the name of the document below, on one line, as
+  // large as the line lets it be up the type scale (cover-title.ts), and when it was made; behind them the mark,
+  // very large and faint, cut by the edge. The brand name is said once, by the logo.
   const motif = drawnMark(logo);
   motif.setAttribute('class', 'sheet-cover-motif');
   motif.setAttribute('aria-hidden', 'true');
 
   const coverTitle = heading(messages.guide);
+  coverTitle.classList.add('sheet-cover-heading');
   coverTitle.style.fontSize = `${largestSize}px`;
-  coverTitle.style.lineHeight = String(largest.leading);
   const made = formats.monthYear(new Date());
   const opening = element('div', 'sheet-cover-title');
-  opening.append(coverTitle, element('p', 'sheet-note', `${logo.brandName} · ${made}`));
+  opening.append(coverTitle, element('p', 'sheet-note', made));
+  const signature = logoItem(logo, settings.headings, { size: Math.max(SMALLEST_TEXT, Math.round(titleSize * SIGNATURE)), leading: titleLeading }, messages);
+  signature.classList.add('is-signature');
   const coverContent = element('div', 'sheet-page-content');
-  coverContent.append(motif, logoItem(logo, settings.headings, sizeNamed(guide, 'title'), messages), opening);
+  coverContent.append(motif, signature, opening);
   const cover = element('section', 'sheet-page sheet-page--cover');
   cover.append(coverContent);
+  const coverSizes = sizesUpTheScale(largestSize, guide.typeScale.ratio, LARGEST_COVER_TITLE);
 
   const largeLogo = logoItem(logo, settings.headings, largest, messages);
   largeLogo.classList.add('is-large');
@@ -153,6 +192,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   });
 
   sheet.replaceChildren(...pages);
+  fitCoverTitle(coverTitle, coverSizes);
   sheet.hidden = false;
   fitSheetPages(sheet);
 }

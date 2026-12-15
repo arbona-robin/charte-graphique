@@ -382,9 +382,10 @@ describe('the step-by-step page', () => {
     const pages = [...sheet().querySelectorAll('.sheet-page')];
     expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles', 'mise en situation']);
 
-    // In use: the top of a website, its call to action and its two buttons, the date as the card's title.
+    // In use: the opening of a website, its two buttons, the date as the card's title; no bar and no rule of its own.
     const inUse = sheet().querySelector('.sheet-page--in-use')!;
-    expect(inUse.querySelectorAll('.sheet-use-button')).toHaveLength(3);
+    expect(inUse.querySelectorAll('.sheet-use-button')).toHaveLength(2);
+    expect(inUse.querySelector('.sheet-use-bar')).toBeNull();
     expect(inUse.querySelector('.sheet-use-card-title')!.textContent).toBe('Samedi 14 juin');
     expect(inUse.querySelector('.sheet-use-title')!.textContent).toBe('Des lieux pensés pour durer');
     expect(sheet().querySelector('img')).toBeNull();

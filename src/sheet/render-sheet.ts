@@ -410,10 +410,10 @@ const MARK_SIZES = [96, 48, 32, 16];
 const LARGEST_TITLE_IN_USE = 72;
 
 /**
- * The brand guide in use (#61, docs/adr/0016): the top of a website, in a composition drawn once, filled with the
- * brand guide's values alone (application.ts): the logo and a navigation with a call to action, the accent rule, a
- * title, a paragraph and two buttons, and a card in the secondary colour. Sample content: assistive technology reads
- * it as text, the mark kept from it.
+ * The brand guide in use (#61, docs/adr/0016): the opening of a website, in a composition drawn once, filled with the
+ * brand guide's values alone (application.ts): a title, a paragraph and two buttons, and a card in the secondary
+ * colour, at the foot of the sheet page under its heading. Sample content: assistive technology reads
+ * it as text.
  */
 function inUse(guide: BrandGuide, messages: Messages): HTMLElement {
   const text = messages.inUseText;
@@ -442,25 +442,14 @@ function inUse(guide: BrandGuide, messages: Messages): HTMLElement {
   const labels = withLabels(guide.typography.hierarchy);
   const label = (said: string) => sized(element('p', 'sheet-use-label', said), headings, { size: caption.size, leading: 1 });
 
-  // The bar: the logo, small, and the navigation ending on the call to action.
-  const mark = drawnMark(guide.logo);
-  mark.setAttribute('class', 'sheet-use-mark');
-  mark.setAttribute('aria-hidden', 'true');
-  const brand = element('div', 'sheet-use-brand');
-  brand.append(mark);
-  if (!guide.logo.mark.holdsName) brand.append(sized(element('span', '', guide.logo.brandName), headings, { size: body.size, leading: 1 }));
-  const navigation = element('div', 'sheet-use-navigation');
-  navigation.append(...text.navigation.map((item) => element('span', '', item)), button(text.call, false));
-  const bar = element('div', 'sheet-use-bar');
-  bar.append(brand, navigation);
-
-  // The opening: the accent rule, the label where the brand guide sets its levels apart by case, the title, the paragraph, the two buttons.
+  // The opening: the label where the brand guide sets its levels apart by case, the title, the paragraph, the two buttons.
+  // No bar and no rule of its own: the heading of the sheet page and its rule are the only ones (the author's choice).
   const title = sized(element('p', 'sheet-use-title', text.title), headings, { size: titleSizeInUse(guide.typeScale, LARGEST_TITLE_IN_USE), leading: guide.typeScale.sizes.at(-1)!.leading });
   const actions = element('div', 'sheet-use-actions');
   actions.append(button(text.primary, false), button(text.secondary, true));
   const opening = element('div', 'sheet-use-opening');
   opening.style.gap = `${stepOf(guide, 'm')}px`;
-  opening.append(element('div', 'sheet-use-rule'), ...(labels ? [label(text.label)] : []), title, element('p', 'sheet-use-text', text.text), actions);
+  opening.append(...(labels ? [label(text.label)] : []), title, element('p', 'sheet-use-text', text.text), actions);
 
   // The card, in the secondary colour: the date as its title, under the label where there is one.
   const card = element('div', 'sheet-use-card');
@@ -476,7 +465,7 @@ function inUse(guide: BrandGuide, messages: Messages): HTMLElement {
   hero.append(opening, card);
 
   const composition = element('div', 'sheet-use');
-  composition.append(bar, hero);
+  composition.append(hero);
   return composition;
 }
 

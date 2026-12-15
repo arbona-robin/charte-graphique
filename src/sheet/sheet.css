@@ -108,35 +108,13 @@
   height: 58px;
 }
 
-/*
- * The brand guide in use (#61): the top of a website, a composition drawn once. The bar at the top, the
- * opening and the card at the foot of the room, side by side.
- */
+/* The brand guide in use (#61): the opening of a website and its card, side by side, at the foot of the sheet page. */
 .sheet-use {
   display: grid;
-  grid-template-rows: auto 1fr;
+  align-content: end;
   height: 100%;
 }
 .sheet-use p { margin: 0; }
-.sheet-use-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.sheet-use-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.sheet-use-mark {
-  width: 40px;
-  height: 40px;
-}
-.sheet-use-navigation {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-}
 .sheet-use-hero {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -144,11 +122,6 @@
   align-items: end;
 }
 .sheet-use-opening { display: grid; }
-.sheet-use-rule {
-  width: 56px;
-  height: 4px;
-  background: var(--guide-accent);
-}
 .sheet-use-text { max-width: 34em; }
 .sheet-use-actions {
   display: flex;

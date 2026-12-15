@@ -217,11 +217,9 @@ const fr = {
     corners: 'angles',
     /** How much larger than its true size the corner is drawn. */
     enlarged: (factor: string) => `dessin agrandi ×${factor}`,
-    /** The sheet page of the brand guide in use, the top of a website (#61): its heading, then its sample texts, in sentence case. */
+    /** The sheet page of the brand guide in use, the opening of a website (#61): its heading, then its sample texts, in sentence case. */
     inUse: 'mise en situation',
     inUseText: {
-      navigation: ['Projets', 'Atelier', 'Contact'],
-      call: 'Nous écrire',
       label: 'Architectes · depuis 2008',
       title: 'Des lieux pensés pour durer',
       text: 'Nous dessinons des maisons, des ateliers et des jardins avec les matières du site, pour ceux qui les habiteront longtemps.',
@@ -404,8 +402,6 @@ const en: Messages = {
     enlarged: (factor: string) => `drawing enlarged ×${factor}`,
     inUse: 'in use',
     inUseText: {
-      navigation: ['Projects', 'Studio', 'Contact'],
-      call: 'Write to us',
       label: 'Architects · since 2008',
       title: 'Places made to last',
       text: 'We design houses, workshops and gardens with the materials of their site, for those who will live in them for a long time.',

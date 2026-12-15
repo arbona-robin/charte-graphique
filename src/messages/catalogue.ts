@@ -75,7 +75,7 @@ const fr = {
         explainedRead:
           'regardez ce que le modèle y a lu. cette lecture guide les palettes, les typographies et les marques qui vous seront proposées. c’est une lecture, pas un verdict\u00a0: à chaque étape, c’est vous qui choisissez.',
       },
-      palette: { label: 'palette', title: 'la palette', explained: 'choisissez la palette qui vous parle. elle donne à chaque couleur de l’image un rôle\u00a0: fond, texte, principale, secondaire, accent. chaque couple de couleurs est vérifié pour rester lisible.', validate: 'valider la palette' },
+      palette: { label: 'palette', title: 'la palette', explained: 'choisissez la palette qui vous parle. elle donne à chaque couleur de l’image un rôle\u00a0: fond, texte, principale, secondaire, accent. chaque couple de couleurs est vérifié pour rester lisible. quand elle est proposée, la dernière, singulière, prend pour accent une couleur rare de l’image.', validate: 'valider la palette' },
       typography: { label: 'typographie', title: 'la typographie', explained: 'choisissez une typographie. elle fixe les familles de lettres des titres et du texte. ce sont les familles les plus proches de votre image, toutes libres d’usage, essayées sur votre nom.', validate: 'valider la typographie' },
       mark: { label: 'marque', title: 'la marque', explained: 'choisissez une marque. elle compose le logo, avec votre nom. chacune est dessinée à partir de votre nom, puis classée par le modèle selon sa proximité avec votre image.', validate: 'valider la marque' },
       export: { label: 'export', title: 'votre charte', explained: 'enregistrez votre charte\u00a0: en pdf pour la partager, ses valeurs en css et son logo en svg pour l’appliquer. c’est un point de départ\u00a0: un graphiste saura en tirer l’essentiel de votre projet.' },
@@ -151,7 +151,7 @@ const fr = {
     label: 'tableau de bord du modèle',
     /** What it does now: the steps say themselves, followed by an ellipsis. */
     doing: { loading: 'téléchargement du modèle…', loadingFromCache: 'chargement du modèle depuis le cache…', rest: 'modèle chargé' },
-    steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image', ranking: 'classement des marques' },
+    steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image', ranking: 'préparation des marques' },
     origins: { network: 'depuis le réseau', cache: 'depuis le cache du navigateur' },
     /** The library reports the files of the model alone: not the runtime nor its own code, which the 23,7 Mo of the reading step count too. */
     received: 'modèle reçu',
@@ -269,7 +269,7 @@ const en: Messages = {
         titleRead: 'the model has read the image',
         explainedRead: 'look at what the model read in it. this reading guides the palettes, typefaces and marks you will be offered. it is a reading, not a verdict: at every step, you choose.',
       },
-      palette: { label: 'palette', title: 'the palette', explained: 'choose the palette that speaks to you. it gives each colour of the image a role: background, text, primary, secondary, accent. every pair of colours is checked to stay legible.', validate: 'confirm the palette' },
+      palette: { label: 'palette', title: 'the palette', explained: 'choose the palette that speaks to you. it gives each colour of the image a role: background, text, primary, secondary, accent. every pair of colours is checked to stay legible. when it is offered, the last one, singular, takes a rare colour of the image as its accent.', validate: 'confirm the palette' },
       typography: { label: 'typography', title: 'the typography', explained: 'choose a typography. it sets the families of the headings and of the text. they are the families nearest to your image, all free to use, tried on your name.', validate: 'confirm the typography' },
       mark: { label: 'mark', title: 'the mark', explained: 'choose a mark. it makes up the logo, with your name. each is drawn from your name, then ranked by the model by how close it is to your image.', validate: 'confirm the mark' },
       export: { label: 'export', title: 'your brand guide', explained: 'save your brand guide: as pdf to share it, its values as css and its logo as svg to apply it. it is a starting point: a graphic designer will draw the essence of your project from it.' },
@@ -327,7 +327,7 @@ const en: Messages = {
   dashboard: {
     label: 'the model’s dashboard',
     doing: { loading: 'downloading the model…', loadingFromCache: 'loading the model from the cache…', rest: 'model loaded' },
-    steps: { decoding: 'decoding the image', reading: 'reading the image', ranking: 'ranking the marks' },
+    steps: { decoding: 'decoding the image', reading: 'reading the image', ranking: 'preparing the marks' },
     origins: { network: 'from the network', cache: 'from the browser’s cache' },
     received: 'model received',
     megabytesOf: (received: string, total: string) => `${received} / ${total}\u00a0MB`,

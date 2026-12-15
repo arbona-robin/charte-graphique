@@ -180,7 +180,7 @@ describe('the dashboard', () => {
     hear({ type: 'started', name: STEPS.ranking }, { type: 'progress', name: STEPS.ranking, done: 5, total: 21 });
     settle();
 
-    expect(doing()).toBe('classement des marques…');
+    expect(doing()).toBe('préparation des marques…');
     expect(value()).toBe('5 / 21');
   });
 

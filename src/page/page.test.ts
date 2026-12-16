@@ -121,6 +121,21 @@ async function reachPalette(vector = CLASSIC): Promise<void> {
   expect(shownSteps()).toEqual(['palette']);
 }
 
+/**
+ * The outlines the page's style rules give an element as it is now, focus included, as written in
+ * the rules: happy-dom leaves an outline drawn in a custom property out of the computed style. The
+ * frame of the focus is drawn in the colour of the focus, var(--focus).
+ */
+function outlinesOf(shown: Element): string[] {
+  const rules = (list: CSSRuleList): CSSRule[] =>
+    [...list].flatMap((rule) => (rule instanceof CSSMediaRule ? (rule.media.mediaText === 'print' ? [] : rules(rule.cssRules)) : [rule]));
+  return [...document.styleSheets]
+    .flatMap((sheet) => rules(sheet.cssRules))
+    .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && shown.matches(rule.selectorText))
+    .map((rule) => rule.style.getPropertyValue('outline'))
+    .filter(Boolean);
+}
+
 /** The listeners the page under test put on the window. */
 const windowListeners: [string, EventListenerOrEventListenerObject][] = [];
 
@@ -195,6 +210,21 @@ describe('the step-by-step page', () => {
     expect(shownSteps()).toEqual(['image']);
     expect(document.activeElement).toBe(element('#step-image h1'));
     expect(column()[0]!.text).toBe('1 nom — Rivage');
+  });
+
+  it('gives the focus to the title of the next step with no frame around it, where a link keeps its frame', () => {
+    const field = element<HTMLInputElement>('#brand-name');
+    field.focus();
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const title = element('#step-image h1');
+
+    expect(document.activeElement).toBe(title);
+    expect(title.matches(':focus-visible')).toBe(true);
+    expect(outlinesOf(title).some((outline) => outline.includes('var(--focus)'))).toBe(false);
+
+    const link = element('#use-example');
+    link.focus();
+    expect(outlinesOf(link).some((outline) => outline.includes('var(--focus)'))).toBe(true);
   });
 
   it('shows the validation of the image greyed and out of use before one is in place', () => {

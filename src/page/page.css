@@ -102,11 +102,12 @@
 .step [hidden] { display: none; }
 .step > p,
 .step-title { margin: 0; }
+/*
+ * A step's title takes the focus when the step is shown, so that assistive technology reads it and
+ * the keyboard goes on from there; it is not a control, so it shows no frame, which would make it
+ * look like a field (#63). Links, fields and proposals keep their visible focus.
+ */
 .step-title:focus { outline: none; }
-.step-title:focus-visible {
-  outline: 1px solid var(--focus);
-  outline-offset: 4px;
-}
 .step > .step-explained { margin-bottom: calc(var(--gap-groups) - 8px); }
 .step .link { cursor: pointer; }
 /* The link that validates the step stands apart, in a group of its own: lower down, on the right of the block. */

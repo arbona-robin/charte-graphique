@@ -176,7 +176,12 @@
   opacity: 0.6;
 }
 
-/* The source image again at the reading step, once read, above what the model read in it, at the size it had at the image step: it does not jump from one step to the next. */
+/*
+ * The source image again at the reading step, once read, above what the model read in it: smaller
+ * than at the image step, a reminder of the image read, so that the figure and the link onwards show
+ * without scrolling in a window 900 pixels high (#63). Working value.
+ */
+.reading-preview { max-height: 28vh; }
 
 /*
  * What the model read (#48): a semantic differential in hairlines, one row per axis, its first pole
@@ -344,6 +349,8 @@
   }
   .step-chosen,
   .step > .step-count { display: none; }
+  /* On a phone the text above it takes more lines: the source image is smaller still at the reading step, so that the link onwards comes as near to the fold as the text allows. Working value. */
+  .reading-preview { max-height: 16vh; }
 }
 
 /* The sheet pages, one under the other: empty space parts them, with no rule and no shadow. That space is the tool's own (docs/adr/0004). */

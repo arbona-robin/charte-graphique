@@ -9,4 +9,4 @@ The author tried the six on a prototype in the real page, at none, 150 and 250 m
 ## Consequences
 
 - The tool departs from the brand's motion rule. The brand's own document is the author's, in the portfolio repository, and is left as it is until he amends it.
-- The image is shown at one size at the image and reading steps: it no longer shrinks when the reading comes.
+- The image is shown at one size at the image step whatever its reading: it no longer shrinks when the reading comes. At the reading step it is smaller, as a reminder of the image read, so that the figure and the link onwards show without scrolling (#63).

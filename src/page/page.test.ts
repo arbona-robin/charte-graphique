@@ -417,6 +417,37 @@ describe('the step-by-step page', () => {
     expect(element('#export-links').hidden).toBe(false);
   });
 
+  describe('at the last step', () => {
+    /** From the start to the last step, then the sentence that sends the visitor to the PDF, whether shown or not. */
+    async function pdfSentence(): Promise<HTMLElement | undefined> {
+      await reachPalette();
+      await rankInDeclarationOrder();
+      follow('#validate-palette');
+      follow('#validate-typography');
+      follow('#validate-mark');
+      return [...document.querySelectorAll<HTMLElement>('#step-export .step-explained *')].find((shown) => shown.textContent!.includes('trop petite'));
+    }
+
+    // happy-dom's own control of the window's size, which its typings leave off the window. It keeps a style once computed: the size is set first.
+    const { happyDOM } = window as unknown as { happyDOM: { setViewport(size: { width: number; height: number }): void } };
+
+    it('says on a narrow screen that the PDF is the version of the brand guide to read', async () => {
+      happyDOM.setViewport({ width: 390, height: 844 });
+      try {
+        const sentence = await pdfSentence();
+
+        expect(sentence?.textContent?.trim()).toBe('sur un écran si étroit, la charte est trop petite pour être lue\u00a0: lisez-la en pdf.');
+        expect(getComputedStyle(sentence!).display).not.toBe('none');
+      } finally {
+        happyDOM.setViewport({ width: 1024, height: 768 });
+      }
+    });
+
+    it('does not say it on a wide screen, where the brand guide reads in the page', async () => {
+      expect(getComputedStyle((await pdfSentence())!).display).toBe('none');
+    });
+  });
+
   it('shows the brand guide as six sheet pages: the palette, the type scale with the spacing applied, then the spacing scale and the corners', async () => {
     await reachPalette();
     follow('#validate-palette');

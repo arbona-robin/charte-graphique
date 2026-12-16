@@ -98,8 +98,9 @@
         <section class="step" id="step-export" data-step="export" hidden>
           <p class="detail step-count"></p>
           <h1 class="statement step-title" tabindex="-1" data-message="steps.export.title"></h1>
-          <!-- What is saved, then, in the same paragraph, that the brand guide is a starting point for a graphic designer. -->
-          <p class="detail step-explained"><span data-message="steps.export.explained"></span> <span data-message="notice"></span></p>
+          <!-- What is saved, then, in the same paragraph, that the brand guide is a starting point for a graphic designer;
+               on a narrow screen, where the sheet's smallest text is too small to read (ADR 0004), that the PDF is the version to read. -->
+          <p class="detail step-explained"><span data-message="steps.export.explained"></span> <span data-message="notice"></span><span class="narrow-only"> <span data-message="steps.export.readThePdf"></span></span></p>
           <!-- The exports, one link each. The PDF: the print dialog of the browser, where the visitor saves the sheet. The script opens it; the address of the sheet is there for the link to take the keyboard focus. -->
           <!-- The token export and the logo export: files made in the page, at a local address. -->
           <!-- While the model ranks the marks of a new brand name, the sheet waits for their order, as the mark step does. -->

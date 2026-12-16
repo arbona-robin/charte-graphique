@@ -1138,15 +1138,83 @@ describe('the browser’s Back and Forward buttons', () => {
     expect(column().slice(2).every(({ link }) => !link)).toBe(true);
   });
 
-  it('pass over the steps a new image has put out of reach, to the reading it waits for', async () => {
+  it('pass over the steps reached with an image since replaced, while the new one is read', async () => {
     await reachPalette();
     follow('#validate-palette');
     follow('#step-list li:nth-child(2) a');
     follow('#remove-image');
     await chooseImage('other.jpg');
 
-    // The model reads the new image: the typography and the palette are out of reach, the reading is not.
-    await press('back', 'reading');
+    // The model reads the new image: the typography, the palette and the reading were the image before's.
     expect(status()).toBe('le modèle lit l’image dans ce navigateur');
+    await press('back', 'name');
+  });
+
+  /** Gives a new image at a later step, through the file control, and waits for the page to bring the visitor back to the image step. */
+  async function replaceImage(name: string): Promise<void> {
+    const input = element<HTMLInputElement>('#source-image');
+    Object.defineProperty(input, 'files', { value: [new File([new Uint8Array([4, 5, 6])], name, { type: 'image/jpeg' })], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(shownSteps()).toEqual(['image']));
+  }
+
+  it('never lead back to the steps of an image no longer in use, once the new one is read', async () => {
+    follow('#validate-name');
+    follow('#use-example');
+    await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+    follow('#validate-image');
+    follow('#continue-reading');
+    expect(shownSteps()).toEqual(['palette']);
+
+    await replaceImage('new.jpg');
+    follow('#validate-image');
+    consentLink().click();
+    answer(MODERN);
+    await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
+    follow('#continue-reading');
+    expect(shownSteps()).toEqual(['palette']);
+
+    await press('back', 'reading');
+    await press('back', 'image');
+    await press('back', 'name');
+    await press('forward', 'image');
+    await press('forward', 'reading');
+    await press('forward', 'palette');
+  });
+
+  it('lead from the image step, once a new image given at a later step is read, back to the name and not to a later step', async () => {
+    await reachPalette();
+    follow('#validate-palette');
+    expect(shownSteps()).toEqual(['typography']);
+
+    await replaceImage('new.jpg');
+    answer(MODERN);
+    await vi.waitFor(() => expect(status()).toBe(''));
+
+    await press('back', 'name');
+    await press('forward', 'image');
+  });
+
+  it('keep the image step once when an image is removed and chosen again, or replaced several times at the image step', async () => {
+    await reachPalette();
+    follow('#step-list li:nth-child(2) a');
+    follow('#remove-image');
+    await chooseImage('again.jpg');
+    answer(MODERN);
+    await vi.waitFor(() => expect(status()).toBe(''));
+    follow('#validate-image');
+    follow('#continue-reading');
+    expect(shownSteps()).toEqual(['palette']);
+    follow('#step-list li:nth-child(2) a');
+    for (const name of ['third.jpg', 'fourth.jpg']) {
+      follow('#remove-image');
+      await chooseImage(name);
+      answer(CLASSIC);
+      await vi.waitFor(() => expect(status()).toBe(''));
+    }
+
+    // The palette and reading reached with 'again.jpg' belong to an image no longer in use.
+    await press('back', 'name');
+    await press('forward', 'image');
   });
 });

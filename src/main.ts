@@ -284,22 +284,35 @@ interface StepEntry {
   step: Step;
   /** Its place among this visit's entries, from 0 for the one the page opened on: it tells Back from Forward. */
   index: number;
+  /**
+   * The source image in use when the entry was made, by the number of its selection, 0 for none.
+   * A step past the image belongs to that image: its entry is passed over once another is in use.
+   */
+  image: number;
 }
 
 const VISIT = crypto.randomUUID();
 /** The place of the entry shown among this visit's entries. */
 let entryIndex = 0;
-history.replaceState({ visit: VISIT, step: flow.current, index: entryIndex } satisfies StepEntry, '');
+/** The entry of a step at the entry shown, for the source image in use, whose number is that of the reading awaited. */
+const entryFor = (step: Step): StepEntry => ({ visit: VISIT, step, index: entryIndex, image: awaitedReading });
+history.replaceState(entryFor(flow.current), '');
 
 const isStepEntry = (state: unknown): state is StepEntry => (state as StepEntry | null)?.visit === VISIT;
 
+/** Whether an entry's step can be shown now: the name and the image for any image; a later step only for the image it was reached with, and once in reach. */
+const entryHolds = (entry: StepEntry): boolean =>
+  STEPS.indexOf(entry.step) <= STEPS.indexOf('image') || (entry.image === awaitedReading && canReach(entry.step, given()));
+
 /*
  * Back and Forward show the step of the entry, with the inputs and choices as they are now, and push
- * no entry. An entry whose step is out of reach (the image removed or replaced since), or is the step
- * shown already, is passed over in the same direction, so that no press of the button does nothing.
- * This visit's first entry is the name, always in reach. The entries of an earlier load, before a
- * reload, are passed over backwards: a reload starts again, so Back from the name leaves the tool,
- * and Forward into what was left of an earlier load comes back to this visit's first entry.
+ * no entry. An entry that no longer holds (a step past the image, reached with an image since removed
+ * or replaced, or out of reach until the image in use is read), or whose step is the one shown, is
+ * passed over in the same direction. A press past the last entry that holds, going forward, still
+ * does nothing: the browser has no later entry to go on to. This visit's first entry is the name,
+ * which always holds. The entries of an earlier load, before a reload, are passed over backwards: a
+ * reload starts again, so Back from the name leaves the tool, and Forward into what was left of an
+ * earlier load comes back to this visit's first entry.
  */
 window.addEventListener('popstate', ({ state }) => {
   if (!isStepEntry(state)) {
@@ -308,7 +321,7 @@ window.addEventListener('popstate', ({ state }) => {
   }
   const direction = Math.sign(state.index - entryIndex);
   entryIndex = state.index;
-  if (direction !== 0 && (state.step === flow.current || !canReach(state.step, given()))) {
+  if (direction !== 0 && (state.step === flow.current || !entryHolds(state))) {
     history.go(direction);
     return;
   }
@@ -322,7 +335,10 @@ function showStep(step: Step): void {
   const before = flow.current;
   flow = goTo(flow, step, given());
   render();
-  if (flow.current !== before) history.pushState({ visit: VISIT, step: flow.current, index: ++entryIndex } satisfies StepEntry, '');
+  if (flow.current !== before) {
+    entryIndex++;
+    history.pushState(entryFor(flow.current), '');
+  }
   focusStepTitle();
 }
 
@@ -367,6 +383,7 @@ async function useSourceImage(
   imageVector = undefined;
   rankingUnderWay = undefined;
   flow = withoutImage(flow);
+  rewriteEntry();
   // The kept proposals stay, where the next brand guide still offers them.
   readIntentOfImage = readInAdvance;
   intentWasReadInAdvance = readInAdvance !== undefined;
@@ -394,9 +411,19 @@ function removeSourceImage(): void {
   if (preview.src) URL.revokeObjectURL(preview.src);
   preview.removeAttribute('src');
   flow = withoutImage(flow);
+  rewriteEntry();
   showStatus(undefined);
   render();
   focusStepTitle();
+}
+
+/**
+ * Rewrites the entry shown once an image is given or removed: to the step the visitor is brought
+ * back to, and for the image now in use, so that Back from there does not lead to the step the
+ * entry held for the image before.
+ */
+function rewriteEntry(): void {
+  history.replaceState(entryFor(flow.current), '');
 }
 
 // The click is the consent: the model downloads, then reads the image, and every later image in this visit.

@@ -277,27 +277,33 @@
 .proposal-caption { margin: 0; }
 
 /*
- * The sign of the kept proposal (#63, chosen by the author among three): a rule of ink, 4 pixels
- * thick, and its name in full ink, the others' names at 60 % of it (4.76:1 on the light background,
- * 5.46:1 on the dark one, computed from the tokens' --ink blended at 60 % over --bg). Every proposal shows its true colours, kept or not. Each proposal holds
- * the room of the rule, unseen, so that nothing moves when the choice changes.
+ * The sign of the kept proposal (#63, chosen by the author among three): a rule of ink, and its
+ * name in full ink, the others' names at 60 % of it (4.76:1 on the light background, 5.46:1 on the
+ * dark one, computed from the tokens' --ink blended at 60 % over --bg). Every proposal shows its
+ * true colours, kept or not. Each proposal holds the room of the rule, unseen, so that nothing
+ * moves when the choice changes.
  */
+.proposals {
+  /* The thickness of the rule, and the space between it and the proposal it marks. */
+  --kept-rule: 4px;
+  --kept-rule-gap: 14px;
+}
 .visually-hidden:not(:checked) + .proposal .proposal-caption { opacity: 0.6; }
 
 /*
  * Stacked, the rule stands on the left, in the margin: the proposals keep the edge and the width
- * of the text above them. Its 18 pixels hold within the page's margin, 20 pixels at the least.
+ * of the text above them. Rule and gap, 18 pixels, hold within the page's margin, 20 at the least.
  */
 .proposals--stacked .proposal {
-  border-left: 4px solid transparent;
-  padding-left: 14px;
-  margin-left: -18px;
+  border-left: var(--kept-rule) solid transparent;
+  padding-left: var(--kept-rule-gap);
+  margin-left: calc(-1 * (var(--kept-rule) + var(--kept-rule-gap)));
 }
 .proposals--stacked .visually-hidden:checked + .proposal { border-left-color: var(--ink); }
 
 /* Side by side, the rule lies under the drawing: on the left it read as a line between two columns. */
 .proposals--side-by-side .proposal {
-  border-bottom: 4px solid transparent;
+  border-bottom: var(--kept-rule) solid transparent;
   padding-bottom: 8px;
 }
 .proposals--side-by-side .visually-hidden:checked + .proposal { border-bottom-color: var(--ink); }

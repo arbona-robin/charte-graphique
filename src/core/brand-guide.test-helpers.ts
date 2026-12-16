@@ -2,6 +2,8 @@
  * What the tests of the brand guide share: small source images, the difficult ones among them,
  * and the measures they check the brand guide with. For tests only.
  */
+import { rgbFromHex } from './oklab.ts';
+
 export type Rgb = [r: number, g: number, b: number];
 
 /** Builds source pixels, one row, from a list of [r, g, b] colours, opaque unless `alpha` says otherwise. */
@@ -21,13 +23,11 @@ export const times = (count: number, colour: Rgb): Rgb[] => Array.from({ length:
 
 export const ROLES = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
 
-/** The [r, g, b] bytes of a "#rrggbb" colour. */
-export const rgbOf = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as Rgb;
 
 /** Contrast ratio between two "#rrggbb" colours, as defined by WCAG 2. */
 export function contrastBetween(p: string, q: string): number {
   const luminance = (hex: string) => {
-    const [r, g, b] = rgbOf(hex).map((byte) => {
+    const [r, g, b] = rgbFromHex(hex).map((byte) => {
       const c = byte / 255;
       return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     }) as Rgb;
@@ -60,4 +60,4 @@ export const EXTREME_INTENTS = [0, 1].flatMap((calmEnergetic) =>
 );
 
 /** How colourful a "#rrggbb" colour is: the gap between its strongest and its weakest channel. */
-export const colourfulness = (hex: string) => Math.max(...rgbOf(hex)) - Math.min(...rgbOf(hex));
+export const colourfulness = (hex: string) => Math.max(...rgbFromHex(hex)) - Math.min(...rgbFromHex(hex));

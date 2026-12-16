@@ -1,7 +1,8 @@
 /** The brand guide: its palette, and what generating it always gives. */
 import { describe, expect, it } from 'vitest';
 import { generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
-import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, rgbOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import { rgbFromHex } from './oklab.ts';
 
 describe('the palette of a brand guide', () => {
   it('keeps black text on a white background as they are', () => {
@@ -45,7 +46,7 @@ describe('the palette of a brand guide', () => {
       for (const [i, background] of backgrounds.entries()) {
         for (const other of backgrounds.slice(i + 1)) {
           const sameLightness = contrastBetween(background, other) < 1.2;
-          const sameHue = rgbOf(background).every((byte, channel) => Math.abs(byte - rgbOf(other)[channel]!) < 8);
+          const sameHue = rgbFromHex(background).every((byte, channel) => Math.abs(byte - rgbFromHex(other)[channel]!) < 8);
           expect(sameLightness && sameHue).toBe(false);
         }
       }
@@ -178,7 +179,7 @@ describe('the palette of a brand guide', () => {
     const { palette } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['close oranges']!) });
 
     for (const role of ROLES) {
-      const [r, g, b] = rgbOf(palette[role].colour);
+      const [r, g, b] = rgbFromHex(palette[role].colour);
       expect(r).toBeGreaterThanOrEqual(g);
       expect(g).toBeGreaterThanOrEqual(b);
       expect(r).toBeGreaterThan(b);
@@ -189,7 +190,7 @@ describe('the palette of a brand guide', () => {
     // A mid blue background cannot carry legible text: it has to move, and stay blue.
     const { palette } = generateBrandGuide({ pixels: pixelsOf([...times(3, [70, 110, 190]), [90, 130, 200]]) });
 
-    const [r, g, b] = rgbOf(palette.background.colour);
+    const [r, g, b] = rgbFromHex(palette.background.colour);
     expect(palette.background.colour).not.toBe('#466ebe');
     expect(b).toBeGreaterThan(g);
     expect(g).toBeGreaterThan(r);
@@ -242,7 +243,7 @@ describe('generateBrandGuide', () => {
 
     expect(extractedColours.length).toBeGreaterThan(1);
     for (const colour of extractedColours) {
-      const [r, g, b] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16)) as Rgb;
+      const [r, g, b] = rgbFromHex(colour);
       expect(r).toBeGreaterThan(g);
       expect(g).toBeGreaterThan(b);
     }
@@ -269,7 +270,7 @@ describe('generateBrandGuide', () => {
     const { extractedColours } = generateBrandGuide({ pixels: pixelsOf([...backdrop, ...subject]) });
 
     const blues = extractedColours.filter((colour) => {
-      const [r, , b] = rgbOf(colour);
+      const [r, , b] = rgbFromHex(colour);
       return b - r >= 50;
     });
     expect(blues.length).toBeGreaterThanOrEqual(1);

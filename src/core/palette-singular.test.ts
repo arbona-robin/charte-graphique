@@ -1,11 +1,10 @@
 /** The singular palette proposal: the extracted colours, with a colour the extraction left out as the accent (#52). */
 import { describe, expect, it } from 'vitest';
 import { completeIntent } from './intent.ts';
-import { labFromRgb, type Lab } from './oklab.ts';
+import { labFromRgb, rgbFromHex, type Lab } from './oklab.ts';
 import { proposePalettes } from './palette.ts';
-import { rgbOf } from './brand-guide.test-helpers.ts';
 
-const lab = (hex: string): Lab => labFromRgb(...rgbOf(hex));
+const lab = (hex: string): Lab => labFromRgb(...rgbFromHex(hex));
 /** The colours the extraction keeps from the author's photograph of Casa Luis Barragán (#52), with their shares. */
 const EXTRACTED = [
   { lab: lab('#704844'), share: 0.379 },

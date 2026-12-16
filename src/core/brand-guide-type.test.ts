@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { completeIntent, generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
 import { proposeTypographies } from './typography.ts';
-import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, rgbOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import { rgbFromHex } from './oklab.ts';
 
 describe('the type scale of a brand guide', () => {
   const scaleAt = (intent: { calmEnergetic?: number; classicModern?: number }) =>
@@ -201,7 +202,7 @@ describe('the intent of a brand guide', () => {
       const palette = paletteAt(DIFFICULT_IMAGES['close oranges']!, calmEnergetic);
 
       for (const role of ROLES) {
-        const [r, g, b] = rgbOf(palette[role].colour);
+        const [r, g, b] = rgbFromHex(palette[role].colour);
         expect(r).toBeGreaterThanOrEqual(g);
         expect(g).toBeGreaterThanOrEqual(b);
         expect(r).toBeGreaterThan(b);

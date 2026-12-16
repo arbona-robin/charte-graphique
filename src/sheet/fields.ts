@@ -4,14 +4,14 @@
  * colour the palette pairs with that role, legible as the palette guarantees.
  */
 import type { Palette } from '../core/brand-guide.ts';
-import { labFromRgb } from '../core/oklab.ts';
+import { labFromRgb, rgbFromHex } from '../core/oklab.ts';
 
 /** The roles a field is made of. */
 export type FieldRole = 'primary' | 'secondary';
 
 /** A colour's place in OKLab, from its hexadecimal value. */
 function labOf(hex: string) {
-  return labFromRgb(...([1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as [number, number, number]));
+  return labFromRgb(...rgbFromHex(hex));
 }
 
 /**

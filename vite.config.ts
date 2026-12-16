@@ -64,7 +64,8 @@ function prefilledPage(): Plugin {
 export default defineConfig({
   define: {
     __MODEL_DOWNLOAD_BYTES__: JSON.stringify({ model: bytesOf(MODEL_DOWNLOAD_BYTES.model), engine: bytesOf(MODEL_DOWNLOAD_BYTES.engine) }),
-    __SITE_VERSION__: JSON.stringify(SITE_VERSION) },
+    __SITE_VERSION__: JSON.stringify(SITE_VERSION),
+  },
   plugins: [prefilledPage(), serviceWorker()],
   resolve: {
     // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,

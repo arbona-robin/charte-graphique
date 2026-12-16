@@ -35,14 +35,14 @@ function fitCoverName(name: HTMLElement, sizes: number[]): void {
   const cover = name.parentElement!;
   const setAt = (size: number, lines: CoverNameLines) => {
     name.style.fontSize = `${size}px`;
-    name.style.whiteSpace = lines === 'one' ? 'nowrap' : 'normal';
+    name.style.whiteSpace = lines === 1 ? 'nowrap' : 'normal';
     // Between words on two lines; anywhere, so as never to be cut, when no size holds two.
     name.style.overflowWrap = lines === 'as many as needed' ? 'anywhere' : 'normal';
   };
   const fit = () => {
     if (cover.clientWidth === 0) return;
     const holds = (size: number, lines: 1 | 2) => {
-      setAt(size, lines === 1 ? 'one' : 'two');
+      setAt(size, lines);
       // The name is set on a leading of 1: its height counts its lines.
       return name.scrollWidth <= name.clientWidth && Math.round(name.offsetHeight / size) <= lines && cover.scrollHeight <= cover.clientHeight;
     };
@@ -411,6 +411,7 @@ const MARK_SIZES = [96, 48, 32, 16];
  */
 function asField(page: HTMLElement, guide: BrandGuide, role: FieldRole): HTMLElement {
   const { field, on } = fieldColours(guide.palette, role);
+  // On a field, --guide-background holds the field's colour: what the sheet sets on the background sets on the field.
   page.style.setProperty('--guide-background', field);
   page.style.setProperty('--guide-text', on);
   page.style.setProperty('--guide-accent', on);

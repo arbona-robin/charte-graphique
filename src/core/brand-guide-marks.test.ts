@@ -1,7 +1,7 @@
 /** The brand guide: its logo, and its marks, family by family. */
 import { describe, expect, it } from 'vitest';
 import { generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
-import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, rgbOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
 
 describe('the logo of a brand guide', () => {
   const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);

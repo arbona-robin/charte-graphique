@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { expect, it } from 'vitest';
 import { generateBrandGuide, type SourcePixels } from '../src/core/brand-guide.ts';
-import { labFromRgb } from '../src/core/oklab.ts';
+import { labFromRgb, rgbFromHex } from '../src/core/oklab.ts';
 import { analysedSize } from '../src/page/read-source-image.ts';
 
 const cases = join(dirname(fileURLToPath(import.meta.url)), 'palette-cases');
@@ -26,8 +26,7 @@ it('offers for Casa Gilardi the vivid red of the wall in a palette, kept or sing
   // singular proposal; a vivid one holds back the darker reds of its hue, and no singular one is offered.
   const { paletteProposals } = generateBrandGuide({ pixels: await decode('casa-gilardi.jpg') });
   const red = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)) as [number, number, number];
-    const [, a, bAxis] = labFromRgb(r, g, b);
+    const [, a, bAxis] = labFromRgb(...rgbFromHex(hex));
     const hue = (Math.atan2(bAxis, a) * 180) / Math.PI;
     return hue > 0 && hue < 45 ? Math.hypot(a, bAxis) : 0;
   };

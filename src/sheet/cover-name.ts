@@ -16,7 +16,7 @@ export function sizesUpTheScale(largest: number, ratio: number, bound: number): 
 }
 
 /** On how many lines the brand name is set: wrapping only between words on two, anywhere on as many as needed. */
-export type CoverNameLines = 'one' | 'two' | 'as many as needed';
+export type CoverNameLines = 1 | 2 | 'as many as needed';
 
 /**
  * The size and the lines of the brand name, among these sizes, smallest first, from whether it holds at a size on
@@ -27,7 +27,7 @@ export function coverNameSetting(sizes: number[], holds: (size: number, lines: 1
   const largestHolding = (lines: 1 | 2) => sizes.filter((size) => holds(size, lines)).at(-1);
   const one = largestHolding(1);
   const two = largestHolding(2);
-  if (one !== undefined && (two === undefined || two < one * TWO_LINES_GAIN)) return { size: one, lines: 'one' };
-  if (two !== undefined) return { size: two, lines: 'two' };
+  if (one !== undefined && (two === undefined || two < one * TWO_LINES_GAIN)) return { size: one, lines: 1 };
+  if (two !== undefined) return { size: two, lines: 2 };
   return { size: sizes[0]!, lines: 'as many as needed' };
 }

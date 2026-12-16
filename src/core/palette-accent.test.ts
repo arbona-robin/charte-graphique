@@ -1,12 +1,11 @@
 /** The accent kept apart from the background (#54): seen on it by its lightness, or by its colour when its hue shows. */
 import { describe, expect, it } from 'vitest';
-import { rgbOf } from './brand-guide.test-helpers.ts';
 import { contrastRatio } from './contrast.ts';
 import { completeIntent } from './intent.ts';
-import { labFromRgb, type Lab } from './oklab.ts';
+import { labFromRgb, rgbFromHex, type Lab } from './oklab.ts';
 import { proposePalettes } from './palette.ts';
 
-const lab = (hex: string): Lab => labFromRgb(...rgbOf(hex));
+const lab = (hex: string): Lab => labFromRgb(...rgbFromHex(hex));
 const extracted = (shares: Record<string, number>) => Object.entries(shares).map(([hex, share]) => ({ lab: lab(hex), share }));
 
 /** Colours as the extraction keeps them from images whose accent fell close to the background. */
@@ -32,7 +31,7 @@ describe('the accent of every proposal', () => {
         for (const { kind, palette } of proposePalettes(colours, intent)) {
           const background = palette.background.colour;
           const accent = palette.accent.colour;
-          const contrast = contrastRatio(rgbOf(background), rgbOf(accent));
+          const contrast = contrastRatio(rgbFromHex(background), rgbFromHex(accent));
           const [p, q] = [lab(background), lab(accent)];
           const hueShows = Math.min(p[0], q[0]) >= HUE_VISIBLE_FROM;
           const distance = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);

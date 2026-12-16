@@ -54,6 +54,12 @@ export function rgbFromLab(lab: Lab): Rgb {
   return [toByte(r), toByte(g), toByte(b)];
 }
 
+/** The sRGB bytes of a colour written as '#rrggbb'. */
+export function rgbFromHex(hex: string): Rgb {
+  const byte = (at: number) => parseInt(hex.slice(at, at + 2), 16);
+  return [byte(1), byte(3), byte(5)];
+}
+
 export function hexFromRgb(rgb: Rgb): string {
   return '#' + rgb.map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }

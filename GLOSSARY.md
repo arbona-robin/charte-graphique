@@ -111,10 +111,6 @@ _Avoid_: Variant, option, random seed, suggestion
 How round the corners of a surface are, in whole CSS pixels, from the roundest for an organic intent to square corners towards geometric. The one value kept of the composition principle the brand guide used to state (ADR 0013).
 _Avoid_: Form, rounding, composition principle
 
-**Application page**:
-The sheet page that shows the brand guide in use, as the top of a website: a composition drawn once, the same for every brand guide, filled with its values alone (ADR 0016). Not a specimen: nothing of its layout follows from the intent.
-_Avoid_: Specimen, mock-up, example page
-
 **Derivation rule**:
 A rule that turns the palette and the intent into one element of the brand guide.
 _Avoid_: Generator, heuristic, mapping
@@ -168,5 +164,9 @@ The bounded area of the page where the brand guide is displayed under its own ru
 _Avoid_: Preview, canvas, card, frame
 
 **Sheet page**:
-One page of the brand guide as the sheet shows it and as it is printed: A4 in landscape, a surface in the colours of the brand guide, complete in itself. A cover comes first, then one subject a page; the type scale and the spacing scale share the last one. Which sheet page holds what is presentation: the brand guide knows nothing of it. Plain "page" stays the page of the tool.
+One page of the brand guide as the sheet shows it and as it is printed: A4 in landscape, a surface in the colours of the brand guide, complete in itself. A cover comes first, then one subject a page, six in all; the cover and the typography page are fields, the others stand on the background. Which sheet page holds what is presentation: the brand guide knows nothing of it. Plain "page" stays the page of the tool.
 _Avoid_: Slide, screen, section, spread
+
+**Field**:
+A sheet page laid edge to edge in one colour of the palette, the primary or the secondary, everything on it in the colour the palette pairs with that role (ADR 0018).
+_Avoid_: Band, block, aplat, background (the background is a role)

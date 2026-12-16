@@ -1,5 +1,7 @@
 # An application page drawn once, filled with the brand guide's values alone
 
+**Replaced** by ADR 0018 (#64). The application page was removed: the brand guide now wears its primary and secondary as fields on its cover and its typography page.
+
 Since the specimen was removed (ADR 0013), the primary and the secondary colour were shown nowhere in use: the primary drew the mark, the secondary was a bar on the palette page. The author asked whether a page in use would fare better than the specimen, and had one tried on every reference image (#61).
 
 The difference is where the layout comes from. The specimen's was generated: the intent shifted and turned blocks, chose pills and highlights, set the room of the image, so that each brand guide had a composition nobody drew. The application page has one composition, the top of a website, drawn once and judged by the author: a title, a paragraph and two buttons, and a card in the secondary colour (first with a bar and a rule of its own, see the amendment below). Only the brand guide's values fill it: its colours, its families and their settings, its type scale, its spacing, its corner radius, its logo. Nothing of the layout follows from the intent.

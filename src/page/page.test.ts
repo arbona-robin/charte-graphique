@@ -372,7 +372,7 @@ describe('the step-by-step page', () => {
     expect(element('#export-links').hidden).toBe(false);
   });
 
-  it('shows the brand guide as eight sheet pages: the type scale with the spacing applied, the spacing scale and the corners, the brand guide in use, then a business card', async () => {
+  it('shows the brand guide as six sheet pages: the palette, the type scale with the spacing applied, then the spacing scale and the corners', async () => {
     await reachPalette();
     follow('#validate-palette');
     await rankInDeclarationOrder();
@@ -380,20 +380,8 @@ describe('the step-by-step page', () => {
     follow('#validate-mark');
 
     const pages = [...sheet().querySelectorAll('.sheet-page')];
-    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles', 'mise en situation', 'carte de visite']);
+    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles']);
 
-    // The business card: a recto and a verso, the brand name on the recto, the name and three lines on the verso.
-    const businessCard = sheet().querySelector('.sheet-page--business-card')!;
-    expect(businessCard.querySelectorAll('.sheet-card')).toHaveLength(2);
-    expect(businessCard.querySelector('.sheet-card-name')!.textContent).toBe('Atelier Brume');
-    expect([...businessCard.querySelectorAll('figcaption')].map((said) => said.textContent)).toEqual(['recto', 'verso']);
-
-    // In use: the opening of a website, its two buttons, the card's title; each text saying what it is; no bar and no rule of its own.
-    const inUse = sheet().querySelector('.sheet-page--in-use')!;
-    expect(inUse.querySelectorAll('.sheet-use-button')).toHaveLength(2);
-    expect(inUse.querySelector('.sheet-use-bar')).toBeNull();
-    expect(inUse.querySelector('.sheet-use-card-title')!.textContent).toBe('Titre court');
-    expect(inUse.querySelector('.sheet-use-title')!.textContent).toBe('Le titre principal de la page');
     expect(sheet().querySelector('img')).toBeNull();
 
     // The palette: four roles as bars, the background the page itself, named without a bar.

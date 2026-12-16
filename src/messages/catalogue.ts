@@ -217,25 +217,6 @@ const fr = {
     corners: 'angles',
     /** How much larger than its true size the corner is drawn. */
     enlarged: (factor: string) => `dessin agrandi ×${factor}`,
-    /** The sheet page of the business card (#62): its heading, the names of its faces, its sample texts. */
-    businessCard: 'carte de visite',
-    cardFaces: { recto: 'recto', verso: 'verso' },
-    cardText: { name: 'Prénom Nom', role: 'Fonction', lines: ['+33 1 23 45 67 89', 'prenom@domaine.fr', 'domaine.fr'] },
-    /** The sheet page of the brand guide in use, the opening of a website (#61): its heading, then its sample texts, in sentence case. */
-    inUse: 'mise en situation',
-    /** Each text says what it is, at the length a real one would have, the composition drawn for those lengths. */
-    inUseText: {
-      label: 'Étiquette de rubrique',
-      title: 'Le titre principal de la page',
-      text: 'Le texte courant présente le propos en deux ou trois phrases, à la taille et dans la famille du texte de la charte.',
-      primary: 'Action principale',
-      secondary: 'Action secondaire',
-      cardLabel: 'Étiquette d’encart',
-      cardTitle: 'Titre court',
-      /** The card's text under its label, and without one. */
-      cardText: 'Le texte de l’encart, en une ou deux lignes.',
-      cardTextAlone: 'Le texte de l’encart, sous son titre, en une ou deux lignes.',
-    },
     steps: { xs: 'très petit', s: 'petit', m: 'moyen', l: 'grand', xl: 'très grand' },
   },
 };
@@ -405,21 +386,6 @@ const en: Messages = {
     spacingAndCorners: 'spacing and corners',
     corners: 'corners',
     enlarged: (factor: string) => `drawing enlarged ×${factor}`,
-    businessCard: 'business card',
-    cardFaces: { recto: 'front', verso: 'back' },
-    cardText: { name: 'First Last', role: 'Position', lines: ['+44 20 1234 5678', 'first@domain.com', 'domain.com'] },
-    inUse: 'in use',
-    inUseText: {
-      label: 'Section label',
-      title: 'The main title of the page',
-      text: 'Running text sets out the point in two or three sentences, at the size and in the family of the brand guide’s text.',
-      primary: 'Primary action',
-      secondary: 'Secondary action',
-      cardLabel: 'Card label',
-      cardTitle: 'Short title',
-      cardText: 'The text of the card, on one or two lines.',
-      cardTextAlone: 'The text of the card, under its title, on one or two lines.',
-    },
     steps: { xs: 'extra small', s: 'small', m: 'medium', l: 'large', xl: 'extra large' },
   },
 };

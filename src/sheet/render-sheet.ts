@@ -1,8 +1,8 @@
 import { LICENCE_NAMES, ROLES, type BrandGuide, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
-import { cardFaces, cardTitleSize, filledButton, motifInOneColour, outlinedButton, titleSizeInUse, withLabels } from './application.ts';
-import { fittingSizeUpTheScale, sizesUpTheScale } from './cover-title.ts';
+import { coverNameSetting, sizesUpTheScale, type CoverNameLines } from './cover-name.ts';
+import { fieldColours, motifInOneColour, pageFields, type FieldRole } from './fields.ts';
 import './sheet.css';
 import './typefaces.css';
 
@@ -18,56 +18,40 @@ const SHEET_PAGE_WIDTH = 1123;
 /** The namespace of the drawings the sheet makes itself. */
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
-/** The logo on the cover is a signature: the whole logo, its mark, its gap and its name, at this share of its size elsewhere. */
-const SIGNATURE = 0.6;
-
-/** Text is never set under this size (the type scale's own floor). */
-const SMALLEST_TEXT = 12;
-
-/** What watches the line of the title of the cover drawn last. */
+/** What watches the cover drawn last, for the brand name to fit it again. */
 let coverWatch: ResizeObserver | undefined;
 
-/** The largest size the title of the cover may take, in CSS pixels. */
-const LARGEST_COVER_TITLE = 240;
+/** The largest size the brand name on the cover may take, in CSS pixels: working value, the prototype's the author chose (#64). */
+const LARGEST_COVER_NAME = 300;
 
 /**
- * Sets the title of the cover at the largest size up the scale at which it holds on its line, measured as laid out:
- * again when its line changes width, as when the sheet is first shown, and once the typefaces have loaded.
+ * Sets the brand name on the cover at the size and on the lines cover-name.ts chooses, measured as laid out: it
+ * holds at a size when it is no wider than its line, on no more lines than asked, and the cover does not overflow.
+ * Again when the cover changes width, as when the sheet is first shown, and once the typefaces have loaded.
  */
-function fitCoverTitle(title: HTMLElement, sizes: number[]): void {
-  // The sheet is drawn anew at every change: the line of the cover drawn before is no longer watched.
+function fitCoverName(name: HTMLElement, sizes: number[]): void {
+  // The sheet is drawn anew at every change: the cover drawn before is no longer watched.
   coverWatch?.disconnect();
-  const line = title.parentElement!;
+  const cover = name.parentElement!;
+  const setAt = (size: number, lines: CoverNameLines) => {
+    name.style.fontSize = `${size}px`;
+    name.style.whiteSpace = lines === 'one' ? 'nowrap' : 'normal';
+    // Between words on two lines; anywhere, so as never to be cut, when no size holds two.
+    name.style.overflowWrap = lines === 'as many as needed' ? 'anywhere' : 'normal';
+  };
   const fit = () => {
-    if (line.clientWidth === 0) return;
-    const fits = (size: number) => {
-      title.style.fontSize = `${size}px`;
-      return title.scrollWidth <= line.clientWidth;
+    if (cover.clientWidth === 0) return;
+    const holds = (size: number, lines: 1 | 2) => {
+      setAt(size, lines === 1 ? 'one' : 'two');
+      // The name is set on a leading of 1: its height counts its lines.
+      return name.scrollWidth <= name.clientWidth && Math.round(name.offsetHeight / size) <= lines && cover.scrollHeight <= cover.clientHeight;
     };
-    title.style.fontSize = `${fittingSizeUpTheScale(sizes, fits)}px`;
+    const { size, lines } = coverNameSetting(sizes, holds);
+    setAt(size, lines);
   };
   fit();
   coverWatch = new ResizeObserver(fit);
-  coverWatch.observe(line);
-  void document.fonts?.ready.then(fit);
-}
-
-/**
- * Sets the brand name on the recto at the largest size up the scale at which it holds on one line; a name too
- * long for one line at the scale's largest size goes on two, at that size. Again once the typefaces have loaded.
- */
-function fitCardName(name: HTMLElement, sizes: number[]): void {
-  const fit = () => {
-    name.style.whiteSpace = 'nowrap';
-    const fits = (size: number) => {
-      name.style.fontSize = `${size}px`;
-      return name.scrollWidth <= CARD_NAME_WIDTH;
-    };
-    const size = fittingSizeUpTheScale(sizes, fits);
-    name.style.fontSize = `${size}px`;
-    if (!fits(size)) name.style.whiteSpace = 'normal';
-  };
-  fit();
+  coverWatch.observe(cover);
   void document.fonts?.ready.then(fit);
 }
 
@@ -85,9 +69,9 @@ function fitSheetPages(sheet: HTMLElement): void {
 }
 
 /**
- * Draws a brand guide into the sheet, as its sheet pages: a cover, then one subject a sheet
- * page, the type scale and the spacing scale together on one (#49). It displays the object and
- * decides nothing: which sheet page holds what is presentation.
+ * Draws a brand guide into the sheet, as its six sheet pages: a cover, then one subject a sheet page, the
+ * cover and the typography page each one field of the primary or the secondary (#64). It displays the object
+ * and decides nothing: which sheet page holds what is presentation.
  */
 export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Language): void {
   const messages = CATALOGUE[language].sheet;
@@ -151,26 +135,22 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   const spacingTable = table(messages.spacingScale, steps);
   const cornersTable = table(messages.corners, cornerItem(guide.cornerRadius, messages, formats));
 
-  // The cover (#57): the logo above, small, as a signature; the name of the document below, on one line, as
-  // large as the line lets it be up the type scale (cover-title.ts), and when it was made; behind them the mark,
-  // very large and faint, cut by the edge. The brand name is said once, by the logo.
-  const motif = drawnMark(logo);
-  motif.setAttribute('class', 'sheet-cover-motif');
-  motif.setAttribute('aria-hidden', 'true');
+  // The fields (#64, fields.ts): the cover of one of the primary and the secondary, the typography page of the other.
+  const fields = pageFields(guide.palette);
 
-  const coverTitle = heading(messages.guide);
-  coverTitle.classList.add('sheet-cover-heading');
-  coverTitle.style.fontSize = `${largestSize}px`;
-  const made = formats.monthYear(new Date());
+  // The cover (#57, #64): one field. The brand name first and said once, as large as the cover lets it be up the
+  // type scale (cover-name.ts), at its foot; the name of the document and when it was made plainly above it, at the
+  // top; behind them the mark, very large and faint, cut by the edge.
+  const coverName = setText(element('p', 'sheet-cover-name', logo.brandName), settings.headings, 1);
+  coverName.style.fontSize = `${largestSize}px`;
   const opening = element('div', 'sheet-cover-title');
-  opening.append(coverTitle, element('p', 'sheet-note', made));
-  const signature = logoItem(logo, settings.headings, { size: Math.max(SMALLEST_TEXT, Math.round(titleSize * SIGNATURE)), leading: titleLeading }, messages);
-  signature.classList.add('is-signature');
+  opening.append(heading(messages.guide), element('p', 'sheet-note', formats.monthYear(new Date())));
   const coverContent = element('div', 'sheet-page-content');
-  coverContent.append(motif, signature, opening);
-  const cover = element('section', 'sheet-page sheet-page--cover');
+  // The brand name first for assistive technology too; the grid sets it at the foot.
+  coverContent.append(fieldMotif(guide, fields.cover), coverName, opening);
+  const cover = asField(element('section', 'sheet-page sheet-page--cover'), guide, fields.cover);
   cover.append(coverContent);
-  const coverSizes = sizesUpTheScale(largestSize, guide.typeScale.ratio, LARGEST_COVER_TITLE);
+  const coverSizes = sizesUpTheScale(largestSize, guide.typeScale.ratio, LARGEST_COVER_NAME);
 
   const largeLogo = logoItem(logo, settings.headings, largest, messages);
   largeLogo.classList.add('is-large');
@@ -189,16 +169,13 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     }),
   );
 
-  const card = businessCard(guide, messages);
   const pages = [
     cover,
     sheetPage('logo', messages.logo, [largeLogo, markSizes]),
     sheetPage('palette', messages.palette, [roles]),
-    sheetPage('typography', messages.typography, [families]),
+    asField(sheetPage('typography', messages.typography, [families]), guide, fields.typography),
     sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing]),
     sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]),
-    sheetPage('in-use', messages.inUse, [inUse(guide, messages)]),
-    sheetPage('business-card', messages.businessCard, [card.drawn]),
   ];
 
   // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover has none.
@@ -215,8 +192,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   });
 
   sheet.replaceChildren(...pages);
-  fitCoverTitle(coverTitle, coverSizes);
-  fitCardName(card.name, card.sizes);
+  fitCoverName(coverName, coverSizes);
   sheet.hidden = false;
   fitSheetPages(sheet);
 }
@@ -428,139 +404,37 @@ function drawnMark({ mark }: Logo): Element {
 /** The sizes the mark is shown at when it stands alone, in CSS pixels: down to those of a tab icon, 32 and 16. */
 const MARK_SIZES = [96, 48, 32, 16];
 
-/** The largest size the title of the application page may take, in CSS pixels: three lines of it fit beside the card. */
-const LARGEST_TITLE_IN_USE = 72;
-
 /**
- * The brand guide in use (#61, docs/adr/0016): the opening of a website, in a composition drawn once, filled with the
- * brand guide's values alone (application.ts): a title, a paragraph and two buttons, and a card in the secondary
- * colour, at the foot of the sheet page under its heading. Sample content: assistive technology reads
- * it as text.
+ * Makes a sheet page one field of a role's colour (#64): its surface in that colour, and every text and the rule of its
+ * heading in the colour the palette pairs with it. The page's own colours are set anew on it, so that what it holds
+ * keeps to them as it does to the background's elsewhere; the accent gives way, guaranteed on the background only.
  */
-function inUse(guide: BrandGuide, messages: Messages): HTMLElement {
-  const text = messages.inUseText;
-  const { headings, body: running } = guide.typography.settings;
-  const body = sizeNamed(guide, 'body');
-  const caption = guide.typeScale.sizes.find((size) => size.name === 'caption') ?? body;
-  const sized = <Target extends HTMLElement>(target: Target, setting: TypeSetting, { size, leading }: Pick<TypeSize, 'size' | 'leading'>) => {
-    setText(target, setting, leading).style.fontSize = `${size}px`;
-    return target;
-  };
-  const radius = `${guide.cornerRadius}px`;
-  const filled = filledButton(guide.palette);
-  const button = (label: string, outlined: boolean) => {
-    const drawn = sized(element('span', 'sheet-use-button', label), running, { size: body.size, leading: 1 });
-    drawn.style.borderRadius = radius;
-    if (outlined) {
-      const outline = outlinedButton(guide.palette);
-      drawn.style.color = outline;
-      drawn.style.boxShadow = `inset 0 0 0 1.5px ${outline}`;
-    } else {
-      drawn.style.background = filled.fill;
-      drawn.style.color = filled.label;
-    }
-    return drawn;
-  };
-  const labels = withLabels(guide.typography.hierarchy);
-  const label = (said: string) => sized(element('p', 'sheet-use-label', said), headings, { size: caption.size, leading: 1 });
-
-  // The opening: the label where the brand guide sets its levels apart by case, the title, the paragraph, the two buttons.
-  // No bar and no rule of its own: the heading of the sheet page and its rule are the only ones (the author's choice).
-  const title = sized(element('p', 'sheet-use-title', text.title), headings, { size: titleSizeInUse(guide.typeScale, LARGEST_TITLE_IN_USE), leading: guide.typeScale.sizes.at(-1)!.leading });
-  const actions = element('div', 'sheet-use-actions');
-  actions.append(button(text.primary, false), button(text.secondary, true));
-  const opening = element('div', 'sheet-use-opening');
-  opening.style.gap = `${stepOf(guide, 'm')}px`;
-  opening.append(...(labels ? [label(text.label)] : []), title, element('p', 'sheet-use-text', text.text), actions);
-
-  // The card, in the secondary colour: the date as its title, under the label where there is one.
-  const card = element('div', 'sheet-use-card');
-  card.style.background = guide.palette.secondary.colour;
-  card.style.color = guide.palette[guide.palette.secondary.pairedWith].colour;
-  card.style.borderRadius = radius;
-  // A label in the card only when it is smaller than the card's title: on a scale of running text and the title alone, both
-  // would be at the size of running text, the same twice.
-  const cardTitle = cardTitleSize(guide.typeScale);
-  const cardLabel = labels && caption.size < cardTitle.size;
-  card.append(
-    ...(cardLabel ? [label(text.cardLabel)] : []),
-    sized(element('p', 'sheet-use-card-title', text.cardTitle), headings, cardTitle),
-    element('p', 'sheet-use-card-text', cardLabel ? text.cardText : text.cardTextAlone),
-  );
-  const hero = element('div', 'sheet-use-hero');
-  hero.append(opening, card);
-
-  const composition = element('div', 'sheet-use');
-  composition.append(hero);
-  return composition;
+function asField(page: HTMLElement, guide: BrandGuide, role: FieldRole): HTMLElement {
+  const { field, on } = fieldColours(guide.palette, role);
+  page.style.setProperty('--guide-background', field);
+  page.style.setProperty('--guide-text', on);
+  page.style.setProperty('--guide-accent', on);
+  return page;
 }
 
-/** The width the brand name may take on the recto of the business card, at the card's own size, in CSS pixels. */
-const CARD_NAME_WIDTH = 642 - 2 * 56;
-
-/** The largest size the brand name may take on the recto, in CSS pixels. */
-const LARGEST_CARD_NAME = 220;
-
 /**
- * The business card (#62, docs/adr/0017): a recto and a verso, each a field of one colour. The recto a field of
- * whichever of the primary and the secondary stands farther from the background, the brand name as large as the
- * card lets it be up the type scale, and behind it the mark, very large and faint, cut by the edge, as on the cover;
- * the verso a field of the other, a name, a role and three lines, in the colour the palette pairs with the field.
+ * The mark behind the brand name on the cover, very large and faint, cut by the edge: in its own colours, unless one of
+ * them is the field's, where it would vanish; then in the one colour set on the field, its parts in the background's left out.
  */
-function businessCard(guide: BrandGuide, messages: Messages): { drawn: HTMLElement; name: HTMLElement; sizes: number[] } {
-  const { headings, body: running } = guide.typography.settings;
-  const faces = cardFaces(guide.palette);
-  const on = (role: 'primary' | 'secondary') => guide.palette[guide.palette[role].pairedWith].colour;
-  const caption = guide.typeScale.sizes.find((size) => size.name === 'caption') ?? sizeNamed(guide, 'body');
-  const sized = <Target extends HTMLElement>(target: Target, setting: TypeSetting, size: number, leading = 1) => {
-    setText(target, setting, leading).style.fontSize = `${size}px`;
-    return target;
-  };
-  const face = (role: 'primary' | 'secondary') => {
-    const drawn = element('div', 'sheet-card');
-    drawn.style.background = guide.palette[role].colour;
-    drawn.style.color = on(role);
-    return drawn;
-  };
-
-  // The recto: the faint mark, in its own colours unless one of them is the field's, then the brand name.
-  const recto = face(faces.recto);
+function fieldMotif(guide: BrandGuide, role: FieldRole): Element {
   const motif = drawnMark(guide.logo);
-  motif.setAttribute('class', 'sheet-card-motif');
+  motif.setAttribute('class', 'sheet-cover-motif');
   motif.setAttribute('aria-hidden', 'true');
-  if (motifInOneColour(guide.logo.mark.svg, guide.palette[faces.recto].colour)) {
-    for (const part of motif.querySelectorAll('*')) {
-      for (const attribute of ['fill', 'stroke']) {
-        const value = part.getAttribute(attribute);
-        if (!value || value === 'none') continue;
-        part.setAttribute(attribute, value.toLowerCase() === guide.palette.background.colour.toLowerCase() ? 'none' : 'currentColor');
-      }
+  if (!motifInOneColour(guide.logo.mark.svg, guide.palette[role].colour)) return motif;
+  const background = guide.palette.background.colour.toLowerCase();
+  for (const part of motif.querySelectorAll('*')) {
+    for (const attribute of ['fill', 'stroke']) {
+      const value = part.getAttribute(attribute);
+      if (!value || value === 'none') continue;
+      part.setAttribute(attribute, value.toLowerCase() === background ? 'none' : 'currentColor');
     }
   }
-  const largest = guide.typeScale.sizes.at(-1)!;
-  const name = sized(element('p', 'sheet-card-name', guide.logo.brandName), headings, largest.size, largest.leading);
-  recto.append(motif, name);
-
-  // The verso: a name, a role and three lines.
-  const verso = face(faces.verso);
-  const text = messages.cardText;
-  const lines = element('div', 'sheet-card-lines');
-  lines.append(...text.lines.map((line) => sized(element('p', '', line), running, caption.size)));
-  const details = element('div', 'sheet-card-details');
-  details.append(sized(element('p', '', text.name), headings, cardTitleSize(guide.typeScale).size), sized(element('p', '', text.role), headings, caption.size), lines);
-  verso.append(details);
-
-  // Each face at three quarters of the card's own size, named under it.
-  const shown = (drawn: HTMLElement, said: string) => {
-    const holder = element('figure', 'sheet-card-face');
-    const frame = element('div', 'sheet-card-frame');
-    frame.append(drawn);
-    holder.append(frame, element('figcaption', 'sheet-note', said));
-    return holder;
-  };
-  const both = element('div', 'sheet-card-faces');
-  both.append(shown(recto, messages.cardFaces.recto), shown(verso, messages.cardFaces.verso));
-  return { drawn: both, name, sizes: sizesUpTheScale(largest.size, guide.typeScale.ratio, LARGEST_CARD_NAME) };
+  return motif;
 }
 
 /** The space a step of the spacing scale holds, in CSS pixels. */

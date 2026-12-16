@@ -45,7 +45,7 @@
 }
 
 .sheet-heading { margin: 0 0 32px; }
-/* A short rule in the accent colour under the heading of a sheet page; on the cover, above it. */
+/* A short rule in the accent colour under the heading of a sheet page, in the colour paired with a field on one; on the cover, above it. */
 .sheet-heading::after,
 .sheet-page--cover .sheet-heading::before {
   content: '';
@@ -73,18 +73,27 @@
   font-size: 12px;
 }
 
-/* The cover: the logo at the top, the name of the document at the bottom, the mark behind them. */
+/*
+ * The cover (#64): one field. The name of the document and its date at the top, the brand name at the foot, very
+ * large, the mark behind them. The brand name comes first in the document, for assistive technology; the grid
+ * sets it at the foot.
+ */
 .sheet-page--cover .sheet-page-content {
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   position: relative;
 }
 .sheet-cover-title {
-  grid-row: 3;
-  /* As wide as the sheet page lets it be, never as wide as its title: the title is measured against it. */
-  min-width: 0;
+  grid-row: 1;
+  position: relative;
 }
-.sheet-page--cover .sheet-logo,
-.sheet-cover-title { position: relative; }
+.sheet-cover-title .sheet-heading { margin-bottom: 10px; }
+/* As wide as the sheet page lets it be, never as wide as the name: the name is measured against it (render-sheet.ts). */
+.sheet-cover-name {
+  grid-row: 3;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
 /* Very large and faint, to the right, cut by the edge of the sheet page. */
 .sheet-cover-motif {
   position: absolute;
@@ -95,109 +104,6 @@
   translate: 0 -50%;
   opacity: 0.12;
 }
-.sheet-cover-title .sheet-heading { margin-bottom: 14px; }
-/* The title of the cover holds on one line; its size is set to fit it (render-sheet.ts). */
-.sheet-cover-heading {
-  white-space: nowrap;
-  line-height: 1;
-}
-/* The logo on the cover, as a signature: all of it at 60% of its size elsewhere. */
-.sheet-logo.is-signature { gap: 10px; }
-.sheet-logo.is-signature .sheet-mark {
-  width: 58px;
-  height: 58px;
-}
-
-/* The brand guide in use (#61): the opening of a website and its card, side by side, at the foot of the sheet page. */
-.sheet-use {
-  display: grid;
-  align-content: end;
-  height: 100%;
-}
-.sheet-use p { margin: 0; }
-.sheet-use-hero {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 64px;
-  align-items: end;
-}
-.sheet-use-opening { display: grid; }
-.sheet-use-text { max-width: 34em; }
-.sheet-use-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.sheet-use-button {
-  display: inline-block;
-  padding: 14px 22px;
-}
-.sheet-use-card {
-  display: grid;
-  gap: 16px;
-  padding: 32px;
-}
-/*
- * In the buttons and the card, each line is trimmed to its letters, from the top of the capitals to the
- * baseline: the space around them is the same above and below, whatever the face (the author's verdicts).
- */
-.sheet-use-button,
-.sheet-use-card > * { text-box: trim-both cap alphabetic; }
-
-/*
- * The business card (#62): its two faces side by side, each 85 by 55 millimetres drawn at 642 by 416 pixels and
- * shown at three quarters of that, named under it. Each face is one field of colour; nothing frames it.
- */
-.sheet-card-faces {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  height: 100%;
-}
-.sheet-card-face { margin: 0; }
-.sheet-card-face .sheet-note { margin-top: 12px; }
-.sheet-card-frame {
-  width: 482px;
-  height: 312px;
-  overflow: hidden;
-}
-.sheet-card {
-  position: relative;
-  width: 642px;
-  height: 416px;
-  overflow: hidden;
-  transform: scale(0.75);
-  transform-origin: 0 0;
-}
-.sheet-card p { margin: 0; }
-.sheet-card-motif {
-  position: absolute;
-  top: 50%;
-  right: -150px;
-  width: 520px;
-  height: 520px;
-  translate: 0 -50%;
-  opacity: 0.12;
-}
-.sheet-card-name {
-  position: absolute;
-  left: 56px;
-  right: 56px;
-  bottom: 64px;
-}
-.sheet-card-details {
-  position: absolute;
-  left: 56px;
-  bottom: 56px;
-  display: grid;
-  gap: 14px;
-}
-.sheet-card-lines {
-  display: grid;
-  gap: 10px;
-  margin-top: 18px;
-}
-.sheet-card-details p { text-box: trim-both cap alphabetic; }
 
 /* Printed, a sheet page is a page of paper, at its true size. */
 @page {

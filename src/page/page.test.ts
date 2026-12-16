@@ -121,12 +121,24 @@ async function reachPalette(vector = CLASSIC): Promise<void> {
   expect(shownSteps()).toEqual(['palette']);
 }
 
+/** The listeners the page under test put on the window. */
+const windowListeners: [string, EventListenerOrEventListenerObject][] = [];
+
 /**
  * Runs the page, and waits for its development controls, which load on their own after it: a load
  * still pending when a test ends would add them to the next test's page, tied to nothing there.
  */
 async function openPage(): Promise<void> {
+  // The window outlives a page between tests: the listeners an earlier page left on it (the browser's
+  // Back and Forward) are taken off, so that only the page under test answers them.
+  for (const [type, listener] of windowListeners.splice(0)) window.removeEventListener(type, listener);
+  const listen = window.addEventListener.bind(window);
+  const spy = vi.spyOn(window, 'addEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => {
+    windowListeners.push([type, listener]);
+    listen(type, listener, options);
+  });
   await import('../main.ts');
+  spy.mockRestore();
   await vi.waitFor(() => expect(document.querySelectorAll('input[type=range]')).toHaveLength(4));
 }
 
@@ -975,5 +987,71 @@ describe('the marks ranked by the model', () => {
     expect(status()).toBe('le modèle n’a pas pu classer les marques.');
     expect(element('#marks-waiting').hidden).toBe(true);
     expect(markNames().length).toBeGreaterThan(4);
+  });
+});
+
+describe('the browser’s Back and Forward buttons', () => {
+  /** Presses the browser's Back or Forward button, and waits for the page to answer. */
+  async function press(button: 'back' | 'forward', shown: string): Promise<void> {
+    history[button]();
+    await vi.waitFor(() => expect(shownSteps()).toEqual([shown]));
+  }
+
+  it('go from step to step, the inputs and choices kept, the focus on the title of the step', async () => {
+    element<HTMLInputElement>('#brand-name').value = 'Rivage';
+    await reachPalette();
+
+    await press('back', 'reading');
+    expect(document.activeElement).toBe(element('#step-reading h1'));
+    await press('back', 'image');
+    expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false);
+    await press('back', 'name');
+    expect(element<HTMLInputElement>('#brand-name').value).toBe('Rivage');
+
+    await press('forward', 'image');
+    await press('forward', 'reading');
+    expect(readingFigure().hidden).toBe(false);
+    await press('forward', 'palette');
+    expect(document.activeElement).toBe(element('#step-palette h1'));
+  });
+
+  it('have one entry for each step moved to, none for the page opening on the name nor for a link that moves no step, and leave the address as it was', async () => {
+    const address = location.href;
+    const entries = history.length;
+
+    follow('#language-switch');
+    follow('#validate-image');
+    follow('#validate-name');
+    follow('#validate-image');
+    await chooseImage();
+    follow('#remove-image');
+    follow('#language-switch');
+
+    expect(shownSteps()).toEqual(['image']);
+    expect(history.length).toBe(entries + 1);
+    expect(location.href).toBe(address);
+  });
+
+  it('never show a step out of reach once the image is removed, and are never pressed for nothing', async () => {
+    await reachPalette();
+    follow('#step-list li:nth-child(2) a');
+    follow('#remove-image');
+
+    // The palette and the reading before it are out of reach, and the image is the step shown: Back goes on to the name.
+    await press('back', 'name');
+    await press('forward', 'image');
+    expect(column().slice(2).every(({ link }) => !link)).toBe(true);
+  });
+
+  it('pass over the steps a new image has put out of reach, to the reading it waits for', async () => {
+    await reachPalette();
+    follow('#validate-palette');
+    follow('#step-list li:nth-child(2) a');
+    follow('#remove-image');
+    await chooseImage('other.jpg');
+
+    // The model reads the new image: the typography and the palette are out of reach, the reading is not.
+    await press('back', 'reading');
+    expect(status()).toBe('le modèle lit l’image dans ce navigateur');
   });
 });

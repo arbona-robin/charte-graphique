@@ -272,10 +272,57 @@ onFollow(languageSwitch, () => {
   applyLanguage();
 });
 
-/** Shows a step, if it can be reached, and gives the keyboard focus to its title so that the visitor goes on from there. */
+/**
+ * Each step the visitor moves to is an entry of the browser's history (#63), so that its Back and
+ * Forward buttons go from step to step, and Back from the first step leaves the tool. An entry holds
+ * the step alone, under this load of the page: the address does not change, and nothing is stored,
+ * so that a reload starts again.
+ */
+interface StepEntry {
+  /** The load of the page that made the entry: one left by an earlier load, before a reload, is not this visit's. */
+  visit: string;
+  step: Step;
+  /** Its place among this visit's entries, from 0 for the one the page opened on: it tells Back from Forward. */
+  index: number;
+}
+
+const VISIT = crypto.randomUUID();
+/** The place of the entry shown among this visit's entries. */
+let entryIndex = 0;
+history.replaceState({ visit: VISIT, step: flow.current, index: entryIndex } satisfies StepEntry, '');
+
+const isStepEntry = (state: unknown): state is StepEntry => (state as StepEntry | null)?.visit === VISIT;
+
+/*
+ * Back and Forward show the step of the entry, with the inputs and choices as they are now, and push
+ * no entry. An entry whose step is out of reach (the image removed or replaced since), or is the step
+ * shown already, is passed over in the same direction, so that no press of the button does nothing.
+ * This visit's first entry is the name, always in reach. The entries of an earlier load, before a
+ * reload, are passed over backwards: a reload starts again, so Back from the name leaves the tool,
+ * and Forward into what was left of an earlier load comes back to this visit's first entry.
+ */
+window.addEventListener('popstate', ({ state }) => {
+  if (!isStepEntry(state)) {
+    history.go(-1);
+    return;
+  }
+  const direction = Math.sign(state.index - entryIndex);
+  entryIndex = state.index;
+  if (direction !== 0 && (state.step === flow.current || !canReach(state.step, given()))) {
+    history.go(direction);
+    return;
+  }
+  flow = goTo(flow, state.step, given());
+  render();
+  focusStepTitle();
+});
+
+/** Shows a step, if it can be reached, and gives the keyboard focus to its title so that the visitor goes on from there. A step moved to is an entry of the browser's history. */
 function showStep(step: Step): void {
+  const before = flow.current;
   flow = goTo(flow, step, given());
   render();
+  if (flow.current !== before) history.pushState({ visit: VISIT, step: flow.current, index: ++entryIndex } satisfies StepEntry, '');
   focusStepTitle();
 }
 

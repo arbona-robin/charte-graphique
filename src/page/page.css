@@ -231,8 +231,9 @@
   }
   .step:not([hidden]) { animation: step-in var(--motion) ease-out; }
   .source-preview:not([hidden]) { animation: fade-in calc(var(--motion) * 1.5) ease-out; }
-  .proposal,
-  .link { transition: opacity var(--motion) ease-out; }
+  .link,
+  .proposal-caption { transition: opacity var(--motion) ease-out; }
+  .proposal { transition: border-color var(--motion) ease-out; }
   .reading-stroke {
     transform-box: view-box;
     animation: stroke-in calc(var(--motion) * 4) cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -240,7 +241,7 @@
   }
 }
 
-/* The proposals of a step, shown large as what is chosen: each under its number and its name; the number of the kept one is underlined. */
+/* The proposals of a step, shown large as what is chosen: each under its number and its name. */
 .proposal-group {
   justify-self: stretch;
   margin: 0;
@@ -275,23 +276,43 @@
 }
 .proposal-caption { margin: 0; }
 
-/* The number alone: two underlines would not sit on one line. */
-.visually-hidden:checked + .proposal .proposal-number {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-}
+/*
+ * The sign of the kept proposal (#63, chosen by the author among three): a rule of ink, 4 pixels
+ * thick, and its name in full ink, the others' names at 60 % of it (4.76:1 on the light background,
+ * 5.46:1 on the dark one, computed from the tokens' --ink blended at 60 % over --bg). Every proposal shows its true colours, kept or not. Each proposal holds
+ * the room of the rule, unseen, so that nothing moves when the choice changes.
+ */
+.visually-hidden:not(:checked) + .proposal .proposal-caption { opacity: 0.6; }
 
-/* The kept proposal says it is chosen beside its name; the others fade, and come back under the pointer. */
+/*
+ * Stacked, the rule stands on the left, in the margin: the proposals keep the edge and the width
+ * of the text above them. Its 18 pixels hold within the page's margin, 20 pixels at the least.
+ */
+.proposals--stacked .proposal {
+  border-left: 4px solid transparent;
+  padding-left: 14px;
+  margin-left: -18px;
+}
+.proposals--stacked .visually-hidden:checked + .proposal { border-left-color: var(--ink); }
+
+/* Side by side, the rule lies under the drawing: on the left it read as a line between two columns. */
+.proposals--side-by-side .proposal {
+  border-bottom: 4px solid transparent;
+  padding-bottom: 8px;
+}
+.proposals--side-by-side .visually-hidden:checked + .proposal { border-bottom-color: var(--ink); }
+
+/*
+ * Stacked, the kept proposal says it is chosen beside its name: the word is held by every name and
+ * shown by the kept one alone, so that a name that wraps moves nothing. Side by side, a name has no
+ * room for the word: the rule says it alone.
+ */
 .proposal-chosen {
-  display: none;
+  visibility: hidden;
   opacity: 0.6;
 }
-.visually-hidden:checked + .proposal .proposal-chosen { display: inline; }
-/* Side by side, a name has no room for the word: the fading of the others says it alone. */
-.proposals--side-by-side .visually-hidden:checked + .proposal .proposal-chosen { display: none; }
-.proposal-choice:has(.visually-hidden:not(:checked)) .proposal { opacity: 0.4; }
-.proposal-choice:has(.visually-hidden:not(:checked)) .proposal:hover { opacity: 0.8; }
+.visually-hidden:checked + .proposal .proposal-chosen { visibility: visible; }
+.proposals--side-by-side .proposal-chosen { display: none; }
 
 /* A palette: one wide band of its five colours, the background the widest. Its height lets four palettes and the validation fit in the window. */
 .palette-band {

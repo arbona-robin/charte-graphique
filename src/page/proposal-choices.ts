@@ -1,8 +1,9 @@
 /**
  * A group of choices among ranked proposals, in the Arbona brand: each proposal is shown
  * large, as what is chosen (a palette as a band of its colours, a typography set in its
- * faces, a mark drawn), under its number and its name; the kept one says it is chosen
- * beside its name, its number underlined, and the others fade. Built on native radio buttons, so the arrow keys move from one proposal to the next.
+ * faces, a mark drawn), under its number and its name, in its true colours; the page marks
+ * the kept one by a rule of ink and its name in full ink, and says it is chosen beside its
+ * name (page.css). Built on native radio buttons, so the arrow keys move from one proposal to the next.
  */
 
 /** One proposal of a group: what it is called, and what shows it large. */

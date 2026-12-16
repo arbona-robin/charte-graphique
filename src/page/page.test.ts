@@ -122,17 +122,17 @@ async function reachPalette(vector = CLASSIC): Promise<void> {
 }
 
 /**
- * The outlines the page's style rules give an element as it is now, focus included, as written in
- * the rules: happy-dom leaves an outline drawn in a custom property out of the computed style. The
- * frame of the focus is drawn in the colour of the focus, var(--focus).
+ * The values the page's style rules give a property of an element as it is now, focus included, as
+ * written in the rules: happy-dom leaves a value drawn in a custom property, such as the colour of
+ * the focus, var(--focus), or of the ink, var(--ink), out of the computed style.
  */
-function outlinesOf(shown: Element): string[] {
+function declaredFor(shown: Element, property: string): string[] {
   const rules = (list: CSSRuleList): CSSRule[] =>
     [...list].flatMap((rule) => (rule instanceof CSSMediaRule ? (rule.media.mediaText === 'print' ? [] : rules(rule.cssRules)) : [rule]));
   return [...document.styleSheets]
     .flatMap((sheet) => rules(sheet.cssRules))
     .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && shown.matches(rule.selectorText))
-    .map((rule) => rule.style.getPropertyValue('outline'))
+    .map((rule) => rule.style.getPropertyValue(property))
     .filter(Boolean);
 }
 
@@ -220,11 +220,11 @@ describe('the step-by-step page', () => {
 
     expect(document.activeElement).toBe(title);
     expect(title.matches(':focus-visible')).toBe(true);
-    expect(outlinesOf(title).some((outline) => outline.includes('var(--focus)'))).toBe(false);
+    expect(declaredFor(title, 'outline').some((outline) => outline.includes('var(--focus)'))).toBe(false);
 
     const link = element('#use-example');
     link.focus();
-    expect(outlinesOf(link).some((outline) => outline.includes('var(--focus)'))).toBe(true);
+    expect(declaredFor(link, 'outline').some((outline) => outline.includes('var(--focus)'))).toBe(true);
   });
 
   it('shows the validation of the image greyed and out of use before one is in place', () => {
@@ -395,6 +395,37 @@ describe('the step-by-step page', () => {
     follow('#validate-palette');
 
     expect(column()[3]).toEqual({ text: `4 palette — ${kept}`, link: true });
+  });
+
+  it('shows every palette in its true colours, the kept one marked by a rule on its left and its name in full ink, the others’ names lighter', async () => {
+    await reachPalette();
+    const second = document.querySelectorAll<HTMLInputElement>('#palette-proposals input')[1]!;
+    second.click();
+    const proposals = [...document.querySelectorAll<HTMLElement>('#palette-proposals .proposal')];
+    const style = (shown: Element) => getComputedStyle(shown);
+
+    // No proposal fades, kept or not.
+    expect(proposals.map((proposal) => style(proposal).opacity || '1')).toEqual(proposals.map(() => '1'));
+    // The kept one alone has its rule drawn, 4 pixels wide on its left; the others keep its room, unseen.
+    expect(proposals.map((proposal) => style(proposal).borderLeftWidth)).toEqual(proposals.map(() => '4px'));
+    expect(proposals.map((proposal) => declaredFor(proposal, 'border-left-color').includes('var(--ink)'))).toEqual(proposals.map((_, rank) => rank === 1));
+    // Names: the kept one in full ink, the others at 60 % of it; the rule says which is kept, not an underline.
+    expect(proposals.map((proposal) => style(proposal.querySelector('.proposal-caption')!).opacity || '1')).toEqual(proposals.map((_, rank) => (rank === 1 ? '1' : '0.6')));
+    expect(style(proposals[1]!.querySelector('.proposal-number')!).textDecorationLine || 'none').toBe('none');
+  });
+
+  it('marks the kept mark by a rule under its drawing, every mark in its true colours', async () => {
+    await reachPalette();
+    await rankInDeclarationOrder();
+    follow('#validate-palette');
+    follow('#validate-typography');
+    const proposals = [...document.querySelectorAll<HTMLElement>('#mark-proposals .proposal')];
+    const kept = [...document.querySelectorAll<HTMLInputElement>('#mark-proposals input')].findIndex((input) => input.checked);
+
+    expect(proposals.map((proposal) => getComputedStyle(proposal).opacity || '1')).toEqual(proposals.map(() => '1'));
+    expect(proposals.map((proposal) => getComputedStyle(proposal).borderBottomWidth)).toEqual(proposals.map(() => '4px'));
+    expect(proposals.map((proposal) => declaredFor(proposal, 'border-bottom-color').includes('var(--ink)'))).toEqual(proposals.map((_, rank) => rank === kept));
+    expect(proposals.map((proposal) => getComputedStyle(proposal).borderLeftWidth || '0px')).toEqual(proposals.map(() => '0px'));
   });
 
   it('shows the typographies set in their faces and the marks drawn, then the sheet at the export step only', async () => {

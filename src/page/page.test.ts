@@ -266,11 +266,14 @@ describe('the step-by-step page', () => {
     expect(column().slice(2).every(({ link }) => !link)).toBe(true);
   });
 
-  it('explains the reading with the size of the download, and downloads nothing before the click', async () => {
+  it('explains the reading with the sizes of the two parts of the download, and downloads nothing before the click', async () => {
     await reachReading();
 
     expect(shownSteps()).toEqual(['reading']);
-    expect(element('#step-reading .step-explained').textContent).toContain('23,7 Mo');
+    // The sizes of the files on 2026-12-16 (ls -l): the model, its weights and configuration, 8,957,217 and 850 bytes, as the
+    // dashboard counts it, 9.0 MB written to the tenth as 9; the engine, the runtime's WASM build and its loader and the
+    // library's code, 14,264,838, 24,381 and 456,110 bytes.
+    expect(element('#step-reading .step-explained').textContent).toContain('le modèle (9 Mo) et le moteur qui l’exécute (14,7 Mo)');
     expect(consentLink().textContent).toBe('lire l’image');
     expect(worker.readings).toEqual([]);
   });
@@ -527,7 +530,7 @@ describe('a visitor’s source image', () => {
     await reachReading();
 
     expect(consentLink().textContent).toBe('read the image');
-    expect(element('#step-reading .step-explained').textContent).toContain('23.7 MB');
+    expect(element('#step-reading .step-explained').textContent).toContain('the model (9 MB) and the engine that executes it (14.7 MB)');
   });
 
   it('says so when the download fails, shows no brand guide, and offers the link again', async () => {
@@ -681,7 +684,7 @@ describe('the example image', () => {
     follow('#validate-image');
 
     expect(element('#step-reading h1').textContent).toBe('le modèle lit l’image');
-    expect(element('#step-reading .step-explained').textContent).toContain('23,7\u00a0Mo');
+    expect(element('#step-reading .step-explained').textContent).toContain('le modèle (9\u00a0Mo)');
     expect(consentLink().hidden).toBe(false);
     expect(column().slice(3).every(({ link }) => !link)).toBe(true);
   });

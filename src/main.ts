@@ -627,13 +627,14 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   setShown(readImageLink, askingConsent);
   // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words.
   const reading = messages().steps.reading;
+  const megabytes = (bytes: number) => formatsFor(language).tenths(bytes / 1e6);
   const inAdvance = intentInUseReadInAdvance();
   readingTitle.textContent = inAdvance ? reading.titleReadInAdvance : read ? reading.titleRead : reading.title;
   readingExplained.textContent = inAdvance
     ? reading.explainedReadInAdvance
     : read
       ? reading.explainedRead
-      : reading.explained(formatsFor(language).tenths(__MODEL_DOWNLOAD_BYTES__ / 1e6));
+      : reading.explained(megabytes(__MODEL_DOWNLOAD_BYTES__.model), megabytes(__MODEL_DOWNLOAD_BYTES__.engine));
   // Once read, the step shows the image and what the model read in it, from the intent in use (#48).
   setShown(readingPreview, read);
   setShown(readingFigureHolder, read);

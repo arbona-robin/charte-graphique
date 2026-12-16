@@ -7,20 +7,24 @@ import { prefillHtml } from './src/page/prefill-html.ts';
 const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
 
 /**
- * What a visitor's click on the consent link downloads, in bytes, from the sizes of the files:
- * the image encoder and its configuration, and the runtime's WASM build, exactly; the library's
- * code by the size of its published minified file, which stands in for the worker's chunk
- * built from it (measured at 502 kB against 456 kB on 2026-12-11; the total shown, to the tenth
- * of a megabyte, is the same). The processor's configuration is never fetched: the core
- * prepares the image (ADR 0010). Sizes are those of the files, before any compression in transit.
+ * What a visitor's click on the consent link downloads, in bytes, from the sizes of the files, in
+ * its two parts, which the reading step names (#63). The model: the image encoder and its
+ * configuration, the files the library reports as it loads them, so that the dashboard counts the
+ * same. The engine that executes it: the runtime's WASM build and its loader, exactly, and the
+ * library's code by the size of its published minified file, which stands in for the worker's chunk
+ * built from it (measured at 502 kB against 456 kB on 2026-12-11; the total, to the tenth of a
+ * megabyte, is the same). The processor's configuration is never fetched: the core prepares the
+ * image (ADR 0010). Sizes are those of the files, before any compression in transit.
  */
-const MODEL_DOWNLOAD_BYTES = [
-  './public/models/tinyclip-vision/onnx/vision_model_quantized.onnx',
-  './public/models/tinyclip-vision/config.json',
-  './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
-  './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
-  './node_modules/@huggingface/transformers/dist/transformers.web.min.js',
-].reduce((total, path) => total + size(path), 0);
+const MODEL_DOWNLOAD_BYTES = {
+  model: ['./public/models/tinyclip-vision/onnx/vision_model_quantized.onnx', './public/models/tinyclip-vision/config.json'],
+  engine: [
+    './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
+    './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
+    './node_modules/@huggingface/transformers/dist/transformers.web.min.js',
+  ],
+};
+const bytesOf = (paths: string[]) => paths.reduce((total, path) => total + size(path), 0);
 
 /** Where the service worker's placeholder for the site's version stands, until the build replaces it. */
 const SITE_VERSION = '__SITE_VERSION_PLACEHOLDER__';
@@ -58,7 +62,9 @@ function prefilledPage(): Plugin {
 }
 
 export default defineConfig({
-  define: { __MODEL_DOWNLOAD_BYTES__: String(MODEL_DOWNLOAD_BYTES), __SITE_VERSION__: JSON.stringify(SITE_VERSION) },
+  define: {
+    __MODEL_DOWNLOAD_BYTES__: JSON.stringify({ model: bytesOf(MODEL_DOWNLOAD_BYTES.model), engine: bytesOf(MODEL_DOWNLOAD_BYTES.engine) }),
+    __SITE_VERSION__: JSON.stringify(SITE_VERSION) },
   plugins: [prefilledPage(), serviceWorker()],
   resolve: {
     // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,

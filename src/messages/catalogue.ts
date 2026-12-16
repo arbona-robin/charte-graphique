@@ -49,7 +49,7 @@ const fr = {
     stepCount: (step: number, steps: number) => `étape ${step} sur ${steps}`,
     /**
      * Each step: its name in the column, the title and the sentence that explain it, and the
-     * link that validates it. The reading's sentence gives the size of what its link downloads.
+     * link that validates it. The reading's sentence gives the sizes of the two parts of what its link downloads: the model, and the engine that executes it.
      */
     steps: {
       name: { label: 'nom', title: 'le nom de votre marque', explained: 'écrivez le nom de votre marque. il compose le logo et sert d’exemple dans toute la charte. laissé vide, un nom d’exemple tient sa place\u00a0: vous pourrez y revenir à tout moment.', validate: 'valider le nom' },
@@ -62,8 +62,8 @@ const fr = {
       reading: {
         label: 'lecture',
         title: 'le modèle lit l’image',
-        explained: (megabytes: string) =>
-          `lancez la lecture. le modèle situe votre image entre calme et énergique, classique et moderne, structurée et libre, organique et géométrique. il tourne dans ce navigateur\u00a0; il pèse ${megabytes}\u00a0Mo, téléchargés une fois puis gardés pour les prochaines visites.`,
+        explained: (model: string, engine: string) =>
+          `lancez la lecture. le modèle situe votre image entre calme et énergique, classique et moderne, structurée et libre, organique et géométrique. il tourne dans ce navigateur\u00a0: le modèle (${model}\u00a0Mo) et le moteur qui l’exécute (${engine}\u00a0Mo) sont téléchargés une fois, puis gardés pour les prochaines visites.`,
         /** The consent to the model's download: the sentence above gives its size. */
         validate: 'lire l’image',
         /** The step for the example image, whose intent ships with the tool (ADR 0007): never presented as read on the visitor's device. */
@@ -153,7 +153,7 @@ const fr = {
     doing: { loading: 'téléchargement du modèle…', loadingFromCache: 'chargement du modèle depuis le cache…', rest: 'modèle chargé' },
     steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image', ranking: 'préparation des marques' },
     origins: { network: 'depuis le réseau', cache: 'depuis le cache du navigateur' },
-    /** The library reports the files of the model alone: not the runtime nor its own code, which the 23,7 Mo of the reading step count too. */
+    /** The library reports the files of the model alone, the model's size the reading step names beside that of the engine that executes it. */
     received: 'modèle reçu',
     megabytesOf: (received: string, total: string) => `${received} / ${total}\u00a0Mo`,
     engineValue: 'webassembly, dans ce navigateur',
@@ -260,8 +260,8 @@ const en: Messages = {
       reading: {
         label: 'reading',
         title: 'the model reads the image',
-        explained: (megabytes: string) =>
-          `start the reading. the model places your image between calm and energetic, classic and modern, structured and loose, organic and geometric. it runs in this browser; it weighs ${megabytes}\u00a0MB, downloaded once and kept for your next visits.`,
+        explained: (model: string, engine: string) =>
+          `start the reading. the model places your image between calm and energetic, classic and modern, structured and loose, organic and geometric. it runs in this browser: the model (${model}\u00a0MB) and the engine that executes it (${engine}\u00a0MB) are downloaded once, then kept for your next visits.`,
         validate: 'read the image',
         titleReadInAdvance: 'the model has already read the image',
         explainedReadInAdvance:

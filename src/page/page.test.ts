@@ -670,6 +670,23 @@ describe('a model the browser keeps already', () => {
     await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
   });
 
+  it('keeps the line of the status at the image step while the model reads the image there and once it has read it, so that the validation stays in place', async () => {
+    await openWithModelKept();
+    follow('#validate-name');
+    const statusLine = element('#status');
+    // Before an image is shown the step has nothing to say: the line takes no room.
+    expect(getComputedStyle(statusLine).display).toBe('none');
+
+    await chooseImage();
+    expect(status()).toBe('le modèle lit l’image dans ce navigateur');
+    expect(getComputedStyle(statusLine).display).not.toBe('none');
+
+    answer(CLASSIC);
+    await vi.waitFor(() => expect(status()).toBe(''));
+    expect(getComputedStyle(statusLine).display).not.toBe('none');
+    expect(statusLine.nextElementSibling).toBe(element('#validate-image').parentElement);
+  });
+
   it('reads an image chosen before the check of the cache answered, as soon as it answers', async () => {
     kept.model = true;
     let answerCheck!: () => void;

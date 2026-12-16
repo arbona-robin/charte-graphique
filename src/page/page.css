@@ -374,5 +374,13 @@
 }
 
 
-/* The status line takes no room while it has nothing to say. */
+/*
+ * The status line takes no room while it has nothing to say, except at the image step once an
+ * image is shown: there it says the model is reading the image and then falls silent, and its
+ * line stays, so that the validation under it does not climb under the pointer (#63).
+ */
 #status:empty { display: none; }
+.step[data-step='image']:has(#source-preview:not([hidden])) > #status {
+  display: block;
+  min-height: 1lh;
+}

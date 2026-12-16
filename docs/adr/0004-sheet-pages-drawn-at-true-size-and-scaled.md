@@ -4,7 +4,7 @@ The sheet was one continuous area, and the paged document existed only in the pr
 
 A sheet page is drawn at a fixed size because the brand guide states its sizes in pixels (the type scale, the spacing scale, the specimen): a layout that flowed with the width of the sheet would show them at one width and print them at another. The scale is set by script from the width of the sheet, since dividing one length by another in CSS is not yet available in every current browser.
 
-On a phone the sheet pages are scaled the same way, to the one column the page has: about 0.3 on a screen 390 pixels wide. Headings, colours and the logo still read, but the smallest text of a sheet page (notes, footers) becomes too small to read. The visitor reads it with the browser's own zoom, which the page never forbids. A sheet page stays whole, as it will be exported.
+On a phone the sheet pages are scaled the same way, to the one column the page has: about 0.3 on a screen 390 pixels wide. Headings, colours and the logo still read, but the smallest text of a sheet page (notes, footers) becomes too small to read. The visitor reads it with the browser's own zoom, which the page never forbids, or in the PDF: on a narrow screen the last step says that the brand guide is too small to be read there and that the PDF is the version to read (#63). A sheet page stays whole, as it will be exported.
 
 The empty space between two sheet pages belongs to the tool, not to the brand guide: it is set with the page of the tool, from a spacing of the Arbona brand. Everything inside a sheet page stays under the rules of ADR 0001.
 

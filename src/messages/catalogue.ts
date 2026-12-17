@@ -38,6 +38,8 @@ const fr = {
     chooseImage: 'choisir une image',
     useExample: 'ou utiliser l’image d’exemple',
     brandName: 'nom de la marque',
+    /** In the empty field: the name that stands in for a missing one, said to be an example so that the field does not look filled. */
+    brandNameExample: (name: string) => `ex.\u00a0: ${name}`,
     printSheet: 'enregistrer en pdf',
     tokenExport: 'télécharger les valeurs en css',
     logoExport: 'télécharger le logo en svg',
@@ -248,6 +250,7 @@ const en: Messages = {
     chooseImage: 'choose an image',
     useExample: 'or use the example image',
     brandName: 'brand name',
+    brandNameExample: (name) => `e.g. ${name}`,
     printSheet: 'save as pdf',
     tokenExport: 'download the values as css',
     logoExport: 'download the logo as svg',

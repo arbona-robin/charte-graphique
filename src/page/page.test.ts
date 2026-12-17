@@ -190,6 +190,15 @@ describe('the step-by-step page', () => {
     ]);
   });
 
+  it('gives the name that stands in for an empty field as an example, in the language of the page', () => {
+    const field = element<HTMLInputElement>('#brand-name');
+    expect(field.placeholder).toBe('ex.\u00a0: Atelier Brume');
+
+    follow('#language-switch');
+
+    expect(field.placeholder).toBe('e.g. Atelier Brume');
+  });
+
   it('moves on to the image once the name is validated, the name a link back with the example name standing in', () => {
     follow('#validate-name');
 

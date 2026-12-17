@@ -158,7 +158,6 @@ void modelIsKept()
     }
     render();
   });
-brandNameField.placeholder = EXAMPLE_BRAND_NAME;
 
 // The one link that validates each step leads to the next; greyed, it leads nowhere yet.
 const onFollow = (link: HTMLAnchorElement, action: () => void) =>
@@ -817,6 +816,7 @@ function applyLanguage(): void {
   // Each element of the document names the entry it shows (index.html).
   for (const shown of document.querySelectorAll<HTMLElement>('[data-message]')) shown.textContent = entryText(shown.dataset.message!);
   for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]')) image.alt = entryText(image.dataset.messageAlt!);
+  brandNameField.placeholder = text.brandNameExample(EXAMPLE_BRAND_NAME);
   const files = CATALOGUE[language].exports;
   dashboard.speak(CATALOGUE[language].dashboard, formatsFor(language).tenths);
   tokenExport.download = files.tokensFile;

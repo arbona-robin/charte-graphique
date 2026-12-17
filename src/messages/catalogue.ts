@@ -85,38 +85,38 @@ const fr = {
       opening: {
         title: 'une charte graphique à partir d’une image',
         paragraphs: [
-          'Choisissez une image qui vous ressemble, une photo, une œuvre, une matière. Écrivez le nom de votre marque. Quelques choix plus tard, vous repartez avec une charte graphique complète, du logo aux espacements, à enregistrer en PDF. Vos couleurs et vos tailles existent aussi en CSS, votre logo en SVG.',
-          'Vous n’avez pas encore de logo\u00a0? Pas de problème, l’outil en dessine un. Ce générateur de charte graphique est gratuit et ne demande aucune inscription.',
+          'Donnez une image qui vous ressemble, photo, œuvre ou matière, et le nom de votre marque. Ce générateur de charte graphique en tire des couleurs, des typographies et un logo. Vous n’avez pas besoin d’en avoir déjà un.',
+          'Vous repartez avec une charte complète, du logo aux espacements, à enregistrer en PDF. Le logo existe aussi en SVG, les couleurs et les tailles en CSS. L’outil est gratuit et ne demande aucune inscription.',
         ],
       },
       how: {
-        title: 'l’image donne le ton',
+        title: 'comment l’image devient une charte',
         paragraphs: [
-          'TinyCLIP, un petit modèle d’IA de Microsoft, se charge dans votre navigateur et y analyse votre image. Est-elle calme ou énergique, classique ou moderne, structurée ou libre, organique ou géométrique\u00a0? De ces réponses dépendent l’intensité des couleurs, le choix des lettres et le dessin des marques.',
-          'Des règles de composition, que nous avons écrites, prennent ensuite le relais. Elles tirent les couleurs de l’image et les ajustent pour que les textes restent lisibles. Elles choisissent les typographies. Elles dessinent des marques à partir de votre nom, et TinyCLIP retient les plus proches de l’image. Pour la palette, la typographie et la marque, l’outil vous fait plusieurs propositions, et c’est vous qui choisissez.',
+          'L’outil commence par analyser votre image. Est-elle calme ou énergique, classique ou moderne, structurée ou libre, organique ou géométrique\u00a0? C’est TinyCLIP, un petit modèle d’IA de Microsoft, qui répond, dans votre navigateur. De ses réponses dépendent l’intensité des couleurs, le choix des typographies et le dessin du logo.',
+          'La charte est ensuite composée par des règles que nous avons écrites. Elles tirent les couleurs de l’image et les ajustent pour que les textes restent lisibles. Elles choisissent les typographies, puis dessinent des logos à partir de votre nom. TinyCLIP compare ces logos à l’image et retient les plus proches. Pour la palette, la typographie et le logo, vous choisissez entre plusieurs propositions.',
         ],
       },
       smallModel: {
-        title: 'un petit modèle plutôt qu’un LLM',
+        title: 'pourquoi un petit modèle plutôt qu’un LLM',
         /**
          * 24 MB is TinyCLIP's published file of both encoders, 24.3 MB (ADR 0008), which this repository does
          * not hold; 9 is held by a test to the file the site serves (src/build/download-size.test.ts). The quoted
          * phrases are the calibration's first pair for calm–energetic, the English ones held to it by a test.
          */
         paragraphs: [
-          'Vous auriez pu demander cette charte à un grand modèle de langage. Il aurait même su en discuter avec vous, ce que cet outil ne fait pas. Mais un tel modèle pèse souvent plusieurs gigaoctets et tourne en général sur les serveurs d’un autre, qui consomment de l’électricité et de l’eau. Pour dire si une image est calme ou énergique, c’est beaucoup.',
-          'TinyCLIP, lui, ne sait faire qu’une chose, mesurer si une image et une phrase se ressemblent. Il les convertit en vecteurs, des listes de nombres qu’il suffit ensuite de comparer. Nous avons donc écrit des phrases qui s’opposent, comme «\u00a0une image calme et tranquille\u00a0» et «\u00a0une image énergique et intense\u00a0». Plus votre image est proche de la seconde, plus les couleurs de la charte sont vives et ses lettres épaisses.',
-          'Ces phrases sont les mêmes pour tout le monde, nous les avons donc converties à l’avance. La partie du modèle qui lit le texte devenait inutile. Nous l’avons retirée, et le fichier est passé de 24 à 9\u00a0Mo. C’est moins à télécharger pour vous, et aucun serveur à faire tourner pour calculer votre charte.',
-          'Le résultat est aussi répétable. Redonnez la même image et le même nom, vous retrouverez les mêmes propositions.',
+          'Vous auriez pu demander cette charte à un grand modèle de langage, un LLM. Il aurait même su en discuter avec vous, ce que cet outil ne fait pas. Mais un LLM pèse souvent plusieurs gigaoctets et tourne en général sur les serveurs d’une autre entreprise, à qui il faut envoyer votre image. Ces serveurs consomment de l’électricité et de l’eau.',
+          'Nous sommes partis du besoin. Pour dire si une image est calme ou énergique, un modèle spécialisé suffit, avec bien moins de calcul. TinyCLIP ne sait faire qu’une chose. Il place les images et les phrases sur une même carte, où ce qui se ressemble se retrouve côte à côte. Nous y avons posé des phrases qui s’opposent, comme «\u00a0une image calme et tranquille\u00a0» et «\u00a0une image énergique et intense\u00a0». Plus votre image se place près de la seconde, plus les couleurs de la charte sont vives et ses lettres épaisses.',
+          'Nos phrases sont les mêmes pour tout le monde, leur place sur la carte est connue d’avance. Seule l’image que vous donnez reste à placer. La partie du modèle qui lit le texte ne servait donc plus. Nous l’avons retirée, et le fichier à télécharger est passé de 24 à 9\u00a0Mo.',
+          'Avec la même image et le même nom, vous retrouverez les mêmes propositions.',
         ],
       },
       examples: {
         title: 'trois exemples de charte graphique',
-        intro: 'Ce sont les premières propositions de l’outil. Nous n’avons rien retouché.',
+        intro: 'Ces chartes réunissent les premières propositions de l’outil, sans retouche.',
         /** Each example by its key in src/explainer/examples.ts: what is seen, who made the image, and words for each picture. */
         popova: {
           description:
-            'Des plans de couleur qui se chevauchent, une couverture orange, trois A empilés. Le tableau est l’image d’exemple de l’outil, vous pouvez donc refaire cette charte tout de suite.',
+            'TinyCLIP juge ce tableau très énergique et très géométrique. La charte en tire des couleurs vives et des lettres aux formes carrées. C’est l’image d’exemple de l’outil, vous pouvez donc refaire cette charte tout de suite.',
           credit: 'Lioubov Popova, Painterly Architectonic, 1916, domaine public.',
           alt: {
             source:
@@ -135,7 +135,8 @@ const fr = {
           },
         },
         minuit: {
-          description: 'D’un tissu rouge à cercles clairs restent le rouge, le saumon et un M dessiné en pixels.',
+          description:
+            'Les cercles de ce tissu sont bien alignés, et le modèle le juge très structuré. Les petits carrés qui dessinent le M restent donc en rangs réguliers.',
           credit: 'Herman A. Elsberg, Midnight Sun, 1915, CC0 1.0.',
           alt: {
             source:
@@ -155,7 +156,7 @@ const fr = {
         },
         mariner: {
           description:
-            'Une sonde photographiée sur fond noir donne une charte presque sans couleur et un M en petits carrés.',
+            'Ici, le modèle juge l’image plutôt libre. Le M est lui aussi fait de petits carrés, mais cette fois ils penchent.',
           credit: 'Boeing Aerospace Company, Spacecraft, Mariner 10, Flight Spare, sans date, CC0 1.0.',
           alt: {
             source:
@@ -177,7 +178,7 @@ const fr = {
       staysHere: {
         title: 'votre image reste dans votre navigateur',
         paragraph:
-          'Le modèle vient à elle, elle ne va nulle part. Personne ne la voit, nous compris, et vous n’avez pas à nous croire sur parole. Une fois le modèle téléchargé, coupez le wifi et donnez une autre image. L’outil continue.',
+          'Votre image n’est envoyée nulle part et personne ne la voit, nous compris. Vous pouvez le vérifier. Une fois le modèle téléchargé, coupez votre connexion et donnez une autre image, l’outil marche encore.',
         /** Its second paragraph, the words of its link to the source code in the middle. */
         sourceCode: {
           before: 'L’en-tête Content-Security-Policy interdit à la page de se connecter à un autre site, et le ',
@@ -186,10 +187,10 @@ const fr = {
         },
       },
       limits: {
-        title: 'et après',
-        /** The limits, and the graphic designer the visitor is sent to. */
+        title: 'ce que l’outil ne sait pas',
+        /** What the tool cannot know, and the graphic designer the visitor is sent to. */
         paragraph:
-          'L’outil a lu une image. Il n’a pas rencontré vos clients, ne connaît pas votre métier et ignore si une autre marque ressemble à la vôtre, ce qu’il faut vérifier avant de la déposer. Prenez cette charte comme un début de conversation avec un graphiste, qui saura l’emmener plus loin.',
+          'L’outil ne connaît que votre image et votre nom. Il ne sait rien de votre métier ni de vos clients, et ignore si une autre marque ressemble à la vôtre. Vérifiez-le avant de la déposer. Prenez cette charte comme un point de départ, qu’un graphiste saura emmener plus loin.',
       },
       questions: {
         title: 'quelques questions',
@@ -197,12 +198,12 @@ const fr = {
           {
             question: 'pourquoi faut-il télécharger quelque chose\u00a0?',
             answer:
-              'Le modèle pèse 9\u00a0Mo et le moteur qui l’exécute 14,7\u00a0Mo. Ils arrivent quand vous l’acceptez, pas avant, et votre navigateur les garde pour la prochaine fois. L’image d’exemple s’en passe.',
+              'Pour analyser l’image sur votre appareil, l’outil a besoin du modèle, qui pèse 9\u00a0Mo, et du moteur qui l’exécute, 14,7\u00a0Mo. Le téléchargement attend votre accord, et votre navigateur garde les fichiers pour la prochaine fois. L’image d’exemple s’en passe.',
           },
           {
             question: 'puis-je utiliser cette charte pour un projet commercial\u00a0?',
             answer:
-              'Oui. Le modèle et notre code sont sous licence MIT, les typographies sous SIL Open Font License, et toutes permettent un usage commercial. Assurez-vous seulement d’avoir des droits sur l’image.',
+              'Oui. Le modèle et notre code sont sous licence MIT, les typographies sous SIL Open Font License, et ces licences permettent un usage commercial. Assurez-vous seulement d’avoir des droits sur l’image.',
           },
           {
             question: 'quelles typographies peut-elle contenir\u00a0?',
@@ -210,8 +211,8 @@ const fr = {
               'Dix familles libres, Atkinson\u00a0Hyperlegible\u00a0Next, Bricolage\u00a0Grotesque, EB\u00a0Garamond, Fraunces, Inter, Jost, Libre\u00a0Franklin, Literata, Nunito et Space\u00a0Grotesk. La charte dit où les obtenir.',
           },
           {
-            question: 'et sur un téléphone\u00a0?',
-            answer: 'L’outil y marche aussi. Pour lire la charte, préférez le PDF.',
+            question: 'l’outil marche-t-il sur un téléphone\u00a0?',
+            answer: 'Oui. Pour lire la charte, préférez le PDF.',
           },
         ],
       },
@@ -495,32 +496,32 @@ const en: Messages = {
       opening: {
         title: 'a brand guide from an image',
         paragraphs: [
-          'Choose an image that feels like you, a photo, a painting, a texture. Type the name of your brand. A few choices later, you leave with a complete brand guide, from the logo to the spacing, ready to save as a PDF. Your colours and sizes also come as CSS, your logo as SVG.',
-          'No logo yet? No problem, the tool draws one. This brand guidelines generator is free and asks for no sign-up.',
+          'Give an image that feels like you, a photo, a painting or a texture, and the name of your brand. This brand guidelines generator turns them into colours, typefaces and a logo. You do not need to have one already.',
+          'You leave with a complete brand guide, from the logo to the spacing, to save as a PDF. The logo also comes as SVG, the colours and sizes as CSS. The tool is free and asks for no sign-up.',
         ],
       },
       how: {
-        title: 'the image sets the tone',
+        title: 'how the image becomes a brand guide',
         paragraphs: [
-          'TinyCLIP, a small AI model by Microsoft, loads in your browser and analyses your image there. Is it calm or energetic, classic or modern, structured or loose, organic or geometric? The answers set the intensity of the colours, the choice of typefaces and the drawing of the marks.',
-          'Rules of composition, which we wrote, then take over. They take the colours from the image and adjust them so that text stays readable. They pick the typefaces. They draw marks from your name, and TinyCLIP keeps those closest to the image. For the palette, the typography and the mark, the tool makes several proposals, and you choose.',
+          'The tool starts by analysing your image. Is it calm or energetic, classic or modern, structured or loose, organic or geometric? TinyCLIP, a small AI model by Microsoft, gives the answers, in your browser. They set the intensity of the colours, the choice of typefaces and the drawing of the logo.',
+          'The brand guide is then composed by rules that we wrote. They take the colours from the image and adjust them so that text stays readable. They pick the typefaces, then draw logos from your name. TinyCLIP compares these logos with the image and keeps the closest. For the palette, the typography and the logo, you choose between several proposals.',
         ],
       },
       smallModel: {
-        title: 'a small model rather than an LLM',
+        title: 'why a small model rather than an LLM',
         paragraphs: [
-          'You could have asked a large language model for this brand guide. It could even have talked it over with you, which this tool does not do. But such a model often weighs several gigabytes and usually runs on someone else’s servers, which use electricity and water. To say whether an image is calm or energetic, that is a lot.',
-          'TinyCLIP does one thing only, it measures how alike an image and a phrase are. It converts them into vectors, lists of numbers that are then simply compared. So we wrote phrases that oppose each other, such as “a calm, quiet image” and “an energetic, intense image”. The closer your image is to the second, the more vivid the colours of the brand guide and the heavier its letters.',
-          'These phrases are the same for everyone, so we converted them in advance. The part of the model that reads text was no longer needed. We removed it, and the file went from 24 to 9\u00a0MB. That is less for you to download, and no server to run to work out your brand guide.',
-          'The result is repeatable too. Give the same image and the same name again, and you will find the same proposals.',
+          'You could have asked a large language model, an LLM, for this brand guide. It could even have talked it over with you, which this tool does not do. But an LLM often weighs several gigabytes and usually runs on the servers of another company, to which you have to send your image. These servers use electricity and water.',
+          'We started from the need. To say whether an image is calm or energetic, a specialised model is enough, with far less computing. TinyCLIP does one thing only. It places images and phrases on the same map, where things that are alike end up side by side. We put phrases on it that oppose each other, such as “a calm, quiet image” and “an energetic, intense image”. The closer your image lands to the second, the more vivid the colours of the brand guide and the heavier its letters.',
+          'Our phrases are the same for everyone, and their place on the map is known in advance. Only the image you give is left to place. So the part of the model that reads text was no longer needed. We removed it, and the file to download went from 24 to 9\u00a0MB.',
+          'With the same image and the same name, you will find the same proposals again.',
         ],
       },
       examples: {
         title: 'three brand guide examples',
-        intro: 'These are the tool’s first proposals. We touched nothing up.',
+        intro: 'These brand guides hold the tool’s first proposals, untouched.',
         popova: {
           description:
-            'Overlapping planes of colour, an orange cover, three stacked A’s. The painting is the tool’s example image, so you can make this brand guide again right away.',
+            'TinyCLIP finds this painting very energetic and very geometric. The brand guide takes vivid colours and square-shaped letters from it. This is the tool’s example image, so you can make this brand guide again right away.',
           credit: 'Lyubov Popova, Painterly Architectonic, 1916, public domain.',
           alt: {
             source:
@@ -538,7 +539,8 @@ const en: Messages = {
           },
         },
         minuit: {
-          description: 'From a red fabric with pale circles come the red, the salmon and an M drawn in pixels.',
+          description:
+            'The circles of this fabric are neatly aligned, and the model finds it very structured. The small squares that draw the M therefore stay in regular rows.',
           credit: 'Herman A. Elsberg, Midnight Sun, 1915, CC0 1.0.',
           alt: {
             source: 'Midnight Sun, by Herman A. Elsberg: a red fabric strewn with pale circles woven in short strokes',
@@ -555,7 +557,7 @@ const en: Messages = {
         },
         mariner: {
           description:
-            'A space probe photographed on black gives a brand guide with almost no colour and an M in small squares.',
+            'Here, the model finds the image rather loose. The M is made of small squares too, but this time they tilt.',
           credit: 'Boeing Aerospace Company, Spacecraft, Mariner 10, Flight Spare, undated, CC0 1.0.',
           alt: {
             source:
@@ -575,7 +577,7 @@ const en: Messages = {
       staysHere: {
         title: 'your image stays in your browser',
         paragraph:
-          'The model comes to it, it goes nowhere. Nobody sees it, us included, and you need not take our word for it. Once the model is downloaded, turn off the wifi and give it another image. The tool carries on.',
+          'Your image is sent nowhere and nobody sees it, us included. You can check this. Once the model is downloaded, turn off your connection and give another image, the tool still works.',
         sourceCode: {
           before: 'The Content-Security-Policy header forbids the page to connect to any other site, and the ',
           link: 'source code',
@@ -583,9 +585,9 @@ const en: Messages = {
         },
       },
       limits: {
-        title: 'and then',
+        title: 'what the tool does not know',
         paragraph:
-          'The tool has read an image. It has not met your customers, does not know your trade and cannot tell whether another mark looks like yours, which you should check before registering it. Take this brand guide as the start of a conversation with a graphic designer, who will know how to take it further.',
+          'The tool knows only your image and your name. It knows nothing of your trade or your customers, nor whether another brand looks like yours. Check before you register it. Take this brand guide as a starting point, which a graphic designer will know how to take further.',
       },
       questions: {
         title: 'a few questions',
@@ -593,19 +595,19 @@ const en: Messages = {
           {
             question: 'why do I have to download something?',
             answer:
-              'The model weighs 9\u00a0MB and the engine that runs it 14.7\u00a0MB. They come when you agree, not before, and your browser keeps them for next time. The example image does without them.',
+              'To analyse the image on your device, the tool needs the model, which weighs 9\u00a0MB, and the engine that runs it, 14.7\u00a0MB. The download waits for you to agree, and your browser keeps the files for next time. The example image does without them.',
           },
           {
             question: 'can I use this brand guide for a commercial project?',
             answer:
-              'Yes. The model and our code are under the MIT licence, the typefaces under the SIL Open Font License, and all of them allow commercial use. Just make sure you have rights to the image.',
+              'Yes. The model and our code are under the MIT licence, the typefaces under the SIL Open Font License, and these licences allow commercial use. Just make sure you have rights to the image.',
           },
           {
             question: 'which typefaces can it use?',
             answer:
               'Ten free families, Atkinson\u00a0Hyperlegible\u00a0Next, Bricolage\u00a0Grotesque, EB\u00a0Garamond, Fraunces, Inter, Jost, Libre\u00a0Franklin, Literata, Nunito and Space\u00a0Grotesk. The brand guide says where to get them.',
           },
-          { question: 'and on a phone?', answer: 'The tool works there too. To read the brand guide, use the PDF.' },
+          { question: 'does the tool work on a phone?', answer: 'Yes. To read the brand guide, use the PDF.' },
         ],
       },
       who: {

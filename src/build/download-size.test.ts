@@ -20,13 +20,13 @@ describe('the sizes of the download the explainer states', () => {
 
   it('are those of the files in French', () => {
     expect(answer('fr')).toContain(
-      `Le modèle pèse ${megabytes(model, ',')}\u00a0Mo et le moteur qui l’exécute ${megabytes(engine, ',')}\u00a0Mo.`,
+      `du modèle, qui pèse ${megabytes(model, ',')}\u00a0Mo, et du moteur qui l’exécute, ${megabytes(engine, ',')}\u00a0Mo.`,
     );
   });
 
   it('are those of the files in English', () => {
     expect(answer('en')).toContain(
-      `The model weighs ${megabytes(model, '.')}\u00a0MB and the engine that runs it ${megabytes(engine, '.')}\u00a0MB.`,
+      `the model, which weighs ${megabytes(model, '.')}\u00a0MB, and the engine that runs it, ${megabytes(engine, '.')}\u00a0MB.`,
     );
   });
 });

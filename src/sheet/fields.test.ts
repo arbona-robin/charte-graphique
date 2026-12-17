@@ -12,8 +12,14 @@ const palette = (primary: string, secondary: string) => ({
 
 describe('the fields of the sheet pages', () => {
   it('gives the cover to whichever of the primary and the secondary stands farther from the background, the typography page to the other', () => {
-    expect(pageFields(palette('#2a3d66', '#c9c3b5'))).toEqual({ cover: 'primary', typography: 'secondary' });
-    expect(pageFields(palette('#c9c3b5', '#2a3d66'))).toEqual({ cover: 'secondary', typography: 'primary' });
+    expect(pageFields(palette('#2a3d66', '#c9c3b5'), 'light')).toEqual({ cover: 'primary', typography: 'secondary' });
+    expect(pageFields(palette('#c9c3b5', '#2a3d66'), 'dark')).toEqual({ cover: 'secondary', typography: 'primary' });
+    expect(pageFields(palette('#2a3d66', '#c9c3b5'), undefined)).toEqual({ cover: 'primary', typography: 'secondary' });
+  });
+
+  it('on a vivid palette leaves the cover on the background and gives its colour to the spacing and corners page', () => {
+    expect(pageFields(palette('#2a3d66', '#c9c3b5'), 'vivid')).toEqual({ typography: 'secondary', spacingAndCorners: 'primary' });
+    expect(pageFields(palette('#c9c3b5', '#2a3d66'), 'vivid')).toEqual({ typography: 'primary', spacingAndCorners: 'secondary' });
   });
 
   it('sets what stands on a field in the colour the palette pairs with its role, never in the accent', () => {

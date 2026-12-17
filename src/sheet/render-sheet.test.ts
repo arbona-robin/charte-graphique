@@ -68,6 +68,33 @@ describe('the sheet', () => {
   });
 });
 
+/** The same brand guide, its palette kept as the vivid proposal: its background is the palette's most colourful colour. */
+const vivid: BrandGuide = { ...guide, paletteProposals: [{ kind: 'light', palette: { ...guide.palette } }, { kind: 'vivid', palette: guide.palette }] };
+
+describe('the sheet of a vivid palette', () => {
+  it('leaves the cover on the background, its faint mark in its own colours', () => {
+    const cover = drawn('fr', vivid)[0]!;
+    expect(coloursOf(cover)).toEqual(['', '', '']);
+    expect(cover.classList.contains('is-field')).toBe(false);
+    expect(cover.querySelector('.sheet-cover-motif')!.innerHTML).not.toContain('currentColor');
+  });
+
+  it('keeps the typography page a field of the colour nearer the background', () => {
+    expect(coloursOf(drawn('fr', vivid)[3]!)).toEqual(['#c9c3b5', '#111111', '#111111']);
+  });
+
+  it('makes the spacing and corners page the field the cover leaves, its bands and the corner in the colour paired with it', () => {
+    const page = drawn('fr', vivid)[5]!;
+    expect(coloursOf(page)).toEqual(['#2a3d66', '#f4f1ea', '#f4f1ea']);
+    expect(page.classList.contains('is-field')).toBe(true);
+  });
+
+  it('leaves the logo, palette and type and spacing pages on the background', () => {
+    const pages = drawn('fr', vivid);
+    for (const page of [pages[1]!, pages[2]!, pages[4]!]) expect(coloursOf(page)).toEqual(['', '', '']);
+  });
+});
+
 /** The brand guide with a type scale and a spacing scale written by hand, with the values of a reference image's. */
 const withScales = (sizes: [SizeName, number, number][], steps: number[]): BrandGuide => ({
   ...guide,

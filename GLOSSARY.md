@@ -164,9 +164,9 @@ The bounded area of the page where the brand guide is displayed under its own ru
 _Avoid_: Preview, canvas, card, frame
 
 **Sheet page**:
-One page of the brand guide as the sheet shows it and as it is printed: A4 in landscape, a surface in the colours of the brand guide, complete in itself. A cover comes first, then one subject a page, six in all; the cover and the typography page are fields, the others stand on the background. Which sheet page holds what is presentation: the brand guide knows nothing of it. Plain "page" stays the page of the tool.
+One page of the brand guide as the sheet shows it and as it is printed: A4 in landscape, a surface in the colours of the brand guide, complete in itself. A cover comes first, then one subject a page, six in all; the cover and the typography page are fields, the others stand on the background; on a vivid palette, whose background is its most colourful colour, the typography page and the spacing and corners page are fields and the cover stands on the background (ADR 0018). Which sheet page holds what is presentation: the brand guide knows nothing of it. Plain "page" stays the page of the tool.
 _Avoid_: Slide, screen, section, spread
 
 **Field**:
-A sheet page laid edge to edge in one colour of the palette, the primary or the secondary, everything on it in the colour the palette pairs with that role (ADR 0018).
+A sheet page laid edge to edge in one colour of the palette, the primary or the secondary, everything on it, the accent's rules, bars and bands included, in the colour the palette pairs with that role (ADR 0018).
 _Avoid_: Band, block, aplat, background (the background is a role)

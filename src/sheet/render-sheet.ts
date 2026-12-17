@@ -1,4 +1,4 @@
-import { LICENCE_NAMES, ROLES, type BrandGuide, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
+import { LICENCE_NAMES, ROLES, type BrandGuide, type PaletteKind, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
 import { cornerDrawing } from './corner-drawing.ts';
@@ -80,7 +80,8 @@ function fitSheetPages(sheet: HTMLElement): void {
 
 /**
  * Draws a brand guide into the sheet, as its six sheet pages: a cover, then one subject a sheet page, the
- * cover and the typography page each one field of the primary or the secondary (#64). It displays the object
+ * cover and the typography page each one field of the primary or the secondary (#64); on a vivid palette the
+ * typography page and the spacing and corners page, the cover on the background (#68). It displays the object
  * and decides nothing: which sheet page holds what is presentation.
  */
 export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Language): void {
@@ -143,19 +144,20 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   const spacingTable = table(messages.spacingScale, steps);
   const cornersTable = table(messages.corners, cornerItem(guide.cornerRadius, messages, formats));
 
-  // The fields (#64, fields.ts): the cover of one of the primary and the secondary, the typography page of the other.
-  const fields = pageFields(guide.palette);
+  // The fields (#64, #68, fields.ts): the cover of one of the primary and the secondary, the typography page of the
+  // other; on a vivid palette the cover stands on the background and the spacing and corners page takes its field.
+  const fields = pageFields(guide.palette, keptPaletteKind(guide));
 
-  // The cover (#57, #64): one field. The brand name first and said once, as large as the cover lets it be up the
-  // type scale (cover-name.ts), at its foot; the name of the document and when it was made plainly above it, at the
-  // top; behind them the mark, very large and faint, cut by the edge.
+  // The cover (#57, #64): one field, or the background on a vivid palette (#68). The brand name first and said once,
+  // as large as the cover lets it be up the type scale (cover-name.ts), at its foot; the name of the document and when
+  // it was made plainly above it, at the top; behind them the mark, very large and faint, cut by the edge.
   const coverName = setText(element('p', 'sheet-cover-name', logo.brandName), settings.headings, 1);
   coverName.style.fontSize = `${largestSize}px`;
   const opening = element('div', 'sheet-cover-title');
   opening.append(heading(messages.guide), element('p', 'sheet-note', formats.monthYear(new Date())));
   const coverContent = element('div', 'sheet-page-content');
   // The brand name first for assistive technology too; the grid sets it at the foot.
-  coverContent.append(fieldMotif(guide, fields.cover), coverName, opening);
+  coverContent.append(coverMotif(guide, fields.cover), coverName, opening);
   const cover = asField(element('section', 'sheet-page sheet-page--cover'), guide, fields.cover);
   cover.append(coverContent);
   const coverSizes = sizesUpTheScale(largestSize, guide.typeScale.ratio, LARGEST_COVER_NAME);
@@ -183,7 +185,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     sheetPage('palette', messages.palette, [roles]),
     asField(sheetPage('typography', messages.typography, [families]), guide, fields.typography),
     sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing.drawn]),
-    sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]),
+    asField(sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]), guide, fields.spacingAndCorners),
   ];
 
   // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover has none.
@@ -414,12 +416,21 @@ function drawnMark({ mark }: Logo): Element {
 /** The sizes the mark is shown at when it stands alone, in CSS pixels: down to those of a tab icon, 32 and 16. */
 const MARK_SIZES = [96, 48, 32, 16];
 
+/** The kind of the palette proposal the brand guide kept, the one whose palette is its own; undefined for a palette no proposal holds. */
+function keptPaletteKind(guide: BrandGuide): PaletteKind | undefined {
+  return guide.paletteProposals.find(({ palette }) => palette === guide.palette)?.kind;
+}
+
 /**
  * Makes a sheet page one field of a role's colour (#64): its surface in that colour, and every text and the rule of its
  * heading in the colour the palette pairs with it. The page's own colours are set anew on it, so that what it holds
  * keeps to them as it does to the background's elsewhere; the accent gives way, guaranteed on the background only.
+ * The bars and bands the sheet draws in the accent take that colour too, and what crosses them the field's. With no
+ * role, the page stays on the background as it is.
  */
-function asField(page: HTMLElement, guide: BrandGuide, role: FieldRole): HTMLElement {
+function asField(page: HTMLElement, guide: BrandGuide, role: FieldRole | undefined): HTMLElement {
+  if (!role) return page;
+  page.classList.add('is-field');
   const { field, on } = fieldColours(guide.palette, role);
   // On a field, --guide-background holds the field's colour: what the sheet sets on the background sets on the field.
   page.style.setProperty('--guide-background', field);
@@ -429,14 +440,15 @@ function asField(page: HTMLElement, guide: BrandGuide, role: FieldRole): HTMLEle
 }
 
 /**
- * The mark behind the brand name on the cover, very large and faint, cut by the edge: in its own colours, unless one of
- * them is the field's, where it would vanish; then in the one colour set on the field, its parts in the background's left out.
+ * The mark behind the brand name on the cover, very large and faint, cut by the edge: in its own colours, unless the
+ * cover is a field and one of them is the field's, where it would vanish; then in the one colour set on the field, its
+ * parts in the background's left out. On the background it is a little more present (sheet.css).
  */
-function fieldMotif(guide: BrandGuide, role: FieldRole): Element {
+function coverMotif(guide: BrandGuide, role: FieldRole | undefined): Element {
   const motif = drawnMark(guide.logo);
   motif.setAttribute('class', 'sheet-cover-motif');
   motif.setAttribute('aria-hidden', 'true');
-  if (!motifInOneColour(guide.logo.mark.svg, guide.palette[role].colour)) return motif;
+  if (!role || !motifInOneColour(guide.logo.mark.svg, guide.palette[role].colour)) return motif;
   const background = guide.palette.background.colour.toLowerCase();
   for (const part of motif.querySelectorAll('*')) {
     for (const attribute of ['fill', 'stroke']) {

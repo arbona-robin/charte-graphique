@@ -74,7 +74,7 @@
 }
 
 /*
- * The cover (#64): one field. The name of the document and its date at the top, the brand name at the foot, very
+ * The cover (#64): one field, or the background on a vivid palette (#68). The name of the document and its date at the top, the brand name at the foot, very
  * large, the mark behind them. The brand name comes first in the document, for assistive technology; the grid
  * sets it at the foot.
  */
@@ -104,6 +104,8 @@
   translate: 0 -50%;
   opacity: 0.12;
 }
+/* On the background, a cover of a vivid palette (#68), the mark a little more present. Working value, the prototype's the author saw. */
+.sheet-page--cover:not(.is-field) .sheet-cover-motif { opacity: 0.28; }
 
 /* Printed, a sheet page is a page of paper, at its true size. */
 @page {

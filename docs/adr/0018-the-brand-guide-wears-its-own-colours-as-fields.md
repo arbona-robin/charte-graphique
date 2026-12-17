@@ -10,9 +10,11 @@ On the cover the brand name comes first and is said once: as large as the cover 
 
 The author chose on 2026-12-16 on a comparison page, each option on four reference images, from a throwaway prototype.
 
+**Amended (#68).** On the vivid palette, which takes the image's most colourful colour as its background, the author found the cover weaker than the pages after it: the field of the primary or the secondary was duller than the background the other pages stood on. The author held to the first aim, every colour of the palette worn. On that palette alone the cover stands on the background, in the sheet's own colours with the accent's rule by its heading, its faint mark in its own colours and a little more present (an opacity of 0.28 against 0.12, a working value); the typography page keeps its field; the spacing and corners page becomes the field the cover leaves, its bars and the band of its corner in the colour paired with that role, the corner's construction on the band in the field's colour. The other palettes do not change. Measured on the 27 reference images, generated in Node with their calibrated intents: 20 propose a vivid palette, and in all 20 its background is more colourful (OKLab chroma) than the colour the cover took. The author chose this on 2026-12-17 on a comparison page, four reference images on the real renderer, over today's rule, the cover alone on the background, the colour it left then worn on no page, and the accent as a cover.
+
 ## Consequences
 
-- The brand guide has six sheet pages: cover, logo, palette, typography, type and spacing, spacing and corners. The other four stay on the background.
+- The brand guide has six sheet pages: cover, logo, palette, typography, type and spacing, spacing and corners. The other four stay on the background (on a vivid palette, the cover instead of the spacing and corners page: see the amendment).
 - Nothing a brand guide does not hold is added, and no composition follows from the intent (ADR 0013): a field is one of the palette's colours, laid on a page that already exists.
 - The contrasts on a field are those of the palette's pairs, which the publication threshold already checks (4.5:1 for the primary and the secondary against the role they are paired with).
 - The primary and the secondary are now seen large, but never side by side in use; a pale palette shows as pale fields.

@@ -1,86 +1,40 @@
+/**
+ * The page of the brand guide generator: wires the modules of src/page together, draws the page
+ * for where the visitor is, and moves from step to step.
+ */
 import './brand/tokens.css';
 import './brand/base.css';
 import './page/page.css';
 
-import {
-  EXAMPLE_BRAND_NAME,
-  generateBrandGuide,
-  ROLES,
-  type BrandGuide,
-  type Intent,
-  type MarkIdentity,
-  type PaletteKind,
-  type SourcePixels,
-} from './core/brand-guide.ts';
-import { readIntent } from './core/reading.ts';
+import { EXAMPLE_BRAND_NAME, type Intent } from './core/brand-guide.ts';
 import type { ArbonaDashboard } from './dashboard/arbona-dashboard.ts';
 import './dashboard/arbona-dashboard.ts';
-import { CATALOGUE, type PageMessages } from './messages/catalogue.ts';
-import { formatsFor } from './messages/formats.ts';
-import { CALIBRATION } from './model/calibration.ts';
 import { modelIsKept } from './model/kept-model.ts';
-import type { ModelErrorKind, ModelEvent } from './model/model-events.ts';
 import { createModelReader } from './model/model-reader.ts';
-import { EXAMPLE_IMAGE } from './page/example-image.ts';
-import { renderProposalChoices } from './page/proposal-choices.ts';
-import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
-import { readSourceImage } from './page/read-source-image.ts';
-import { readingFigure, strongestTrait } from './page/reading-figure.ts';
-import { marksForModel } from './page/marks-for-model.ts';
-import { element, onFollow, setEnabled, setShown } from './page/elements.ts';
-import { createPageLanguage, type Status } from './page/page-language.ts';
-import { listenForDrops } from './page/drop-image.ts';
-import { createExportLinks } from './page/export-links.ts';
-import { createStepHistory } from './page/step-history.ts';
-import { createImageInUse } from './page/image-in-use.ts';
-import { createMarkRanking } from './page/mark-ranking.ts';
-import { createKeptProposals } from './page/kept-proposals.ts';
 import { registerServiceWorker } from './offline/register.ts';
-import {
-  canReach,
-  goTo,
-  startFlow,
-  STEPS,
-  stepState,
-  withoutImage,
-  type Flow,
-  type Given,
-  type Step,
-} from './page/step-flow.ts';
-import { renderSheet } from './sheet/render-sheet.ts';
+import { listenForDrops } from './page/drop-image.ts';
+import { element, onFollow } from './page/elements.ts';
+import { EXAMPLE_IMAGE } from './page/example-image.ts';
+import { createExportLinks } from './page/export-links.ts';
+import { createImageInUse } from './page/image-in-use.ts';
+import { createKeptProposals } from './page/kept-proposals.ts';
+import { createMarkRanking } from './page/mark-ranking.ts';
+import { createPageLanguage } from './page/page-language.ts';
+import { readSourceImage } from './page/read-source-image.ts';
+import { createStepColumn } from './page/step-column.ts';
+import { canReach, goTo, startFlow, withoutImage, type Flow, type Step } from './page/step-flow.ts';
+import { createStepHistory } from './page/step-history.ts';
+import { createStepViews } from './page/step-views.ts';
 
-const stepList = element('#step-list');
 const input = element<HTMLInputElement>('#source-image');
-const preview = element<HTMLImageElement>('#source-preview');
-const chooseImage = element('#choose-image');
 const useExample = element<HTMLAnchorElement>('#use-example');
-const removeImageLink = element<HTMLAnchorElement>('#remove-image');
 const validateImage = element<HTMLAnchorElement>('#validate-image');
 const brandNameField = element<HTMLInputElement>('#brand-name');
-const readingExplained = element('#reading-explained');
-const readingPreview = element<HTMLImageElement>('#reading-preview');
-const readingFigureHolder = element('#reading-figure');
-/** The intent and language the reading figure was last drawn for. */
-let readingFigureDrawn = '';
-const readingTitle = element('#reading-title');
-const marksWaiting = element('#marks-waiting');
-const markExplained = element('#mark-explained');
-const readImageLink = element<HTMLAnchorElement>('#read-image');
-const continueReading = element<HTMLAnchorElement>('#continue-reading');
 const status = element('#status');
-
-const paletteProposals = element('#palette-proposals');
-const typographyProposals = element('#typography-proposals');
-const markProposals = element('#mark-proposals');
-const sheet = element('#sheet');
-const exportLinks = element('#export-links');
-const languageSwitch = element<HTMLAnchorElement>('#language-switch');
 const dashboard = element<ArbonaDashboard>('arbona-dashboard');
 
 const pageLanguage = createPageLanguage();
 const showStatus = pageLanguage.say;
-/** The text of the page, in its language. */
-const messages = (): PageMessages => CATALOGUE[pageLanguage.language()].page;
 
 /** Where the visitor is among the steps. */
 let flow: Flow = startFlow();
@@ -116,6 +70,37 @@ const keptProposals = createKeptProposals(() => ({
   intent: sourceImage.intent(),
   ...markRanking.orders(),
 }));
+const exportFiles = createExportLinks(pageLanguage.language, showStatus);
+const stepColumn = createStepColumn(
+  () => ({
+    language: pageLanguage.language(),
+    flow,
+    given: sourceImage.given(),
+    brandName: brandNameOrExample(),
+    exampleInUse: sourceImage.isExample(),
+    intent: sourceImage.intent(),
+    intentReadInAdvance: sourceImage.intentReadInAdvance(),
+    marksAwaited: markRanking.awaited(),
+  }),
+  showStep,
+);
+const stepViews = createStepViews(
+  () => ({
+    language: pageLanguage.language(),
+    hasImage: sourceImage.pixels() !== undefined,
+    intent: sourceImage.intent(),
+    intentReadInAdvance: sourceImage.intentReadInAdvance(),
+    askingConsent: sourceImage.askingConsent(),
+    marksAwaited: markRanking.awaited(),
+    marksByFamily: markRanking.byFamily(),
+  }),
+  (guide, proposal, rank) => {
+    keptProposals.keep(guide, proposal, rank);
+    // The choices stay as they are, so that the keyboard focus is not lost: the column alone is written again, with what is kept.
+    renderColumn();
+  },
+  (guide) => exportFiles.offer(guide),
+);
 // What the model worker says. Only the reading of the image in use, and the ranking of its marks,
 // change the page; once read, the reading step shows what the model read, and its link leads on.
 model.listen((event) => {
@@ -148,7 +133,7 @@ void modelIsKept()
 onFollow(element('#validate-name'), () => showStep('image'));
 // The reading step follows the image whatever its reading: it asks for consent, says the model is reading, or says the image is read.
 onFollow(validateImage, () => showStep('reading'));
-onFollow(continueReading, () => showStep('palette'));
+onFollow(element('#continue-reading'), () => showStep('palette'));
 onFollow(element('#validate-palette'), () => showStep('typography'));
 onFollow(element('#validate-typography'), () => showStep('mark'));
 onFollow(element('#validate-mark'), () => showStep('export'));
@@ -181,14 +166,12 @@ onFollow(
     ),
 );
 
-onFollow(removeImageLink, removeSourceImage);
+onFollow(element('#remove-image'), removeSourceImage);
 
 listenForDrops(pageLanguage, (file) => void sourceImage.use(file));
 
-const exportFiles = createExportLinks(pageLanguage.language, showStatus);
-
 // The other language replaces this one in place: the source image, the step, the kept proposals and the keyboard focus stay.
-onFollow(languageSwitch, () => {
+onFollow(element('#language-switch'), () => {
   pageLanguage.switchLanguage();
   render();
 });
@@ -224,7 +207,7 @@ function showNewImage(file: Blob): void {
   // Where the keyboard focus was on a way to choose an image, it goes on to the validation, since those ways are hidden now.
   const focusWasOnChoice = document.activeElement === input || document.activeElement === useExample;
   const stepBefore = flow.current;
-  showSourceImage(file);
+  stepViews.showSourceImage(file);
   markRanking.letGo();
   flow = withoutImage(flow);
   stepHistory.rewrite();
@@ -238,8 +221,7 @@ function showNewImage(file: Blob): void {
 function removeSourceImage(): void {
   sourceImage.remove();
   markRanking.letGo();
-  if (preview.src) URL.revokeObjectURL(preview.src);
-  preview.removeAttribute('src');
+  stepViews.showSourceImage(undefined);
   flow = withoutImage(flow);
   stepHistory.rewrite();
   showStatus(undefined);
@@ -248,7 +230,7 @@ function removeSourceImage(): void {
 }
 
 // The click is the consent: the model downloads, then reads the image, and every later image in this visit.
-onFollow(readImageLink, () => {
+onFollow(element('#read-image'), () => {
   sourceImage.consent();
   render();
   // The link is hidden while the model reads: the focus goes to the step's title, beside the status that says so.
@@ -274,12 +256,6 @@ if (import.meta.env.DEV) {
   });
 }
 
-/** Shows the source image in use. It is read from the device through a local address: nothing is sent. */
-function showSourceImage(file: Blob): void {
-  if (preview.src) URL.revokeObjectURL(preview.src);
-  preview.src = URL.createObjectURL(file);
-}
-
 /** The brand name, or the example name that stands in for a name that is missing or blank. */
 function brandNameOrExample(): string {
   return brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
@@ -295,7 +271,7 @@ function render(): void {
     section.hidden = section.dataset.step !== flow.current;
   // An intent read in advance was read by no model in this browser: the dashboard shows no reading for it.
   dashboard.readingShown = !sourceImage.intentReadInAdvance();
-  renderStep(flow.current, guide);
+  stepViews.draw(flow.current, guide);
   // The status line is said in the step shown, above the link that validates it.
   const section = element(`#step-${flow.current}`);
   const validation = section.querySelector('.step-validate');
@@ -306,205 +282,7 @@ function render(): void {
   if (flow.current !== 'name') void markRanking.ask();
 }
 
-/** Writes the column of steps: a step done is a link back to it with what was chosen, the current one plain, those ahead greyed. */
+/** Writes the column of steps, for the brand guide of the present inputs unless it is given. */
 function renderColumn(guide = keptProposals.guide()): void {
-  const now = sourceImage.given();
-  stepList.replaceChildren(
-    ...STEPS.map((step, rank) => {
-      const state = stepState(flow, step, now);
-      const name = `${rank + 1} ${messages().steps[step].label}`;
-      const line = document.createElement('li');
-      if (state === 'done') {
-        const link = Object.assign(document.createElement('a'), {
-          className: 'detail link',
-          href: '#',
-          textContent: name,
-        });
-        onFollow(link, () => showStep(step));
-        line.append(link);
-        const chosen = chosenAt(step, guide);
-        if (chosen)
-          line.append(
-            Object.assign(document.createElement('span'), {
-              className: 'detail step-chosen',
-              textContent: ` — ${chosen}`,
-            }),
-          );
-      } else {
-        const plain = Object.assign(document.createElement('span'), {
-          className: `detail step-${state}`,
-          textContent: name,
-        });
-        if (state === 'current') plain.setAttribute('aria-current', 'step');
-        line.append(plain);
-      }
-      return line;
-    }),
-  );
-  // A line cut short at the column's edge (page.css) says itself whole under the pointer.
-  for (const line of stepList.children) {
-    if (line.scrollWidth > line.clientWidth) (line as HTMLElement).title = line.textContent!;
-  }
-}
-
-/** What was chosen at a step, in words, for the column. */
-function chosenAt(step: Step, guide: BrandGuide | undefined): string | undefined {
-  const text = messages();
-  switch (step) {
-    case 'name':
-      return brandNameOrExample();
-    case 'image':
-      return sourceImage.pixels()
-        ? sourceImage.isExample()
-          ? text.chosen.exampleImage
-          : text.chosen.ownImage
-        : undefined;
-    case 'reading':
-      if (!sourceImage.intent()) return undefined;
-      // The intent of the example image was read in advance, and is said to be; the visitor's own reading by its strongest trait.
-      return sourceImage.intentReadInAdvance()
-        ? text.chosen.readInAdvance
-        : (strongestTrait(sourceImage.intent()!, text.readingFigure) ?? text.chosen.read);
-    case 'palette':
-      return guide && text.paletteKinds[guide.paletteProposals.find(({ palette }) => palette === guide.palette)!.kind];
-    case 'typography':
-      return guide && familiesOf(guide.typography);
-    case 'mark':
-      // No mark is named before the model has given the order it is chosen from.
-      return guide && !markRanking.awaited() ? text.markFamilies[guide.logo.mark.family] : undefined;
-    case 'export':
-      return undefined;
-  }
-}
-
-/** The name of a typography: its families. */
-const familiesOf = (typography: BrandGuide['typography']) => typography.families.map(({ name }) => name).join(' + ');
-
-/** Fills the current step: its place among the steps, and what it shows of the inputs and the brand guide. */
-function renderStep(step: Step, guide: BrandGuide | undefined): void {
-  element(`#step-${step} .step-count`).textContent = messages().stepCount(STEPS.indexOf(step) + 1, STEPS.length);
-  const hasImage = sourceImage.pixels() !== undefined;
-  const read = sourceImage.intent() !== undefined;
-
-  setShown(preview, hasImage);
-  setShown(removeImageLink, hasImage);
-  setEnabled(validateImage, hasImage);
-  // Once an image is in place, the ways to choose one are hidden: its removal brings them back.
-  setShown(input, !hasImage);
-  setShown(chooseImage, !hasImage);
-  setShown(useExample, !hasImage);
-
-  const askingConsent = sourceImage.askingConsent();
-  setShown(readImageLink, askingConsent);
-  // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words.
-  const reading = messages().steps.reading;
-  const megabytes = (bytes: number) => formatsFor(pageLanguage.language()).tenths(bytes / 1e6);
-  const inAdvance = sourceImage.intentReadInAdvance();
-  readingTitle.textContent = inAdvance ? reading.titleReadInAdvance : read ? reading.titleRead : reading.title;
-  readingExplained.textContent = inAdvance
-    ? reading.explainedReadInAdvance
-    : read
-      ? reading.explainedRead
-      : reading.explained(megabytes(__MODEL_DOWNLOAD_BYTES__.model), megabytes(__MODEL_DOWNLOAD_BYTES__.engine));
-  // Once read, the step shows the image and what the model read in it, from the intent in use (#48).
-  setShown(readingPreview, read);
-  setShown(readingFigureHolder, read);
-  const intent = sourceImage.intent();
-  if (step === 'reading' && intent) {
-    readingPreview.src = preview.src;
-    // Drawn again only when what it says changes: drawn anew, its strokes would come in a second time.
-    const drawn = `${JSON.stringify(intent)}|${pageLanguage.language()}`;
-    if (drawn !== readingFigureDrawn) {
-      readingFigureHolder.replaceChildren(readingFigure(intent, messages().readingFigure));
-      readingFigureDrawn = drawn;
-    }
-  }
-  // The link onwards stands where the consent does not, greyed until the image is read.
-  setShown(continueReading, !askingConsent);
-  setEnabled(continueReading, read);
-
-  if (guide && step === 'palette') showPaletteProposals(guide);
-  if (guide && step === 'typography') showTypographyProposals(guide);
-  // The marks wait for the model's order, saying so; the order once given, they are proposed in it.
-  const waiting = markRanking.awaited();
-  // The step's sentence never says the model ranked drawings it did not rank (ADR 0007).
-  markExplained.textContent = markRanking.byFamily()
-    ? messages().steps.mark.explainedByFamily
-    : messages().steps.mark.explained;
-  setShown(marksWaiting, waiting);
-  setEnabled(element<HTMLAnchorElement>('#validate-mark'), !waiting);
-  markProposals.hidden = waiting;
-  if (guide && step === 'mark' && !waiting) showMarkProposals(guide);
-
-  // The sheet shows at the export step only, with the exports.
-  // The sheet waits for the model's order too: its logo is a mark the order chooses.
-  setShown(element('#export-waiting'), step === 'export' && waiting);
-  const exporting = guide !== undefined && step === 'export' && !waiting;
-  sheet.hidden = !exporting;
-  exportLinks.hidden = !exporting;
-  if (exporting) {
-    renderSheet(sheet, guide, pageLanguage.language());
-    exportFiles.offer(guide);
-  }
-}
-
-function showPaletteProposals(guide: BrandGuide): void {
-  renderProposalChoices(paletteProposals, {
-    name: 'palette-proposal',
-    legend: messages().legends.palette,
-    arrangement: 'stacked',
-    proposals: guide.paletteProposals.map(({ kind, palette }) => ({
-      label: messages().paletteKinds[kind],
-      view: paletteBand(ROLES.map((role) => palette[role].colour)),
-    })),
-    kept: guide.paletteProposals.findIndex(({ palette }) => palette === guide.palette),
-    // The choices stay as they are, so that the keyboard focus is not lost: the column alone is written again, with what is kept.
-    chosenWord: messages().chosenProposal,
-    onKeep: (rank) => {
-      keptProposals.keep(guide, 'palette', rank);
-      renderColumn();
-    },
-  });
-}
-
-function showTypographyProposals(guide: BrandGuide): void {
-  renderProposalChoices(typographyProposals, {
-    name: 'typography-proposal',
-    legend: messages().legends.typography,
-    arrangement: 'stacked',
-    proposals: guide.typographyProposals.map((typography) => ({
-      label: familiesOf(typography),
-      view: typeSample(
-        typography.settings.headings,
-        typography.settings.body,
-        guide.logo.brandName,
-        messages().typographySample,
-      ),
-    })),
-    kept: guide.typographyProposals.indexOf(guide.typography),
-    chosenWord: messages().chosenProposal,
-    onKeep: (rank) => {
-      keptProposals.keep(guide, 'typography', rank);
-      renderColumn();
-    },
-  });
-}
-
-/** The marks, drawn large on the background of the kept palette: they are what is chosen, as a palette's colours are, so drawing them is no icon. */
-function showMarkProposals(guide: BrandGuide): void {
-  renderProposalChoices(markProposals, {
-    name: 'mark-proposal',
-    legend: messages().legends.mark,
-    arrangement: 'side-by-side',
-    proposals: guide.markProposals.map((mark) => ({
-      label: messages().markFamilies[mark.family],
-      view: markDrawing(mark, guide.palette.background.colour),
-    })),
-    kept: guide.markProposals.indexOf(guide.logo.mark),
-    chosenWord: messages().chosenProposal,
-    onKeep: (rank) => {
-      keptProposals.keep(guide, 'mark', rank);
-      renderColumn();
-    },
-  });
+  stepColumn.draw(guide);
 }

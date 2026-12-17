@@ -40,8 +40,8 @@ export interface BrandGuideInputs {
   /** The name of the brand, which the logo carries. An example name stands in when it is missing or blank. */
   brandName?: string;
   /**
-   * The character of the brand, one position from 0 to 1 on each axis. An axis that is
-   * not given sits in the middle; a position beyond a pole is brought back to that pole.
+   * What the model reads in the source image, one position from 0 to 1 on each axis. An axis
+   * that is not given sits in the middle; a position beyond a pole is brought back to that pole.
    */
   intent?: Partial<Intent>;
   /**

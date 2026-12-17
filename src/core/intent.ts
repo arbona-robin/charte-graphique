@@ -49,7 +49,7 @@ export const PHRASINGS: PolePhrasings = {
   ],
 };
 
-/** The character of the brand: one position on each axis, from 0 to 1. */
+/** What the model reads in the source image: one position on each axis, from 0 to 1. */
 export type Intent = Record<Axis, number>;
 
 /** Where an axis sits when nothing places it: halfway between its poles. */

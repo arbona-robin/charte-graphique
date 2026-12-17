@@ -51,6 +51,8 @@
           <p class="detail step-explained" data-message="steps.image.explained"></p>
           <!-- The source image in use, bare, with no frame and never distorted. -->
           <img class="source-preview" id="source-preview" alt="" data-message-alt="sourceImage" hidden />
+          <!-- Who made the example image, while it is in use: the explainer that credits it in full is hidden by then. -->
+          <p class="detail" id="example-credit" data-message="exampleCredit" hidden></p>
           <p class="detail"><a class="link" id="remove-image" href="#" data-message="removeImage" hidden></a></p>
           <!-- The native file control is a button, which the Arbona brand forbids:
                it stays focusable but out of sight, and its label carries the action. -->
@@ -148,8 +150,19 @@
         <!-- The brand guide, shown at the export step only. -->
         <div class="sheet" id="sheet" role="region" hidden></div>
       </main>
+
+      <!-- At the foot of the first screen, at the name step only: a real link to the explainer under the tool. -->
+      <p class="detail explainer-link">
+        <a class="link" id="explainer-link" href="#explainer" data-message="explainer.link"></a>
+      </p>
+
+      <!-- The dashboard of the model, in the tool's left column, at the foot of the window while the tool is in view:
+           what the model does in this browser, in measured values (src/dashboard/). It leaves with the tool. -->
+      <arbona-dashboard></arbona-dashboard>
     </div>
-    <!-- The dashboard of the model, at the foot of the page: what the model does in this browser, in measured values (src/dashboard/). -->
-    <arbona-dashboard></arbona-dashboard>
+
+    <!-- The explainer (src/explainer/), under the tool at the name step only: written in by the site in the page's language
+         (src/page/prefill-html.ts), visible with no script, never printed. -->
+    <section class="explainer" id="explainer"></section>
   </body>
 </html>

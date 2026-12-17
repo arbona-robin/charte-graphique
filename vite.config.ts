@@ -1,35 +1,11 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin, type Rolldown } from 'vite';
+import { downloadBytes } from './src/build/download-size.ts';
 import { licencesFile, shippedPackages, type ShippedPackage } from './src/build/licences.ts';
 import { CATALOGUE, languageAt, LANGUAGES } from './src/messages/catalogue.ts';
 import { prefillHtml } from './src/page/prefill-html.ts';
-
-const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
-
-/**
- * What a visitor's click on the consent link downloads, in bytes, from the sizes of the files, in
- * its two parts, which the reading step names (#63). The model: the image encoder and its
- * configuration, the files the library reports as it loads them, so that the dashboard counts the
- * same. The engine that executes it: the runtime's WASM build and its loader, exactly, and the
- * library's code by the size of its published minified file, which stands in for the worker's chunk
- * built from it (measured at 502 kB against 456 kB on 2026-12-11; the total, to the tenth of a
- * megabyte, is the same). The processor's configuration is never fetched: the core prepares the
- * image (ADR 0010). Sizes are those of the files, before any compression in transit.
- */
-const MODEL_DOWNLOAD_BYTES = {
-  model: [
-    './public/models/tinyclip-vision/onnx/vision_model_quantized.onnx',
-    './public/models/tinyclip-vision/config.json',
-  ],
-  engine: [
-    './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
-    './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
-    './node_modules/@huggingface/transformers/dist/transformers.web.min.js',
-  ],
-};
-const bytesOf = (paths: string[]) => paths.reduce((total, path) => total + size(path), 0);
 
 /** Where the service worker's placeholder for the site's version stands, until the build replaces it. */
 const SITE_VERSION = '__SITE_VERSION_PLACEHOLDER__';
@@ -75,7 +51,7 @@ function serviceWorker(): Plugin {
  * the packages the bundles hold (src/build/licences.ts). The model's worker is bundled apart, before
  * the page's chunks are written: one plugin gathers the modules and files of both bundles, the
  * other writes the file once the page's are known. A package with no licence text stops the build.
- * Nothing links to the file, and the service worker keeps it only if it is asked for, as any page.
+ * The explainer of both pages links to it (#72); the service worker keeps it only if it is asked for, as any page.
  */
 function licences(): { gather: () => Plugin; write: Plugin } {
   const ids = new Set<string>();
@@ -169,10 +145,19 @@ function pages(): Plugin {
       const page = bundle['index.html'];
       if (!dir || page?.type !== 'asset') return this.error('The page was not built as index.html');
       const html = String(page.source);
-      writeFileSync(`${dir}/index.html`, prefillHtml(html, 'fr'));
+      // The explainer's pictures and the link previews, under the names the build gave them after their content.
+      const built = new Map<string, string>();
+      for (const output of Object.values(bundle))
+        if (output.type === 'asset') for (const file of output.originalFileNames) built.set(file, output.fileName);
+      const pictureAt = (file: string) => {
+        const name = built.get(file);
+        if (!name) throw new Error(`The build holds no picture ${file}: src/explainer/pictures.ts imports them all`);
+        return `${tool}${name}`;
+      };
+      writeFileSync(`${dir}/index.html`, prefillHtml(html, 'fr', pictureAt));
       const english = `${root}/${SITE_FOLDER}${CATALOGUE.en.address}`;
       mkdirSync(english, { recursive: true });
-      writeFileSync(`${english}index.html`, prefillHtml(html, 'en'));
+      writeFileSync(`${english}index.html`, prefillHtml(html, 'en', pictureAt));
       copyFileSync(`${dir}/sw.js`, `${english}sw.js`);
       for (const file of HOSTING_FILES) copyFileSync(`${root}/hosting/${file}`, `${root}/${SITE_FOLDER}/${file}`);
     },
@@ -183,15 +168,17 @@ const shippedLicences = licences();
 
 export default defineConfig({
   define: {
-    __MODEL_DOWNLOAD_BYTES__: JSON.stringify({
-      model: bytesOf(MODEL_DOWNLOAD_BYTES.model),
-      engine: bytesOf(MODEL_DOWNLOAD_BYTES.engine),
-    }),
+    // What the consent link downloads, which the reading step names (src/build/download-size.ts).
+    __MODEL_DOWNLOAD_BYTES__: JSON.stringify(downloadBytes()),
     __SITE_VERSION__: JSON.stringify(SITE_VERSION),
     // The service worker and its policy import nothing the page's bundle shares, or the worker would be split into chunks.
     __PAGE_ADDRESSES__: JSON.stringify(LANGUAGES.map((language) => CATALOGUE[language].address)),
   },
   plugins: [pages(), serviceWorker(), shippedLicences.write],
+  build: {
+    // The explainer's pictures are always files: the pages' policy allows no image written in the page as a data: address.
+    assetsInlineLimit: (file) => (file.includes('/src/explainer/pictures/') ? false : undefined),
+  },
   resolve: {
     // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,
     // with the plain build, half its weight (ADR 0008).

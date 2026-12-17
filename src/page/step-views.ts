@@ -17,6 +17,8 @@ import { STEPS, type Step } from './step-flow.ts';
 interface StepViewInputs {
   language: Language;
   hasImage: boolean;
+  /** Whether the source image in use is the example image, credited beside it. */
+  exampleInUse: boolean;
   intent: Intent | undefined;
   intentReadInAdvance: boolean;
   askingConsent: boolean;
@@ -37,6 +39,7 @@ export function createStepViews(
 ) {
   const input = element<HTMLInputElement>('#source-image');
   const preview = element<HTMLImageElement>('#source-preview');
+  const exampleCredit = element('#example-credit');
   const chooseImage = element('#choose-image');
   const useExample = element<HTMLAnchorElement>('#use-example');
   const removeImageLink = element<HTMLAnchorElement>('#remove-image');
@@ -62,6 +65,7 @@ export function createStepViews(
     const {
       language,
       hasImage,
+      exampleInUse,
       intent,
       intentReadInAdvance,
       askingConsent,
@@ -73,6 +77,7 @@ export function createStepViews(
     const read = intent !== undefined;
 
     setShown(preview, hasImage);
+    setShown(exampleCredit, hasImage && exampleInUse);
     setShown(removeImageLink, hasImage);
     setEnabled(validateImage, hasImage);
     // Once an image is in place, the ways to choose one are hidden: its removal brings them back.

@@ -13,7 +13,7 @@ import { modelIsKept } from './model/kept-model.ts';
 import { createModelReader } from './model/model-reader.ts';
 import { keepOffline } from './offline/register.ts';
 import { listenForDrops } from './page/drop-image.ts';
-import { element, onFollow } from './page/elements.ts';
+import { element, onFollow, setShown } from './page/elements.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
 import { createExportLinks } from './page/export-links.ts';
 import { createImageInUse } from './page/image-in-use.ts';
@@ -32,6 +32,7 @@ const validateImage = element<HTMLAnchorElement>('#validate-image');
 const brandNameField = element<HTMLInputElement>('#brand-name');
 const status = element('#status');
 const dashboard = element<ArbonaDashboard>('arbona-dashboard');
+const explainer = element('#explainer');
 
 const pageLanguage = createPageLanguage();
 const showStatus = pageLanguage.say;
@@ -88,6 +89,7 @@ const stepViews = createStepViews(
   () => ({
     language: pageLanguage.language(),
     hasImage: sourceImage.pixels() !== undefined,
+    exampleInUse: sourceImage.isExample(),
     intent: sourceImage.intent(),
     intentReadInAdvance: sourceImage.intentReadInAdvance(),
     askingConsent: sourceImage.askingConsent(),
@@ -167,6 +169,14 @@ onFollow(
 );
 
 onFollow(element('#remove-image'), removeSourceImage);
+
+// The link of the first screen is a real link to the explainer, which a fragment navigation would make an entry of the
+// history with no step, which the step history would pass over by going back. With the script, the page goes to the
+// explainer in place, at once, and gives the keyboard focus to its first heading, so that the visitor reads on from there.
+onFollow(element<HTMLAnchorElement>('#explainer-link'), () => {
+  explainer.scrollIntoView({ behavior: 'instant', block: 'start' });
+  explainer.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+});
 
 listenForDrops(pageLanguage, (file) => void sourceImage.use(file));
 
@@ -283,6 +293,9 @@ function render(): void {
   renderColumn(guide);
   for (const section of document.querySelectorAll<HTMLElement>('.step'))
     section.hidden = section.dataset.step !== flow.current;
+  // The explainer and the link that announces it stand at the name step alone, where the visitor has not started (ADR 0021).
+  explainer.hidden = flow.current !== 'name';
+  setShown(element('#explainer-link'), flow.current === 'name');
   // An intent read in advance was read by no model in this browser: the dashboard shows no reading for it.
   dashboard.readingShown = !sourceImage.intentReadInAdvance();
   stepViews.draw(flow.current, guide);

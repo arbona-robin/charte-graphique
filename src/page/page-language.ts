@@ -1,12 +1,14 @@
 /**
- * The language of the page and of the brand guide, the fixed texts of the document written in it,
- * and the status line, kept by its entry in the catalogue so that it is said again in another
+ * The language of the page and of the brand guide, the fixed texts of the document and the explainer
+ * written in it, and the status line, kept by its entry in the catalogue so that it is said again in another
  * language. The page's address alone decides the language (ADR 0019): the browser's preferred
  * languages are never read. A switch in place writes the page in the other language and puts the
  * other page's address in the address bar; nothing is stored.
  */
 import type { ArbonaDashboard } from '../dashboard/arbona-dashboard.ts';
 import { EXAMPLE_BRAND_NAME } from '../core/brand-guide.ts';
+import { explainerHtml } from '../explainer/explainer.ts';
+import { pictureAddress } from '../explainer/pictures.ts';
 import {
   CATALOGUE,
   entryAt,
@@ -30,6 +32,7 @@ export function createPageLanguage() {
   const tokenExport = element<HTMLAnchorElement>('#token-export');
   const logoExport = element<HTMLAnchorElement>('#logo-export');
   const languageSwitch = element<HTMLAnchorElement>('#language-switch');
+  const explainer = element('#explainer');
 
   let language: Language = languageAt(location.pathname);
   /** What the status line says, if anything. */
@@ -61,6 +64,12 @@ export function createPageLanguage() {
     for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]'))
       image.alt = entryAt(messages(), image.dataset.messageAlt!) ?? '';
     brandNameField.placeholder = text.brandNameExample(EXAMPLE_BRAND_NAME);
+    // The explainer, as the site wrote it in the page's language: written again, pictures and all, only in another.
+    if (explainer.dataset.language !== language) {
+      explainer.innerHTML = explainerHtml(language, pictureAddress);
+      explainer.dataset.language = language;
+    }
+    explainer.setAttribute('aria-label', text.explainer.link);
     const files = CATALOGUE[language].exports;
     dashboard.speak(CATALOGUE[language].dashboard, formatsFor(language).tenths);
     tokenExport.download = files.tokensFile;

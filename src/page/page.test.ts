@@ -1349,6 +1349,102 @@ function clickLanguageLink(click: MouseEventInit = {}): boolean {
   return prevented;
 }
 
+describe('the explainer under the tool', () => {
+  const explainer = () => element('#explainer');
+  const explainerLink = () => element<HTMLAnchorElement>('#explainer-link');
+  /** Whether the explainer and the link that announces it are shown. */
+  const explainerShown = () => ({ explainer: !explainer().hidden, link: !explainerLink().closest('p')!.hidden });
+
+  it('stands under the name step with the link that announces it, leaves once the name is validated, and comes back with the name step', async () => {
+    expect(explainerShown()).toEqual({ explainer: true, link: true });
+    expect(explainer().querySelector('h2')!.textContent).toBe('une charte graphique à partir d’une image');
+
+    follow('#validate-name');
+    expect(explainerShown()).toEqual({ explainer: false, link: false });
+
+    await press('back', 'name');
+    expect(explainerShown()).toEqual({ explainer: true, link: true });
+
+    await press('forward', 'image');
+    expect(explainerShown()).toEqual({ explainer: false, link: false });
+    follow('#step-list li:nth-child(1) a');
+    expect(shownSteps()).toEqual(['name']);
+    expect(explainerShown()).toEqual({ explainer: true, link: true });
+  });
+
+  it('is reached by its link in place, at once, the focus on its first heading, with no entry in the history and the address unchanged', () => {
+    const scrolled: ScrollIntoViewOptions[] = [];
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
+      this: HTMLElement,
+      options?: boolean | ScrollIntoViewOptions,
+    ) {
+      if (this.id === 'explainer') scrolled.push(options as ScrollIntoViewOptions);
+    });
+    const entries = history.length;
+    const address = location.href;
+
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    explainerLink().dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(scrolled).toEqual([{ behavior: 'instant', block: 'start' }]);
+    expect(document.activeElement).toBe(explainer().querySelector('h2'));
+    expect(history.length).toBe(entries);
+    expect(location.href).toBe(address);
+    expect(shownSteps()).toEqual(['name']);
+    scroll.mockRestore();
+  });
+
+  it('is written in the other language, its pictures too, on a switch in place', () => {
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Rivage';
+    field.dispatchEvent(new Event('input'));
+
+    expect(clickLanguageLink()).toBe(true);
+
+    expect(explainer().querySelector('h2')!.textContent).toBe('a brand guide from an image');
+    expect(explainer().getAttribute('aria-label')).toBe('what this tool does');
+    expect(explainerLink().textContent).toBe('what this tool does');
+    const pictures = [...explainer().querySelectorAll('img')].map((picture) => picture.getAttribute('src'));
+    expect(pictures).toContain('/src/explainer/pictures/popova-cover-en.webp');
+    expect(pictures.filter((src) => src!.endsWith('-fr.webp'))).toEqual([]);
+    expect(explainer().querySelector('a[href^="mailto:"]')!.getAttribute('href')).toBe(
+      'mailto:contact@arbona.app?subject=Brand%20guide%20generator',
+    );
+  });
+});
+
+describe('the credit of the example image at the image step', () => {
+  const credit = () => element('#example-credit');
+
+  it('names the painter, the painting and its year beside the example image in use', async () => {
+    follow('#validate-name');
+    expect(credit().hidden).toBe(true);
+
+    follow('#use-example');
+    await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+
+    expect(credit().hidden).toBe(false);
+    expect(credit().textContent).toBe('Lioubov Popova, Painterly Architectonic, 1916');
+  });
+
+  it('is not shown beside an image of the visitor’s', async () => {
+    follow('#validate-name');
+    await chooseImage();
+
+    expect(credit().hidden).toBe(true);
+  });
+
+  it('is said in English on the English page', async () => {
+    await openAt(ADDRESSES.en);
+    follow('#validate-name');
+    follow('#use-example');
+    await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
+
+    expect(credit().textContent).toBe('Lyubov Popova, Painterly Architectonic, 1916');
+  });
+});
+
 describe('the language of the page', () => {
   /** What tells the page's language: its own, its title, the link to the other one and its canonical address. */
   const languageShown = () => ({

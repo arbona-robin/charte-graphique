@@ -62,7 +62,7 @@ describe('the French page', () => {
     );
   });
 
-  it('carries the tags of its link preview, with no image yet', () => {
+  it('carries the tags of its link preview', () => {
     expect(meta(french, 'og:type')).toBe('website');
     expect(meta(french, 'og:site_name')).toBe('arbona');
     expect(meta(french, 'og:url')).toBe('https://arbona.app/outils/charte-graphique/');
@@ -72,7 +72,11 @@ describe('the French page', () => {
     );
     expect(meta(french, 'og:locale')).toBe('fr_FR');
     expect(meta(french, 'og:locale:alternate')).toBe('en_GB');
-    expect(meta(french, 'og:image')).toBeUndefined();
+    expect(meta(french, 'og:image')).toBe('https://arbona.app/src/explainer/pictures/preview-fr.jpg');
+    expect(meta(french, 'og:image:width')).toBe('1200');
+    expect(meta(french, 'og:image:height')).toBe('630');
+    expect(meta(french, 'og:image:alt')).toMatch(/^la charte graphique de l’image d’exemple/);
+    expect(meta(french, 'twitter:card')).toBe('summary_large_image');
   });
 
   it('describes the tool as a free web application in French, tied to the identifiers the portfolio publishes', () => {
@@ -157,6 +161,9 @@ describe('the English page', () => {
     expect(meta(english, 'og:title')).toBe('brand guidelines from an image, free — arbona');
     expect(meta(english, 'og:locale')).toBe('en_GB');
     expect(meta(english, 'og:locale:alternate')).toBe('fr_FR');
+    expect(meta(english, 'og:image')).toBe('https://arbona.app/src/explainer/pictures/preview-en.jpg');
+    expect(meta(english, 'og:image:alt')).toMatch(/^the brand guide of the example image/);
+    expect(meta(english, 'twitter:card')).toBe('summary_large_image');
   });
 
   it('describes the tool as a web application in English, at its English address', () => {
@@ -179,6 +186,148 @@ describe('the English page', () => {
       ],
     });
   });
+});
+
+/** The explainer of a page, as written before any script. */
+const explainerOf = (html: string) =>
+  /<section class="explainer"[\s\S]*?<\/section>\s*<arbona-dashboard|<section class="explainer"[\s\S]*$/.exec(html)![0];
+/** The words a reader reads in a piece of markup: its text, without tags or comments. */
+const wordsIn = (html: string) =>
+  html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;/g, ' ')
+    .split(/[\s\u00a0]+/)
+    .filter((word) => /[\p{L}\p{N}]/u.test(word));
+/** Each image of the explainer, its attributes by name. */
+const picturesOf = (html: string) =>
+  [...explainerOf(html).matchAll(/<img\b([^>]*)>/g)].map(
+    ([, attributes]) =>
+      new Map([...attributes!.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name!, value!])),
+  );
+
+describe.each([
+  {
+    language: 'French',
+    html: french,
+    headings: [
+      'h2 une charte graphique à partir d’une image',
+      'h2 comment elle est faite',
+      'h2 trois exemples',
+      'h3 Arbona Robin',
+      'h3 Minuit',
+      'h3 Mariner 10',
+      'h2 votre image reste ici',
+      'h2 ce que l’outil ne fait pas',
+      'h2 quelques questions',
+      'h3 est-ce gratuit\u00a0?',
+      'h3 faut-il déjà un logo\u00a0?',
+      'h3 quelles typographies, sous quelles licences\u00a0?',
+      'h3 puis-je utiliser le résultat dans un projet commercial\u00a0?',
+      'h3 pourquoi un téléchargement, et de quelle taille\u00a0?',
+      'h3 l’outil marche-t-il hors ligne\u00a0?',
+      'h3 et sur un téléphone\u00a0?',
+      'h2 qui l’a fait',
+    ],
+    link: 'ce que fait l’outil',
+    contact: 'mailto:contact@arbona.app?subject=G%C3%A9n%C3%A9rateur%20de%20charte%20graphique',
+    portfolio: 'voir ses réalisations',
+    pictureLanguage: 'fr',
+    sizes: 'Il pèse 9\u00a0Mo, et le moteur qui l’exécute 14,7\u00a0Mo.',
+  },
+  {
+    language: 'English',
+    html: english,
+    headings: [
+      'h2 a brand guide from an image',
+      'h2 how it is made',
+      'h2 three examples',
+      'h3 Arbona Robin',
+      'h3 Minuit',
+      'h3 Mariner 10',
+      'h2 your image stays here',
+      'h2 what the tool does not do',
+      'h2 a few questions',
+      'h3 is it free?',
+      'h3 do I need a logo already?',
+      'h3 which typefaces, under which licences?',
+      'h3 can I use the result commercially?',
+      'h3 why a download, and how large?',
+      'h3 does it work offline?',
+      'h3 and on a phone?',
+      'h2 who made it',
+    ],
+    link: 'what this tool does',
+    contact: 'mailto:contact@arbona.app?subject=Brand%20guide%20generator',
+    portfolio: 'see the portfolio (in French)',
+    pictureLanguage: 'en',
+    sizes: 'It weighs 9\u00a0MB, and the engine that runs it 14.7\u00a0MB.',
+  },
+])(
+  'the explainer of the $language page, before any script',
+  ({ html, headings, link, contact, portfolio, pictureLanguage, sizes }) => {
+    it('stands under the tool, its sections and questions under headings one level down at a time', () => {
+      const explainer = explainerOf(html);
+      expect(html.indexOf('<section class="explainer"')).toBeGreaterThan(html.indexOf('</main>'));
+      expect(
+        [...explainer.matchAll(/<(h[1-6])\b[^>]*>([^<]*)<\/\1>/g)].map(([, tag, text]) => `${tag} ${text}`),
+      ).toEqual(headings);
+      expect(explainer).not.toContain('hidden');
+    });
+
+    it('holds from 600 to 1,000 words', () => {
+      const words = wordsIn(explainerOf(html)).length;
+      expect(words).toBeGreaterThanOrEqual(600);
+      expect(words).toBeLessThanOrEqual(1000);
+    });
+
+    it('is announced on the first screen by a real link to it', () => {
+      expect(html).toMatch(new RegExp(`<a class="link" id="explainer-link" href="#explainer"[^>]*>${link}</a>`));
+      expect(explainerOf(html)).toMatch(new RegExp(`<section class="explainer" id="explainer" aria-label="${link}"`));
+    });
+
+    it('shows each example’s source image and four sheet pages in this language, sized, described, and fetched only when near', () => {
+      const pictures = picturesOf(html);
+      expect(pictures.map((picture) => picture.get('src'))).toEqual(
+        ['popova', 'minuit', 'mariner'].flatMap((example) => [
+          `/src/explainer/pictures/${example}-source.webp`,
+          ...['cover', 'logo', 'palette', 'typography'].map(
+            (page) => `/src/explainer/pictures/${example}-${page}-${pictureLanguage}.webp`,
+          ),
+        ]),
+      );
+      for (const picture of pictures) {
+        expect(Number(picture.get('width'))).toBeGreaterThan(0);
+        expect(Number(picture.get('height'))).toBeGreaterThan(0);
+        expect(picture.get('loading')).toBe('lazy');
+        expect(picture.get('decoding')).toBe('async');
+        expect(picture.get('alt')!.length).toBeGreaterThan(20);
+      }
+      expect(new Set(pictures.map((picture) => picture.get('alt'))).size).toBe(pictures.length);
+    });
+
+    it('ends with the author, a contact naming the tool kept from the host’s rewriting, and the links to the code, the licences and the legal notice', () => {
+      const explainer = explainerOf(html);
+      expect(explainer).toMatch(
+        new RegExp(`<a class="link" href="https://arbona.app/">${portfolio.replace(/[()]/g, '\\$&')}</a>`),
+      );
+      expect(explainer).toContain(`<!--email_off--><a class="link" href="${contact}">`);
+      expect(explainer).toMatch(/<a class="link" href="mailto:[^"]*">[^<]*<\/a><!--\/email_off-->/);
+      expect(explainer).toContain('href="https://github.com/arbona-robin/charte-graphique"');
+      expect(explainer).toContain('href="/outils/charte-graphique/licences.txt"');
+      expect(explainer).toContain('href="https://arbona.app/mentions-legales/"');
+    });
+
+    it('gives the sizes of the download', () => {
+      expect(explainerOf(html)).toContain(sizes);
+    });
+  },
+);
+
+it('writes the pictures at the addresses the build gives them', () => {
+  const built = prefillHtml(page, 'en', (file) => `/outils/charte-graphique/assets/${file.split('/').at(-1)}`);
+  expect(built).toContain('src="/outils/charte-graphique/assets/popova-cover-en.webp"');
+  expect(meta(built, 'og:image')).toBe('https://arbona.app/outils/charte-graphique/assets/preview-en.jpg');
 });
 
 it('escapes the text it writes into the page', () => {

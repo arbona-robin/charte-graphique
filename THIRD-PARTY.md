@@ -49,6 +49,8 @@ The `onnxruntime` packages publish no licence text: `third-party-licences/onnxru
 
 `reference-set/`: the images every brand guide is checked against. From `reference-set/manifest.json`, which says, in its `rights` field, where each licence was read and on what date. One of them, `popova-painterly-architectonic.jpg`, is served by the site as its example image.
 
+The site also serves pictures of three of them in its explainer (#72), in `src/explainer/pictures/`, made by `scripts/explainer-pictures/make.ts`: a reduced copy of `popova-painterly-architectonic.jpg` (public domain), `elsberg-midnight-sun.jpg` and `mariner-10-spacecraft.jpg` (CC0 1.0), and pictures of the brand guides made from them, the link previews among them. The explainer credits each image to its maker, as the table below gives it.
+
 | File | Title | Maker | Date | Licence | Source |
 |---|---|---|---|---|---|
 | `medici-ewer.jpg` | Ewer (Brocca) | Medici Porcelain Manufactory | ca. 1575-87 | Public domain | https://www.metmuseum.org/art/collection/search/194432 |

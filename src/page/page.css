@@ -2,13 +2,14 @@
  * The tool's own page, dressed in the Arbona brand, one step at a time (#46).
  * On the left quarter, the wordmark and the column of steps; on the right three quarters, the current
  * step alone. The step's block sits on the line of the first step, at the start of its area: never centred.
+ * The tool fills the first screen; at the name step the explainer stands under it (#72, ADR 0021).
  */
 
 .page {
   display: grid;
   grid-template-columns: 1fr 3fr;
-  /* The wordmark's line, then the steps: the block of the current step starts on the line of the first one. */
-  grid-template-rows: auto 1fr;
+  /* The wordmark's line, then the steps: the block of the current step starts on the line of the first one; then the link to the explainer, at the foot of the screen. */
+  grid-template-rows: auto 1fr auto;
   gap: var(--gap-statements) var(--margin);
   min-height: 100vh;
   min-height: 100dvh;
@@ -433,11 +434,11 @@
   display: none;
 }
 
-/* On a phone, one column: the wordmark, the steps, then the current step under them. */
+/* On a phone, one column: the wordmark, the steps, then the current step under them, then the link to the explainer. */
 @media (max-width: 720px) {
   .page {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto 1fr auto;
   }
   .step-column {
     grid-row: 2;
@@ -493,7 +494,9 @@
   .page-header,
   .step-column,
   .step,
-  #status {
+  #status,
+  .explainer-link,
+  .explainer {
     display: none;
   }
   .sheet {
@@ -517,4 +520,153 @@
 .step[data-step='image']:has(#source-preview:not([hidden])) > #status {
   display: block;
   min-height: 1lh;
+}
+
+/*
+ * The link to the explainer (#72): at the foot of the first screen, in the column of the steps' text,
+ * at the name step only. Small, underlined, as every link of the brand.
+ */
+.explainer-link {
+  grid-column: 2;
+  grid-row: 3;
+  margin: 0;
+}
+.explainer-link[hidden] {
+  display: none;
+}
+/* On a phone, under the step, in the one column. */
+@media (max-width: 720px) {
+  .explainer-link {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}
+
+/*
+ * The explainer (#72, ADR 0021), layout "en regard", the author's choice: each section's title in the
+ * left quarter, its text in the right three quarters, held to a line of 34em; each example's source
+ * image, name, description and credit on the left, four of its sheet pages two by two on the right.
+ * The brand's two sizes and one weight, its spacings of 26 and 52 pixels; no rule, frame, colour or motion.
+ */
+.explainer {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  column-gap: var(--margin);
+  row-gap: calc(var(--gap-groups) * 2);
+  padding: var(--gap-groups) var(--margin) calc(var(--gap-groups) * 2);
+}
+.explainer[hidden] {
+  display: none;
+}
+.explainer h2 {
+  font: 400 var(--size-large) / 1.08 var(--font);
+  letter-spacing: var(--track-statement);
+}
+/* Taken by the link of the first screen, it is no control: no frame, as for a step's title. */
+.explainer h2:focus {
+  outline: none;
+}
+.explainer h3,
+.explainer p,
+.explainer li {
+  font: 400 var(--size-small) / 1.5 var(--font);
+}
+.explainer .link {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.explainer-section,
+.explainer-examples,
+.explainer-example {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.explainer-section {
+  align-items: baseline;
+}
+.explainer-section > h2 {
+  grid-column: 1;
+}
+.explainer-body {
+  grid-column: 2;
+  display: grid;
+  row-gap: var(--gap-statements);
+  align-content: start;
+  min-width: 0;
+}
+.explainer-text {
+  max-width: 34em;
+}
+/* A list: one item a line, no glyph; an item that wraps hangs under its first word, so that two never read as one. */
+.explainer-list > li {
+  padding-left: 1em;
+  text-indent: -1em;
+}
+.explainer-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--gap-statements);
+}
+.explainer-examples {
+  row-gap: calc(var(--gap-groups) * 2);
+}
+.explainer-example {
+  align-items: start;
+}
+.explainer-example-source {
+  grid-column: 1;
+  display: grid;
+  row-gap: var(--gap-statements);
+  min-width: 0;
+}
+/* The source image's name, description and credit read as one block under it. */
+.explainer-example-source > h3 + p,
+.explainer-example-source > p + p {
+  margin-top: calc(8px - var(--gap-statements));
+}
+.explainer-pages {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-statements);
+  min-width: 0;
+}
+/* A picture, whole and never distorted. */
+.explainer img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* On a phone, one column: each title over its text, each example's pages two by two under its image. */
+@media (max-width: 720px) {
+  .explainer {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(var(--gap-groups) * 1.5);
+  }
+  .explainer-section,
+  .explainer-examples,
+  .explainer-example {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--gap-statements);
+  }
+  .explainer-examples {
+    row-gap: calc(var(--gap-groups) * 1.5);
+  }
+  .explainer-section > h2,
+  .explainer-body,
+  .explainer-example-source,
+  .explainer-pages {
+    grid-column: 1;
+  }
+  .explainer-pages {
+    gap: 12px;
+  }
+  /* A tall source image is held to half the screen, as wide as it then is. */
+  .explainer-example-source > img {
+    width: auto;
+    max-width: 100%;
+    max-height: 50vh;
+  }
 }

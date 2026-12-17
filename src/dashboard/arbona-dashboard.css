@@ -1,16 +1,20 @@
 /*
  * The dashboard (#32, #53): at the foot of the left column, under the steps, with no background, so
- * that it lays nothing over the page that scrolls beside it. Two lines: what it does now, small and
- * lighter, its height kept; then a heap of sand dashes and one value, in places of fixed width, so
- * that nothing moves from one phase to the next. Not shown on a phone, where there is no column.
+ * that it lays nothing over the page that scrolls beside it. It is laid in the tool's own grid, from
+ * the steps' row to the last, and sticks to the foot of the window while the tool is in view: it
+ * leaves with the tool, so that it covers nothing of what stands under it, such as the explainer (#72).
+ * Two lines: what it does now, small and lighter, its height kept; then a heap of sand dashes and one
+ * value, in places of fixed width, so that nothing moves from one phase to the next. Not shown on a
+ * phone, where there is no column.
  */
 arbona-dashboard {
-  position: fixed;
-  left: var(--margin);
+  position: sticky;
   bottom: var(--margin);
   z-index: 1;
-  /* As wide as the column of steps: a quarter of the page, less its margins and its gap. */
-  width: calc((100vw - 3 * var(--margin)) / 4);
+  grid-column: 1;
+  grid-row: 2 / -1;
+  align-self: end;
+  min-width: 0;
   display: grid;
   gap: 6px;
   color: var(--ink);

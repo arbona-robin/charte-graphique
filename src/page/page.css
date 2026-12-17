@@ -31,6 +31,11 @@
   font: 400 var(--size-large) / 1.15 var(--font);
   letter-spacing: var(--track-wordmark);
 }
+/* The name of the tool is the page's main heading, set on the wordmark's line as the text around it, with nothing of a heading's own look. */
+.tool-name {
+  display: inline;
+  font: inherit;
+}
 .tool-name::before {
   content: ' / ';
   white-space: pre;

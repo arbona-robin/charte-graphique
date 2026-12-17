@@ -122,7 +122,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
 
   /** The heading of a sheet page, set as a title of the brand guide. */
   const heading = (text: string) => {
-    const set = setText(element('h2', 'sheet-heading', text), settings.headings, titleLeading);
+    const set = setText(element('h3', 'sheet-heading', text), settings.headings, titleLeading);
     set.style.fontSize = `${titleSize}px`;
     return set;
   };
@@ -328,7 +328,7 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
 /** A table of the spacing and corners page: its heading over a rule, then what it holds. */
 function table(title: string, ...holds: HTMLElement[]): HTMLElement {
   const drawn = element('div', 'sheet-table');
-  drawn.append(element('h3', 'sheet-subheading', title), ...holds);
+  drawn.append(element('h4', 'sheet-subheading', title), ...holds);
   return drawn;
 }
 

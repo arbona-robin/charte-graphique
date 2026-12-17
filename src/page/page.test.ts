@@ -223,6 +223,31 @@ describe('the step-by-step page', () => {
     ]);
   });
 
+  it('has one main heading, the name of the tool, set on the line of the wordmark as the text around it', () => {
+    expect([...document.querySelectorAll('h1')].map((heading) => heading.textContent)).toEqual(['charte graphique']);
+    const heading = getComputedStyle(element('h1'));
+    expect(heading.display).toBe('inline');
+    expect(heading.fontWeight).toBe('400');
+    expect(declaredFor(element('h1'), 'font')).toContain('inherit');
+    // Nothing between the wordmark and the name, whose slash brings its own spaces.
+    expect(element('.tool-heading').textContent).toBe('arbonacharte graphique');
+  });
+
+  it('gives the brand guide headings under the title of the step, one level down at a time', async () => {
+    await reachPalette();
+    await rankInDeclarationOrder();
+    follow('#validate-palette');
+    follow('#validate-typography');
+    follow('#validate-mark');
+
+    const level = (selector: string) => [
+      ...new Set([...document.querySelectorAll(selector)].map(({ tagName }) => tagName)),
+    ];
+    expect(level('.step-title')).toEqual(['H2']);
+    expect(level('#sheet .sheet-heading')).toEqual(['H3']);
+    expect(level('#sheet .sheet-subheading')).toEqual(['H4']);
+  });
+
   it('gives the name that stands in for an empty field as an example, in the language of the page', () => {
     const field = element<HTMLInputElement>('#brand-name');
     expect(field.placeholder).toBe('ex.\u00a0: Arbona Robin');
@@ -250,7 +275,7 @@ describe('the step-by-step page', () => {
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
     expect(shownSteps()).toEqual(['image']);
-    expect(document.activeElement).toBe(element('#step-image h1'));
+    expect(document.activeElement).toBe(element('#step-image h2'));
     expect(column()[0]!.text).toBe('1 nom — Rivage');
   });
 
@@ -258,7 +283,7 @@ describe('the step-by-step page', () => {
     const field = element<HTMLInputElement>('#brand-name');
     field.focus();
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    const title = element('#step-image h1');
+    const title = element('#step-image h2');
 
     expect(document.activeElement).toBe(title);
     expect(title.matches(':focus-visible')).toBe(true);
@@ -331,12 +356,12 @@ describe('the step-by-step page', () => {
     consentLink().focus();
     consentLink().click();
 
-    expect(document.activeElement).toBe(element('#step-reading h1'));
+    expect(document.activeElement).toBe(element('#step-reading h2'));
     answer(CLASSIC);
     await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
-    expect(document.activeElement).toBe(element('#step-reading h1'));
+    expect(document.activeElement).toBe(element('#step-reading h2'));
     follow('#continue-reading');
-    expect(document.activeElement).toBe(element('#step-palette h1'));
+    expect(document.activeElement).toBe(element('#step-palette h2'));
   });
 
   it('draws the figure of a reading once, so that its strokes come in once, however often the page is drawn again', async () => {
@@ -358,7 +383,7 @@ describe('the step-by-step page', () => {
 
     follow('#remove-image');
 
-    expect(document.activeElement).toBe(element('#step-image h1'));
+    expect(document.activeElement).toBe(element('#step-image h2'));
   });
 
   it('shows what the model read once it has read: the image, a sentence on what the reading is for, and the four axes', async () => {
@@ -368,7 +393,7 @@ describe('the step-by-step page', () => {
     answer(CLASSIC);
 
     await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
-    expect(element('#step-reading h1').textContent).toBe('le modèle a lu l’image');
+    expect(element('#step-reading h2').textContent).toBe('le modèle a lu l’image');
     // The link onwards names what follows, never a bare "continue".
     expect(element('#continue-reading').textContent).toBe('voir les palettes');
     expect(element('#step-reading .step-explained').textContent).toContain(
@@ -400,7 +425,7 @@ describe('the step-by-step page', () => {
     answer(CLASSIC);
 
     await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
-    expect(element('#step-reading h1').textContent).toBe('the model has read the image');
+    expect(element('#step-reading h2').textContent).toBe('the model has read the image');
     expect([...readingFigure().querySelectorAll('.reading-pole')].slice(0, 2).map((pole) => pole.textContent)).toEqual([
       'calm',
       'energetic',
@@ -513,6 +538,14 @@ describe('the step-by-step page', () => {
     expect(shownSteps()).toEqual(['export']);
     expect(sheet().hidden).toBe(false);
     expect(element('#export-links').hidden).toBe(false);
+  });
+
+  it('names the PDF after the tool while the page prints, the browser taking its name from the title, then gives the page its title back', () => {
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(document.title).toBe('charte graphique — arbona');
+
+    window.dispatchEvent(new Event('afterprint'));
+    expect(document.title).toBe('générateur de charte graphique à partir d’une image — arbona');
   });
 
   describe('at the last step', () => {
@@ -763,7 +796,7 @@ describe('the example image', () => {
     await reachReadingWithExample();
 
     expect(shownSteps()).toEqual(['reading']);
-    expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
+    expect(element('#step-reading h2').textContent).toBe('le modèle a déjà lu l’image');
     expect(element('#step-reading .step-explained').textContent).toContain(
       'le même modèle y a lu d’avance, sans rien télécharger',
     );
@@ -796,7 +829,7 @@ describe('the example image', () => {
     follow('#validate-image');
 
     expect(worker.readings).toHaveLength(1);
-    expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
+    expect(element('#step-reading h2').textContent).toBe('le modèle a déjà lu l’image');
   });
 
   it('proposes its marks in the order read in advance, with no reading and no ranking', async () => {
@@ -863,7 +896,7 @@ describe('the example image', () => {
     follow('#language-switch');
     await reachReadingWithExample();
 
-    expect(element('#step-reading h1').textContent).toBe('the model has already read the image');
+    expect(element('#step-reading h2').textContent).toBe('the model has already read the image');
     expect(element('#step-reading .step-explained').textContent).toContain(
       'the same model read in it in advance, with nothing to download',
     );
@@ -892,7 +925,7 @@ describe('the example image', () => {
     await chooseImage('mine.jpg');
     follow('#validate-image');
 
-    expect(element('#step-reading h1').textContent).toBe('le modèle lit l’image');
+    expect(element('#step-reading h2').textContent).toBe('le modèle lit l’image');
     expect(element('#step-reading .step-explained').textContent).toContain('le modèle (9\u00a0Mo)');
     expect(consentLink().hidden).toBe(false);
     expect(
@@ -1281,7 +1314,7 @@ describe('the browser’s Back and Forward buttons', () => {
     await reachPalette();
 
     await press('back', 'reading');
-    expect(document.activeElement).toBe(element('#step-reading h1'));
+    expect(document.activeElement).toBe(element('#step-reading h2'));
     await press('back', 'image');
     expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false);
     await press('back', 'name');
@@ -1291,7 +1324,7 @@ describe('the browser’s Back and Forward buttons', () => {
     await press('forward', 'reading');
     expect(readingFigure().hidden).toBe(false);
     await press('forward', 'palette');
-    expect(document.activeElement).toBe(element('#step-palette h1'));
+    expect(document.activeElement).toBe(element('#step-palette h2'));
   });
 
   it('have one entry for each step moved to, none for the page opening on the name nor for a link that moves no step, and leave the address as it was', async () => {

@@ -114,7 +114,7 @@ function licences(): { gather: () => Plugin; write: Plugin } {
 
 /** The page leaves the site with its French text and its head written in, for readers that run no script. */
 function prefilledPage(): Plugin {
-  return { name: 'prefilled-page', transformIndexHtml: { order: 'pre', handler: (html) => prefillHtml(html) } };
+  return { name: 'prefilled-page', transformIndexHtml: { order: 'pre', handler: (html) => prefillHtml(html, 'fr') } };
 }
 
 const shippedLicences = licences();

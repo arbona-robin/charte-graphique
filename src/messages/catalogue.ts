@@ -29,20 +29,25 @@ export function entryAt(entries: unknown, path: string): string | undefined {
 }
 
 /**
- * Every text the tool shows, in its two languages: the page, then the text inside the brand
- * guide. French is written first and sets the entries; English must hold the same ones.
+ * Every text the tool shows, in its two languages, with the address of the page in each: the
+ * page, then the text inside the brand guide. French is written first and sets the entries; English must hold the same ones.
  * French spaces with the ordinary no-break space (U+00A0), never the narrow one.
  */
 const fr = {
   /** The name of the language, in that language: how the link that switches to it reads. */
   languageName: 'français',
+  /** The address of the page in this language, on the site (ADR 0019): it alone decides the language of the page. */
+  address: '/outils/charte-graphique/',
   page: {
-    title: 'charte graphique — arbona',
+    /** The title of the page, for the browser's tab, search engines and link previews. */
+    title: 'générateur de charte graphique à partir d’une image — arbona',
     /** The name of the tool, after the wordmark and a slash. */
     toolName: 'charte graphique',
     /** What the tool is, for search engines and link previews: the page as it leaves the site. */
     description:
       'un outil gratuit, sans inscription, qui crée une charte graphique à partir d’une image et du nom de votre marque\u00a0: palette, typographie, marque et logo, exportés en pdf, css et svg. le modèle d’IA tourne dans votre navigateur\u00a0; votre image ne le quitte pas.',
+    /** The one text of a browser that runs no script: the tool cannot work without one. */
+    noScript: 'cet outil a besoin de javascript, qui reste désactivé dans ce navigateur.',
     sourceImage: 'image choisie',
     chooseImage: 'choisir une image',
     useExample: 'ou utiliser l’image d’exemple',
@@ -226,6 +231,8 @@ const fr = {
   },
   /** The names and the comments of the files the visitor downloads; their code keeps the names of CSS and SVG. */
   exports: {
+    /** The name of the PDF: the browser's print dialog takes it from the page's title, which the page holds while it prints. */
+    pdfName: 'charte graphique — arbona',
     tokensFile: 'charte-graphique-valeurs.css',
     logoFile: 'charte-graphique-logo.svg',
     sizesSetAs: { headings: 'Tailles des titres', body: 'Tailles du texte courant' },
@@ -289,11 +296,13 @@ export type SheetMessages = Messages['sheet'];
 
 const en: Messages = {
   languageName: 'english',
+  address: '/en/tools/brand-guide/',
   page: {
-    title: 'brand guide — arbona',
+    title: 'brand guidelines from an image, free — arbona',
     toolName: 'brand guide',
     description:
       'a free tool, with no sign-up, that makes a brand guide from an image and your brand name: palette, typography, mark and logo, exported as pdf, css and svg. the AI model runs in your browser; your image never leaves it.',
+    noScript: 'this tool needs javascript, which this browser keeps turned off.',
     sourceImage: 'chosen image',
     chooseImage: 'choose an image',
     useExample: 'or use the example image',
@@ -443,6 +452,7 @@ const en: Messages = {
     nothingSent: 'no request during the reading: your image has not left this browser',
   },
   exports: {
+    pdfName: 'brand guide — arbona',
     tokensFile: 'brand-guide-tokens.css',
     logoFile: 'brand-guide-logo.svg',
     sizesSetAs: { headings: 'Set as headings', body: 'Set as body' },

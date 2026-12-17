@@ -1,19 +1,36 @@
 /**
- * The page as it leaves the site, before any script: every element that names an entry of the
- * catalogue gets its French text, and the head gets the page's title, a description, the tags of a
- * link preview and the description of the tool as a web application. Search engines and link
- * previews that run no script so read the page; the script then writes it again in the visitor's
+ * The page as it leaves the site, before any script, in one language (#70, ADR 0019): every element
+ * that names an entry of the catalogue gets its text in that language, the link to the other language
+ * gets the other page's address, and the head gets the page's title, a description, its canonical
+ * address and its counterpart's, the tags of a link preview and the description of the tool as a web
+ * application. Search engines and link previews that run no script so read each page in its own
  * language. index.html itself holds no text, so that the catalogue stays the one source of it.
  */
-import { CATALOGUE, entryAt, type PageMessages } from '../messages/catalogue.ts';
+import { CATALOGUE, entryAt, LANGUAGES, type Language } from '../messages/catalogue.ts';
 import { escapeMarkup } from '../markup.ts';
+
+/** The site the pages are published on: their canonical addresses, and the identifiers the portfolio publishes, are on it. */
+const SITE = 'https://arbona.app';
+
+/** The locale of each language, as link previews name it. */
+const LOCALES: Record<Language, string> = { fr: 'fr_FR', en: 'en_GB' };
+
+/** The language a search engine offers to a reader of any other language. */
+const ANY_OTHER_LANGUAGE: Language = 'en';
 
 /** The characters that would break the text of an element, as entities; a quotation mark is left as it is. */
 const escapeText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-/** The page as it leaves the site: its texts written in French, and its head completed. */
-export function prefillHtml(html: string): string {
-  return withHead(fillEntries(html, CATALOGUE.fr.page), CATALOGUE.fr.page);
+/** The page as it leaves the site at the address of a language: its texts and its head written in that language. */
+export function prefillHtml(html: string, language: Language): string {
+  const filled = fillEntries(html, CATALOGUE[language].page)
+    .replace(/<html lang="[^"]*">/, `<html lang="${language}">`)
+    .replace(/(<a\b[^>]*\bid="language-switch")([^>]*)><\/a>/, (_whole, open: string, rest: string) => {
+      const other = LANGUAGES.find((candidate) => candidate !== language)!;
+      const { address, languageName } = CATALOGUE[other];
+      return `${open}${rest} href="${address}" lang="${other}" hreflang="${other}">${escapeText(languageName)}</a>`;
+    });
+  return withHead(filled, language);
 }
 
 /** The page with the text of every element that names an entry written in, from the given entries. */
@@ -36,27 +53,61 @@ export function fillEntries(html: string, entries: unknown): string {
   );
 }
 
-/** The head of the page: its title, its description, a link preview, and the tool described for search engines. */
-function withHead(html: string, page: PageMessages): string {
-  const application = {
+/** The public address of the page of a language. */
+const publicAddress = (language: Language) => `${SITE}${CATALOGUE[language].address}`;
+
+/**
+ * The head of the page: its title, its description, itself as canonical and both languages as
+ * alternates, a link preview, and the tool described for search engines as a free web application
+ * in this one language, tied to the author, the business and the site the portfolio describes.
+ */
+function withHead(html: string, language: Language): string {
+  const page = CATALOGUE[language].page;
+  const url = publicAddress(language);
+  const other = LANGUAGES.find((candidate) => candidate !== language)!;
+  const data = {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: page.title,
-    description: page.description,
-    applicationCategory: 'DesignApplication',
-    operatingSystem: 'any',
-    browserRequirements: 'JavaScript',
-    isAccessibleForFree: true,
-    inLanguage: ['fr', 'en'],
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        '@id': `${url}#application`,
+        url,
+        name: page.toolName,
+        description: page.description,
+        inLanguage: language,
+        applicationCategory: 'DesignApplication',
+        operatingSystem: 'any',
+        browserRequirements: 'JavaScript',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+        isAccessibleForFree: true,
+        author: { '@id': `${SITE}/#robin-arbona` },
+        provider: { '@id': `${SITE}/#service` },
+        isPartOf: { '@id': `${SITE}/#site` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'arbona', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: page.toolName, item: url },
+        ],
+      },
+    ],
   };
   const head = [
     `<meta name="description" content="${escapeMarkup(page.description)}" />`,
+    `<link rel="canonical" href="${url}" />`,
+    ...LANGUAGES.map(
+      (alternate) => `<link rel="alternate" hreflang="${alternate}" href="${publicAddress(alternate)}" />`,
+    ),
+    `<link rel="alternate" hreflang="x-default" href="${publicAddress(ANY_OTHER_LANGUAGE)}" />`,
     `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="arbona" />`,
+    `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${escapeMarkup(page.title)}" />`,
     `<meta property="og:description" content="${escapeMarkup(page.description)}" />`,
-    `<meta property="og:locale" content="fr_FR" />`,
-    `<meta property="og:locale:alternate" content="en_GB" />`,
-    `<script type="application/ld+json">${JSON.stringify(application).replaceAll('<', '\\u003c')}</script>`,
+    `<meta property="og:locale" content="${LOCALES[language]}" />`,
+    `<meta property="og:locale:alternate" content="${LOCALES[other]}" />`,
+    `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
   ].join('\n    ');
   return html.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(page.title)}</title>\n    ${head}`);
 }

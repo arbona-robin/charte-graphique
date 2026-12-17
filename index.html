@@ -3,26 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Every text of the page is written by the script, from the message catalogue (src/messages/catalogue.ts), in the visitor's language:
-         an element names its entry with data-message, or data-message-alt for its alternative text, by its path in the page's entries. -->
+    <!-- The one document of both pages, one per language at its own address (ADR 0019). Every text of the page comes from the message catalogue
+         (src/messages/catalogue.ts): the site sends each page with the texts and the head of its language written in (src/page/prefill-html.ts),
+         and the script writes them again after a switch of language in place. An element names its entry with data-message, or data-message-alt
+         for its alternative text, by its path in the page's entries. -->
     <title>arbona</title>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <!-- The tool runs in the browser and cannot work without a script: the one text the script cannot write, in both languages. -->
+    <!-- The tool runs in the browser and cannot work without a script: said in the language of the page. -->
     <noscript>
-      <p class="statement" lang="fr">cet outil a besoin de javascript, qui reste désactivé dans ce navigateur.</p>
-      <p class="statement" lang="en">this tool needs javascript, which this browser keeps turned off.</p>
+      <p class="statement" data-message="noScript"></p>
     </noscript>
-    <!-- Shown from the start: the site sends it with its French texts written in (src/page/prefill-html.ts), and the script writes them again in the visitor's language. -->
+    <!-- Shown from the start, with the texts of its language written in. -->
     <div class="page">
-      <!-- The wordmark and, after a slash, the name of the tool; on its line the link to the other language. -->
+      <!-- The wordmark and, after a slash, the name of the tool, the page's one main heading; on its line the link to the other language,
+           a real link to the other page, written with its address and text in (src/page/prefill-html.ts). -->
       <header class="page-header">
-        <p class="tool-heading">
-          <a class="wordmark" href="https://arbona.app/">arbona</a
-          ><span class="tool-name" data-message="toolName"></span>
-        </p>
-        <a class="detail link" id="language-switch" href="#"></a>
+        <!-- No space between the wordmark and the name: the slash between them brings its own. -->
+        <!-- prettier-ignore -->
+        <div class="tool-heading"><a class="wordmark" href="https://arbona.app/">arbona</a><h1 class="tool-name" data-message="toolName"></h1></div>
+        <a class="detail link" id="language-switch"></a>
       </header>
 
       <!-- The column of steps, written by the script: a step done is a link back to it with what was chosen, the current one is plain, those ahead are greyed. -->
@@ -34,7 +35,7 @@
       <main class="step-area">
         <section class="step" id="step-name" data-step="name" hidden>
           <p class="detail step-count"></p>
-          <h1 class="statement step-title" tabindex="-1" data-message="steps.name.title"></h1>
+          <h2 class="statement step-title" tabindex="-1" data-message="steps.name.title"></h2>
           <p class="detail step-explained" data-message="steps.name.explained"></p>
           <!-- The brand name: a bare field with a rule under it, since the Arbona brand has no framed or tinted surface. -->
           <label class="detail field-label" for="brand-name" data-message="brandName"></label>
@@ -46,7 +47,7 @@
 
         <section class="step" id="step-image" data-step="image" hidden>
           <p class="detail step-count"></p>
-          <h1 class="statement step-title" tabindex="-1" data-message="steps.image.title"></h1>
+          <h2 class="statement step-title" tabindex="-1" data-message="steps.image.title"></h2>
           <p class="detail step-explained" data-message="steps.image.explained"></p>
           <!-- The source image in use, bare, with no frame and never distorted. -->
           <img class="source-preview" id="source-preview" alt="" data-message-alt="sourceImage" hidden />
@@ -66,7 +67,7 @@
           <p class="detail step-count"></p>
           <!-- What the model does, where it runs, and the size of what the click downloads; for the example image, that it read it in advance:
                written by the script. -->
-          <h1 class="statement step-title" tabindex="-1" id="reading-title"></h1>
+          <h2 class="statement step-title" tabindex="-1" id="reading-title"></h2>
           <p class="detail step-explained" id="reading-explained"></p>
           <!-- Once the image is read: the image, and the figure of what the model read in it (#48), drawn by the script. -->
           <img
@@ -88,7 +89,7 @@
 
         <section class="step" id="step-palette" data-step="palette" hidden>
           <p class="detail step-count"></p>
-          <h1 class="statement step-title" tabindex="-1" data-message="steps.palette.title"></h1>
+          <h2 class="statement step-title" tabindex="-1" data-message="steps.palette.title"></h2>
           <p class="detail step-explained" data-message="steps.palette.explained"></p>
           <fieldset class="proposal-group" id="palette-proposals"></fieldset>
           <p class="step-validate">
@@ -98,7 +99,7 @@
 
         <section class="step" id="step-typography" data-step="typography" hidden>
           <p class="detail step-count"></p>
-          <h1 class="statement step-title" tabindex="-1" data-message="steps.typography.title"></h1>
+          <h2 class="statement step-title" tabindex="-1" data-message="steps.typography.title"></h2>
           <p class="detail step-explained" data-message="steps.typography.explained"></p>
           <fieldset class="proposal-group" id="typography-proposals"></fieldset>
           <p class="step-validate">
@@ -108,7 +109,7 @@
 
         <section class="step" id="step-mark" data-step="mark" hidden>
           <p class="detail step-count"></p>
-          <h1 class="statement step-title" tabindex="-1" data-message="steps.mark.title"></h1>
+          <h2 class="statement step-title" tabindex="-1" data-message="steps.mark.title"></h2>
           <!-- What the marks are: ranked by the model for this image and name, or, for the example image under
                another name, of the families it preferred under the example name (#66): written by the script. -->
           <p class="detail step-explained" id="mark-explained"></p>
@@ -122,7 +123,7 @@
 
         <section class="step" id="step-export" data-step="export" hidden>
           <p class="detail step-count"></p>
-          <h1 class="statement step-title" tabindex="-1" data-message="steps.export.title"></h1>
+          <h2 class="statement step-title" tabindex="-1" data-message="steps.export.title"></h2>
           <!-- What is saved, then, in the same paragraph, that the brand guide is a starting point for a graphic designer;
                on a narrow screen, where the sheet's smallest text is too small to read (ADR 0004), that the PDF is the version to read. -->
           <p class="detail step-explained">

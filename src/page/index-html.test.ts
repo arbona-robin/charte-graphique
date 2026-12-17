@@ -25,11 +25,9 @@ it('names, for each text of the document, an entry of the page in the message ca
   }
 });
 
-it('writes no text of its own but the wordmark, and the notice shown without a script, in both languages', () => {
+it('writes no text of its own but the wordmark: even the notice shown without a script names its entry', () => {
   const body = page.slice(page.indexOf('<body>'));
-  const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(body)?.[1] ?? '';
   const texts = body
-    .replace(/<noscript>[\s\S]*?<\/noscript>/, '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<[^>]+>/g, '\n')
     .split('\n')
@@ -37,8 +35,7 @@ it('writes no text of its own but the wordmark, and the notice shown without a s
     .filter(Boolean);
 
   expect(texts).toEqual(['arbona']);
-  expect(noscript).toMatch(/lang="fr"[^>]*>[^<]*javascript/i);
-  expect(noscript).toMatch(/lang="en"[^>]*>[^<]*javascript/i);
+  expect(/<noscript>([\s\S]*?)<\/noscript>/.exec(body)?.[1]).toContain('data-message="noScript"');
 });
 
 it('never forbids the browser to zoom, which reads the smallest text of a sheet page on a phone (docs/adr/0004)', () => {

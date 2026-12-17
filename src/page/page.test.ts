@@ -481,6 +481,8 @@ describe('the step-by-step page', () => {
       (input) => input.checked,
     );
 
+    expect(proposals.length).toBeGreaterThan(1);
+    expect(kept).toBeGreaterThanOrEqual(0);
     expect(proposals.map((proposal) => getComputedStyle(proposal).opacity || '1')).toEqual(proposals.map(() => '1'));
     expect(proposals.map((proposal) => getComputedStyle(proposal).borderBottomWidth)).toEqual(
       proposals.map(() => '4px'),
@@ -583,11 +585,9 @@ describe('the step-by-step page', () => {
       'texte courant',
       'légende',
     ]);
-    expect(
-      [...type.querySelectorAll('.sheet-sample-step')].every((note) =>
-        /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!),
-      ),
-    ).toBe(true);
+    const stepNotes = [...type.querySelectorAll('.sheet-sample-step')];
+    expect(stepNotes.length).toBeGreaterThan(0);
+    expect(stepNotes.every((note) => /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!))).toBe(true);
     expect(type.querySelector('.sheet-table')).toBeNull();
 
     const corners = pages[5]!;
@@ -650,6 +650,7 @@ describe('a visitor’s source image', () => {
     follow('#continue-reading');
     follow('#validate-palette');
     // A classic intent pairs two families; a modern one sets everything in one.
+    expect(typographyNames().length).toBeGreaterThan(0);
     expect(typographyNames().every((name) => name.includes('+'))).toBe(true);
   });
 
@@ -666,6 +667,7 @@ describe('a visitor’s source image', () => {
     follow('#continue-reading');
     expect(shownSteps()).toEqual(['palette']);
     follow('#validate-palette');
+    expect(typographyNames().length).toBeGreaterThan(0);
     expect(typographyNames().some((name) => name.includes('+'))).toBe(false);
   });
 
@@ -727,6 +729,7 @@ describe('a visitor’s source image', () => {
     follow('#continue-reading');
     expect(shownSteps()).toEqual(['palette']);
     follow('#validate-palette');
+    expect(typographyNames().length).toBeGreaterThan(0);
     expect(typographyNames().some((name) => name.includes('+'))).toBe(false);
   });
 

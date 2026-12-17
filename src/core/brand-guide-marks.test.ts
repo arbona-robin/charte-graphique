@@ -620,11 +620,14 @@ describe('the families that need no letter', () => {
   });
 
   it('draw the same blocks for the same name, and may draw others for another letter', () => {
-    expect(marksOf('Tour Nord')['blocks-of-primitives']).toBe(marksOf('Tour Nord')['blocks-of-primitives']);
+    const blocks = marksOf('Tour Nord')['blocks-of-primitives'];
+    expect(blocks).toMatch(/^<svg /);
+    expect(marksOf('Tour Nord')['blocks-of-primitives']).toBe(blocks);
     const others = ['Tour Nore', 'Tour Norf', 'Tour Norg', 'Tour Norh'].map(
       (name) => marksOf(name)['blocks-of-primitives'],
     );
-    expect(others.some((blocks) => blocks !== marksOf('Tour Nord')['blocks-of-primitives'])).toBe(true);
+    for (const other of others) expect(other).toMatch(/^<svg /);
+    expect(others.some((other) => other !== blocks)).toBe(true);
   });
 
   it('change nothing with classic–modern', () => {

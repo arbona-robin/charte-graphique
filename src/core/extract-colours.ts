@@ -1,5 +1,5 @@
 import type { SourcePixels } from './brand-guide.ts';
-import { hexFromLab, labFromRgb, type Lab } from './oklab.ts';
+import { chroma, hexFromLab, labFromRgb, type Lab } from './oklab.ts';
 
 /** A dominant colour of the source image, and the share of its pixels that it stands for. */
 export interface ExtractedColour {
@@ -45,7 +45,7 @@ const LIGHTNESS_WEIGHT = 0.5;
  * counts for less than hue: the palette corrects lightness anyway, so two shades of one
  * hue are closer kin than two hues of one shade.
  */
-function distanceSquared(p: Lab, q: Lab): number {
+function groupingDistance(p: Lab, q: Lab): number {
   return (LIGHTNESS_WEIGHT * (p[0] - q[0])) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
 }
 
@@ -75,7 +75,8 @@ export function extractColours(pixels: SourcePixels): ExtractedColour[] {
     const centres = clusters.map(mean);
     const next = assign(colours, centres).filter((cluster) => cluster.length > 0);
     const settled =
-      next.length === centres.length && next.every((cluster, c) => distanceSquared(mean(cluster), centres[c]!) < 1e-10);
+      next.length === centres.length &&
+      next.every((cluster, c) => groupingDistance(mean(cluster), centres[c]!) < 1e-10);
     clusters = next;
     if (settled) break;
   }
@@ -145,7 +146,7 @@ function initialCentres(colours: WeightedColour[]): Lab[] {
     const centre = colours[best]!.lab;
     centres.push(centre);
     colours.forEach((candidate, s) => {
-      distances[s] = Math.min(distances[s]!, distanceSquared(candidate.lab, centre));
+      distances[s] = Math.min(distances[s]!, groupingDistance(candidate.lab, centre));
     });
   }
   return centres;
@@ -158,7 +159,7 @@ function assign(colours: WeightedColour[], centres: Lab[]): WeightedColour[][] {
     let nearest = 0;
     let nearestDistance = Infinity;
     centres.forEach((centre, c) => {
-      const distance = distanceSquared(candidate.lab, centre);
+      const distance = groupingDistance(candidate.lab, centre);
       if (distance < nearestDistance) {
         nearest = c;
         nearestDistance = distance;
@@ -229,10 +230,9 @@ const HUE_SECTORS = 24;
  */
 export function findDistinctColour({ data }: SourcePixels, kept: Lab[]): ExtractedColour | undefined {
   const hueOf = (lab: Lab) => (Math.atan2(lab[2], lab[1]) * 180) / Math.PI;
-  const chromaOf = (lab: Lab) => Math.hypot(lab[1], lab[2]);
   const keptHues = kept
-    .filter((colour) => chromaOf(colour) >= KEPT_HUE_FROM)
-    .map((colour) => ({ hue: hueOf(colour), chroma: chromaOf(colour) }));
+    .filter((colour) => chroma(colour) >= KEPT_HUE_FROM)
+    .map((colour) => ({ hue: hueOf(colour), chroma: chroma(colour) }));
   const hueApart = (hue: number, other: number) => {
     const difference = Math.abs(hue - other) % 360;
     return Math.min(difference, 360 - difference) >= DISTINCT_HUE_ANGLE;
@@ -243,11 +243,11 @@ export function findDistinctColour({ data }: SourcePixels, kept: Lab[]): Extract
     if (data[i + 3]! < MIN_ALPHA) continue;
     opaque++;
     const lab = labFromRgb(data[i]!, data[i + 1]!, data[i + 2]!);
-    if (Math.hypot(lab[1], lab[2]) < DISTINCT_CHROMA) continue;
+    if (chroma(lab) < DISTINCT_CHROMA) continue;
     if (kept.some((colour) => Math.hypot(lab[1] - colour[1], lab[2] - colour[2]) < DISTINCT_FROM_KEPT)) continue;
     const hue = hueOf(lab);
     // A kept hue holds back the pixels of its hue that are no more vivid than it, by the distance that tells two colours apart.
-    if (keptHues.some((other) => !hueApart(hue, other.hue) && chromaOf(lab) < other.chroma + DISTINCT_FROM_KEPT))
+    if (keptHues.some((other) => !hueApart(hue, other.hue) && chroma(lab) < other.chroma + DISTINCT_FROM_KEPT))
       continue;
     const turn = (Math.atan2(lab[2], lab[1]) + Math.PI) / (2 * Math.PI);
     const sector = sectors[Math.floor(turn * HUE_SECTORS) % HUE_SECTORS]!;

@@ -7,7 +7,8 @@
 /** A colour in OKLab: lightness, green–red, blue–yellow. */
 export type Lab = readonly [L: number, a: number, b: number];
 
-function toLinear(byte: number): number {
+/** An sRGB byte as linear light, as the sRGB standard and WCAG 2 define it. */
+export function linearFromByte(byte: number): number {
   const c = byte / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
@@ -18,9 +19,9 @@ function toByte(linear: number): number {
 }
 
 export function labFromRgb(r: number, g: number, b: number): Lab {
-  const lr = toLinear(r);
-  const lg = toLinear(g);
-  const lb = toLinear(b);
+  const lr = linearFromByte(r);
+  const lg = linearFromByte(g);
+  const lb = linearFromByte(b);
 
   const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
   const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
@@ -85,15 +86,8 @@ function isDisplayable(lab: Lab): boolean {
 export function withLightness([, a, b]: Lab, lightness: number): Lab {
   const L = Math.min(1, Math.max(0, lightness));
   if (isDisplayable([L, a, b])) return [L, a, b];
-
-  let displayable = 0;
-  let tooColourful = 1;
-  for (let i = 0; i < 20; i++) {
-    const scale = (displayable + tooColourful) / 2;
-    if (isDisplayable([L, a * scale, b * scale])) displayable = scale;
-    else tooColourful = scale;
-  }
-  return [L, a * displayable, b * displayable];
+  const scale = displayableScale([L, a, b], 0, 1);
+  return [L, a * scale, b * scale];
 }
 
 /**
@@ -104,15 +98,21 @@ export function withChroma(lab: Lab, factor: number): Lab {
   const [L, a, b] = lab;
   if (factor <= 1 || isDisplayable([L, a * factor, b * factor])) return [L, a * factor, b * factor];
   if (!isDisplayable(lab)) return lab;
+  const scale = displayableScale(lab, 1, factor);
+  return [L, a * scale, b * scale];
+}
 
-  let displayable = 1;
-  let tooColourful = factor;
+/**
+ * The largest scale of a colour's chroma that sRGB can show, between one it can show and one it cannot, found by
+ * halving the gap twenty times.
+ */
+function displayableScale([L, a, b]: Lab, displayable: number, tooColourful: number): number {
   for (let i = 0; i < 20; i++) {
     const scale = (displayable + tooColourful) / 2;
     if (isDisplayable([L, a * scale, b * scale])) displayable = scale;
     else tooColourful = scale;
   }
-  return [L, a * displayable, b * displayable];
+  return displayable;
 }
 
 /** Squared distance between two OKLab colours. */

@@ -1,13 +1,10 @@
-import type { Rgb } from './oklab.ts';
+import { linearFromByte, type Rgb } from './oklab.ts';
 
 /**
  * Each byte of an sRGB channel as linear light, as WCAG 2 defines it: worked out once for the 256
  * bytes, since the palette compares thousands of colours to choose a few.
  */
-const LINEAR = Array.from({ length: 256 }, (_, byte) => {
-  const c = byte / 255;
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-});
+const LINEAR = Array.from({ length: 256 }, (_, byte) => linearFromByte(byte));
 
 /** Relative luminance of an sRGB colour, as defined by WCAG 2. */
 function luminance([r, g, b]: Rgb): number {

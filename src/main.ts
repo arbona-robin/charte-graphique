@@ -71,7 +71,7 @@ const keptProposals = createKeptProposals(() => ({
   intent: sourceImage.intent(),
   ...markRanking.orders(),
 }));
-const exportFiles = createExportLinks(pageLanguage.language, showStatus);
+const exportFiles = createExportLinks(pageLanguage.language, () => nameOrExample(brandNameField.value), showStatus);
 const stepColumn = createStepColumn(
   () => ({
     language: pageLanguage.language(),

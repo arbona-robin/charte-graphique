@@ -1,6 +1,6 @@
 /**
  * The links of the export step: the token export, the logo export made at the first click, and
- * the print of the sheet, under the PDF's own name. A file is made in the page and kept at a local address: following the
+ * the print of the sheet, under the PDF's own name, the brand name's. A file is made in the page and kept at a local address: following the
  * link saves it, and sends nothing.
  */
 import type { BrandGuide } from '../core/brand-guide.ts';
@@ -10,8 +10,11 @@ import { element, onFollow } from './elements.ts';
 import { fontFilesOf } from './font-files.ts';
 import type { Status } from './page-language.ts';
 
-/** Listens on the export links, and returns how to point them at the brand guide on display. */
-export function createExportLinks(language: () => Language, say: (status: Status) => void) {
+/**
+ * Listens on the export links, and returns how to point them at the brand guide on display. The PDF is
+ * named after the brand name in use, the example name standing in for none, as in the brand guide.
+ */
+export function createExportLinks(language: () => Language, brandName: () => string, say: (status: Status) => void) {
   const tokenExport = element<HTMLAnchorElement>('#token-export');
   const printLink = element<HTMLAnchorElement>('#print-sheet');
   const logoExport = element<HTMLAnchorElement>('#logo-export');
@@ -30,11 +33,12 @@ export function createExportLinks(language: () => Language, say: (status: Status
   });
 
   // The print dialog names the PDF after the page's title, which says what the page is for search engines:
-  // while the page prints, whatever started it, the title is the PDF's name, and the page's own comes back after.
+  // while the page prints, whatever started it, the title is the PDF's name, the brand name and the document in the
+  // language in use, and the page's own comes back after.
   let pageTitle = document.title;
   window.addEventListener('beforeprint', () => {
     pageTitle = document.title;
-    document.title = CATALOGUE[language()].exports.pdfName;
+    document.title = CATALOGUE[language()].exports.pdfName(brandName());
   });
   window.addEventListener('afterprint', () => {
     document.title = pageTitle;

@@ -562,12 +562,42 @@ describe('the step-by-step page', () => {
     expect(element('#export-links').hidden).toBe(false);
   });
 
-  it('names the PDF after the tool while the page prints, the browser taking its name from the title, then gives the page its title back', () => {
-    window.dispatchEvent(new Event('beforeprint'));
-    expect(document.title).toBe('charte graphique — arbona');
+  describe('the name of the PDF, which the browser takes from the title while the page prints', () => {
+    /** The title while the page prints, and once it has printed. */
+    function printedTitles(): { printing: string; after: string } {
+      window.dispatchEvent(new Event('beforeprint'));
+      const printing = document.title;
+      window.dispatchEvent(new Event('afterprint'));
+      return { printing, after: document.title };
+    }
+    const typeName = (name: string) => {
+      const field = element<HTMLInputElement>('#brand-name');
+      field.value = name;
+      field.dispatchEvent(new Event('input'));
+    };
 
-    window.dispatchEvent(new Event('afterprint'));
-    expect(document.title).toBe('générateur de charte graphique à partir d’une image — arbona');
+    it('is the brand name typed, trimmed, then the document, and the page has its title back after', () => {
+      typeName('  Maison Ocre ');
+
+      expect(printedTitles()).toEqual({
+        printing: 'Maison Ocre — charte graphique',
+        after: 'générateur de charte graphique à partir d’une image — arbona',
+      });
+    });
+
+    it('is the example name with no name typed', () => {
+      expect(printedTitles().printing).toBe('Arbona Robin — charte graphique');
+    });
+
+    it('is in the language in use after a switch in place, the page’s title in it too after', () => {
+      typeName('Maison Ocre');
+      expect(clickLanguageLink()).toBe(true);
+
+      expect(printedTitles()).toEqual({
+        printing: 'Maison Ocre — brand guide',
+        after: 'brand guidelines from an image, free — arbona',
+      });
+    });
   });
 
   describe('at the last step', () => {

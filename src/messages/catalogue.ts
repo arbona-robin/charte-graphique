@@ -390,8 +390,11 @@ const fr = {
   },
   /** The names and the comments of the files the visitor downloads; their code keeps the names of CSS and SVG. */
   exports: {
-    /** The name of the PDF: the browser's print dialog takes it from the page's title, which the page holds while it prints. */
-    pdfName: 'charte graphique — arbona',
+    /**
+     * The name of the PDF, the brand name first, then the document (#72): the browser's print dialog takes it from
+     * the page's title, which the page holds while it prints.
+     */
+    pdfName: (brandName: string) => `${brandName} — charte graphique`,
     tokensFile: 'charte-graphique-valeurs.css',
     logoFile: 'charte-graphique-logo.svg',
     sizesSetAs: { headings: 'Tailles des titres', body: 'Tailles du texte courant' },
@@ -746,7 +749,7 @@ const en: Messages = {
     nothingSent: 'no request during the reading: your image has not left this browser',
   },
   exports: {
-    pdfName: 'brand guide — arbona',
+    pdfName: (brandName: string) => `${brandName} — brand guide`,
     tokensFile: 'brand-guide-tokens.css',
     logoFile: 'brand-guide-logo.svg',
     sizesSetAs: { headings: 'Set as headings', body: 'Set as body' },

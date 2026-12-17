@@ -33,6 +33,7 @@ const brandNameField = element<HTMLInputElement>('#brand-name');
 const status = element('#status');
 const dashboard = element<ArbonaDashboard>('arbona-dashboard');
 const explainer = element('#explainer');
+const explainerLink = element<HTMLAnchorElement>('#explainer-link');
 
 const pageLanguage = createPageLanguage();
 const showStatus = pageLanguage.say;
@@ -170,11 +171,14 @@ onFollow(
 
 onFollow(element('#remove-image'), removeSourceImage);
 
-// The link of the first screen is a real link to the explainer, which a fragment navigation would make an entry of the
-// history with no step, which the step history would pass over by going back. With the script, the page goes to the
-// explainer in place, at once, and gives the keyboard focus to its first heading, so that the visitor reads on from there.
-onFollow(element<HTMLAnchorElement>('#explainer-link'), () => {
-  explainer.scrollIntoView({ behavior: 'instant', block: 'start' });
+// The link of the first screen is a real link to the explainer. A fragment navigation would add an entry of the
+// history with no step, which the step history passes over by going back: with the script, the page goes to the
+// explainer in place. It scrolls there smoothly, so that the visitor sees they are still on the same page, and at
+// once for a visitor who asks for less motion. The keyboard focus goes to the explainer's first heading without
+// scrolling, so that the visitor reads on from there and the smooth scroll is not cut short.
+onFollow(explainerLink, () => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  explainer.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
   explainer.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
 });
 
@@ -295,7 +299,7 @@ function render(): void {
     section.hidden = section.dataset.step !== flow.current;
   // The explainer and the link that announces it stand at the name step alone, where the visitor has not started (ADR 0021).
   explainer.hidden = flow.current !== 'name';
-  setShown(element('#explainer-link'), flow.current === 'name');
+  setShown(explainerLink, flow.current === 'name');
   // An intent read in advance was read by no model in this browser: the dashboard shows no reading for it.
   dashboard.readingShown = !sourceImage.intentReadInAdvance();
   stepViews.draw(flow.current, guide);

@@ -81,6 +81,13 @@ const column = () =>
     link: line.querySelector('a') !== null,
   }));
 
+/** Types a brand name in its field, as the visitor does. */
+function typeBrandName(name: string): void {
+  const field = element<HTMLInputElement>('#brand-name');
+  field.value = name;
+  field.dispatchEvent(new Event('input'));
+}
+
 /** Follows a link, as a click does. */
 const follow = (selector: string) => element<HTMLAnchorElement>(selector).click();
 
@@ -570,14 +577,9 @@ describe('the step-by-step page', () => {
       window.dispatchEvent(new Event('afterprint'));
       return { printing, after: document.title };
     }
-    const typeName = (name: string) => {
-      const field = element<HTMLInputElement>('#brand-name');
-      field.value = name;
-      field.dispatchEvent(new Event('input'));
-    };
 
     it('is the brand name typed, trimmed, then the document, and the page has its title back after', () => {
-      typeName('  Maison Ocre ');
+      typeBrandName('  Maison Ocre ');
 
       expect(printedTitles()).toEqual({
         printing: 'Maison Ocre — charte graphique',
@@ -590,7 +592,7 @@ describe('the step-by-step page', () => {
     });
 
     it('is in the language in use after a switch in place, the page’s title in it too after', () => {
-      typeName('Maison Ocre');
+      typeBrandName('Maison Ocre');
       expect(clickLanguageLink()).toBe(true);
 
       expect(printedTitles()).toEqual({
@@ -1402,7 +1404,11 @@ describe('the explainer under the tool', () => {
     expect(explainerShown()).toEqual({ explainer: true, link: true });
   });
 
-  it('is reached by its link in place, at once, the focus on its first heading, with no entry in the history and the address unchanged', () => {
+  /**
+   * Follows the link to the explainer as a plain click does, the visitor asking for reduced motion or not, and
+   * returns how the page scrolled to the explainer and whether it kept the click from the browser.
+   */
+  function followExplainerLink(reducedMotion: boolean): { scrolled: ScrollIntoViewOptions[]; prevented: boolean } {
     const scrolled: ScrollIntoViewOptions[] = [];
     const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
       this: HTMLElement,
@@ -1410,25 +1416,41 @@ describe('the explainer under the tool', () => {
     ) {
       if (this.id === 'explainer') scrolled.push(options as ScrollIntoViewOptions);
     });
+    const matchMedia = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation(
+        (query: string) =>
+          ({ matches: reducedMotion && query === '(prefers-reduced-motion: reduce)', media: query }) as MediaQueryList,
+      );
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    explainerLink().dispatchEvent(click);
+    scroll.mockRestore();
+    matchMedia.mockRestore();
+    return { scrolled, prevented: click.defaultPrevented };
+  }
+
+  it('is reached by its link in place, scrolling smoothly, the focus on its first heading, with no entry in the history and the address unchanged', () => {
     const entries = history.length;
     const address = location.href;
 
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
-    explainerLink().dispatchEvent(click);
+    expect(followExplainerLink(false)).toEqual({
+      scrolled: [{ behavior: 'smooth', block: 'start' }],
+      prevented: true,
+    });
 
-    expect(click.defaultPrevented).toBe(true);
-    expect(scrolled).toEqual([{ behavior: 'instant', block: 'start' }]);
     expect(document.activeElement).toBe(explainer().querySelector('h2'));
     expect(history.length).toBe(entries);
     expect(location.href).toBe(address);
     expect(shownSteps()).toEqual(['name']);
-    scroll.mockRestore();
+  });
+
+  it('is reached at once by its link when the visitor asks for less motion', () => {
+    expect(followExplainerLink(true).scrolled).toEqual([{ behavior: 'instant', block: 'start' }]);
+    expect(document.activeElement).toBe(explainer().querySelector('h2'));
   });
 
   it('is written in the other language, its pictures too, on a switch in place', () => {
-    const field = element<HTMLInputElement>('#brand-name');
-    field.value = 'Rivage';
-    field.dispatchEvent(new Event('input'));
+    typeBrandName('Rivage');
 
     expect(clickLanguageLink()).toBe(true);
 

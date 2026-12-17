@@ -30,11 +30,11 @@ import {
   type Box,
   type MarkColours,
 } from './mark-strokes.ts';
-import { drawableCharacters, GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
+import { drawableWords, GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
-export const MONOGRAM_FAMILIES = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'] as const;
+const MONOGRAM_FAMILIES = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'] as const;
 
-export type MonogramFamily = (typeof MONOGRAM_FAMILIES)[number];
+type MonogramFamily = (typeof MONOGRAM_FAMILIES)[number];
 
 /** The colours a monogram is drawn in: the one it is read by, and the background it sits on. */
 type MonogramColours = Pick<MarkColours, 'main' | 'background'>;
@@ -72,10 +72,7 @@ const CLEARANCE_SAMPLES = 8;
  * or the first two of a name of one word. None when the name holds fewer than two.
  */
 export function monogramInitials(brandName: string): [string, string] | null {
-  const words = brandName
-    .split(/\s+/)
-    .map(drawableCharacters)
-    .filter((word) => word.length > 0);
+  const words = drawableWords(brandName);
   const [first, second] = words.length >= 2 ? [words[0]![0], words[1]![0]] : [words[0]?.[0], words[0]?.[1]];
   return first && second ? [first, second] : null;
 }

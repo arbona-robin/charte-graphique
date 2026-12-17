@@ -25,11 +25,11 @@ import {
   type Box,
   type MarkColours,
 } from './mark-strokes.ts';
-import { drawableCharacters, SKELETONS } from './skeletons.ts';
+import { drawableCharacters, drawableWords, SKELETONS } from './skeletons.ts';
 
-export const WHOLE_NAME_FAMILIES = ['name-stacked', 'name-in-band'] as const;
+const WHOLE_NAME_FAMILIES = ['name-stacked', 'name-in-band'] as const;
 
-export type WholeNameFamily = (typeof WHOLE_NAME_FAMILIES)[number];
+type WholeNameFamily = (typeof WHOLE_NAME_FAMILIES)[number];
 
 /** The colours a whole name is drawn in: the one it is read by, and the background. */
 type WholeNameColours = Pick<MarkColours, 'main' | 'background'>;
@@ -58,21 +58,13 @@ function drawsWhole(brandName: string): boolean {
   return drawableCharacters(brandName).length === written.length;
 }
 
-/** The words of a name as the skeletons draw them; a word with no drawable character is no word. */
-function wordsOf(brandName: string): string[][] {
-  return brandName
-    .split(/\s+/)
-    .map(drawableCharacters)
-    .filter((word) => word.length > 0);
-}
-
 /** The whole-name marks of a brand name, each the inside of a square SVG 100 units wide; one the name is too long for, or has no character for, is left out. */
 export function drawWholeName(
   brandName: string,
   intent: Intent,
   colours: WholeNameColours,
 ): Partial<Record<WholeNameFamily, string>> {
-  const words = wordsOf(brandName);
+  const words = drawableWords(brandName);
   // The mark is the logo on its own: a name it would draw without one of its characters would be cut.
   if (words.length === 0 || !drawsWhole(brandName)) return {};
   const still = stillIntent(intent);

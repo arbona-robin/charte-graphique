@@ -32,6 +32,7 @@ import { createPageLanguage, type Status } from './page/page-language.ts';
 import { listenForDrops } from './page/drop-image.ts';
 import { createExportLinks } from './page/export-links.ts';
 import { createStepHistory } from './page/step-history.ts';
+import { createImageInUse } from './page/image-in-use.ts';
 import { registerServiceWorker } from './offline/register.ts';
 import {
   canReach,
@@ -82,39 +83,12 @@ const messages = (): PageMessages => CATALOGUE[pageLanguage.language()].page;
 /** Where the visitor is among the steps. */
 let flow: Flow = startFlow();
 
-/** What the brand guide is made from. Nothing is shown past the image before a source image is chosen. */
-let pixels: SourcePixels | undefined;
-/** Whether the source image in use is the example image, as the column of steps says. */
-let exampleInUse = false;
-/** Whether the intent of the source image in use was read in advance by the same model, as the example image's was: it is never presented as read on the visitor's device. */
-let intentWasReadInAdvance = false;
 /** The kept palette proposal, by its kind: its rank may change when the intent does. None before a choice. */
 let keptPalette: PaletteKind | undefined;
 /** The kept typography proposal, by the family of its headings, which no two proposals share: its rank may change when the intent does. None before a choice. */
 let keptTypography: string | undefined;
 /** The kept mark proposal, by its family and variant, which the order of the marks keeps among the proposals whatever palette is kept. None before a choice. */
 let keptMark: MarkIdentity | undefined;
-/** The source image file in use, which the model reads. */
-let sourceImage: Blob | undefined;
-/** The intent the model read in the source image in use. None before its reading: no brand guide exists until then (ADR 0007). */
-let readIntentOfImage: Intent | undefined;
-/** An intent set by hand with the development controls, which overrides the read one until they are reset. Never in production. */
-let handSetIntent: Intent | undefined;
-/**
- * Whether the next image waits for a click on the consent link: until the visitor's first click,
- * unless the browser keeps the model already, and again after a download that failed.
- */
-let askBeforeReading = true;
-/** Whether the model failed to read the source image in use, which the consent link may then try again: the model is loaded, and no consent is asked again for the next image. */
-let readingFailed = false;
-/** Whether the page has looked for the model in the browser's cache: the consent link waits for the answer. */
-let keptModelChecked = false;
-/** Whether the model is reading the source image in use. */
-let readingUnderWay = false;
-/** The number of the reading the page waits for: that of the source image in use. A reading of any other image is never shown. */
-let awaitedReading = 0;
-/** The vector the model gave for the source image in use, which the marks are ranked by closeness to. None for an image no model read here. */
-let imageVector: Float32Array | undefined;
 /**
  * The order of the marks the model gave (#42), for what it ranked: the source image, the brand
  * name and the intent the marks were drawn for, by a key. None, or another key, until it is given.
@@ -132,24 +106,35 @@ registerServiceWorker();
 
 /** The model, in its worker: started only by the first reading, after the visitor's consent. */
 const model = createModelReader();
-model.listen(onModelEvent);
+/** The source image in use, its reading and its intent. */
+const sourceImage = createImageInUse({
+  decode: readSourceImage,
+  model,
+  say: showStatus,
+  showIntent: (intent) => intentControls?.show(intent),
+  placed: showNewImage,
+});
+// What the model worker says. Only the reading of the image in use, and the ranking of its marks,
+// change the page; once read, the reading step shows what the model read, and its link leads on.
+model.listen((event) => {
+  if (sourceImage.hear(event)) render();
+  else if (event.type === 'ranked' && event.ranking === rankingUnderWay?.ranking) {
+    const { key, candidates } = rankingUnderWay;
+    markOrder = { key, order: event.order.map((rank) => candidates[rank]!) };
+    rankingUnderWay = undefined;
+    if (pageLanguage.said() === 'rankingFailed') showStatus(undefined);
+    render();
+  } else if (event.type === 'error' && 'ranking' in event) {
+    if (event.ranking !== rankingUnderWay?.ranking) return;
+    // Without the model's order every candidate is offered: an order it did not give is never shown.
+    markOrder = { key: rankingUnderWay.key, order: undefined };
+    rankingUnderWay = undefined;
+    showStatus('rankingFailed');
+    render();
+  }
+});
 // The dashboard hears every event of the model, and nothing else of the tool.
 model.listen((event) => dashboard.hear(event));
-
-/** Counts selections, so that a slow decode cannot overwrite a newer image, nor bring back a removed one. */
-let latestSelection = 0;
-
-/** The intent in use: one set by hand in development, or the one the model read. */
-const intentInUse = (): Intent | undefined => handSetIntent ?? readIntentOfImage;
-
-/** Whether the intent in use is the one read in advance: an intent set by hand in development is not. */
-const intentInUseReadInAdvance = (): boolean => intentWasReadInAdvance && !handSetIntent;
-
-/** What the visitor has given, on which the steps after the image depend. */
-const given = (): Given => ({
-  image: pixels !== undefined,
-  intent: pixels !== undefined && intentInUse() !== undefined,
-});
 
 pageLanguage.write();
 render();
@@ -160,11 +145,7 @@ useExample.href = EXAMPLE_IMAGE.address;
 void modelIsKept()
   .catch(() => false)
   .then((kept) => {
-    keptModelChecked = true;
-    if (kept && askBeforeReading) {
-      askBeforeReading = false;
-      if (sourceImage && !intentInUse() && !readingUnderWay) readSourceImageWithModel();
-    }
+    sourceImage.heardKeptModel(kept);
     render();
   });
 
@@ -189,14 +170,14 @@ input.addEventListener('change', () => {
   const file = input.files?.[0];
   // The control is emptied, so that choosing the same file again later is a change too.
   input.value = '';
-  if (file) void useSourceImage(file);
+  if (file) void sourceImage.use(file);
 });
 
 // The example image is fetched from the tool's own origin and decoded like a file of the visitor's; its intent was read in advance, so the model is neither downloaded nor asked.
 onFollow(
   useExample,
   () =>
-    void useSourceImage(
+    void sourceImage.use(
       fetch(EXAMPLE_IMAGE.address).then((response) => {
         if (!response.ok) throw new Error(`The example image answered ${response.status}`);
         return response.blob();
@@ -207,7 +188,7 @@ onFollow(
 
 onFollow(removeImageLink, removeSourceImage);
 
-listenForDrops(pageLanguage, (file) => void useSourceImage(file));
+listenForDrops(pageLanguage, (file) => void sourceImage.use(file));
 
 const exportFiles = createExportLinks(pageLanguage.language, showStatus);
 
@@ -218,9 +199,9 @@ onFollow(languageSwitch, () => {
 });
 
 const stepHistory = createStepHistory(
-  () => ({ step: flow.current, image: awaitedReading, given: given() }),
+  () => ({ step: flow.current, image: sourceImage.reading(), given: sourceImage.given() }),
   (step) => {
-    flow = goTo(flow, step, given());
+    flow = goTo(flow, step, sourceImage.given());
     render();
     focusStepTitle();
   },
@@ -229,7 +210,7 @@ const stepHistory = createStepHistory(
 /** Shows a step, if it can be reached, and gives the keyboard focus to its title so that the visitor goes on from there. A step moved to is an entry of the browser's history. */
 function showStep(step: Step): void {
   const before = flow.current;
-  flow = goTo(flow, step, given());
+  flow = goTo(flow, step, sourceImage.given());
   render();
   if (flow.current !== before) stepHistory.add();
   focusStepTitle();
@@ -241,51 +222,18 @@ function focusStepTitle(): void {
 }
 
 /**
- * Makes an image the source image, whatever way it came. When it cannot be read, a message
- * says so and the image in use, if any, stays in place. A new image brings a visitor past it
+ * Shows the page for a new source image, once it is in use. A new image brings a visitor past it
  * back to the image step: the steps after it wait for its reading.
  */
-async function useSourceImage(
-  image: Blob | Promise<Blob>,
-  {
-    failure = 'unreadable',
-    example = false,
-    readInAdvance,
-  }: { failure?: Status; example?: boolean; readInAdvance?: Intent } = {},
-): Promise<void> {
-  const selection = ++latestSelection;
-
-  let blob, analysed;
-  try {
-    blob = await image;
-    analysed = await readSourceImage(blob);
-  } catch {
-    // The image in use, and its reading under way, stay.
-    if (selection === latestSelection) showStatus(failure);
-    return;
-  }
-  if (selection !== latestSelection) return;
-
+function showNewImage(file: Blob): void {
   // Where the keyboard focus was on a way to choose an image, it goes on to the validation, since those ways are hidden now.
   const focusWasOnChoice = document.activeElement === input || document.activeElement === useExample;
   const stepBefore = flow.current;
-  showStatus(undefined);
-  showSourceImage(blob);
-  pixels = analysed;
-  sourceImage = blob;
-  exampleInUse = example;
-  awaitedReading = selection;
-  readingUnderWay = false;
-  readingFailed = false;
-  imageVector = undefined;
+  showSourceImage(file);
   rankingUnderWay = undefined;
   flow = withoutImage(flow);
   stepHistory.rewrite();
   // The kept proposals stay, where the next brand guide still offers them.
-  readIntentOfImage = readInAdvance;
-  intentWasReadInAdvance = readInAdvance !== undefined;
-  if (readInAdvance) intentControls?.show(readInAdvance);
-  else if (!handSetIntent && !askBeforeReading) readSourceImageWithModel();
   render();
   if (flow.current !== stepBefore) focusStepTitle();
   else if (focusWasOnChoice) validateImage.focus();
@@ -293,18 +241,8 @@ async function useSourceImage(
 
 /** Removes the source image: the ways to choose one come back, and the steps after the image are out of reach again. */
 function removeSourceImage(): void {
-  // A decode or a reading still under way is never shown.
-  latestSelection++;
-  awaitedReading = 0;
-  readingUnderWay = false;
-  readingFailed = false;
-  imageVector = undefined;
+  sourceImage.remove();
   rankingUnderWay = undefined;
-  pixels = undefined;
-  sourceImage = undefined;
-  readIntentOfImage = undefined;
-  exampleInUse = false;
-  intentWasReadInAdvance = false;
   if (preview.src) URL.revokeObjectURL(preview.src);
   preview.removeAttribute('src');
   flow = withoutImage(flow);
@@ -316,61 +254,11 @@ function removeSourceImage(): void {
 
 // The click is the consent: the model downloads, then reads the image, and every later image in this visit.
 onFollow(readImageLink, () => {
-  askBeforeReading = false;
-  readSourceImageWithModel();
+  sourceImage.consent();
   render();
   // The link is hidden while the model reads: the focus goes to the step's title, beside the status that says so.
   focusStepTitle();
 });
-
-/** Asks the model to read the source image in use. Its reading carries the number of the selection, so that only the latest is shown. */
-function readSourceImageWithModel(): void {
-  if (!sourceImage) return;
-  readingUnderWay = true;
-  readingFailed = false;
-  showStatus('reading');
-  model.read(awaitedReading, sourceImage);
-}
-
-/** What the status line says of each kind of failure of the model. */
-const FAILURES: Record<ModelErrorKind, Status> = {
-  unsupported: 'unsupported',
-  download: 'downloadFailed',
-  reading: 'readingFailed',
-};
-
-/** What the model worker says. Only the reading of the image in use changes the page; once read, the reading step shows what the model read, and its link leads on. */
-function onModelEvent(event: ModelEvent): void {
-  if (event.type === 'done' && event.reading === awaitedReading) {
-    imageVector = event.vector;
-    readIntentOfImage = readIntent(event.vector, CALIBRATION);
-    readingUnderWay = false;
-    if (!handSetIntent) intentControls?.show(readIntentOfImage);
-    showStatus(undefined);
-    render();
-  } else if (event.type === 'ranked' && event.ranking === rankingUnderWay?.ranking) {
-    const { key, candidates } = rankingUnderWay;
-    markOrder = { key, order: event.order.map((rank) => candidates[rank]!) };
-    rankingUnderWay = undefined;
-    if (pageLanguage.said() === 'rankingFailed') showStatus(undefined);
-    render();
-  } else if (event.type === 'error' && 'ranking' in event) {
-    if (event.ranking !== rankingUnderWay?.ranking) return;
-    // Without the model's order every candidate is offered: an order it did not give is never shown.
-    markOrder = { key: rankingUnderWay.key, order: undefined };
-    rankingUnderWay = undefined;
-    showStatus('rankingFailed');
-    render();
-  } else if (event.type === 'error' && 'reading' in event && event.reading === awaitedReading) {
-    readingUnderWay = false;
-    showStatus(FAILURES[event.kind]);
-    // A download that failed is asked for again; a reading that failed may be tried again on the same image.
-    // A device that cannot run the model has no use for the link.
-    if (event.kind === 'download') askBeforeReading = true;
-    readingFailed = event.kind === 'reading';
-    render();
-  }
-}
 
 // The controls that set the intent by hand are a development instrument: the condition
 // is settled at build time, so a production build leaves the whole module out.
@@ -378,15 +266,13 @@ if (import.meta.env.DEV) {
   void import('./dev/intent-controls.ts').then(({ mountIntentControls }) => {
     intentControls = mountIntentControls(
       (chosen) => {
-        handSetIntent = chosen;
+        sourceImage.setIntentByHand(chosen);
         render();
       },
       // A reference image shows at once, at the intent the model read in it in advance, from its palette.
-      (image, read) => void useSourceImage(image, { readInAdvance: read }).then(() => showStep('palette')),
+      (reference, read) => void sourceImage.use(reference, { readInAdvance: read }).then(() => showStep('palette')),
       () => {
-        handSetIntent = undefined;
-        if (readIntentOfImage) intentControls?.show(readIntentOfImage);
-        else if (sourceImage && !askBeforeReading && !readingUnderWay) readSourceImageWithModel();
+        sourceImage.setIntentByHand(undefined);
         render();
       },
     );
@@ -401,7 +287,8 @@ function showSourceImage(file: Blob): void {
 
 /** The brand guide of the current inputs, with the kept proposals. None before the model has read the image: there is no intent yet. */
 function currentGuide(): BrandGuide | undefined {
-  const intent = intentInUse();
+  const pixels = sourceImage.pixels();
+  const intent = sourceImage.intent();
   if (!pixels || !intent) return undefined;
   // A first pass lists the proposals of this intent, to find where the kept palette and typography now rank.
   // When the intent no longer offers a kept proposal, the first one is kept.
@@ -429,7 +316,9 @@ function currentGuide(): BrandGuide | undefined {
 
 /** The order of the example image's marks read in advance under the example name, while its intent read in advance is in use. */
 function exampleOrder(): MarkIdentity[] | undefined {
-  return exampleInUse && intentInUseReadInAdvance() ? EXAMPLE_IMAGE.markOrderFor(EXAMPLE_BRAND_NAME) : undefined;
+  return sourceImage.isExample() && sourceImage.intentReadInAdvance()
+    ? EXAMPLE_IMAGE.markOrderFor(EXAMPLE_BRAND_NAME)
+    : undefined;
 }
 
 /** Whether the marks are those of the families the model preferred for the example image, drawn from another name than the example's (#66). */
@@ -439,12 +328,12 @@ function marksByFamily(): boolean {
 
 /** What an order of the marks is for: the image the model read, the brand name and the intent the marks are drawn for. */
 function rankingKey(): string {
-  return `${awaitedReading}|${brandNameOrExample()}|${JSON.stringify(intentInUse())}`;
+  return `${sourceImage.reading()}|${brandNameOrExample()}|${JSON.stringify(sourceImage.intent())}`;
 }
 
 /** Whether the marks wait for the model's order: an image it read here, whose order for these marks has not come. */
 function marksAwaitOrder(): boolean {
-  return imageVector !== undefined && intentInUse() !== undefined && markOrder?.key !== rankingKey();
+  return sourceImage.vector() !== undefined && sourceImage.intent() !== undefined && markOrder?.key !== rankingKey();
 }
 
 /**
@@ -453,25 +342,21 @@ function marksAwaitOrder(): boolean {
  * A ranking already asked or given for them is not asked again; one for other inputs is let go.
  */
 async function rankMarks(): Promise<void> {
-  const intent = intentInUse();
+  const pixels = sourceImage.pixels();
+  const intent = sourceImage.intent();
+  const vector = sourceImage.vector();
   const key = rankingKey();
   // Not from the name step: a name still being typed is not ranked.
-  if (
-    flow.current === 'name' ||
-    !pixels ||
-    !intent ||
-    !imageVector ||
-    !marksAwaitOrder() ||
-    rankingUnderWay?.key === key
-  )
+  if (flow.current === 'name' || !pixels || !intent || !vector || !marksAwaitOrder() || rankingUnderWay?.key === key)
     return;
   const ranking = ++latestRanking;
   const { candidates, images: draw } = marksForModel(pixels, brandNameOrExample(), intent);
   rankingUnderWay = { ranking, key, candidates };
   const images = await draw();
   // Inputs changed while the marks were drawn: their ranking is no longer the one awaited.
-  if (rankingUnderWay?.ranking !== ranking || !imageVector) return;
-  model.rank(ranking, imageVector, images);
+  const vectorNow = sourceImage.vector();
+  if (rankingUnderWay?.ranking !== ranking || !vectorNow) return;
+  model.rank(ranking, vectorNow, images);
 }
 
 /** The brand name, or the example name that stands in for a name that is missing or blank. */
@@ -482,13 +367,13 @@ function brandNameOrExample(): string {
 /** Draws the page for where the visitor is: the column of steps, and the current step alone. */
 function render(): void {
   // A step that can no longer be reached (its intent set by hand, then reset in development) gives way to the image.
-  if (!canReach(flow.current, given())) flow = withoutImage(flow);
+  if (!canReach(flow.current, sourceImage.given())) flow = withoutImage(flow);
   const guide = currentGuide();
   renderColumn(guide);
   for (const section of document.querySelectorAll<HTMLElement>('.step'))
     section.hidden = section.dataset.step !== flow.current;
   // An intent read in advance was read by no model in this browser: the dashboard shows no reading for it.
-  dashboard.readingShown = !intentInUseReadInAdvance();
+  dashboard.readingShown = !sourceImage.intentReadInAdvance();
   renderStep(flow.current, guide);
   // The status line is said in the step shown, above the link that validates it.
   const section = element(`#step-${flow.current}`);
@@ -501,7 +386,7 @@ function render(): void {
 
 /** Writes the column of steps: a step done is a link back to it with what was chosen, the current one plain, those ahead greyed. */
 function renderColumn(guide = currentGuide()): void {
-  const now = given();
+  const now = sourceImage.given();
   stepList.replaceChildren(
     ...STEPS.map((step, rank) => {
       const state = stepState(flow, step, now);
@@ -547,13 +432,17 @@ function chosenAt(step: Step, guide: BrandGuide | undefined): string | undefined
     case 'name':
       return brandNameOrExample();
     case 'image':
-      return pixels ? (exampleInUse ? text.chosen.exampleImage : text.chosen.ownImage) : undefined;
+      return sourceImage.pixels()
+        ? sourceImage.isExample()
+          ? text.chosen.exampleImage
+          : text.chosen.ownImage
+        : undefined;
     case 'reading':
-      if (!intentInUse()) return undefined;
+      if (!sourceImage.intent()) return undefined;
       // The intent of the example image was read in advance, and is said to be; the visitor's own reading by its strongest trait.
-      return intentInUseReadInAdvance()
+      return sourceImage.intentReadInAdvance()
         ? text.chosen.readInAdvance
-        : (strongestTrait(intentInUse()!, text.readingFigure) ?? text.chosen.read);
+        : (strongestTrait(sourceImage.intent()!, text.readingFigure) ?? text.chosen.read);
     case 'palette':
       return guide && text.paletteKinds[guide.paletteProposals.find(({ palette }) => palette === guide.palette)!.kind];
     case 'typography':
@@ -572,8 +461,8 @@ const familiesOf = (typography: BrandGuide['typography']) => typography.families
 /** Fills the current step: its place among the steps, and what it shows of the inputs and the brand guide. */
 function renderStep(step: Step, guide: BrandGuide | undefined): void {
   element(`#step-${step} .step-count`).textContent = messages().stepCount(STEPS.indexOf(step) + 1, STEPS.length);
-  const hasImage = pixels !== undefined;
-  const read = intentInUse() !== undefined;
+  const hasImage = sourceImage.pixels() !== undefined;
+  const read = sourceImage.intent() !== undefined;
 
   setShown(preview, hasImage);
   setShown(removeImageLink, hasImage);
@@ -583,13 +472,12 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   setShown(chooseImage, !hasImage);
   setShown(useExample, !hasImage);
 
-  const askingConsent =
-    hasImage && !read && !readingUnderWay && keptModelChecked && (askBeforeReading || readingFailed);
+  const askingConsent = sourceImage.askingConsent();
   setShown(readImageLink, askingConsent);
   // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words.
   const reading = messages().steps.reading;
   const megabytes = (bytes: number) => formatsFor(pageLanguage.language()).tenths(bytes / 1e6);
-  const inAdvance = intentInUseReadInAdvance();
+  const inAdvance = sourceImage.intentReadInAdvance();
   readingTitle.textContent = inAdvance ? reading.titleReadInAdvance : read ? reading.titleRead : reading.title;
   readingExplained.textContent = inAdvance
     ? reading.explainedReadInAdvance
@@ -599,7 +487,7 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   // Once read, the step shows the image and what the model read in it, from the intent in use (#48).
   setShown(readingPreview, read);
   setShown(readingFigureHolder, read);
-  const intent = intentInUse();
+  const intent = sourceImage.intent();
   if (step === 'reading' && intent) {
     readingPreview.src = preview.src;
     // Drawn again only when what it says changes: drawn anew, its strokes would come in a second time.

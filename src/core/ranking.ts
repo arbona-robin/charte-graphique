@@ -5,8 +5,8 @@
  * two candidates equally close keep the order they are given in, their declaration order.
  */
 
-/** A vector as the model gives it, or as a test writes it. */
-type Vector = ArrayLike<number>;
+/** A vector as the model gives it, as the calibration holds it, or as a test writes it. */
+export type Vector = ArrayLike<number>;
 
 /** The indices of the candidates, nearest to the image first; every candidate once. */
 export function rankByCloseness(image: Vector, candidates: readonly Vector[]): number[] {
@@ -14,7 +14,8 @@ export function rankByCloseness(image: Vector, candidates: readonly Vector[]): n
   return candidates.map((_, rank) => rank).sort((one, other) => closeness[other]! - closeness[one]! || one - other);
 }
 
-function cosine(one: Vector, other: Vector): number {
+/** The cosine of the angle between two vectors of the same length: 1 when they point the same way. */
+export function cosine(one: Vector, other: Vector): number {
   let product = 0;
   let oneLength = 0;
   let otherLength = 0;

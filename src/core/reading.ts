@@ -4,6 +4,7 @@
  * as its calibration: the visitor's browser only runs the image encoder.
  */
 import { AXES, type Axis, type AxisScores, type Intent, type PolePhrasings } from './intent.ts';
+import { cosine, type Vector } from './ranking.ts';
 
 /** What the reading needs from the model, computed once offline for one model, revision and precision. */
 export interface Calibration {
@@ -15,21 +16,6 @@ export interface Calibration {
   vectors: Record<string, readonly number[]>;
   /** The score of each image of the reference set on each axis, by its file name. */
   references: Record<string, AxisScores>;
-}
-
-/** An image vector, from the model or the calibration. */
-type Vector = ArrayLike<number>;
-
-function cosine(one: Vector, other: Vector): number {
-  let product = 0;
-  let oneLength = 0;
-  let otherLength = 0;
-  for (let at = 0; at < one.length; at++) {
-    product += one[at]! * other[at]!;
-    oneLength += one[at]! * one[at]!;
-    otherLength += other[at]! * other[at]!;
-  }
-  return product / Math.sqrt(oneLength * otherLength);
 }
 
 /** An image's score on an axis: the mean, over its pairs, of its similarity to the second pole minus its similarity to the first. */

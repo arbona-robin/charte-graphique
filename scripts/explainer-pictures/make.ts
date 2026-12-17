@@ -1,13 +1,15 @@
 /**
  * Makes the pictures of the explainer (#72) into src/explainer/pictures/, from src/explainer/examples.ts:
- * for each example, its source image reduced, and its cover, logo, palette and typography pages in
+ * for each example, its source image reduced, and the six sheet pages of its brand guide in
  * each language; and the link preview of each language, made of the example image's real pages.
  *
  * The brand guides are made and drawn in a browser by the visitor's path (render.ts), served by
  * Vite's development server, in the installed Google Chrome, headless, driven through its DevTools
  * protocol; sharp compresses. Run it with `node scripts/explainer-pictures/make.ts` again whenever a
- * rule, the renderer, the catalogue's sheet texts or an example changes. Its output is stable: the
- * cover's date is fixed (render.ts).
+ * rule, the renderer, the catalogue's sheet texts or an example changes. Its output is stable to the
+ * eye, not byte for byte: the cover's date is fixed (render.ts), but a second run in Chrome 159 moved
+ * a few pixels of some pages by up to 40 levels in 255. A run that only adds pictures keeps the others
+ * as they were (git checkout of those it rewrote).
  */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

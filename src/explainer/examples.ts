@@ -28,7 +28,14 @@ export type Example = (typeof EXAMPLES)[number];
 export type ExampleKey = Example['key'];
 
 /** The sheet pages each example shows, in the order of the brand guide. */
-export const SHOWN_PAGES = ['cover', 'logo', 'palette', 'typography'] as const;
+export const SHOWN_PAGES = [
+  'cover',
+  'logo',
+  'palette',
+  'typography',
+  'type-and-spacing',
+  'spacing-and-corners',
+] as const;
 export type ShownPage = (typeof SHOWN_PAGES)[number];
 
 /** The size of a picture of a sheet page: A4 in landscape, twice as wide as the room it takes on a wide screen. */

@@ -128,6 +128,10 @@ const fr = {
               'palette\u00a0: beige, orange, gris-bleu et bleu vif sur un fond brun presque noir, avec leurs valeurs et leurs contrastes',
             typography:
               'typographie\u00a0: la Space Grotesk, montrée en grand et sur une phrase, sur un fond gris-bleu',
+            'type-and-spacing':
+              'typographie et espacement\u00a0: le nom, un intertitre et une phrase en Space Grotesk, séparés par des bandes bleues qui montrent les espaces, sur un fond brun presque noir',
+            'spacing-and-corners':
+              'espacement et angles\u00a0: cinq barres bleues de 4 à 48 pixels, et un angle droit, sans arrondi, sur un fond brun presque noir',
           },
         },
         minuit: {
@@ -143,6 +147,10 @@ const fr = {
               'palette\u00a0: rouge brique, saumon, rose pâle et rouge orangé sur un fond presque blanc, avec leurs valeurs et leurs contrastes',
             typography:
               'typographie\u00a0: l’Atkinson Hyperlegible Next, montrée en grand et sur une phrase, sur un fond rose pâle',
+            'type-and-spacing':
+              'typographie et espacement\u00a0: le nom, un intertitre, une phrase et une légende en rouge brique, séparés par des bandes rouge orangé qui montrent les espaces, sur un fond presque blanc',
+            'spacing-and-corners':
+              'espacement et angles\u00a0: cinq barres rouge orangé de 4 à 60 pixels, et un angle arrondi de 5 pixels, dessiné agrandi, sur un fond presque blanc',
           },
         },
         mariner: {
@@ -159,6 +167,10 @@ const fr = {
               'palette\u00a0: crème, brun sombre, brun-gris et gris sur un fond noir, avec leurs valeurs et leurs contrastes',
             typography:
               'typographie\u00a0: la Jost en gras pour les titres et la Libre Franklin pour le texte, sur un fond brun sombre',
+            'type-and-spacing':
+              'typographie et espacement\u00a0: le nom et un intertitre en Jost grasse, une phrase et une légende en Libre Franklin, séparés par des bandes grises qui montrent les espaces, sur un fond noir',
+            'spacing-and-corners':
+              'espacement et angles\u00a0: cinq barres grises de 4 à 60 pixels, et un angle droit, sans arrondi, sur un fond noir',
           },
         },
       },
@@ -519,6 +531,10 @@ const en: Messages = {
             palette:
               'palette: beige, orange, blue-grey and bright blue on a near-black brown, with their values and contrasts',
             typography: 'typography: Space Grotesk, shown large and in a sentence, on blue-grey',
+            'type-and-spacing':
+              'type and spacing: the name, a heading and a sentence in Space Grotesk, parted by blue bands showing the spaces, on a near-black brown',
+            'spacing-and-corners':
+              'spacing and corners: five blue bars from 4 to 48 pixels, and a square corner with no rounding, on a near-black brown',
           },
         },
         minuit: {
@@ -531,6 +547,10 @@ const en: Messages = {
             palette:
               'palette: brick red, salmon, pale pink and orange red on a near-white background, with their values and contrasts',
             typography: 'typography: Atkinson Hyperlegible Next, shown large and in a sentence, on pale pink',
+            'type-and-spacing':
+              'type and spacing: the name, a heading, a sentence and a caption in brick red, parted by orange-red bands showing the spaces, on a near-white background',
+            'spacing-and-corners':
+              'spacing and corners: five orange-red bars from 4 to 60 pixels, and a corner rounded at 5 pixels, drawn enlarged, on a near-white background',
           },
         },
         mariner: {
@@ -545,6 +565,10 @@ const en: Messages = {
             logo: 'logo: an M made of small tilted cream squares, beside the name in bold, on black',
             palette: 'palette: cream, dark brown, grey-brown and grey on black, with their values and contrasts',
             typography: 'typography: Jost in bold for the headings and Libre Franklin for the text, on dark brown',
+            'type-and-spacing':
+              'type and spacing: the name and a heading in bold Jost, a sentence and a caption in Libre Franklin, parted by grey bands showing the spaces, on black',
+            'spacing-and-corners':
+              'spacing and corners: five grey bars from 4 to 60 pixels, and a square corner with no rounding, on black',
           },
         },
       },

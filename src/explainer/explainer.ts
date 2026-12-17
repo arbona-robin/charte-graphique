@@ -9,7 +9,7 @@
  *
  * Its layout, chosen by the author ("en regard"): each section's title in the left quarter, its text
  * in the right three quarters; each example's source image, name, description and credit on the
- * left, four of its sheet pages two by two on the right (page.css).
+ * left, the six sheet pages of its brand guide two by two on the right (page.css).
  */
 import { CATALOGUE, type Language } from '../messages/catalogue.ts';
 import { escapeMarkup } from '../markup.ts';

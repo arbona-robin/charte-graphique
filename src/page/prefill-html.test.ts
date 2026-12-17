@@ -321,12 +321,12 @@ describe.each([
       expect(explainerOf(html)).toMatch(new RegExp(`<section class="explainer" id="explainer" aria-label="${link}"`));
     });
 
-    it('shows each example’s source image and four sheet pages in this language, sized, described, and fetched only when near', () => {
+    it('shows each example’s source image and the six sheet pages of its brand guide in this language, sized, described, and fetched only when near', () => {
       const pictures = picturesOf(html);
       expect(pictures.map((picture) => picture.get('src'))).toEqual(
         ['popova', 'minuit', 'mariner'].flatMap((example) => [
           `/src/explainer/pictures/${example}-source.webp`,
-          ...['cover', 'logo', 'palette', 'typography'].map(
+          ...['cover', 'logo', 'palette', 'typography', 'type-and-spacing', 'spacing-and-corners'].map(
             (page) => `/src/explainer/pictures/${example}-${page}-${pictureLanguage}.webp`,
           ),
         ]),

@@ -545,7 +545,7 @@
 /*
  * The explainer (#72, ADR 0021), layout "en regard", the author's choice: each section's title in the
  * left quarter, its text in the right three quarters, held to a line of 34em; each example's source
- * image, name, description and credit on the left, four of its sheet pages two by two on the right.
+ * image, name, description and credit on the left, the six sheet pages of its brand guide two by two on the right.
  * The brand's two sizes and one weight; no rule, frame, colour or motion. Its spaces are the brand's
  * (--gap-statements, 26 pixels, and --gap-groups, 52) and the three named below.
  */

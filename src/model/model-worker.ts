@@ -115,11 +115,7 @@ async function answer(request: ModelRequest): Promise<void> {
   try {
     const started = performance.now();
     const pixels = await timed(STEPS.decoding, () => decode(image));
-    const output = await timed(STEPS.reading, async () => {
-      const input = new Tensor('float32', prepareModelInput(pixels), [1, 3, MODEL_INPUT_SIDE, MODEL_INPUT_SIDE]);
-      return loaded({ pixel_values: input });
-    });
-    const vector = new Float32Array(output.image_embeds.data as Float32Array);
+    const vector = await timed(STEPS.reading, () => vectorOf(loaded, pixels));
     send({ type: 'done', reading, vector, durationMs: performance.now() - started }, [vector.buffer]);
   } catch (error) {
     send({ type: 'error', reading, kind: 'reading', detail: String(error) });

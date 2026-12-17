@@ -156,7 +156,7 @@ Whatever loading a page would lose, since nothing is stored: a brand name typed,
 _Avoid_: Session, state, draft
 
 **Token export**:
-The CSS file the visitor downloads: the values of the brand guide (the colour of each role, the typography, the type scale and the spacing scale) written as custom properties, ready to apply to a site. "Token" names this file only; a palette colour holds a role.
+The CSS file the visitor downloads: the values of the brand guide (the colour of each role, the typography, the type scale and the spacing scale) written as custom properties, ready to apply to a site. "Token" names this file only, apart from Cloudflare's API token, always written in full; a palette colour holds a role.
 _Avoid_: Design tokens, variables file, theme file
 
 **Logo export**:

@@ -1,4 +1,7 @@
-# The same checks as the pre-commit hook, plus the reference-set threshold, on every push.
+# The same checks as the pre-commit hook, plus the reference-set threshold, then the build and the
+# site served from it checked from outside, on every push and pull request. A push to main that
+# passes them all publishes that same build to Cloudflare (ADR 0020); any failed step stops the run
+# before it.
 name: checks
 
 on:
@@ -7,6 +10,12 @@ on:
 
 permissions:
   contents: read
+
+# One run at a time per branch, so that main is never published out of order. A run under way is
+# never cancelled; a newer one waits, and replaces any that was still waiting.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   checks:
@@ -23,3 +32,13 @@ jobs:
       - run: npm test
       - run: npm run check:reference-set
       - run: npm run build
+      # The built folder, served by wrangler dev as Cloudflare will serve it.
+      - run: npm run check:site
+      # The folder just built and checked, to the Worker of wrangler.jsonc, with a Cloudflare API token that can
+      # publish that Worker alone. The secrets reach this step only.
+      - name: publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

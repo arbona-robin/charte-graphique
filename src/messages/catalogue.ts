@@ -3,23 +3,6 @@ export const LANGUAGES = ['fr', 'en'] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 
-/** The language for a visitor whose browser prefers none the tool speaks. */
-const FALLBACK: Language = 'en';
-
-/**
- * The language of the tool for a visitor: the first of the browser's preferred languages
- * that the tool speaks, whatever its region, English when there is none. The address will
- * name a language too once the tool has one address per language; nothing is stored.
- */
-export function chooseLanguage(preferences: readonly string[]): Language {
-  for (const preference of preferences) {
-    const language = preference.toLowerCase().split('-')[0];
-    const spoken = LANGUAGES.find((candidate) => candidate === language);
-    if (spoken) return spoken;
-  }
-  return FALLBACK;
-}
-
 /** The text of an entry at a path such as "steps.name.title", as an element of the page names it; none when it is not text. */
 export function entryAt(entries: unknown, path: string): string | undefined {
   const entry = path

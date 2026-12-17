@@ -1,19 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MARK_FAMILIES } from '../core/brand-guide.ts';
-import { CATALOGUE, chooseLanguage, LANGUAGES } from './catalogue.ts';
-
-describe('the language of the tool', () => {
-  it('is the first of the browser’s preferred languages the tool speaks, whatever its region', () => {
-    expect(chooseLanguage(['fr-CA', 'en-US'])).toBe('fr');
-    expect(chooseLanguage(['de-DE', 'en-GB', 'fr'])).toBe('en');
-    expect(chooseLanguage(['FR'])).toBe('fr');
-  });
-
-  it('is English when the browser prefers no language the tool speaks', () => {
-    expect(chooseLanguage(['de', 'es-ES'])).toBe('en');
-    expect(chooseLanguage([])).toBe('en');
-  });
-});
+import { CATALOGUE, LANGUAGES } from './catalogue.ts';
 
 /** Every entry of a catalogue, by its path: a text, or a message written from parameters, called with sample values. */
 function entriesOf(messages: object, path = ''): Map<string, { kind: string; texts: string[] }> {

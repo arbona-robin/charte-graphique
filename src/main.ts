@@ -170,14 +170,31 @@ onFollow(element('#remove-image'), removeSourceImage);
 
 listenForDrops(pageLanguage, (file) => void sourceImage.use(file));
 
-// The other language replaces this one in place: the source image, the step, the kept proposals and the keyboard focus stay.
-onFollow(element('#language-switch'), () => {
+/**
+ * Whether the visitor has work in progress, which loading the other page would lose: nothing is
+ * stored. A brand name typed, a source image chosen, or a proposal kept, which outlives a removed image.
+ */
+const workInProgress = (): boolean =>
+  brandNameField.value.trim() !== '' || sourceImage.chosen() || keptProposals.anyKept();
+
+// The link to the other language is a real link: the browser opens the other page. With work in progress, a plain
+// click switches the language in place instead (ADR 0019): the source image, the step, the kept proposals and the
+// keyboard focus stay, and the address becomes the other page's. A click for a new tab or a window is the browser's.
+element<HTMLAnchorElement>('#language-switch').addEventListener('click', (event) => {
+  const plain = event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+  if (!plain || !workInProgress()) return;
+  event.preventDefault();
   pageLanguage.switchLanguage();
   render();
 });
 
 const stepHistory = createStepHistory(
-  () => ({ step: flow.current, image: sourceImage.reading(), given: sourceImage.given() }),
+  () => ({
+    step: flow.current,
+    image: sourceImage.reading(),
+    given: sourceImage.given(),
+    address: pageLanguage.address(),
+  }),
   (step) => {
     flow = goTo(flow, step, sourceImage.given());
     render();

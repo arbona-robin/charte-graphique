@@ -1,23 +1,31 @@
 /**
  * The language of the page and of the brand guide, the fixed texts of the document written in it,
  * and the status line, kept by its entry in the catalogue so that it is said again in another
- * language. The browser's preference decides the language until the visitor switches; nothing is stored.
+ * language. The page's address alone decides the language (ADR 0019): the browser's preferred
+ * languages are never read. A switch in place writes the page in the other language and puts the
+ * other page's address in the address bar; nothing is stored.
  */
 import type { ArbonaDashboard } from '../dashboard/arbona-dashboard.ts';
 import { EXAMPLE_BRAND_NAME } from '../core/brand-guide.ts';
-import {
-  CATALOGUE,
-  chooseLanguage,
-  entryAt,
-  LANGUAGES,
-  type Language,
-  type PageMessages,
-} from '../messages/catalogue.ts';
+import { CATALOGUE, entryAt, LANGUAGES, type Language, type PageMessages } from '../messages/catalogue.ts';
 import { formatsFor } from '../messages/formats.ts';
 import { element } from './elements.ts';
 
 /** What the status line can say, by its entry in the catalogue. */
 export type Status = keyof PageMessages['status'];
+
+/**
+ * The language of the page at an address: the one whose page it is, with or without its final
+ * slash, and French at any other address, such as a test page.
+ */
+function languageAt(path: string): Language {
+  return (
+    LANGUAGES.find((language) => {
+      const { address } = CATALOGUE[language];
+      return path === address || path === address.slice(0, -1);
+    }) ?? 'fr'
+  );
+}
 
 export function createPageLanguage() {
   const status = element('#status');
@@ -29,7 +37,7 @@ export function createPageLanguage() {
   const logoExport = element<HTMLAnchorElement>('#logo-export');
   const languageSwitch = element<HTMLAnchorElement>('#language-switch');
 
-  let language: Language = chooseLanguage(navigator.languages);
+  let language: Language = languageAt(location.pathname);
   /** What the status line says, if anything. */
   let shownStatus: Status | undefined;
 
@@ -51,6 +59,9 @@ export function createPageLanguage() {
     document.documentElement.lang = language;
     document.title = text.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', text.description);
+    // The page names its own address as canonical, on the site its head names (prefill-html.ts).
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    canonical?.setAttribute('href', new URL(CATALOGUE[language].address, canonical.href).href);
     sheet.setAttribute('aria-label', text.sheetLabel);
     stepList.parentElement!.setAttribute('aria-label', text.stepsLabel);
     // Each element of the document names the entry it shows (index.html).
@@ -64,8 +75,9 @@ export function createPageLanguage() {
     tokenExport.download = files.tokensFile;
     logoExport.download = files.logoFile;
 
-    // The switch is written in the language it leads to, and says so.
+    // The switch is a link to the other page, written in the language it leads to, and says so.
     const other = otherLanguage();
+    languageSwitch.setAttribute('href', CATALOGUE[other].address);
     languageSwitch.textContent = CATALOGUE[other].languageName;
     languageSwitch.lang = other;
     languageSwitch.hreflang = other;
@@ -75,11 +87,18 @@ export function createPageLanguage() {
 
   return {
     language: (): Language => language,
+    /** The address of the page in its language, on the site. */
+    address: (): string => CATALOGUE[language].address,
     write,
-    /** Writes the page in the other language. */
+    /**
+     * Writes the page in the other language, in place, and puts that language's address in the
+     * address bar in place of this one: no entry is added to the history, and the step's entry keeps
+     * what it holds.
+     */
     switchLanguage(): void {
       language = otherLanguage();
       write();
+      history.replaceState(history.state, '', CATALOGUE[language].address);
     },
     say,
     /** What the status line says, if anything. */

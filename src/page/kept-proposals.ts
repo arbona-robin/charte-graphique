@@ -42,6 +42,9 @@ export function createKeptProposals(present: () => GuideInputs) {
       }
     },
 
+    /** Whether the visitor has kept a proposal: it stays kept, though the image it was kept for is removed. */
+    anyKept: (): boolean => keptPalette !== undefined || keptTypography !== undefined || keptMark !== undefined,
+
     /** The brand guide of the present inputs, with the kept proposals. None before the model has read the image: there is no intent yet. */
     guide(): BrandGuide | undefined {
       const { pixels, brandName, intent, markOrder, familyOrder } = present();

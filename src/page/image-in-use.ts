@@ -61,6 +61,8 @@ export function createImageInUse({ decode, model, say, showIntent, placed }: Ima
   let imageVector: Float32Array | undefined;
   /** Counts selections, so that a slow decode cannot overwrite a newer image, nor bring back a removed one. */
   let latestSelection = 0;
+  /** Whether the latest image chosen is still being decoded: it is chosen, though not in use yet. */
+  let decoding = false;
 
   /** The intent in use: one set by hand in development, or the one the model read. */
   const intentInUse = (): Intent | undefined => handSetIntent ?? readIntentOfImage;
@@ -95,6 +97,7 @@ export function createImageInUse({ decode, model, say, showIntent, placed }: Ima
       }: { failure?: Status; example?: boolean; readInAdvance?: Intent } = {},
     ): Promise<void> {
       const selection = ++latestSelection;
+      decoding = true;
 
       let blob, analysed;
       try {
@@ -102,10 +105,14 @@ export function createImageInUse({ decode, model, say, showIntent, placed }: Ima
         analysed = await decode(blob);
       } catch {
         // The image in use, and its reading under way, stay.
-        if (selection === latestSelection) say(failure);
+        if (selection === latestSelection) {
+          decoding = false;
+          say(failure);
+        }
         return;
       }
       if (selection !== latestSelection) return;
+      decoding = false;
 
       pixels = analysed;
       sourceImage = blob;
@@ -125,6 +132,7 @@ export function createImageInUse({ decode, model, say, showIntent, placed }: Ima
     /** Removes the source image: a decode or a reading still under way is never shown. */
     remove(): void {
       latestSelection++;
+      decoding = false;
       awaitedReading = 0;
       readingUnderWay = false;
       readingFailed = false;
@@ -191,6 +199,8 @@ export function createImageInUse({ decode, model, say, showIntent, placed }: Ima
     },
 
     pixels: (): SourcePixels | undefined => pixels,
+    /** Whether the visitor has chosen a source image: one in use, or one still being decoded. */
+    chosen: (): boolean => pixels !== undefined || decoding,
     /** The vector the model gave for the source image in use, if it read it here. */
     vector: (): Float32Array | undefined => imageVector,
     /** The number of the selection of the source image in use, 0 for none. */

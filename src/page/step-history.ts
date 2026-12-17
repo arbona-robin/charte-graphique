@@ -1,8 +1,10 @@
 /**
  * Each step the visitor moves to is an entry of the browser's history (#63), so that its Back and
  * Forward buttons go from step to step, and Back from the first step leaves the tool. An entry holds
- * the step alone, under this load of the page: the address does not change, and nothing is stored,
- * so that a reload starts again.
+ * the step alone, under this load of the page: moving to a step leaves the address as it is, and
+ * nothing is stored, so that a reload starts again. An entry made before a switch of language in
+ * place holds the address of the language before: shown again, it is given the address of the
+ * language in use, so that a reload opens the language the visitor reads.
  */
 import { canReach, STEPS, type Given, type Step } from './step-flow.ts';
 
@@ -19,11 +21,12 @@ interface StepEntry {
   image: number;
 }
 
-/** Where the visitor is: the step shown, the number of the source image in use, and what they have given. */
+/** Where the visitor is: the step shown, the number of the source image in use, what they have given, and the address of the page's language. */
 interface HistoryPlace {
   step: Step;
   image: number;
   given: Given;
+  address: string;
 }
 
 /**
@@ -65,6 +68,7 @@ export function createStepHistory(present: () => HistoryPlace, show: (step: Step
       history.go(direction);
       return;
     }
+    if (location.pathname !== present().address) history.replaceState(state, '', present().address);
     show(state.step);
   });
 

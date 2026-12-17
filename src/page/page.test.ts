@@ -10,6 +10,7 @@ import page from '../../index.html?raw';
 import { PHRASINGS } from '../core/intent.ts';
 import type { ModelEvent } from '../model/model-events.ts';
 import { CALIBRATION } from '../model/calibration.ts';
+import { prefillHtml } from './prefill-html.ts';
 
 /** The readings the page asked of the fake worker, and a way to answer as the worker would. */
 const worker = vi.hoisted(() => ({
@@ -185,22 +186,44 @@ async function openPage(): Promise<void> {
   await vi.waitFor(() => expect(document.querySelectorAll('input[type=range]')).toHaveLength(4));
 }
 
-beforeEach(async () => {
+/** The address of each page, as the site publishes it, on the origin happy-dom gives the window. */
+const ADDRESSES = {
+  fr: 'http://localhost:3000/outils/charte-graphique/',
+  en: 'http://localhost:3000/en/tools/brand-guide/',
+};
+
+// happy-dom's own control of the window's address, which its typings leave off the window: it sets the address without loading it.
+const { happyDOM } = window as unknown as { happyDOM: { setURL(url: string): void } };
+
+/**
+ * Opens the page at an address, as the site sends it there: the page of the language it names,
+ * prefilled before any script (prefill-html.ts), the French one at any other address.
+ */
+async function openAt(address: string): Promise<void> {
   vi.resetModules();
   worker.readings = [];
   worker.rankings = [];
   worker.listeners = [];
+  const language = address.includes('/en/') ? 'en' : 'fr';
+  const sent = prefillHtml(page, language);
+  happyDOM.setURL(address);
+  document.documentElement.innerHTML = sent
+    .slice(sent.indexOf('<head>'), sent.lastIndexOf('</html>'))
+    .replace(/<script[^>]*><\/script>/, '');
+  document.documentElement.lang = language;
+  await openPage();
+}
+
+beforeEach(async () => {
   kept.model = false;
+  // A browser that prefers French, as the author's does: the page never reads it, which tests of the language check.
   Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
   // The example image, as the tool's origin serves it: its bytes do not matter, the decoding is faked.
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }))),
   );
-  document.documentElement.innerHTML = page
-    .slice(page.indexOf('<head>'), page.lastIndexOf('</html>'))
-    .replace(/<script[^>]*><\/script>/, '');
-  await openPage();
+  await openAt(ADDRESSES.fr);
 });
 
 afterEach(() => {
@@ -248,13 +271,12 @@ describe('the step-by-step page', () => {
     expect(level('#sheet .sheet-subheading')).toEqual(['H4']);
   });
 
-  it('gives the name that stands in for an empty field as an example, in the language of the page', () => {
-    const field = element<HTMLInputElement>('#brand-name');
-    expect(field.placeholder).toBe('ex.\u00a0: Arbona Robin');
+  it('gives the name that stands in for an empty field as an example, in the language of the page', async () => {
+    expect(element<HTMLInputElement>('#brand-name').placeholder).toBe('ex.\u00a0: Arbona Robin');
 
-    follow('#language-switch');
+    await openAt(ADDRESSES.en);
 
-    expect(field.placeholder).toBe('e.g. Arbona Robin');
+    expect(element<HTMLInputElement>('#brand-name').placeholder).toBe('e.g. Arbona Robin');
   });
 
   it('moves on to the image once the name is validated, the name a link back with the example name standing in', () => {
@@ -419,7 +441,7 @@ describe('the step-by-step page', () => {
   });
 
   it('words what the model read in English for an English visitor', async () => {
-    follow('#language-switch');
+    await openAt(ADDRESSES.en);
     await reachReading();
     consentLink().click();
     answer(CLASSIC);
@@ -650,8 +672,8 @@ describe('the step-by-step page', () => {
     ).toEqual([true, true, true, true]);
   });
 
-  it('writes the steps in English for an English visitor', () => {
-    follow('#language-switch');
+  it('writes the steps in English for an English visitor', async () => {
+    await openAt(ADDRESSES.en);
 
     expect(element('#step-name .step-count').textContent).toBe('step 1 of 7');
     expect(column()[0]!.text).toBe('1 name');
@@ -722,7 +744,7 @@ describe('a visitor’s source image', () => {
   });
 
   it('words the consent and its explanation in English for an English visitor', async () => {
-    follow('#language-switch');
+    await openAt(ADDRESSES.en);
     await reachReading();
 
     expect(consentLink().textContent).toBe('read the image');
@@ -867,7 +889,7 @@ describe('the example image', () => {
   });
 
   it('says in English that the marks under another name are of the families the model preferred under the example name', async () => {
-    follow('#language-switch');
+    await openAt(ADDRESSES.en);
     const field = element<HTMLInputElement>('#brand-name');
     field.value = 'Maison Verdier';
     field.dispatchEvent(new Event('input'));
@@ -893,7 +915,7 @@ describe('the example image', () => {
   });
 
   it('says so in English for an English visitor', async () => {
-    follow('#language-switch');
+    await openAt(ADDRESSES.en);
     await reachReadingWithExample();
 
     expect(element('#step-reading h2').textContent).toBe('the model has already read the image');
@@ -1302,13 +1324,180 @@ describe('the marks ranked by the model', () => {
   });
 });
 
-describe('the browser’s Back and Forward buttons', () => {
-  /** Presses the browser's Back or Forward button, and waits for the page to answer. */
-  async function press(button: 'back' | 'forward', shown: string): Promise<void> {
-    history[button]();
-    await vi.waitFor(() => expect(shownSteps()).toEqual([shown]));
+/** Presses the browser's Back or Forward button, and waits for the page to answer. */
+async function press(button: 'back' | 'forward', shown: string): Promise<void> {
+  history[button]();
+  await vi.waitFor(() => expect(shownSteps()).toEqual([shown]));
+}
+
+describe('the language of the page', () => {
+  /** The link to the other language. */
+  const languageLink = () => element<HTMLAnchorElement>('#language-switch');
+
+  /**
+   * Clicks the language link as the visitor would, and says whether the page kept the click from the
+   * browser. Whatever the page did, the click is then kept from happy-dom, which would load the address.
+   */
+  function clickLanguageLink(click: MouseEventInit = {}): boolean {
+    let prevented = false;
+    const watch = (event: Event) => {
+      prevented = event.defaultPrevented;
+      event.preventDefault();
+    };
+    document.addEventListener('click', watch);
+    languageLink().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...click }));
+    document.removeEventListener('click', watch);
+    return prevented;
   }
 
+  /** What tells the page's language: its own, its title, the link to the other one and its canonical address. */
+  const languageShown = () => ({
+    lang: document.documentElement.lang,
+    title: document.title,
+    step: element('#step-name .step-title').textContent,
+    link: languageLink().getAttribute('href'),
+    canonical: element<HTMLLinkElement>('link[rel="canonical"]').getAttribute('href'),
+  });
+
+  const FRENCH = {
+    lang: 'fr',
+    title: 'générateur de charte graphique à partir d’une image — arbona',
+    step: 'le nom de votre marque',
+    link: '/en/tools/brand-guide/',
+    canonical: 'https://arbona.app/outils/charte-graphique/',
+  };
+  const ENGLISH = {
+    lang: 'en',
+    title: 'brand guidelines from an image, free — arbona',
+    step: 'the name of your brand',
+    link: '/outils/charte-graphique/',
+    canonical: 'https://arbona.app/en/tools/brand-guide/',
+  };
+
+  it('is French at the French address, whatever languages the browser prefers', async () => {
+    Object.defineProperty(navigator, 'languages', { value: ['en-GB', 'en'], configurable: true });
+    await openAt(ADDRESSES.fr);
+
+    expect(languageShown()).toEqual(FRENCH);
+  });
+
+  it('is English at the English address, whatever languages the browser prefers', async () => {
+    Object.defineProperty(navigator, 'languages', { value: ['fr-FR', 'fr'], configurable: true });
+    await openAt(ADDRESSES.en);
+
+    expect(languageShown()).toEqual(ENGLISH);
+    expect(element('#step-name .step-count').textContent).toBe('step 1 of 7');
+  });
+
+  it('is English at the English address with no final slash, and French at any other address', async () => {
+    await openAt('http://localhost:3000/en/tools/brand-guide');
+    expect(document.documentElement.lang).toBe('en');
+
+    Object.defineProperty(navigator, 'languages', { value: ['en-GB'], configurable: true });
+    await openAt('http://localhost:3000/checks/a-test-page.html');
+    expect(document.documentElement.lang).toBe('fr');
+  });
+
+  it('with no work in progress, leaves the click on the link to the browser, which opens the other page', () => {
+    const entries = history.length;
+
+    expect(clickLanguageLink()).toBe(false);
+
+    expect(languageShown()).toEqual(FRENCH);
+    expect(location.href).toBe(ADDRESSES.fr);
+    expect(history.length).toBe(entries);
+  });
+
+  it('with a brand name typed, switches in place on a plain click, keeps the name, and replaces the address with no new entry in the history', () => {
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Rivage';
+    field.dispatchEvent(new Event('input'));
+    const entries = history.length;
+
+    expect(clickLanguageLink()).toBe(true);
+
+    expect(languageShown()).toEqual(ENGLISH);
+    expect(element<HTMLMetaElement>('meta[name="description"]').content).toMatch(/^a free tool, with no sign-up/);
+    expect(field.value).toBe('Rivage');
+    expect(location.href).toBe(ADDRESSES.en);
+    expect(history.length).toBe(entries);
+
+    expect(clickLanguageLink()).toBe(true);
+    expect(languageShown()).toEqual(FRENCH);
+    expect(location.href).toBe(ADDRESSES.fr);
+  });
+
+  it('with a source image chosen, switches in place and keeps the image', async () => {
+    follow('#validate-name');
+    await chooseImage();
+
+    expect(clickLanguageLink()).toBe(true);
+
+    expect(languageShown()).toEqual(ENGLISH);
+    expect(shownSteps()).toEqual(['image']);
+    expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false);
+  });
+
+  it('with a source image still being decoded, switches in place', async () => {
+    const { readSourceImage } = await import('./read-source-image.ts');
+    vi.mocked(readSourceImage).mockImplementationOnce(() => new Promise(() => {}));
+    follow('#validate-name');
+    const input = element<HTMLInputElement>('#source-image');
+    Object.defineProperty(input, 'files', { value: [new File([new Uint8Array([1])], 'slow.jpg')], configurable: true });
+    input.dispatchEvent(new Event('change'));
+
+    expect(clickLanguageLink()).toBe(true);
+    expect(languageShown()).toEqual(ENGLISH);
+  });
+
+  it('with a proposal kept and the image since removed, switches in place', async () => {
+    await reachPalette();
+    document.querySelectorAll<HTMLInputElement>('#palette-proposals input')[1]!.click();
+    follow('#step-list li:nth-child(2) a');
+    follow('#remove-image');
+
+    expect(clickLanguageLink()).toBe(true);
+    expect(languageShown()).toEqual(ENGLISH);
+  });
+
+  it.each([
+    ['the Ctrl key', { ctrlKey: true }],
+    ['the Command key', { metaKey: true }],
+    ['the Shift key', { shiftKey: true }],
+    ['the Alt key', { altKey: true }],
+    ['the middle button', { button: 1 }],
+  ])('with work in progress, leaves a click with %s to the browser', (_, click) => {
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Rivage';
+    field.dispatchEvent(new Event('input'));
+
+    expect(clickLanguageLink(click)).toBe(false);
+
+    expect(languageShown()).toEqual(FRENCH);
+    expect(location.href).toBe(ADDRESSES.fr);
+  });
+
+  it('gives the address of the language in use to the steps the browser’s Back button leads to after a switch', async () => {
+    element<HTMLInputElement>('#brand-name').value = 'Rivage';
+    await reachPalette();
+    expect(location.href).toBe(ADDRESSES.fr);
+
+    expect(clickLanguageLink()).toBe(true);
+    expect(location.href).toBe(ADDRESSES.en);
+
+    // Back only: happy-dom's replaceState drops the entries after the one it replaces, which a browser keeps, so Forward
+    // after a switch cannot be pressed here.
+    await press('back', 'reading');
+    expect(location.href).toBe(ADDRESSES.en);
+    await press('back', 'image');
+    expect(location.href).toBe(ADDRESSES.en);
+    await press('back', 'name');
+    expect(location.href).toBe(ADDRESSES.en);
+    expect(languageShown()).toEqual(ENGLISH);
+  });
+});
+
+describe('the browser’s Back and Forward buttons', () => {
   it('go from step to step, the inputs and choices kept, the focus on the title of the step', async () => {
     element<HTMLInputElement>('#brand-name').value = 'Rivage';
     await reachPalette();
@@ -1331,13 +1520,11 @@ describe('the browser’s Back and Forward buttons', () => {
     const address = location.href;
     const entries = history.length;
 
-    follow('#language-switch');
     follow('#validate-image');
     follow('#validate-name');
     follow('#validate-image');
     await chooseImage();
     follow('#remove-image');
-    follow('#language-switch');
 
     expect(shownSteps()).toEqual(['image']);
     expect(history.length).toBe(entries + 1);

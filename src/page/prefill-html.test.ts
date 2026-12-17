@@ -324,6 +324,20 @@ describe.each([
   },
 );
 
+it.each([
+  ['French', french],
+  ['English', english],
+])('declares on the %s page the portfolio’s icons, at the root of the site', (_, html) => {
+  expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="48x48" media="(prefers-color-scheme: light)" />');
+  expect(html).toContain(
+    '<link rel="icon" href="/favicon-light.png" type="image/png" media="(prefers-color-scheme: light)" />',
+  );
+  expect(html).toContain(
+    '<link rel="icon" href="/favicon-dark.png" type="image/png" media="(prefers-color-scheme: dark)" />',
+  );
+  expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
+});
+
 it('writes the pictures at the addresses the build gives them', () => {
   const built = prefillHtml(page, 'en', (file) => `/outils/charte-graphique/assets/${file.split('/').at(-1)}`);
   expect(built).toContain('src="/outils/charte-graphique/assets/popova-cover-en.webp"');

@@ -99,6 +99,7 @@ function goodSite(built: Map<string, string>, origin: string): Map<string, Answe
   site.set('/en/tools/brand-guide', redirect(307, 'brand-guide/'));
   site.set('/', { status: 200, headers: { 'Content-Type': 'text/html' }, body: portfolio });
   site.set('/robots.txt', { status: 200, headers: {}, body: 'User-agent: *\nAllow: /\nDisallow: /charte/\n' });
+  site.set('/favicon.ico', { status: 200, headers: { 'Content-Type': 'image/x-icon' }, body: 'icon' });
   return site;
 }
 
@@ -173,6 +174,7 @@ describe('the checks of the site from outside', () => {
       'each page’s link preview answers as an image',
       'the contact address is kept from the host’s e-mail obfuscation',
       'the portfolio still answers at /',
+      'the portfolio’s icon, which the pages declare, answers as an image',
     ]);
   });
 
@@ -307,6 +309,12 @@ describe('the checks of the site from outside', () => {
       `${FRENCH} has no mailto: link between <!--email_off--> and <!--/email_off-->`,
     ],
     ['the portfolio missing', (site) => site.delete('/'), '/ answers 404, not 200'],
+    ['the portfolio’s icon missing', (site) => site.delete('/favicon.ico'), '/favicon.ico answers 404, not 200'],
+    [
+      'the portfolio’s icon served as a page',
+      header('/favicon.ico', 'Content-Type', 'text/html'),
+      "/favicon.ico is served as 'text/html', not as an image",
+    ],
     [
       'another page in place of the portfolio',
       (site) => site.set('/', site.get(FRENCH)!),
@@ -337,9 +345,10 @@ describe('the checks of the site from outside', () => {
     expect(await faultsOf(ARBONA, barsAnAiCrawler)).toEqual([]);
   });
 
-  it('checks the portfolio and robots.txt on arbona.app only', async () => {
+  it('checks the portfolio, its icon and robots.txt on arbona.app only', async () => {
     const elsewhere = (site: Map<string, Answer>) => {
       site.delete('/');
+      site.delete('/favicon.ico');
       site.set('/robots.txt', { status: 200, headers: {}, body: 'User-agent: *\nDisallow: /\n' });
     };
     expect(await faultsOf(LOCAL, elsewhere)).toEqual([]);

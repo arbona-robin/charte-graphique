@@ -18,6 +18,19 @@ const SITE = 'https://arbona.app';
 /** The locale of each language, as link previews name it. */
 const LOCALES: Record<Language, string> = { fr: 'fr_FR', en: 'en_GB' };
 
+/**
+ * The portfolio's icons, declared as its home page declares them: on arbona.app the tool's routes cover
+ * its own addresses alone, so the portfolio answers these, on the site's own origin, which the policy's
+ * img-src 'self' allows. Locally (development, `vite preview`, `wrangler dev` of dist/) they answer 404,
+ * as expected: this repository holds no icon. Written here, at the root, where the build leaves them.
+ */
+const ICONS = [
+  '<link rel="icon" href="/favicon.ico" sizes="48x48" media="(prefers-color-scheme: light)" />',
+  '<link rel="icon" href="/favicon-light.png" type="image/png" media="(prefers-color-scheme: light)" />',
+  '<link rel="icon" href="/favicon-dark.png" type="image/png" media="(prefers-color-scheme: dark)" />',
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+];
+
 /** The language a search engine offers to a reader of any other language. */
 const ANY_OTHER_LANGUAGE: Language = 'en';
 
@@ -73,7 +86,7 @@ const publicAddress = (language: Language) => `${SITE}${CATALOGUE[language].addr
 
 /**
  * The head of the page: its title, its description, itself as canonical and both languages as
- * alternates, a link preview with its picture, at an absolute address on the site, and the tool described for search engines as a free web application
+ * alternates, the portfolio's icons, a link preview with its picture, at an absolute address on the site, and the tool described for search engines as a free web application
  * in this one language, tied to the author, the business and the site the portfolio describes.
  */
 function withHead(html: string, language: Language, pictureAt: PictureAddress): string {
@@ -115,6 +128,7 @@ function withHead(html: string, language: Language, pictureAt: PictureAddress): 
       (alternate) => `<link rel="alternate" hreflang="${alternate}" href="${publicAddress(alternate)}" />`,
     ),
     `<link rel="alternate" hreflang="x-default" href="${publicAddress(ANY_OTHER_LANGUAGE)}" />`,
+    ...ICONS,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="arbona" />`,
     `<meta property="og:url" content="${url}" />`,

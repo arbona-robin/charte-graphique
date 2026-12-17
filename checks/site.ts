@@ -3,7 +3,7 @@
  * from an address, checked against the folder the build made. The pages in their language and
  * byte for byte as built, the security headers, nothing that bars indexing, the caching, the
  * redirects, the model, the runtime and the service workers, each page's link preview and the
- * contact address kept from the host's rewriting (#72); on arbona.app, the portfolio's home page too. `npm run check:site` runs it (check-site.ts).
+ * contact address kept from the host's rewriting (#72); on arbona.app, the portfolio's home page and its icon too. `npm run check:site` runs it (check-site.ts).
  *
  * What is expected is written here by hand, never read from the catalogue or from hosting/, so that
  * a change there that breaks the site is caught. Only the built files come from the built folder:
@@ -103,6 +103,8 @@ const EMAIL_OFF = /<!--email_off-->([\s\S]*?)<!--\/email_off-->/g;
 const PUBLIC_HOST = 'arbona.app';
 /** The portfolio describes its author under this identifier; the tool's pages only refer to it. */
 const PORTFOLIO_PERSON = 'https://arbona.app/#robin-arbona';
+/** The portfolio's icon, which the tool's pages declare at the root of the site (prefill-html.ts): only arbona.app answers it. */
+const PORTFOLIO_ICON = '/favicon.ico';
 
 /** The site at an address, each address fetched once, without following redirects. */
 function siteAt(address: URL, fetcher: typeof fetch, timeoutMs: number) {
@@ -453,17 +455,29 @@ export async function checkSite(
     ],
   ];
   if (onPublicHost)
-    checks.push([
-      'the portfolio still answers at /',
-      async () => {
-        const answer = await get('/');
-        if ('fault' in answer) return [answer.fault];
-        if (answer.status !== 200) return [`/ answers ${answer.status}, not 200`];
-        return describesThePerson(text(answer.body))
-          ? []
-          : [`/ is not the portfolio: it does not describe the person ${PORTFOLIO_PERSON}`];
-      },
-    ]);
+    checks.push(
+      [
+        'the portfolio still answers at /',
+        async () => {
+          const answer = await get('/');
+          if ('fault' in answer) return [answer.fault];
+          if (answer.status !== 200) return [`/ answers ${answer.status}, not 200`];
+          return describesThePerson(text(answer.body))
+            ? []
+            : [`/ is not the portfolio: it does not describe the person ${PORTFOLIO_PERSON}`];
+        },
+      ],
+      [
+        'the portfolio’s icon, which the pages declare, answers as an image',
+        async () => {
+          const answer = await get(PORTFOLIO_ICON);
+          if ('fault' in answer) return [answer.fault];
+          if (answer.status !== 200) return [`${PORTFOLIO_ICON} answers ${answer.status}, not 200`];
+          const type = answer.headers.get('Content-Type') ?? '';
+          return type.startsWith('image/') ? [] : [`${PORTFOLIO_ICON} is served as '${type}', not as an image`];
+        },
+      ],
+    );
 
   return Promise.all(
     checks.map(async ([check, run]) => {

@@ -22,6 +22,19 @@ The readings took 0.9 to 1.0 s and the rankings 13 to 14 s, several times more t
 
 **Limits.** After a new version, the new worker's code is kept only at the first reading made online. A heading typeface the page never showed online is missing offline: the brand guide then shows its stand-in, and the logo export, which reads the typeface's files, cannot be made.
 
+**Amended (#70): two pages.** The tool has one page per language, `/outils/charte-graphique/` and `/en/tools/brand-guide/` (ADR 0019), and a service worker only reaches the pages under its own address. The build so serves the same `sw.js` at both addresses, and each page registers the one under its own, with the default scope of its folder. The tool's files (`assets/`, the model, the runtime) stay under the French address alone, served from there to both pages; the policy is the same from either worker.
+
+- **One cache per version, shared.** Both workers of a version keep their files in `charte-graphique-<version>`, so that the files both pages load are kept once, and each page's copy stands beside the other's.
+- **The rule of release.** A new version's worker, once active, removes its own page's copy from each older cache of the tool, then deletes that cache only if it holds no copy of the other page: the other page's worker of that version may still serve an open page from it. It removes before it looks again, so that when both workers activate together the last one deletes the cache. The decision is a pure function of `policy.ts`, `release`, tested. The policy and the service worker import nothing the page's bundle shares, or `sw.js` would be split into chunks: the addresses of the pages come from the build, as the version does.
+- **A switch in place.** A visitor with work in progress who changes language stays on the page, whose address becomes the other one's (ADR 0019). The page then registers the other page's worker too, asks it for a new version (registering again does not), and sends it the files already loaded and the other page's address: it fetches the other page's document, and nothing else that was not loaded.
+- **The list passed to a new version.** Until now, a new version's cache was empty when it took over, the old one was deleted, and the next opening offline failed. The page now sends the list of files it loaded, and its page's address, to every worker of its registration, installing, waiting and active: at once, when a new version is found, once it is installed and once it is active. The page that finds a new version is itself of the new version, loaded from the network, so its list names the new version's files.
+
+Failures, offline or with no service worker, are caught and only reach the console.
+
+**Limits of two pages.** With no work in progress, the language link opens the other page: followed offline to a page never used, it opens nothing. A first switch in place made offline cannot prepare the other page, whose worker cannot be fetched.
+
+**Checked by hand:** _not yet. To be done by the author on the production build: each page offline after a reload once used, the page reached by a switch in place offline too, and a new version published while both pages were used; record the browser and the date here._
+
 ## Considered Options
 
 - **vite-plugin-pwa (Workbox).** Rejected: a dependency for what a few dozen lines do, and it fetches every file in advance by default, which would have had to be undone for the worker's code, the model and the fonts.

@@ -2,10 +2,12 @@
  * The service worker (#47, ADR 0012): it keeps the site's own files as the page loads them, so
  * that the tool works offline after a reload once a visitor has used it. What it does with each
  * request is the policy's (policy.ts). It keeps nothing of the visitor's, fetches nothing in
- * advance and sends nothing anywhere. Built into the site's root as sw.js, one file.
+ * advance and sends nothing anywhere. Built as sw.js, one file, served the same at the address of
+ * each page (#70): a service worker only reaches the pages under its own address, so each page
+ * registers its own, and both keep their files in one cache per version.
  */
 /// <reference lib="webworker" />
-import { policyFor } from './policy.ts';
+import { policyFor, release } from './policy.ts';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -15,7 +17,10 @@ declare const self: ServiceWorkerGlobalScope;
  * library's cache of the model is no part of it.
  */
 const CACHE_PREFIX = 'charte-graphique-';
-/** The version of the tool, set by the build from the names of the files it made: a new version keeps its files apart. */
+/**
+ * The version of the tool, set by the build from the names of the files it made: a new version keeps its files apart.
+ * The workers of both pages of a version share it, so that the files both pages load are kept once.
+ */
 const CACHE = `${CACHE_PREFIX}${__SITE_VERSION__}`;
 /**
  * How a kept copy is looked up: the site's own files are the same whatever header a request
@@ -26,23 +31,36 @@ const LOOKUP: CacheQueryOptions = { ignoreVary: true };
 /** The page is looked up whatever its query string too. */
 const PAGE_LOOKUP: CacheQueryOptions = { ignoreVary: true, ignoreSearch: true };
 
-// A new version waits, as service workers do, until no page of the old one is open: an open page
-// may still need the old files. Once it takes over, the old version's files go.
+// A new version waits, as service workers do, until no page of the old one is open under its address: an open page
+// may still need the old files. Once it takes over, it lets go of its own page's copy in each older version's cache,
+// and of the cache once no copy of the other page is left in it: the other page's worker of that version may still
+// serve an open page from it. Its copy is removed before the cache is looked at again, so that when both workers
+// activate together the last one lets the cache go (policy.ts).
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      for (const name of await caches.keys())
-        if (name.startsWith(CACHE_PREFIX) && name !== CACHE) await caches.delete(name);
+      for (const name of await caches.keys()) {
+        if (!name.startsWith(CACHE_PREFIX) || name === CACHE) continue;
+        const older = await caches.open(name);
+        const { forget } = release(await addressesIn(older), self.registration.scope);
+        for (const request of await older.keys()) if (forget.includes(request.url)) await older.delete(request);
+        if (release(await addressesIn(older), self.registration.scope).drop) await caches.delete(name);
+      }
       // The page of a first visit, loaded before the service worker, comes under it at once.
       await self.clients.claim();
     })(),
   );
 });
 
+/** The addresses a cache keeps. */
+const addressesIn = async (cache: Cache) => (await cache.keys()).map(({ url }) => url);
+
 /**
- * The files the page loaded before the service worker controlled it, on a first visit: the page
- * sends their addresses once the service worker is ready, and the site's own ones are kept as if
- * it had seen them pass. Only what the page has already loaded: nothing in advance.
+ * The files a page loaded that the service worker did not see pass: on a first visit, before it
+ * controlled the page; for a new version, while the old one served the page; for the other page,
+ * reached by a switch of language in place. The page sends their addresses and that of the page this
+ * worker serves, and the site's own ones are kept as if it had seen them pass. Only what a page has
+ * already loaded, and the document of this worker's page: nothing else in advance.
  */
 self.addEventListener('message', (event: ExtendableMessageEvent) => {
   const addresses: unknown = event.data?.loaded;

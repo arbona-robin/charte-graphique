@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync 
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin, type Rolldown } from 'vite';
 import { licencesFile, shippedPackages, type ShippedPackage } from './src/build/licences.ts';
-import { CATALOGUE, languageAt } from './src/messages/catalogue.ts';
+import { CATALOGUE, languageAt, LANGUAGES } from './src/messages/catalogue.ts';
 import { prefillHtml } from './src/page/prefill-html.ts';
 
 const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
@@ -35,9 +35,11 @@ const bytesOf = (paths: string[]) => paths.reduce((total, path) => total + size(
 const SITE_VERSION = '__SITE_VERSION_PLACEHOLDER__';
 
 /**
- * The service worker (#47) is built at the tool's root as sw.js, one file. Its cache is named
- * after the version of the tool: a fingerprint of the names of every file the build made, which
- * change with their content. A new build of the tool so gets a new cache, and the old one goes.
+ * The service worker (#47) is built at the tool's root as sw.js, one file, which pages() copies to
+ * the English page's address (#70). Its cache is named after the version of the tool: a fingerprint
+ * of the names of every file the build made, which change with their content. A new build of the
+ * tool so gets a new cache, shared by the workers of both pages, and the old one goes once neither
+ * page needs it (ADR 0012).
  */
 function serviceWorker(): Plugin {
   return {
@@ -180,6 +182,8 @@ export default defineConfig({
       engine: bytesOf(MODEL_DOWNLOAD_BYTES.engine),
     }),
     __SITE_VERSION__: JSON.stringify(SITE_VERSION),
+    // The service worker and its policy import nothing the page's bundle shares, or the worker would be split into chunks.
+    __PAGE_ADDRESSES__: JSON.stringify(LANGUAGES.map((language) => CATALOGUE[language].address)),
   },
   plugins: [pages(), serviceWorker(), shippedLicences.write],
   resolve: {

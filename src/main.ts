@@ -11,7 +11,7 @@ import type { ArbonaDashboard } from './dashboard/arbona-dashboard.ts';
 import './dashboard/arbona-dashboard.ts';
 import { modelIsKept } from './model/kept-model.ts';
 import { createModelReader } from './model/model-reader.ts';
-import { registerServiceWorker } from './offline/register.ts';
+import { keepOffline } from './offline/register.ts';
 import { listenForDrops } from './page/drop-image.ts';
 import { element, onFollow } from './page/elements.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
@@ -42,7 +42,7 @@ let flow: Flow = startFlow();
 /** The development controls, once mounted: they show the intent in use. Never in production. */
 let intentControls: { show(intent: Intent): void } | undefined;
 
-registerServiceWorker();
+keepOffline(pageLanguage.address());
 
 /** The model, in its worker: started only by the first reading, after the visitor's consent. */
 const model = createModelReader();
@@ -186,6 +186,8 @@ element<HTMLAnchorElement>('#language-switch').addEventListener('click', (event)
   event.preventDefault();
   pageLanguage.switchLanguage();
   render();
+  // The page of this language is kept offline too, from the files already loaded and its own document.
+  keepOffline(pageLanguage.address(), { update: true });
 });
 
 const stepHistory = createStepHistory(

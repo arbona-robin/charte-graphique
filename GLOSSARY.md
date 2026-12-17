@@ -151,6 +151,10 @@ _Avoid_: Screen, stage, wizard page
 The band, shared by every arbona.app tool, that shows in measured values what the model is doing in the visitor's browser.
 _Avoid_: Widget, status bar, monitor, HUD
 
+**Work in progress**:
+Whatever loading a page would lose, since nothing is stored: a brand name typed, a source image chosen, a proposal kept. With work in progress, the language link switches the language in place and puts the other page's address in the address bar; with none, it opens the other page (ADR 0019).
+_Avoid_: Session, state, draft
+
 **Token export**:
 The CSS file the visitor downloads: the values of the brand guide (the colour of each role, the typography, the type scale and the spacing scale) written as custom properties, ready to apply to a site. "Token" names this file only; a palette colour holds a role.
 _Avoid_: Design tokens, variables file, theme file

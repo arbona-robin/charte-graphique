@@ -4,7 +4,8 @@
  * an image. The page reads the library's cache itself, so that a visitor who has not agreed yet
  * fetches nothing, not even the library's code, to find out. The library's code is not in that
  * cache but in the browser's ordinary one: a returning visitor whose browser has let it go
- * fetches it again (about 0.5 MB) without a new click, as part of the download they agreed to.
+ * fetches it again (the model worker's file: 503 kB uncompressed, as `vite build` wrote it on
+ * 2026-12-17) without a new click, as part of the download they agreed to.
  * The check only reads: a browser that has no such cache is given none.
  */
 import { keptFiles, MODEL_CACHE } from './model-files.ts';

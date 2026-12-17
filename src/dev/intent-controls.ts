@@ -1,8 +1,8 @@
 /**
- * Development instrument: sets the intent by hand, one control per axis, until a model
- * reads it from the source image (docs/adr/0002). It also opens any image of the reference
- * set at the intent the model reads in it, from the calibration, so that the author reviews
- * the read intents on the sheet itself. Unstyled and untranslated on purpose.
+ * Development instrument: sets the intent by hand, one control per axis, in place of the one
+ * the model reads; the visitor never sets it (docs/adr/0002). It also opens any image of the
+ * reference set at the intent the model reads in it, from the calibration, so that the author
+ * reviews the read intents on the sheet itself. Unstyled and untranslated on purpose.
  * It is loaded only behind `import.meta.env.DEV`, so no production build contains it.
  */
 import { AXES, completeIntent, POLES, type Axis, type Intent } from '../core/brand-guide.ts';
@@ -45,10 +45,10 @@ export function mountIntentControls(
   legend.append(toggle);
 
   const group = document.createElement('fieldset');
-  // Placement only: the controls sit beside the tool without moving it, above the dashboard, in four columns
+  // Placement only: the controls sit in a corner of the tool without moving it, in four columns
   // (pole, control, pole, position) so that the controls line up and can be compared.
   group.style.cssText =
-    'position: fixed; right: 8px; bottom: calc(var(--arbona-dashboard-height, 0px) + 16px); margin: 0; background: Canvas; color: CanvasText;' +
+    'position: fixed; right: 8px; bottom: 16px; margin: 0; background: Canvas; color: CanvasText;' +
     'display: grid; grid-template-columns: auto 160px auto 4ch; gap: 4px 8px; align-items: center;';
   const controls = AXES.map((axis) => axisControl(axis, current, onChange));
   const reset = Object.assign(document.createElement('a'), { href: '#', textContent: 'back to the read intent' });

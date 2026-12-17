@@ -130,7 +130,7 @@ The page, written by the reference-set check, that shows every brand guide gener
 _Avoid_: Gallery, report, preview
 
 **Example image**:
-The one image of the reference set offered to a visitor who has no source image at hand: Arthur Dove's "Sun", under the example brand name "Maison Ocre" (#66). Its intent and the order of its marks under that name are the ones the model read in advance; under another name, its marks are of the families that order prefers (ADR 0009).
+The one image of the reference set offered to a visitor who has no source image at hand: Lyubov Popova's "Painterly Architectonic" (1916), under the example brand name "Arbona Robin" (#68). Its intent and the order of its marks under that name are the ones the model read in advance; under another name, its marks are of the families that order prefers (ADR 0009).
 _Avoid_: Demo image, default image
 
 ### Presentation

@@ -192,11 +192,11 @@ describe('the step-by-step page', () => {
 
   it('gives the name that stands in for an empty field as an example, in the language of the page', () => {
     const field = element<HTMLInputElement>('#brand-name');
-    expect(field.placeholder).toBe('ex.\u00a0: Maison Ocre');
+    expect(field.placeholder).toBe('ex.\u00a0: Arbona Robin');
 
     follow('#language-switch');
 
-    expect(field.placeholder).toBe('e.g. Maison Ocre');
+    expect(field.placeholder).toBe('e.g. Arbona Robin');
   });
 
   it('moves on to the image once the name is validated, the name a link back with the example name standing in', () => {
@@ -204,7 +204,7 @@ describe('the step-by-step page', () => {
 
     expect(shownSteps()).toEqual(['image']);
     expect(column().slice(0, 2)).toEqual([
-      { text: '1 nom — Maison Ocre', link: true },
+      { text: '1 nom — Arbona Robin', link: true },
       { text: '2 image', link: false },
     ]);
   });
@@ -508,7 +508,7 @@ describe('the step-by-step page', () => {
 
     // The text opens with the brand name; every size of the example's scale is named once in a note, and every space is noted with its step.
     const type = pages[4]!;
-    expect(type.querySelector('.sheet-sample-text')!.textContent).toBe('Maison Ocre');
+    expect(type.querySelector('.sheet-sample-text')!.textContent).toBe('Arbona Robin');
     expect([...type.querySelectorAll('.sheet-sample-size')].map((note) => note.textContent)).toEqual(['titre', 'titre de section', 'texte courant', 'légende']);
     expect([...type.querySelectorAll('.sheet-sample-step')].every((note) => /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!))).toBe(true);
     expect(type.querySelector('.sheet-table')).toBeNull();
@@ -677,9 +677,9 @@ describe('the example image', () => {
     expect(column()[2]).toEqual({ text: '3 lecture — lue d’avance', link: true });
     follow('#validate-palette');
 
-    // The example image's intent in the calibration (rather calm, rather modern, very loose, organic) keeps Nunito first, as the
-    // contact sheet of the reference-set check shows it for dove-sun.jpg; the page offers it among others.
-    expect(typographyNames()[0]).toBe('Nunito');
+    // The example image's intent in the calibration (energetic, modern, fully geometric) keeps Space Grotesk first, as the
+    // contact sheet of the reference-set check shows it for the Popova; the page offers it among others.
+    expect(typographyNames()[0]).toBe('Space Grotesk');
     expect(typographyNames().length).toBeGreaterThan(1);
     expect(worker.readings).toEqual([]);
   });
@@ -704,8 +704,8 @@ describe('the example image', () => {
     follow('#validate-typography');
 
     const names = [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
-    // The first four families of the order the model gave the example image under its brand name, Maison Ocre (src/model/mark-orders.json).
-    expect(names).toEqual(['arcs concentriques', 'blocs de formes', 'pavage', 'initiale en pixels']);
+    // The first four families of the order the model gave the example image under its brand name, Arbona Robin (src/model/mark-orders.json).
+    expect(names).toEqual(['échelles décroissantes', 'recadrage', 'arcs concentriques', 'blocs de formes']);
     expect(element('#marks-waiting').hidden).toBe(true);
     expect(worker.readings).toEqual([]);
     expect(worker.rankings).toEqual([]);
@@ -721,8 +721,8 @@ describe('the example image', () => {
     follow('#validate-typography');
 
     const names = [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
-    // The first four families of the order read in advance under Maison Ocre (src/model/mark-orders.json), each drawn for Maison Verdier.
-    expect(names).toEqual(['arcs concentriques', 'blocs de formes', 'pavage', 'initiale en pixels']);
+    // The first four families of the order read in advance under Arbona Robin (src/model/mark-orders.json), each drawn for Maison Verdier.
+    expect(names).toEqual(['échelles décroissantes', 'recadrage', 'arcs concentriques', 'blocs de formes']);
     expect(element('#step-mark .step-explained').textContent).toBe(
       'choisissez une marque. elle compose le logo, avec votre nom. ce sont les types de marques que le modèle a préférés pour cette image sous le nom d’exemple, dessinés à partir de votre nom.',
     );

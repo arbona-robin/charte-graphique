@@ -230,8 +230,19 @@
       "licence": "CC0 1.0",
       "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
       "covers": "very saturated, with strongly opposed hues",
-      "example": true,
       "brandName": "Maison Ocre"
+    },
+    {
+      "file": "popova-painterly-architectonic.jpg",
+      "title": "Painterly Architectonic",
+      "maker": "Lyubov Popova",
+      "date": "1916",
+      "source": "https://commons.wikimedia.org/wiki/File:Painterly_Architectonic_-_Lyubov_Popova.jpg",
+      "licence": "Public domain",
+      "rights": "Wikimedia Commons file page: {{PD-Art|PD-old-auto-expired|deathyear=1924}}",
+      "covers": "flat shapes overlapping, vivid on near black",
+      "example": true,
+      "brandName": "Arbona Robin"
     },
     {
       "file": "synthetic-flat-mark-transparent.png",

@@ -10,8 +10,8 @@ it('offers as example image the one image the reference set marks as such', () =
   expect(EXAMPLE_IMAGE.address).toContain(EXAMPLE_IMAGE.file.replace('.jpg', ''));
 });
 
-it('is Arthur Dove’s “Sun”, under the example brand name its marks were ranked under in advance (#66)', () => {
-  expect(EXAMPLE_IMAGE.file).toBe('dove-sun.jpg');
-  expect(EXAMPLE_BRAND_NAME).toBe('Maison Ocre');
+it('is Lyubov Popova’s “Painterly Architectonic”, under the example brand name its marks were ranked under in advance (#68)', () => {
+  expect(EXAMPLE_IMAGE.file).toBe('popova-painterly-architectonic.jpg');
+  expect(EXAMPLE_BRAND_NAME).toBe('Arbona Robin');
   expect(EXAMPLE_IMAGE.markOrderFor(EXAMPLE_BRAND_NAME)).toBeDefined();
 });

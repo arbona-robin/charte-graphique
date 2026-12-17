@@ -23,7 +23,7 @@ export interface Given {
 }
 
 /** Each step as the page shows it in its column. */
-export type StepState = 'done' | 'current' | 'ahead';
+type StepState = 'done' | 'current' | 'ahead';
 
 const rank = (step: Step) => STEPS.indexOf(step);
 

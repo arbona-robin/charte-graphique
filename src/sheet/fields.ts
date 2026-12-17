@@ -17,7 +17,7 @@ function labOf(hex: string) {
 }
 
 /** Which role fields which sheet page; a sheet page left out stands on the background. */
-export interface PageFields {
+interface PageFields {
   cover?: FieldRole;
   typography: FieldRole;
   spacingAndCorners?: FieldRole;

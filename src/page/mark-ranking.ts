@@ -10,7 +10,7 @@ import { EXAMPLE_IMAGE } from './example-image.ts';
 import { marksForModel } from './marks-for-model.ts';
 
 /** What the marks are drawn and ranked for. */
-export interface MarkInputs {
+interface MarkInputs {
   pixels: SourcePixels | undefined;
   brandName: string;
   intent: Intent | undefined;

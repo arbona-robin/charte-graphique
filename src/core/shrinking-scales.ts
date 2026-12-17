@@ -25,9 +25,9 @@ import {
 } from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
-export const SHRINKING_VARIANTS = ['corner', 'clearest', 'centred', 'row'] as const;
+const SHRINKING_VARIANTS = ['corner', 'clearest', 'centred', 'row'] as const;
 
-export type ShrinkingVariant = (typeof SHRINKING_VARIANTS)[number];
+type ShrinkingVariant = (typeof SHRINKING_VARIANTS)[number];
 
 /** How much smaller each copy is than the one before. */
 const SCALE = 0.62;

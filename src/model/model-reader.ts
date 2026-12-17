@@ -6,7 +6,7 @@
  */
 import type { ModelEvent, ModelRequest, Pixels } from './model-events.ts';
 
-export interface ModelReader {
+interface ModelReader {
   /** Asks for a reading of the source image; its answer is a `done` or `error` event carrying the same number. */
   read(reading: number, image: Blob): void;
   /** Asks for a ranking of decoded images by closeness to a vector; its answer is a `ranked` or `error` event carrying the same number. */

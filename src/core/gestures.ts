@@ -41,9 +41,9 @@ import {
 } from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
-export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'] as const;
+const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'] as const;
 
-export type GestureFamily = (typeof GESTURE_FAMILIES)[number];
+type GestureFamily = (typeof GESTURE_FAMILIES)[number];
 
 /** The looseness above which a cell turns: below it, cells stay level. */
 const CELL_TURNS_ABOVE = 0.05;

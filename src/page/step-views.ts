@@ -14,7 +14,7 @@ import { readingFigure } from './reading-figure.ts';
 import { STEPS, type Step } from './step-flow.ts';
 
 /** What the step shown depends on, besides the brand guide. */
-export interface StepViewInputs {
+interface StepViewInputs {
   language: Language;
   hasImage: boolean;
   intent: Intent | undefined;

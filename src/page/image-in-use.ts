@@ -18,7 +18,7 @@ const FAILURES: Record<ModelErrorKind, Status> = {
   reading: 'readingFailed',
 };
 
-export interface ImageInUseNeeds {
+interface ImageInUseNeeds {
   /** Decodes an image file into the pixels the brand guide is made from; rejects a file that is no image. */
   decode(file: Blob): Promise<SourcePixels>;
   /** The model, asked to read an image under the number of its selection. */

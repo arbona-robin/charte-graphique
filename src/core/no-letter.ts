@@ -26,7 +26,7 @@ import {
 import { SKELETONS } from './skeletons.ts';
 
 /** One candidate of these families: its family, its variant, and its drawing. */
-export interface NoLetterMark {
+interface NoLetterMark {
   family: 'concentric-arcs' | 'blocks-of-primitives' | 'containers';
   variant: string | null;
   drawing: string;

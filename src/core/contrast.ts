@@ -6,6 +6,9 @@ import { linearFromByte, type Rgb } from './oklab.ts';
  */
 const LINEAR = Array.from({ length: 256 }, (_, byte) => linearFromByte(byte));
 
+/** The contrast a graphic needs against what it stands on to be told from it, as WCAG 2 defines non-text contrast. */
+export const GRAPHIC_CONTRAST = 3;
+
 /** Relative luminance of an sRGB colour, as defined by WCAG 2. */
 function luminance([r, g, b]: Rgb): number {
   return 0.2126 * LINEAR[r]! + 0.7152 * LINEAR[g]! + 0.0722 * LINEAR[b]!;

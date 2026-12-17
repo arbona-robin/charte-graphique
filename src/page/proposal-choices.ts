@@ -7,13 +7,13 @@
  */
 
 /** One proposal of a group: what it is called, and what shows it large. */
-export interface ProposalChoice {
+interface ProposalChoice {
   label: string;
   /** The proposal itself, drawn large. It says nothing a reader of the name misses: assistive technology skips it. */
   view: HTMLElement;
 }
 
-export interface ProposalChoices {
+interface ProposalChoices {
   /** Ties the radio buttons of the group together; unique in the page. */
   name: string;
   /** Names the group for assistive technology: the title of the step names it on screen. */

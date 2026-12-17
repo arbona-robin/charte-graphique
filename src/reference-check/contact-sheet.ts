@@ -20,7 +20,7 @@ import { escapeMarkup } from '../markup.ts';
 import { OTHER_ROLES } from './contrast-rules.ts';
 
 /** What one intent gave for an image: a brand guide, or the reason there is none. */
-export interface ContactSheetEntry {
+interface ContactSheetEntry {
   intent: Intent;
   /** Whether the intent is the one the model reads in the image, rather than an extreme one. */
   read?: boolean;

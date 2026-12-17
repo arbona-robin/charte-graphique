@@ -1,4 +1,4 @@
-import { contrastRatio } from './contrast.ts';
+import { contrastRatio, GRAPHIC_CONTRAST } from './contrast.ts';
 import type { ExtractedColour } from './extract-colours.ts';
 import { between, type Intent } from './intent.ts';
 import {
@@ -34,9 +34,6 @@ const BODY_TEXT_CONTRAST = 7;
 
 /** Contrast that any other text must reach against the surface it sits on (WCAG 2 AA). */
 const OTHER_TEXT_CONTRAST = 4.5;
-
-/** Contrast the accent must reach against the background or the text: it is drawn, never set as text (WCAG 2 non-text contrast). */
-const ACCENT_CONTRAST = 3;
 
 /**
  * Two roles must not look the same. They are told apart either by their hue and
@@ -243,8 +240,9 @@ function buildPalette(
 
   const settled: Lab[] = [background, text];
   const settle = (source: Lab, accent = false) => {
+    // The accent is drawn, never set as text: it needs the contrast of a graphic.
     const colour = accent
-      ? legibleAndDistinct(saturated(source), background, text, settled, ACCENT_CONTRAST, (candidate) =>
+      ? legibleAndDistinct(saturated(source), background, text, settled, GRAPHIC_CONTRAST, (candidate) =>
           apartFrom(candidate, background),
         )
       : legibleAndDistinct(saturated(source), background, text, settled);

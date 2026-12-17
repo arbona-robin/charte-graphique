@@ -28,7 +28,7 @@ const NOTE_OFFSET = { x: 14, y: 26 };
 let drawings = 0;
 
 /** The drawing of a corner, hidden from assistive technology (its caption says its value), and how much it is enlarged. */
-export interface CornerDrawing {
+interface CornerDrawing {
   svg: SVGSVGElement;
   enlargement: number;
 }

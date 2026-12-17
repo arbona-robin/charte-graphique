@@ -1,7 +1,7 @@
 import { between, type Intent } from './intent.ts';
 
 /** The steps of the spacing scale, smallest first. */
-export const STEP_NAMES = ['xs', 's', 'm', 'l', 'xl'] as const;
+const STEP_NAMES = ['xs', 's', 'm', 'l', 'xl'] as const;
 
 /** What a step of the spacing scale is called. */
 export type StepName = (typeof STEP_NAMES)[number];

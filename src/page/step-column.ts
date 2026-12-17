@@ -10,7 +10,7 @@ import { STEPS, stepState, type Flow, type Given, type Step } from './step-flow.
 import { familiesOf } from './step-views.ts';
 
 /** What the column says, besides the brand guide. */
-export interface ColumnInputs {
+interface ColumnInputs {
   language: Language;
   flow: Flow;
   given: Given;

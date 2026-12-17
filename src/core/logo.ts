@@ -1,3 +1,4 @@
+import { GRAPHIC_CONTRAST } from './contrast.ts';
 import { between, type Intent } from './intent.ts';
 import { MARK_FAMILIES, type Mark, type MarkFamily } from './marks.ts';
 import type { Palette, Role } from './palette.ts';
@@ -34,8 +35,6 @@ const PIXEL_TURNS_ABOVE = 0;
 
 /** The roles a mark may take its colour from, in order of preference; text is legible on every background. */
 const MARK_ROLES: readonly Role[] = ['primary', 'secondary', 'accent'];
-/** The contrast a graphic needs against its background to be told from it, as WCAG 2 defines it. */
-export const GRAPHIC_CONTRAST = 3;
 
 /** The brand name as given, or the example name when it is missing or blank. */
 export function nameOrExample(givenName: string | undefined): string {

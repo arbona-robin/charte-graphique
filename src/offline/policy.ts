@@ -18,7 +18,7 @@
 /** The runtime's files, whatever folder and fingerprint the build gives them. */
 const RUNTIME = /\/ort-wasm-simd-threaded[^/]*\.(wasm|mjs)$/;
 
-export type Policy = 'network-first' | 'cache-first' | 'pass';
+type Policy = 'network-first' | 'cache-first' | 'pass';
 
 /** What a request says that the policy depends on, as a service worker's fetch event gives it. */
 export interface Asked {

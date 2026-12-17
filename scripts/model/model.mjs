@@ -30,7 +30,7 @@ export const referenceFiles = async () =>
  * An image file's pixels at full size, upright, as RGBA bytes: what a browser hands the page
  * once it has decoded a file. Decoding is the one step still done differently in Node.
  */
-export async function decodeImage(file) {
+async function decodeImage(file) {
   const { data, info } = await sharp(file)
     .autoOrient()
     .toColourspace('srgb')

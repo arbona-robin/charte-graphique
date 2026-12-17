@@ -20,7 +20,7 @@ interface StepEntry {
 }
 
 /** Where the visitor is: the step shown, the number of the source image in use, and what they have given. */
-export interface HistoryPlace {
+interface HistoryPlace {
   step: Step;
   image: number;
   given: Given;

@@ -14,7 +14,7 @@ import {
 import type { MarkOrders } from './mark-ranking.ts';
 
 /** What the brand guide is made from, besides the kept proposals. */
-export interface GuideInputs extends MarkOrders {
+interface GuideInputs extends MarkOrders {
   pixels: SourcePixels | undefined;
   brandName: string;
   intent: Intent | undefined;

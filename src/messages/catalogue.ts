@@ -92,7 +92,7 @@ const fr = {
       how: {
         title: 'l’image donne le ton',
         paragraphs: [
-          'TinyCLIP, un modèle d’IA de Microsoft, commence par analyser votre image. Est-elle calme ou énergique, classique ou moderne, structurée ou libre, organique ou géométrique\u00a0? Nous avons retenu ces quatre concepts parce qu’une image peut les exprimer, et qu’une charte peut les traduire.',
+          'TinyCLIP, un petit modèle d’IA de Microsoft, se charge dans votre navigateur et y analyse votre image. Est-elle calme ou énergique, classique ou moderne, structurée ou libre, organique ou géométrique\u00a0? De ces réponses dépendent l’intensité des couleurs, le choix des lettres et le dessin des marques.',
           'Ensuite, le code prend le relais, avec des règles de composition que nous avons écrites. Il tire la palette de l’image et corrige les couleurs trop proches pour être lues l’une sur l’autre. Il choisit des lettres qui vont avec, puis dessine des marques à partir de votre nom. Le modèle revient une dernière fois pour dire lesquelles ressemblent le plus à l’image. Et c’est vous qui tranchez.',
         ],
       },
@@ -105,8 +105,9 @@ const fr = {
          */
         paragraphs: [
           'Nous aurions pu demander cette charte à un grand modèle de langage. Il aurait aussi su en discuter, ce que cet outil ne fait pas. Mais un tel modèle pèse souvent plusieurs gigaoctets et tourne en général sur les serveurs d’un autre, qui consomment de l’électricité et de l’eau. Pour dire si une image est calme ou énergique, c’est beaucoup.',
-          'TinyCLIP, lui, ne sait faire qu’une chose. Il place les images et les phrases dans un même espace vectoriel, une sorte de carte où ce qui se ressemble se retrouve côte à côte. Nous y avons posé quelques phrases, «\u00a0une image calme et tranquille\u00a0», «\u00a0une image énergique et intense\u00a0». Votre image arrive, et l’outil regarde ses voisines.',
-          'Les phrases étant posées une fois pour toutes, la partie du modèle qui les lisait ne servait plus. Nous l’avons retirée, et le fichier est passé de 24 à 9\u00a0Mo. Tout l’outil suit cette idée, partir du besoin et n’employer que ce qu’il demande. Le modèle travaille sur votre appareil, sans serveur de calcul, et la même image avec le même nom donne les mêmes propositions.',
+          'TinyCLIP, lui, ne sait faire qu’une chose, mesurer si une image et une phrase se ressemblent. Il les convertit en vecteurs, des listes de nombres qu’il suffit ensuite de comparer. Nous avons donc écrit des phrases qui s’opposent, comme «\u00a0une image calme et tranquille\u00a0» et «\u00a0une image énergique et intense\u00a0». Plus votre image est proche de la seconde, plus les couleurs de la charte sont vives et ses lettres épaisses.',
+          'Ces phrases sont les mêmes pour tout le monde, nous les avons donc converties à l’avance. La partie du modèle qui lit le texte devenait inutile. Nous l’avons retirée, et le fichier est passé de 24 à 9\u00a0Mo. C’est moins à télécharger pour vous, et aucun serveur à faire tourner pour calculer votre charte.',
+          'Le résultat est aussi répétable. Redonnez la même image et le même nom, vous retrouverez les mêmes propositions.',
         ],
       },
       examples: {
@@ -489,7 +490,7 @@ const en: Messages = {
       how: {
         title: 'the image sets the tone',
         paragraphs: [
-          'TinyCLIP, an AI model by Microsoft, starts by analysing your image. Is it calm or energetic, classic or modern, structured or loose, organic or geometric? We settled on these four concepts because an image can express them, and a brand guide can translate them.',
+          'TinyCLIP, a small AI model by Microsoft, loads in your browser and analyses your image there. Is it calm or energetic, classic or modern, structured or loose, organic or geometric? The answers set the intensity of the colours, the choice of typefaces and the drawing of the marks.',
           'Then the code takes over, with rules of composition that we wrote. It draws the palette from the image and corrects colours too close to be read on one another. It picks typefaces to match, then draws marks from your name. The model comes back one last time to say which ones look most like the image. And you have the final say.',
         ],
       },
@@ -497,8 +498,9 @@ const en: Messages = {
         title: 'a small model rather than an LLM',
         paragraphs: [
           'We could have asked a large language model for this brand guide. It could have talked it over with you too, which this tool does not do. But such a model often weighs several gigabytes and usually runs on someone else’s servers, which use electricity and water. To say whether an image is calm or energetic, that is a lot.',
-          'TinyCLIP does one thing only. It places images and phrases in the same vector space, a kind of map where things that are alike end up side by side. We put a few phrases on it, “a calm, quiet image”, “an energetic, intense image”. Your image arrives, and the tool looks at its neighbours.',
-          'With the phrases in place once and for all, the part of the model that read them was no longer needed. We removed it, and the file went from 24 to 9\u00a0MB. The whole tool follows that idea, start from the need and use only what it calls for. The model works on your device, with no computing server, and the same image with the same name gives the same proposals.',
+          'TinyCLIP does one thing only, it measures how alike an image and a phrase are. It converts them into vectors, lists of numbers that are then simply compared. So we wrote phrases that oppose each other, such as “a calm, quiet image” and “an energetic, intense image”. The closer your image is to the second, the more vivid the colours of the brand guide and the heavier its letters.',
+          'These phrases are the same for everyone, so we converted them in advance. The part of the model that reads text was no longer needed. We removed it, and the file went from 24 to 9\u00a0MB. That is less for you to download, and no server to run to work out your brand guide.',
+          'The result is repeatable too. Give the same image and the same name again, and you will find the same proposals.',
         ],
       },
       examples: {

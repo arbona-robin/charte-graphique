@@ -13,6 +13,7 @@ describe('the explainer’s words on the model', () => {
   it('quote in English the first pair of phrases the calibration reads calm–energetic with', () => {
     const [calm, energetic] = calibration.phrasings.calmEnergetic[0]!;
 
-    expect(smallModel('en')).toContain(`“${calm}”, “${energetic}”`);
+    expect(smallModel('en')).toContain(`“${calm}”`);
+    expect(smallModel('en')).toContain(`“${energetic}”`);
   });
 });

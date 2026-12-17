@@ -18,6 +18,7 @@ jobs:
           node-version: 22.23.4
           cache: npm
       - run: npm ci
+      - run: npm run check:format
       - run: npm run typecheck
       - run: npm test
       - run: npm run check:reference-set

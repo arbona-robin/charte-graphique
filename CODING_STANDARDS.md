@@ -1,6 +1,6 @@
 # Coding standards
 
-Judgement calls the reviewer applies to a diff. What a check can catch lives in the checks instead: types (`npm run typecheck`), the core's purity and the catalogue's completeness (`npm test`), contrast at the reference set (`npm run check:reference-set`).
+Judgement calls the reviewer applies to a diff. What a check can catch lives in the checks instead: formatting (`npm run check:format`, put right by `npm run format`), types (`npm run typecheck`), the core's purity and the catalogue's completeness (`npm test`), contrast at the reference set (`npm run check:reference-set`).
 
 ## Comments follow the code
 
@@ -17,3 +17,7 @@ A duration, a count or a finding in a comment, a report, an ADR or a commit mess
 ## Tests state behaviour from an independent source
 
 A test is named as the behaviour it checks. Its expected value comes from a hand-written literal, a worked example, the spec or an observation recorded with its source; never from the same computation the code runs. A test that only covers a path already working says so in the commit, so that it is not read as a fix.
+
+## Commit messages
+
+The subject is 72 characters at most, in the imperative, with the ticket at its end: "Ask for the model again after a failed download (#30)". The body says why the change was made and how it was checked. A commit that only reformats is listed in `.git-blame-ignore-revs`. Commits made before 2026-12-16 do not follow this and stay as they are.

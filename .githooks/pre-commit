@@ -1,6 +1,7 @@
 #!/bin/sh
-# Every commit type-checks and passes the unit tests. Set up by `npm install` (the prepare
+# Every commit is formatted, type-checks and passes the unit tests. Set up by `npm install` (the prepare
 # script points git at this folder). The slower reference-set check runs in CI.
 set -e
+npm run --silent check:format
 npm run --silent typecheck
 npm test --silent

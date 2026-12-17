@@ -4,3 +4,6 @@ dist
 checks/contact-sheet.html
 .cache
 scripts/model/.venv
+# Throwaway pages made to choose between variants.
+zz-*
+.claude/worktrees

@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "check:format": "prettier --check .",
     "sync-brand": "node scripts/sync-brand.mjs",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks && git config blame.ignoreRevsFile .git-blame-ignore-revs"
   },
   "devDependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",

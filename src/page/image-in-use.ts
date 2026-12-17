@@ -6,13 +6,10 @@
  */
 import type { Intent, SourcePixels } from '../core/brand-guide.ts';
 import { readIntent } from '../core/reading.ts';
-import type { PageMessages } from '../messages/catalogue.ts';
 import { CALIBRATION } from '../model/calibration.ts';
 import type { ModelErrorKind, ModelEvent } from '../model/model-events.ts';
+import type { Status } from './page-language.ts';
 import type { Given } from './step-flow.ts';
-
-/** What the status line can say, by its entry in the catalogue. */
-type Status = keyof PageMessages['status'];
 
 /** What the status line says of each kind of failure of the model. */
 const FAILURES: Record<ModelErrorKind, Status> = {

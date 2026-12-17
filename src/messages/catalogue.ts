@@ -191,7 +191,7 @@ const fr = {
   },
   /**
    * The dashboard of the model (#32): its three states and their measured values. Values are
-   * written in the language's numbers by the dashboard itself. Draft texts, to be written with the author.
+   * written in the language's numbers by the dashboard itself.
    */
   dashboard: {
     /** How assistive technology names the dashboard. */
@@ -236,19 +236,17 @@ const fr = {
     uses: { headings: 'titres', body: 'texte courant' },
     weight: (use: string, weight: number, tracking: string) =>
       `${use}\u00a0: graisse ${weight}, interlettrage ${tracking}\u00a0em`,
-    leading: (leading: string) => `interligne ${leading}`,
     sample:
       'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis. «\u00a0Affiche officielle\u00a0»\u00a0: déjà\u00a0? Où ça\u00a0!',
     obtain: { before: 'à obtenir sur ', after: (licence: string) => `, sous licence ${licence}` },
-    typeScale: 'échelle typographique',
     ratio: (ratio: string) => `rapport entre deux tailles voisines de l’échelle complète\u00a0: ${ratio}`,
     sizes: {
-      caption: { name: 'légende', use: 'notes, légendes et mentions' },
-      body: { name: 'texte courant', use: 'paragraphes' },
-      subheading: { name: 'intertitre', use: 'titres à l’intérieur d’une section' },
-      heading: { name: 'titre de section', use: 'ouverture d’une section' },
-      title: { name: 'titre', use: 'titre d’une page' },
-      display: { name: 'grand titre', use: 'quelques mots en très grand, sur une couverture ou une affiche' },
+      caption: { name: 'légende' },
+      body: { name: 'texte courant' },
+      subheading: { name: 'intertitre' },
+      heading: { name: 'titre de section' },
+      title: { name: 'titre' },
+      display: { name: 'grand titre' },
     },
     spacingScale: 'échelle d’espacement',
     logo: 'logo',
@@ -280,10 +278,6 @@ export type Messages = typeof fr;
 export type PageMessages = Messages['page'];
 /** The text inside the brand guide. */
 export type SheetMessages = Messages['sheet'];
-/** The names and the comments of the downloaded files. */
-export type ExportMessages = Messages['exports'];
-/** The text of the dashboard of the model. */
-export type DashboardText = Messages['dashboard'];
 
 const en: Messages = {
   languageName: 'english',
@@ -459,18 +453,16 @@ const en: Messages = {
     uses: { headings: 'headings', body: 'body' },
     weight: (use: string, weight: number, tracking: string) =>
       `${use}: weight ${weight}, letter spacing ${tracking}\u00a0em`,
-    leading: (leading: string) => `line height ${leading}`,
     sample: 'Sphinx of black quartz, judge my vow. “Official offices”: déjà vu, façade, naïve, cœur?',
     obtain: { before: 'available from ', after: (licence: string) => `, under the ${licence}` },
-    typeScale: 'type scale',
     ratio: (ratio: string) => `ratio between two neighbouring sizes of the full scale: ${ratio}`,
     sizes: {
-      caption: { name: 'caption', use: 'notes, captions and small print' },
-      body: { name: 'body', use: 'paragraphs' },
-      subheading: { name: 'subheading', use: 'headings inside a section' },
-      heading: { name: 'heading', use: 'the opening of a section' },
-      title: { name: 'title', use: 'the title of a page' },
-      display: { name: 'display', use: 'a few words set very large, on a cover or a poster' },
+      caption: { name: 'caption' },
+      body: { name: 'body' },
+      subheading: { name: 'subheading' },
+      heading: { name: 'heading' },
+      title: { name: 'title' },
+      display: { name: 'display' },
     },
     spacingScale: 'spacing scale',
     logo: 'logo',

@@ -4,17 +4,28 @@ export const LANGUAGES = ['fr', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /**
+ * The language of a page at an address that is neither page's, such as a development or test page:
+ * French, the language the tool is made in. Search engines are offered English for any other
+ * language (prefill-html.ts); that is a choice among the published pages, not this one.
+ */
+const LANGUAGE_ELSEWHERE: Language = 'fr';
+
+/**
  * The language of the page at an address, on the site (ADR 0019): the one whose page it is, with or
- * without its final slash, and French at any other address, such as a test page.
+ * without its final slash, the same rule as the service worker's for a copy of a page (isCopyOf in
+ * src/offline/policy.ts, which cannot import this file).
  */
 export function languageAt(path: string): Language {
   return (
     LANGUAGES.find((language) => {
       const { address } = CATALOGUE[language];
       return path === address || path === address.slice(0, -1);
-    }) ?? 'fr'
+    }) ?? LANGUAGE_ELSEWHERE
   );
 }
+
+/** The other language than the one given: the one the language link leads to. */
+export const otherLanguage = (language: Language): Language => LANGUAGES.find((candidate) => candidate !== language)!;
 
 /** The text of an entry at a path such as "steps.name.title", as an element of the page names it; none when it is not text. */
 export function entryAt(entries: unknown, path: string): string | undefined {

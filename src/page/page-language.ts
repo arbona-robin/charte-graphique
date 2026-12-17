@@ -7,7 +7,14 @@
  */
 import type { ArbonaDashboard } from '../dashboard/arbona-dashboard.ts';
 import { EXAMPLE_BRAND_NAME } from '../core/brand-guide.ts';
-import { CATALOGUE, entryAt, languageAt, LANGUAGES, type Language, type PageMessages } from '../messages/catalogue.ts';
+import {
+  CATALOGUE,
+  entryAt,
+  languageAt,
+  otherLanguage,
+  type Language,
+  type PageMessages,
+} from '../messages/catalogue.ts';
 import { formatsFor } from '../messages/formats.ts';
 import { element } from './elements.ts';
 
@@ -30,9 +37,6 @@ export function createPageLanguage() {
 
   /** The text of the page, in its language. */
   const messages = (): PageMessages => CATALOGUE[language].page;
-
-  /** The language the switch leads to. */
-  const otherLanguage = (): Language => LANGUAGES.find((candidate) => candidate !== language)!;
 
   /** Has the status line say something, or nothing. */
   function say(said: Status | undefined): void {
@@ -63,7 +67,7 @@ export function createPageLanguage() {
     logoExport.download = files.logoFile;
 
     // The switch is a link to the other page, written in the language it leads to, and says so.
-    const other = otherLanguage();
+    const other = otherLanguage(language);
     languageSwitch.setAttribute('href', CATALOGUE[other].address);
     languageSwitch.textContent = CATALOGUE[other].languageName;
     languageSwitch.lang = other;
@@ -83,7 +87,7 @@ export function createPageLanguage() {
      * what it holds.
      */
     switchLanguage(): void {
-      language = otherLanguage();
+      language = otherLanguage(language);
       write();
       history.replaceState(history.state, '', CATALOGUE[language].address);
     },

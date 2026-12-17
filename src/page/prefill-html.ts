@@ -6,7 +6,7 @@
  * application. Search engines and link previews that run no script so read each page in its own
  * language. index.html itself holds no text, so that the catalogue stays the one source of it.
  */
-import { CATALOGUE, entryAt, LANGUAGES, type Language } from '../messages/catalogue.ts';
+import { CATALOGUE, entryAt, LANGUAGES, otherLanguage, type Language } from '../messages/catalogue.ts';
 import { escapeMarkup } from '../markup.ts';
 
 /** The site the pages are published on: their canonical addresses, and the identifiers the portfolio publishes, are on it. */
@@ -26,7 +26,7 @@ export function prefillHtml(html: string, language: Language): string {
   const filled = fillEntries(html, CATALOGUE[language].page)
     .replace(/<html lang="[^"]*">/, `<html lang="${language}">`)
     .replace(/(<a\b[^>]*\bid="language-switch")([^>]*)><\/a>/, (_whole, open: string, rest: string) => {
-      const other = LANGUAGES.find((candidate) => candidate !== language)!;
+      const other = otherLanguage(language);
       const { address, languageName } = CATALOGUE[other];
       return `${open}${rest} href="${address}" lang="${other}" hreflang="${other}">${escapeText(languageName)}</a>`;
     });
@@ -64,7 +64,7 @@ const publicAddress = (language: Language) => `${SITE}${CATALOGUE[language].addr
 function withHead(html: string, language: Language): string {
   const page = CATALOGUE[language].page;
   const url = publicAddress(language);
-  const other = LANGUAGES.find((candidate) => candidate !== language)!;
+  const other = otherLanguage(language);
   const data = {
     '@context': 'https://schema.org',
     '@graph': [

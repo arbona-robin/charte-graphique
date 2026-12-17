@@ -31,6 +31,7 @@ import {
   round,
   SHARES,
   squareFrame,
+  stillIntent,
   strokeWeight,
   type Box,
   type MarkColours,
@@ -40,12 +41,6 @@ import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'] as const;
 
 export type GestureFamily = (typeof GESTURE_FAMILIES)[number];
-
-type GestureColours = MarkColours;
-
-const CIRCLE = CIRCLE_FRAME;
-const square = squareFrame;
-const weightAt = strokeWeight;
 
 /** How far a loose intent makes a pixel or a dot drift, as a share of its size, and turn, in degrees. */
 const CELL_DRIFT = 0.3;
@@ -80,7 +75,7 @@ const OUT_OF_FRAME = {
 const HATCHING = { calmGap: 5, energeticGap: 3, width: 0.35, looseAngle: -45, height: 56, extraWeight: 2, halo: 7 };
 
 /** The six gestures of an initial, each the inside of a square SVG 100 units wide. */
-export function drawGestures(initial: string, intent: Intent, colours: GestureColours): Record<GestureFamily, string> {
+export function drawGestures(initial: string, intent: Intent, colours: MarkColours): Record<GestureFamily, string> {
   const skeleton = SKELETONS[initial]!;
   return {
     mirror: mirror(skeleton, intent, colours),
@@ -93,10 +88,10 @@ export function drawGestures(initial: string, intent: Intent, colours: GestureCo
 }
 
 /** Mirror: the initial left of the axis, and its reflection right of it, reduced when a wide or loose initial would leave the square. */
-function mirror(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
+function mirror(skeleton: readonly Stroke[], intent: Intent, { main }: MarkColours): string {
   const height = MIRROR_HEIGHT;
   const width = height * CHARACTER_WIDTH;
-  const weight = weightAt(intent, height);
+  const weight = strokeWeight(intent, height);
   const box = { x: 50 - width + weight / 2, y: 50 - height / 2, width, height };
   const half = drawStrokes(skeleton, box, intent, main, weight);
   const reach = Math.max(
@@ -108,7 +103,7 @@ function mirror(skeleton: readonly Stroke[], intent: Intent, { main }: GestureCo
 }
 
 /** Tiling: the initial in pixels in each tile, each turned a quarter on, the tiles in turn the main colour and the detail. */
-function tiling(skeleton: readonly Stroke[], intent: Intent, { main, detail }: GestureColours): string {
+function tiling(skeleton: readonly Stroke[], intent: Intent, { main, detail }: MarkColours): string {
   const count = intent.calmEnergetic < 0.5 ? TILES.calm : TILES.energetic;
   const side = TILES.width / count;
   let drawn = '';
@@ -123,11 +118,11 @@ function tiling(skeleton: readonly Stroke[], intent: Intent, { main, detail }: G
 }
 
 /** Rotation: the initial above the centre, its foot towards it, turned around it from three to eight times; reduced when a copy, wherever it is turned, could leave the square. */
-function rotation(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
+function rotation(skeleton: readonly Stroke[], intent: Intent, { main }: MarkColours): string {
   const copies = Math.round(between(ROTATION.calm, ROTATION.energetic, intent.calmEnergetic));
   const height = ROTATION.height;
   const box = characterBox(50, 50 - ROTATION.gap - height / 2, height);
-  const weight = weightAt(intent, height);
+  const weight = strokeWeight(intent, height);
   const arm = drawStrokes(skeleton, box, intent, main, weight);
   const turned = Array.from(
     { length: copies },
@@ -140,7 +135,7 @@ function rotation(skeleton: readonly Stroke[], intent: Intent, { main }: Gesture
 }
 
 /** Counter-form: a field of cells around the initial, left empty where the initial passes. */
-function counterForm(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
+function counterForm(skeleton: readonly Stroke[], intent: Intent, { main }: MarkColours): string {
   const { columns, rows, lit } = litCells(skeleton, 0.5, 0.5, [-2, -1], [GRID.width + 2, GRID.height + 1]);
   const step = FIELD.width / Math.max(columns, rows);
   const size = step * between(FIELD.calm, FIELD.energetic, intent.calmEnergetic);
@@ -164,15 +159,15 @@ function counterForm(skeleton: readonly Stroke[], intent: Intent, { main }: Gest
 }
 
 /** Out of frame: a frame drawn in a line, and over it the whole initial, standing out of it; reduced when the initial, at the heaviest, could leave the square. */
-function outOfFrame(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
+function outOfFrame(skeleton: readonly Stroke[], intent: Intent, { main }: MarkColours): string {
   const { x, y, side, rounding, line, centre, height, weighedAt } = OUT_OF_FRAME;
   const frame =
     intent.organicGeometric < 0.5
       ? `<circle cx="${x + side / 2}" cy="${y + side / 2}" r="${side / 2}"`
       : `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="${round((1 - intent.organicGeometric) * rounding)}"`;
   const box = characterBox(centre[0], centre[1], height);
-  const weight = weightAt(intent, weighedAt);
-  const still = { ...intent, structuredLoose: 0 };
+  const weight = strokeWeight(intent, weighedAt);
+  const still = stillIntent(intent);
   const reach = Math.max(
     ...inkOfStrokes(skeleton, box, still, weight).map(
       ({ at: [px, py], around }) => Math.max(Math.abs(px - 50), Math.abs(py - 50)) + around,
@@ -185,17 +180,17 @@ function outOfFrame(skeleton: readonly Stroke[], intent: Intent, { main }: Gestu
 }
 
 /** Hatching: the frame filled with hatches and outlined, the initial whole over them on a line of the background. */
-function hatching(skeleton: readonly Stroke[], intent: Intent, { main, background }: GestureColours): string {
-  const frame = intent.organicGeometric < 0.5 ? CIRCLE : square(intent);
+function hatching(skeleton: readonly Stroke[], intent: Intent, { main, background }: MarkColours): string {
+  const frame = intent.organicGeometric < 0.5 ? CIRCLE_FRAME : squareFrame(intent);
   const gap = between(HATCHING.calmGap, HATCHING.energeticGap, intent.calmEnergetic);
   const angle = intent.structuredLoose < 0.5 ? 0 : HATCHING.looseAngle;
   let lines = '';
   for (let y = -50; y <= 150; y += gap)
     lines += `<line x1="-50" y1="${round(y)}" x2="150" y2="${round(y)}" stroke="${main}" stroke-width="${round(gap * HATCHING.width)}"/>`;
   const height = HATCHING.height;
-  const weight = weightAt(intent, height) + HATCHING.extraWeight;
+  const weight = strokeWeight(intent, height) + HATCHING.extraWeight;
   const box = characterBox(50, 50, height);
-  const still = { ...intent, structuredLoose: 0 };
+  const still = stillIntent(intent);
   return (
     clipped(frame, `<g transform="rotate(${angle} 50 50)">${lines}</g>`, 'hatching') +
     `${frame} fill="none" stroke="${main}" stroke-width="${FRAME_LINE}"/>` +

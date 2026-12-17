@@ -25,6 +25,7 @@ import {
   drawStrokes,
   fingerprint,
   round,
+  stillIntent,
   strokeWeight,
   type Box,
   type MarkColours,
@@ -86,8 +87,7 @@ export function drawMonograms(
   colours: MonogramColours,
 ): Partial<Record<MonogramFamily, string>> {
   const [a, b] = [SKELETONS[first]!, SKELETONS[second]!];
-  // Still: no drift on structured–loose.
-  const still = { ...intent, structuredLoose: 0 };
+  const still = stillIntent(intent);
   const hollow = inHollow(a, b, still, colours);
   return {
     ...(!NOT_INTERLACED.has(second) && { 'interlaced-initials': interlaced(a, b, still, colours) }),
@@ -95,9 +95,6 @@ export function drawMonograms(
     ...(hollow && { 'initial-in-hollow': hollow }),
   };
 }
-
-/** The weight of a character's strokes at a given height. */
-const weightAt = strokeWeight;
 
 /**
  * Initials interlaced: both letters whole, then, at each crossing of their strokes, one passes over
@@ -111,7 +108,7 @@ function interlaced(
   { main, background }: MonogramColours,
 ): string {
   const [boxA, boxB] = INTERLACED_CENTRES.map((x) => characterBox(x, 50, INTERLACED_HEIGHT)) as [Box, Box];
-  const weight = Math.max(INTERLACED_MIN_WEIGHT, weightAt(intent, INTERLACED_HEIGHT));
+  const weight = Math.max(INTERLACED_MIN_WEIGHT, strokeWeight(intent, INTERLACED_HEIGHT));
   // The line of background around a stroke that passes over another, so that the crossing reads.
   const halo = weight + 2 * Math.max(INTERLACED_HALO.least, weight * INTERLACED_HALO.share);
   const crossingsOf = crossingPoints(segmentsIn(a, boxA), segmentsIn(b, boxB));
@@ -174,7 +171,7 @@ function crossingPoints(one: [Point, Point][], other: [Point, Point][]): Point[]
 function joined(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { main }: MonogramColours): string {
   const height = JOINED_HEIGHT;
   const width = height * CHARACTER_WIDTH;
-  const weight = Math.min(weightAt(intent, height), JOINED_MAX_WEIGHT);
+  const weight = Math.min(strokeWeight(intent, height), JOINED_MAX_WEIGHT);
   const boxA: Box = { x: 50 - width + weight / 2, y: 50 - height / 2, width, height };
   const boxB: Box = { x: 50 - weight / 2, y: 50 - height / 2, width, height };
 
@@ -208,11 +205,11 @@ function inHollow(
   { main }: MonogramColours,
 ): string | null {
   const box = characterBox(50, 50, HOLLOW_HEIGHT);
-  const weight = weightAt(intent, HOLLOW_HEIGHT);
+  const weight = strokeWeight(intent, HOLLOW_HEIGHT);
   const big = segmentsIn(a, box);
 
   for (let height = HOLLOW_SMALL_HEIGHT.max; height >= HOLLOW_SMALL_HEIGHT.min; height -= HOLLOW_SMALL_HEIGHT.step) {
-    const smallWeight = weightAt(intent, height) * HOLLOW_SMALL_WEIGHT;
+    const smallWeight = strokeWeight(intent, height) * HOLLOW_SMALL_WEIGHT;
     const needed = weight / 2 + smallWeight / 2 + HOLLOW_GAP;
     let best: { box: Box; clearance: number } | undefined;
     for (let y = box.y; y <= box.y + box.height; y += HOLLOW_STEP) {

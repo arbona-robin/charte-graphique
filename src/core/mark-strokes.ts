@@ -60,17 +60,13 @@ export function characterBox(centreX: number, centreY: number, height: number): 
   return { x: centreX - width / 2, y: centreY - height / 2, width, height };
 }
 
-/**
- * The strokes of a skeleton as SVG paths of a given width, in a box. A still drawing ignores
- * structured–loose: the families whose strokes must meet exactly stay in place.
- */
+/** The strokes of a skeleton as SVG paths of a given width, in a box. */
 export function drawStrokes(
   skeleton: readonly Stroke[],
   box: Box,
   intent: Intent,
   colour: string,
   strokeWidth: number,
-  still = false,
 ): string {
   const roundness = 1 - intent.organicGeometric;
   const ends =
@@ -78,7 +74,7 @@ export function drawStrokes(
       ? 'stroke-linecap="round" stroke-linejoin="round"'
       : `stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="${MITER_LIMIT}"`;
   const width = round(strokeWidth);
-  const loose = still ? 0 : intent.structuredLoose;
+  const loose = intent.structuredLoose;
   const scale = box.height / REFERENCE_HEIGHT;
 
   return skeleton
@@ -90,6 +86,12 @@ export function drawStrokes(
     })
     .join('');
 }
+
+/**
+ * The intent at the structured pole of structured–loose: what the families whose strokes must meet exactly, or stay
+ * in place, draw with.
+ */
+export const stillIntent = (intent: Intent): Intent => ({ ...intent, structuredLoose: 0 });
 
 /** The points of a stroke of a skeleton, in a box. */
 const pointsIn = (box: Box, stroke: Stroke) =>

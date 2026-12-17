@@ -18,6 +18,7 @@ import {
   CHARACTER_WIDTH,
   distanceToSkeleton,
   drawStrokes,
+  stillIntent,
   strokeWeight,
   type Box,
   type MarkColours,
@@ -27,8 +28,6 @@ import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 export const SHRINKING_VARIANTS = ['corner', 'clearest', 'centred', 'row'] as const;
 
 export type ShrinkingVariant = (typeof SHRINKING_VARIANTS)[number];
-
-type ShrinkingColours = MarkColours;
 
 /** How much smaller each copy is than the one before. */
 const SCALE = 0.62;
@@ -61,10 +60,10 @@ const weightAt = (intent: Intent, height: number) => Math.max(LEAST_WEIGHT, stro
 export function drawShrinkingScales(
   initial: string,
   intent: Intent,
-  colours: ShrinkingColours,
+  colours: MarkColours,
 ): Record<ShrinkingVariant, string> {
   const skeleton = SKELETONS[initial]!;
-  const still = { ...intent, structuredLoose: 0 };
+  const still = stillIntent(intent);
   const copies = intent.calmEnergetic < 0.5 ? CALM_COPIES : ENERGETIC_COPIES;
   // Where the next copy sits in the one before, as offsets in units of its grid.
   const spots: Point[] = [
@@ -94,7 +93,7 @@ function nested(
   spot: Point,
   copies: number,
   intent: Intent,
-  { main, detail, background }: ShrinkingColours,
+  { main, detail, background }: MarkColours,
 ): string {
   let box = FIRST;
   let drawn = '';
@@ -113,7 +112,7 @@ function nested(
 }
 
 /** Copies side by side on one foot line, shrinking, centred in the square. */
-function row(skeleton: readonly Stroke[], copies: number, intent: Intent, { main, detail }: ShrinkingColours): string {
+function row(skeleton: readonly Stroke[], copies: number, intent: Intent, { main, detail }: MarkColours): string {
   const shares = Array.from({ length: copies }, (_, copy) => SCALE ** copy);
   const gap = ROW_GAP * CHARACTER_WIDTH * SCALE;
   const total = shares.reduce((sum, share) => sum + share * CHARACTER_WIDTH, 0) + gap * (copies - 1);

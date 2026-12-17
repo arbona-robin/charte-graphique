@@ -19,12 +19,11 @@ import {
   drawStrokes,
   numberFrom,
   round,
+  stillIntent,
   strokeWeight,
   type MarkColours,
 } from './mark-strokes.ts';
 import { SKELETONS } from './skeletons.ts';
-
-type NoLetterColours = MarkColours;
 
 /** One candidate of these families: its family, its variant, and its drawing. */
 export interface NoLetterMark {
@@ -57,7 +56,7 @@ export function drawNoLetter(
   brandName: string,
   initial: string | null,
   intent: Intent,
-  colours: NoLetterColours,
+  colours: MarkColours,
 ): NoLetterMark[] {
   return [
     { family: 'concentric-arcs', variant: null, drawing: arcs(intent, colours) },
@@ -79,7 +78,7 @@ export function drawNoLetter(
 }
 
 /** Concentric arcs: nested quarter discs or squares in the lower-left corner, in turn the main colour, the background, the detail. */
-function arcs(intent: Intent, { main, detail, background }: NoLetterColours): string {
+function arcs(intent: Intent, { main, detail, background }: MarkColours): string {
   const count = Math.round(between(CALM_ARCS, ENERGETIC_ARCS, intent.calmEnergetic));
   const colours = [main, background, detail, background];
   const organic = intent.organicGeometric < 0.5;
@@ -103,7 +102,7 @@ function arcs(intent: Intent, { main, detail, background }: NoLetterColours): st
 }
 
 /** Blocks of primitives: four large shapes in a square of two by two, chosen and turned from the brand name; when calm, one block left empty. */
-function blocks(brandName: string, intent: Intent, { main, detail }: NoLetterColours): string {
+function blocks(brandName: string, intent: Intent, { main, detail }: MarkColours): string {
   const kinds =
     intent.organicGeometric < 0.5
       ? (['quarter', 'half', 'circle', 'quarter'] as const)
@@ -136,11 +135,11 @@ function container(
   shape: keyof typeof CONTAINERS,
   initial: string,
   intent: Intent,
-  { main, background }: NoLetterColours,
+  { main, background }: MarkColours,
 ): string {
   const { shape: drawn, centreY } = CONTAINERS[shape];
   const weight = strokeWeight(intent, CONTAINER_INITIAL_HEIGHT);
-  const still = { ...intent, structuredLoose: 0 };
+  const still = stillIntent(intent);
   return (
     `${drawn} fill="${main}"/>` +
     drawStrokes(SKELETONS[initial]!, characterBox(50, centreY, CONTAINER_INITIAL_HEIGHT), still, background, weight)

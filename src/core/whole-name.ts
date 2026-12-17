@@ -20,6 +20,7 @@ import {
   CIRCLE_FRAME,
   drawStrokes,
   squareFrame,
+  stillIntent,
   strokeWeight,
   type Box,
   type MarkColours,
@@ -74,7 +75,7 @@ export function drawWholeName(
   const words = wordsOf(brandName);
   // The mark is the logo on its own: a name it would draw without one of its characters would be cut.
   if (words.length === 0 || !drawsWhole(brandName)) return {};
-  const still = { ...intent, structuredLoose: 0 };
+  const still = stillIntent(intent);
   const characters = words.flat().length;
   return {
     ...(words.length <= STACKED_MOST_WORDS && { 'name-stacked': stacked(words, still, colours) }),

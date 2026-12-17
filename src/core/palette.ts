@@ -115,9 +115,10 @@ interface BackgroundChoice {
 
 /**
  * The palette proposals for a source image, best first: three or four ways of giving
- * the same extracted colours to the five roles, which differ by their background.
- * There is always a light background and a dark one among them, and the first follows
- * the image: light for a light image, dark for a dark one.
+ * the same extracted colours to the five roles, which differ by their background, then,
+ * when the extraction left a colour of the image out, a singular one that takes it as its
+ * accent (#52). There is always a light background and a dark one among them, and the first
+ * follows the image: light for a light image, dark for a dark one.
  *
  * Calm–energetic sets the saturation of every proposal. Roles are given on the colours
  * as the image has them, so the intent changes how colourful a role is, never which

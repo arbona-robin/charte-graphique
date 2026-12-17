@@ -28,7 +28,7 @@ describe('the palette of a brand guide', () => {
     const proposals = () =>
       generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals.map(({ palette }) => palette);
 
-    it('offers three or four palette proposals, all different', () => {
+    it('offers three or four palette proposals, all different, when the extraction leaves no colour out', () => {
       const offered = proposals();
 
       expect(offered.length).toBeGreaterThanOrEqual(3);

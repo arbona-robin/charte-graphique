@@ -260,7 +260,7 @@ describe('the intent of a brand guide', () => {
   describe.each(Object.entries(DIFFICULT_IMAGES))('at every extreme, from %s', (_, colours) => {
     const guides = () => EXTREME_INTENTS.map((intent) => generateBrandGuide({ pixels: pixelsOf(colours), intent }));
 
-    it('still offers three or four palette proposals, a light one and a dark one among them', () => {
+    it('still offers three or four palette proposals when no colour is left out, a light one and a dark one among them', () => {
       for (const { paletteProposals } of guides()) {
         const kinds = paletteProposals.map(({ kind }) => kind);
 

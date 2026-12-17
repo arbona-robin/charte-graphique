@@ -10,7 +10,7 @@ The examples, chosen by the author: the example image under the example name, wh
 
 ## Consequences
 
-- The page sends some eight hundred more words in each language (778 in French, 802 in English, counted on the page before any script on 2026-12-17, in the texts' fourth version), and fifteen pictures fetched only as they near the window, by the browser's own lazy loading: how near is near is the browser's choice.
+- The page sends some eight hundred more words in each language (779 in French, 800 in English, counted on the page before any script on 2026-12-17, in the texts' fourth version), and fifteen pictures fetched only as they near the window, by the browser's own lazy loading: how near is near is the browser's choice.
 - The pictures must be made again whenever a rule, the renderer or the sheet's words change, or they no longer show what the tool makes.
 - Past the name step, the page is the tool alone, as before.
 

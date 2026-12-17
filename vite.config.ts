@@ -118,13 +118,18 @@ function licences(): { gather: () => Plugin; write: Plugin } {
 /** Where the build puts the site: a mirror of its public addresses, which `vite preview` serves as they are. */
 const SITE_FOLDER = 'dist';
 
+/** What Cloudflare reads at the root of the folder it publishes: the response headers and the redirects. */
+const HOSTING_FILES = ['_headers', '_redirects'];
+
 /**
  * The two pages of the tool, one per language at its own address (ADR 0019), made from the one
  * document, index.html, each with its text and head written in its language for readers that run no
  * script (prefill-html.ts). The build puts the tool, its scripts, typefaces, model, runtime and
  * licences.txt under the French address, served from there to both pages; the English page and its own
- * copy of the service worker go under the English address. The whole site folder is emptied first, so
- * that nothing of an older layout remains. In development, tests and `vite preview`, the base stays
+ * copy of the service worker go under the English address. The hosting's headers and redirects
+ * (hosting/) go at the root of the site folder, where Cloudflare reads them (ADR 0020): Vite's public/
+ * lands under the French address. The whole site folder is emptied first, so that nothing of an older
+ * layout remains. In development, tests and `vite preview`, the base stays
  * '/': the development server answers both addresses with the page of their language, and '/' leads to
  * the French one.
  */
@@ -169,6 +174,7 @@ function pages(): Plugin {
       mkdirSync(english, { recursive: true });
       writeFileSync(`${english}index.html`, prefillHtml(html, 'en'));
       copyFileSync(`${dir}/sw.js`, `${english}sw.js`);
+      for (const file of HOSTING_FILES) copyFileSync(`${root}/hosting/${file}`, `${root}/${SITE_FOLDER}/${file}`);
     },
   };
 }

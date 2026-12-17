@@ -1,0 +1,28 @@
+# The response headers of the published site (ADR 0020), read by Cloudflare from the root of the
+# folder it publishes, where the build puts this file. Every rule whose address matches applies;
+# `! Name` removes a header an earlier rule set. `npm run check:site` checks the answers against
+# values written by hand.
+
+# Every answer: the portfolio's headers, and a policy that lets a page connect to the site's own
+# origin alone. Scripts, styles, typefaces and the tool's worker come from the site; images made in
+# the page (blob:) are drawn; styles written by the page's script apply. No cross-origin isolation
+# header: the runtime runs on one thread.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Files whose name changes with their content are kept by browsers for a year. Everything else,
+# pages, service workers, the model, licences.txt, keeps Cloudflare's default, checked again at each
+# visit.
+/outils/charte-graphique/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The model's worker runs under its script's own policy, which replaces the page's. It alone runs
+# WebAssembly, and Transformers.js imports the runtime's loader from a blob: address made from the
+# copy it keeps, which is what lets it run offline. It connects to the site's own origin alone too.
+/outils/charte-graphique/assets/model-worker-*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self'

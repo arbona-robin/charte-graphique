@@ -7,3 +7,5 @@ scripts/model/.venv
 # Throwaway pages made to choose between variants.
 zz-*
 .claude/worktrees
+# Written by wrangler dev.
+.wrangler

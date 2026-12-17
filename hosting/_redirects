@@ -1,0 +1,7 @@
+# The redirects of the published site (ADR 0020), read by Cloudflare from the root of the folder it
+# publishes, where the build puts this file. Temporary (302): the folders of the tools become a list
+# of tools with the second one. Each line: from, to, status.
+/outils/ /outils/charte-graphique/ 302
+/outils /outils/charte-graphique/ 302
+/en/tools/ /en/tools/brand-guide/ 302
+/en/tools /en/tools/brand-guide/ 302

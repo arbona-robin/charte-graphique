@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check:reference-set": "vitest run --config checks/vitest.config.ts",
+    "check:site": "node checks/check-site.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/core && tsc --noEmit -p checks",
     "format": "prettier --write .",
     "check:format": "prettier --check .",
@@ -36,6 +37,7 @@
     "sharp": "0.35.6",
     "typescript": "7.0.2",
     "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.175.0"
   }
 }

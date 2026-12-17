@@ -8,8 +8,8 @@
       "text": "fp32"
     }
   },
-  "computedIn": "Chrome 158 on macOS (Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36)",
-  "computedOn": "2026-12-14",
+  "computedIn": "Chrome 159 on macOS (Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36)",
+  "computedOn": "2026-12-17",
   "orders": {
     "medici-ewer.jpg": {
       "brandName": "Atelier Brume",
@@ -270,10 +270,6 @@
       "brandName": "Tour Nord",
       "order": [
         {
-          "family": "rotation",
-          "variant": null
-        },
-        {
           "family": "blocks-of-primitives",
           "variant": null
         },
@@ -296,6 +292,10 @@
         {
           "family": "shrinking-scales",
           "variant": "row"
+        },
+        {
+          "family": "rotation",
+          "variant": null
         },
         {
           "family": "interlaced-initials",
@@ -359,39 +359,27 @@
       "brandName": "Kiosque Sud",
       "order": [
         {
-          "family": "concentric-arcs",
-          "variant": null
+          "family": "shrinking-scales",
+          "variant": "centred"
         },
         {
           "family": "blocks-of-primitives",
           "variant": null
         },
         {
-          "family": "mirror",
+          "family": "concentric-arcs",
           "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "centred"
         },
         {
           "family": "shrinking-scales",
           "variant": "corner"
         },
         {
+          "family": "mirror",
+          "variant": null
+        },
+        {
           "family": "rotation",
-          "variant": null
-        },
-        {
-          "family": "initial-in-pixels",
-          "variant": null
-        },
-        {
-          "family": "joined-initials",
-          "variant": null
-        },
-        {
-          "family": "cropping",
           "variant": null
         },
         {
@@ -399,8 +387,28 @@
           "variant": null
         },
         {
+          "family": "initial-in-pixels",
+          "variant": null
+        },
+        {
+          "family": "cropping",
+          "variant": null
+        },
+        {
           "family": "containers",
           "variant": "arch"
+        },
+        {
+          "family": "interlaced-initials",
+          "variant": null
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "clearest"
+        },
+        {
+          "family": "joined-initials",
+          "variant": null
         },
         {
           "family": "shrinking-scales",
@@ -411,19 +419,11 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "clearest"
-        },
-        {
-          "family": "interlaced-initials",
+          "family": "initial-in-hollow",
           "variant": null
         },
         {
           "family": "name-stacked",
-          "variant": null
-        },
-        {
-          "family": "initial-in-hollow",
           "variant": null
         },
         {
@@ -468,6 +468,10 @@
           "variant": null
         },
         {
+          "family": "shrinking-scales",
+          "variant": "centred"
+        },
+        {
           "family": "counter-form",
           "variant": null
         },
@@ -480,16 +484,16 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "centred"
-        },
-        {
           "family": "tiling",
           "variant": null
         },
         {
           "family": "initial-in-pixels",
           "variant": null
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "row"
         },
         {
           "family": "shrinking-scales",
@@ -502,10 +506,6 @@
         {
           "family": "joined-initials",
           "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "row"
         },
         {
           "family": "cropping",
@@ -585,15 +585,15 @@
           "variant": null
         },
         {
-          "family": "rotation",
-          "variant": null
-        },
-        {
           "family": "initial-in-hollow",
           "variant": null
         },
         {
           "family": "blocks-of-primitives",
+          "variant": null
+        },
+        {
+          "family": "rotation",
           "variant": null
         },
         {
@@ -666,16 +666,16 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "corner"
-        },
-        {
           "family": "name-in-band",
           "variant": null
         },
         {
           "family": "blocks-of-primitives",
           "variant": null
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "corner"
         },
         {
           "family": "containers",
@@ -747,15 +747,15 @@
           "variant": "centred"
         },
         {
-          "family": "interlaced-initials",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "clearest"
         },
         {
           "family": "hatching",
+          "variant": null
+        },
+        {
+          "family": "interlaced-initials",
           "variant": null
         },
         {
@@ -796,15 +796,19 @@
           "variant": null
         },
         {
-          "family": "counter-form",
-          "variant": null
-        },
-        {
           "family": "initial-in-pixels",
           "variant": null
         },
         {
+          "family": "counter-form",
+          "variant": null
+        },
+        {
           "family": "blocks-of-primitives",
+          "variant": null
+        },
+        {
+          "family": "hatching",
           "variant": null
         },
         {
@@ -816,7 +820,7 @@
           "variant": "clearest"
         },
         {
-          "family": "hatching",
+          "family": "mirror",
           "variant": null
         },
         {
@@ -828,10 +832,6 @@
           "variant": "circle"
         },
         {
-          "family": "mirror",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "centred"
         },
@@ -840,16 +840,16 @@
           "variant": null
         },
         {
-          "family": "containers",
-          "variant": "arch"
+          "family": "shrinking-scales",
+          "variant": "corner"
         },
         {
           "family": "shrinking-scales",
           "variant": "row"
         },
         {
-          "family": "shrinking-scales",
-          "variant": "corner"
+          "family": "containers",
+          "variant": "arch"
         },
         {
           "family": "interlaced-initials",
@@ -885,12 +885,12 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "centred"
-        },
-        {
           "family": "tiling",
           "variant": null
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "centred"
         },
         {
           "family": "blocks-of-primitives",
@@ -898,22 +898,22 @@
         },
         {
           "family": "shrinking-scales",
-          "variant": "row"
+          "variant": "clearest"
         },
         {
           "family": "shrinking-scales",
-          "variant": "clearest"
+          "variant": "row"
         },
         {
           "family": "concentric-arcs",
           "variant": null
         },
         {
-          "family": "interlaced-initials",
+          "family": "initial-in-hollow",
           "variant": null
         },
         {
-          "family": "initial-in-hollow",
+          "family": "interlaced-initials",
           "variant": null
         },
         {
@@ -1014,16 +1014,16 @@
           "variant": null
         },
         {
-          "family": "rotation",
-          "variant": null
-        },
-        {
           "family": "joined-initials",
           "variant": null
         },
         {
           "family": "shrinking-scales",
           "variant": "row"
+        },
+        {
+          "family": "rotation",
+          "variant": null
         },
         {
           "family": "counter-form",
@@ -1055,15 +1055,27 @@
           "variant": null
         },
         {
+          "family": "shrinking-scales",
+          "variant": "centred"
+        },
+        {
           "family": "containers",
           "variant": "arch"
         },
         {
           "family": "shrinking-scales",
-          "variant": "centred"
+          "variant": "clearest"
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "corner"
         },
         {
           "family": "concentric-arcs",
+          "variant": null
+        },
+        {
+          "family": "initial-in-hollow",
           "variant": null
         },
         {
@@ -1071,20 +1083,8 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "corner"
-        },
-        {
-          "family": "initial-in-hollow",
-          "variant": null
-        },
-        {
           "family": "joined-initials",
           "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "clearest"
         },
         {
           "family": "cropping",
@@ -1095,12 +1095,16 @@
           "variant": null
         },
         {
-          "family": "tiling",
-          "variant": null
+          "family": "shrinking-scales",
+          "variant": "row"
         },
         {
           "family": "containers",
           "variant": "circle"
+        },
+        {
+          "family": "tiling",
+          "variant": null
         },
         {
           "family": "counter-form",
@@ -1109,10 +1113,6 @@
         {
           "family": "initial-in-pixels",
           "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "row"
         },
         {
           "family": "containers",
@@ -1152,12 +1152,12 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "centred"
-        },
-        {
           "family": "rotation",
           "variant": null
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "centred"
         },
         {
           "family": "initial-in-pixels",
@@ -1176,6 +1176,10 @@
           "variant": null
         },
         {
+          "family": "shrinking-scales",
+          "variant": "clearest"
+        },
+        {
           "family": "containers",
           "variant": "circle"
         },
@@ -1186,10 +1190,6 @@
         {
           "family": "hatching",
           "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "clearest"
         },
         {
           "family": "counter-form",
@@ -1233,11 +1233,11 @@
           "variant": null
         },
         {
-          "family": "tiling",
+          "family": "rotation",
           "variant": null
         },
         {
-          "family": "rotation",
+          "family": "tiling",
           "variant": null
         },
         {
@@ -1273,6 +1273,10 @@
           "variant": null
         },
         {
+          "family": "concentric-arcs",
+          "variant": null
+        },
+        {
           "family": "name-stacked",
           "variant": null
         },
@@ -1287,10 +1291,6 @@
         {
           "family": "shrinking-scales",
           "variant": "centred"
-        },
-        {
-          "family": "concentric-arcs",
-          "variant": null
         },
         {
           "family": "shrinking-scales",
@@ -1314,20 +1314,20 @@
           "variant": null
         },
         {
+          "family": "counter-form",
+          "variant": null
+        },
+        {
           "family": "blocks-of-primitives",
           "variant": null
         },
         {
-          "family": "counter-form",
+          "family": "initial-in-pixels",
           "variant": null
         },
         {
           "family": "shrinking-scales",
           "variant": "centred"
-        },
-        {
-          "family": "initial-in-pixels",
-          "variant": null
         },
         {
           "family": "mirror",
@@ -1350,19 +1350,19 @@
           "variant": "corner"
         },
         {
-          "family": "rotation",
-          "variant": null
+          "family": "shrinking-scales",
+          "variant": "row"
         },
         {
           "family": "cropping",
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "row"
+          "family": "joined-initials",
+          "variant": null
         },
         {
-          "family": "joined-initials",
+          "family": "rotation",
           "variant": null
         },
         {
@@ -1411,16 +1411,16 @@
           "variant": "shield"
         },
         {
-          "family": "tiling",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "corner"
         },
         {
           "family": "shrinking-scales",
           "variant": "clearest"
+        },
+        {
+          "family": "tiling",
+          "variant": null
         },
         {
           "family": "shrinking-scales",
@@ -1443,12 +1443,12 @@
           "variant": null
         },
         {
-          "family": "mirror",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "row"
+        },
+        {
+          "family": "mirror",
+          "variant": null
         },
         {
           "family": "interlaced-initials",
@@ -1459,15 +1459,15 @@
           "variant": null
         },
         {
+          "family": "rotation",
+          "variant": null
+        },
+        {
           "family": "joined-initials",
           "variant": null
         },
         {
           "family": "hatching",
-          "variant": null
-        },
-        {
-          "family": "rotation",
           "variant": null
         },
         {
@@ -1488,6 +1488,10 @@
           "variant": null
         },
         {
+          "family": "shrinking-scales",
+          "variant": "centred"
+        },
+        {
           "family": "containers",
           "variant": "arch"
         },
@@ -1500,6 +1504,14 @@
           "variant": "row"
         },
         {
+          "family": "shrinking-scales",
+          "variant": "corner"
+        },
+        {
+          "family": "interlaced-initials",
+          "variant": null
+        },
+        {
           "family": "initial-in-pixels",
           "variant": null
         },
@@ -1508,15 +1520,7 @@
           "variant": "shield"
         },
         {
-          "family": "shrinking-scales",
-          "variant": "corner"
-        },
-        {
           "family": "joined-initials",
-          "variant": null
-        },
-        {
-          "family": "interlaced-initials",
           "variant": null
         },
         {
@@ -1528,10 +1532,6 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "centred"
-        },
-        {
           "family": "containers",
           "variant": "circle"
         },
@@ -1540,12 +1540,12 @@
           "variant": null
         },
         {
-          "family": "tiling",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "clearest"
+        },
+        {
+          "family": "tiling",
+          "variant": null
         },
         {
           "family": "counter-form",
@@ -1666,15 +1666,11 @@
           "variant": null
         },
         {
-          "family": "concentric-arcs",
-          "variant": null
-        },
-        {
           "family": "initial-in-pixels",
           "variant": null
         },
         {
-          "family": "hatching",
+          "family": "concentric-arcs",
           "variant": null
         },
         {
@@ -1682,7 +1678,7 @@
           "variant": null
         },
         {
-          "family": "rotation",
+          "family": "hatching",
           "variant": null
         },
         {
@@ -1694,6 +1690,22 @@
           "variant": "centred"
         },
         {
+          "family": "rotation",
+          "variant": null
+        },
+        {
+          "family": "cropping",
+          "variant": null
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "corner"
+        },
+        {
+          "family": "name-stacked",
+          "variant": null
+        },
+        {
           "family": "name-in-band",
           "variant": null
         },
@@ -1702,36 +1714,24 @@
           "variant": null
         },
         {
-          "family": "cropping",
+          "family": "initial-in-hollow",
           "variant": null
-        },
-        {
-          "family": "name-stacked",
-          "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "corner"
         },
         {
           "family": "containers",
           "variant": "arch"
         },
         {
-          "family": "initial-in-hollow",
-          "variant": null
-        },
-        {
           "family": "containers",
           "variant": "shield"
         },
         {
-          "family": "joined-initials",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "row"
+        },
+        {
+          "family": "joined-initials",
+          "variant": null
         },
         {
           "family": "containers",
@@ -1783,8 +1783,16 @@
           "variant": null
         },
         {
+          "family": "shrinking-scales",
+          "variant": "corner"
+        },
+        {
           "family": "cropping",
           "variant": null
+        },
+        {
+          "family": "containers",
+          "variant": "arch"
         },
         {
           "family": "shrinking-scales",
@@ -1795,20 +1803,12 @@
           "variant": "centred"
         },
         {
-          "family": "shrinking-scales",
-          "variant": "corner"
-        },
-        {
           "family": "containers",
-          "variant": "arch"
+          "variant": "shield"
         },
         {
           "family": "interlaced-initials",
           "variant": null
-        },
-        {
-          "family": "containers",
-          "variant": "shield"
         },
         {
           "family": "containers",
@@ -1841,6 +1841,10 @@
         },
         {
           "family": "shrinking-scales",
+          "variant": "corner"
+        },
+        {
+          "family": "shrinking-scales",
           "variant": "clearest"
         },
         {
@@ -1850,10 +1854,6 @@
         {
           "family": "shrinking-scales",
           "variant": "row"
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "corner"
         },
         {
           "family": "name-in-band",
@@ -1872,11 +1872,11 @@
           "variant": null
         },
         {
-          "family": "cropping",
+          "family": "concentric-arcs",
           "variant": null
         },
         {
-          "family": "concentric-arcs",
+          "family": "cropping",
           "variant": null
         },
         {
@@ -1888,15 +1888,15 @@
           "variant": null
         },
         {
-          "family": "rotation",
-          "variant": null
-        },
-        {
           "family": "counter-form",
           "variant": null
         },
         {
           "family": "name-stacked",
+          "variant": null
+        },
+        {
+          "family": "rotation",
           "variant": null
         },
         {
@@ -1913,11 +1913,11 @@
           "variant": null
         },
         {
-          "family": "counter-form",
+          "family": "tiling",
           "variant": null
         },
         {
-          "family": "tiling",
+          "family": "counter-form",
           "variant": null
         },
         {
@@ -1937,6 +1937,10 @@
           "variant": null
         },
         {
+          "family": "shrinking-scales",
+          "variant": "clearest"
+        },
+        {
           "family": "containers",
           "variant": "arch"
         },
@@ -1951,6 +1955,10 @@
         {
           "family": "containers",
           "variant": "shield"
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "centred"
         },
         {
           "family": "initial-in-hollow",
@@ -1970,27 +1978,19 @@
         },
         {
           "family": "shrinking-scales",
-          "variant": "centred"
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "clearest"
+          "variant": "corner"
         },
         {
           "family": "rotation",
           "variant": null
         },
         {
-          "family": "name-in-band",
-          "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "corner"
-        },
-        {
           "family": "shrinking-scales",
           "variant": "row"
+        },
+        {
+          "family": "name-in-band",
+          "variant": null
         }
       ]
     },
@@ -2038,10 +2038,6 @@
           "variant": "centred"
         },
         {
-          "family": "shrinking-scales",
-          "variant": "clearest"
-        },
-        {
           "family": "mirror",
           "variant": null
         },
@@ -2050,16 +2046,16 @@
           "variant": "shield"
         },
         {
-          "family": "rotation",
-          "variant": null
+          "family": "shrinking-scales",
+          "variant": "row"
+        },
+        {
+          "family": "shrinking-scales",
+          "variant": "clearest"
         },
         {
           "family": "joined-initials",
           "variant": null
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "row"
         },
         {
           "family": "interlaced-initials",
@@ -2068,6 +2064,10 @@
         {
           "family": "containers",
           "variant": "circle"
+        },
+        {
+          "family": "rotation",
+          "variant": null
         },
         {
           "family": "name-stacked",
@@ -2120,12 +2120,16 @@
           "variant": null
         },
         {
+          "family": "cropping",
+          "variant": null
+        },
+        {
           "family": "rotation",
           "variant": null
         },
         {
-          "family": "cropping",
-          "variant": null
+          "family": "shrinking-scales",
+          "variant": "row"
         },
         {
           "family": "hatching",
@@ -2136,10 +2140,6 @@
           "variant": null
         },
         {
-          "family": "shrinking-scales",
-          "variant": "row"
-        },
-        {
           "family": "name-stacked",
           "variant": null
         },
@@ -2148,12 +2148,16 @@
           "variant": null
         },
         {
-          "family": "containers",
-          "variant": "arch"
+          "family": "shrinking-scales",
+          "variant": "centred"
         },
         {
           "family": "shrinking-scales",
-          "variant": "centred"
+          "variant": "clearest"
+        },
+        {
+          "family": "containers",
+          "variant": "arch"
         },
         {
           "family": "mirror",
@@ -2166,10 +2170,6 @@
         {
           "family": "containers",
           "variant": "shield"
-        },
-        {
-          "family": "shrinking-scales",
-          "variant": "clearest"
         },
         {
           "family": "containers",

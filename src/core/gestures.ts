@@ -16,7 +16,7 @@
  * the drift and the hatches' slant; classic–modern changes nothing.
  */
 import { between, type Intent } from './intent.ts';
-import { CHARACTER_WIDTH, CIRCLE_FRAME, characterBox, distanceToSkeleton, drawStrokes, fingerprint, round, SHARES, squareFrame, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
+import { CHARACTER_WIDTH, CIRCLE_FRAME, characterBox, distance, distanceToSkeleton, drawStrokes, fingerprint, heldInSquare, inkOfStrokes, round, SHARES, squareFrame, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
 export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'] as const;
@@ -60,13 +60,15 @@ export function drawGestures(initial: string, intent: Intent, colours: GestureCo
   };
 }
 
-/** Mirror: the initial left of the axis, and its reflection right of it. */
+/** Mirror: the initial left of the axis, and its reflection right of it, reduced when a wide or loose initial would leave the square. */
 function mirror(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
   const height = MIRROR_HEIGHT;
   const width = height * CHARACTER_WIDTH;
   const weight = weightAt(intent, height);
-  const half = drawStrokes(skeleton, { x: 50 - width + weight / 2, y: 50 - height / 2, width, height }, intent, main, weight);
-  return half + `<g transform="translate(100 0) scale(-1 1)">${half}</g>`;
+  const box = { x: 50 - width + weight / 2, y: 50 - height / 2, width, height };
+  const half = drawStrokes(skeleton, box, intent, main, weight);
+  const reach = Math.max(...inkOfStrokes(skeleton, box, intent, weight).map(({ at: [x, y], around }) => Math.max(Math.abs(x - 50), Math.abs(y - 50)) + around));
+  return heldInSquare(half + `<g transform="translate(100 0) scale(-1 1)">${half}</g>`, reach);
 }
 
 /** Tiling: the initial in pixels in each tile, each turned a quarter on, the tiles in turn the main colour and the detail. */
@@ -84,12 +86,16 @@ function tiling(skeleton: readonly Stroke[], intent: Intent, { main, detail }: G
   return drawn;
 }
 
-/** Rotation: the initial above the centre, its foot towards it, turned around it from three to eight times. */
+/** Rotation: the initial above the centre, its foot towards it, turned around it from three to eight times; reduced when a copy, wherever it is turned, could leave the square. */
 function rotation(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
   const copies = Math.round(between(ROTATION.calm, ROTATION.energetic, intent.calmEnergetic));
   const height = ROTATION.height;
-  const arm = drawStrokes(skeleton, characterBox(50, 50 - ROTATION.gap - height / 2, height), intent, main, weightAt(intent, height));
-  return Array.from({ length: copies }, (_, copy) => `<g transform="rotate(${round((360 / copies) * copy)} 50 50)">${arm}</g>`).join('');
+  const box = characterBox(50, 50 - ROTATION.gap - height / 2, height);
+  const weight = weightAt(intent, height);
+  const arm = drawStrokes(skeleton, box, intent, main, weight);
+  const turned = Array.from({ length: copies }, (_, copy) => `<g transform="rotate(${round((360 / copies) * copy)} 50 50)">${arm}</g>`).join('');
+  const reach = Math.max(...inkOfStrokes(skeleton, box, intent, weight).map(({ at, around }) => distance(at, [50, 50]) + around));
+  return heldInSquare(turned, reach);
 }
 
 /** Counter-form: a field of cells around the initial, left empty where the initial passes. */

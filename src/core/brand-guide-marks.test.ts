@@ -556,6 +556,31 @@ describe('the gestures on the letter', () => {
     expect(copies(0)).toBe(3);
     expect(copies(1)).toBe(8);
   });
+
+  /** How much a gesture is reduced about the centre of its square; 1 when it is drawn at its full size. */
+  const reductionOf = (svg: string) => Number(svg.match(/<g transform="translate\(50 50\) scale\(([\d.]+)\) translate\(-50 -50\)">/)?.[1] ?? 1);
+
+  it('reduce the turned initial that would leave the square: the bar of a loose, round T was cut at the edge', () => {
+    // Seen by the author on 2026-12-17 under the name "Turfu". Rasterised, its bar stood up to 5 units out of the square.
+    const { rotation } = marksOf('Turfu', { calmEnergetic: 0.4, structuredLoose: 1, organicGeometric: 0 });
+
+    expect(reductionOf(rotation!)).toBeLessThan(0.97);
+    expect(reductionOf(rotation!)).toBeGreaterThan(0.85);
+  });
+
+  it('reduce the mirrored initial that would leave the square, as a heavy, loose D', () => {
+    // Rasterised, it stood 1 unit out of the square on each side.
+    const { mirror } = marksOf('Durfu', { calmEnergetic: 1, structuredLoose: 1, organicGeometric: 1 });
+
+    expect(reductionOf(mirror!)).toBeLessThan(0.99);
+    expect(reductionOf(mirror!)).toBeGreaterThan(0.9);
+  });
+
+  it('keep their full size where they hold in the square', () => {
+    const { mirror, rotation } = marksOf('Iris', { calmEnergetic: 0, structuredLoose: 0 });
+
+    expect([reductionOf(mirror!), reductionOf(rotation!)]).toEqual([1, 1]);
+  });
 });
 
 describe('the shrinking scales', () => {

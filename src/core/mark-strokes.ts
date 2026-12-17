@@ -24,6 +24,8 @@ const ENERGETIC_WEIGHT = 13;
 export const CHARACTER_WIDTH = 0.72;
 /** How far a sharp corner may reach past its strokes, as a share of their width: beyond it the corner is cut, so that none leaves the square. */
 const MITER_LIMIT = 2;
+/** From the centre of the square a mark is drawn in to its sides. */
+const HALF_SIDE = 50;
 /** How far a loose intent makes a stroke lean, in degrees, and drift, in units of the square. Working values. */
 const LEAN = 9;
 const DRIFT = 5;
@@ -70,16 +72,67 @@ export function drawStrokes(skeleton: readonly Stroke[], box: Box, intent: Inten
 
   return skeleton
     .map((stroke, rank) => {
-      const points = stroke.map(([x, y]): Point => [box.x + (x / GRID.width) * box.width, box.y + (y / GRID.height) * box.height]);
-      const [lean, driftX, driftY] = SHARES[rank % SHARES.length]!;
-      const centre = [0, 1].map((axis) => round(points.reduce((sum, point) => sum + point[axis]!, 0) / points.length));
-      const moved =
-        loose > 0
-          ? ` transform="translate(${round(loose * DRIFT * scale * driftX)} ${round(loose * DRIFT * scale * driftY)}) rotate(${round(loose * LEAN * lean)} ${centre[0]} ${centre[1]})"`
-          : '';
+      const points = pointsIn(box, stroke);
+      const { x, y, lean, centre } = looseMove(points, rank, loose * scale, loose);
+      const moved = loose > 0 ? ` transform="translate(${x} ${y}) rotate(${lean} ${centre[0]} ${centre[1]})"` : '';
       return `<path d="${pathThrough(points, roundness)}" fill="none" stroke="${colour}" stroke-width="${width}" ${ends}${moved}/>`;
     })
     .join('');
+}
+
+/** The points of a stroke of a skeleton, in a box. */
+const pointsIn = (box: Box, stroke: Stroke) => stroke.map(([x, y]): Point => [box.x + (x / GRID.width) * box.width, box.y + (y / GRID.height) * box.height]);
+
+/** How a loose intent moves a stroke, by its rank: how far it drifts, by `drift`, and leans around its middle, in degrees, by `loose`. */
+function looseMove(points: readonly Point[], rank: number, drift: number, loose: number): { x: number; y: number; lean: number; centre: Point } {
+  const [lean, driftX, driftY] = SHARES[rank % SHARES.length]!;
+  const middle = (axis: 0 | 1) => round(points.reduce((sum, point) => sum + point[axis], 0) / points.length);
+  return { x: round(drift * DRIFT * driftX), y: round(drift * DRIFT * driftY), lean: round(loose * LEAN * lean), centre: [middle(0), middle(1)] };
+}
+
+/**
+ * The ink of the strokes drawStrokes draws, once leaned and drifted: each point they go through, with half the
+ * width of the stroke around it, and the tip of each sharp corner, with nothing around it. What a family measures
+ * a drawing by, to keep it in the square.
+ */
+export function inkOfStrokes(skeleton: readonly Stroke[], box: Box, intent: Intent, strokeWidth: number): { at: Point; around: number }[] {
+  const loose = intent.structuredLoose;
+  return skeleton.flatMap((stroke, rank) => {
+    const points = pointsIn(box, stroke);
+    const { x, y, lean, centre } = looseMove(points, rank, (loose * box.height) / REFERENCE_HEIGHT, loose);
+    const [cos, sin] = [Math.cos((lean * Math.PI) / 180), Math.sin((lean * Math.PI) / 180)];
+    const moved = ([px, py]: Point): Point => {
+      const [dx, dy] = [px - centre[0], py - centre[1]];
+      return [centre[0] + dx * cos - dy * sin + x, centre[1] + dx * sin + dy * cos + y];
+    };
+    const tips = intent.organicGeometric < 0.5 ? [] : sharpTips(points, strokeWidth);
+    return [...points.map((point) => ({ at: moved(point), around: strokeWidth / 2 })), ...tips.map((tip) => ({ at: moved(tip), around: 0 }))];
+  });
+}
+
+/** The tips of the sharp corners of a path, past its points, where two sides of its stroke meet; none where the corner is so sharp that it is cut. */
+function sharpTips(points: readonly Point[], strokeWidth: number): Point[] {
+  const closed = points.length > 2 && distance(points[0]!, points.at(-1)!) === 0;
+  return points.flatMap((corner, place): Point[] => {
+    const before = points[place - 1] ?? (closed ? points.at(-2) : undefined);
+    const after = points[place + 1];
+    if (!before || !after) return [];
+    const [a, b] = [towards(corner, before, 1), towards(corner, after, 1)];
+    // Half of what the two sides leave between them: its sine says how far the tip goes, as SVG's miter does.
+    const sine = distance(a, b) / 2;
+    const inwards: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const depth = distance(corner, inwards);
+    // A straight passage has no tip.
+    if (depth < 0.001 || 1 / sine > MITER_LIMIT) return [];
+    return [towards(corner, inwards, -strokeWidth / 2 / sine)];
+  });
+}
+
+/** A drawing that reaches this far from the centre of the square, reduced about it as much as it takes to hold in; untouched when it holds. */
+export function heldInSquare(drawing: string, reach: number): string {
+  if (reach <= HALF_SIDE) return drawing;
+  // Rounded down, for the reduced drawing not to stand a hair out.
+  return `<g transform="translate(50 50) scale(${Math.floor((HALF_SIDE / reach) * 1000) / 1000}) translate(-50 -50)">${drawing}</g>`;
 }
 
 /**

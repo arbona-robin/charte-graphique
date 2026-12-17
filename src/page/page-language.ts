@@ -5,7 +5,14 @@
  */
 import type { ArbonaDashboard } from '../dashboard/arbona-dashboard.ts';
 import { EXAMPLE_BRAND_NAME } from '../core/brand-guide.ts';
-import { CATALOGUE, chooseLanguage, LANGUAGES, type Language, type PageMessages } from '../messages/catalogue.ts';
+import {
+  CATALOGUE,
+  chooseLanguage,
+  entryAt,
+  LANGUAGES,
+  type Language,
+  type PageMessages,
+} from '../messages/catalogue.ts';
 import { formatsFor } from '../messages/formats.ts';
 import { element } from './elements.ts';
 
@@ -32,13 +39,6 @@ export function createPageLanguage() {
   /** The language the switch leads to. */
   const otherLanguage = (): Language => LANGUAGES.find((candidate) => candidate !== language)!;
 
-  /** The text of an entry of the page, by its path ("steps.name.title"), as an element of the document names it. */
-  function entryText(path: string): string {
-    return path
-      .split('.')
-      .reduce<unknown>((entries, key) => (entries as Record<string, unknown>)[key], messages()) as string;
-  }
-
   /** Has the status line say something, or nothing. */
   function say(said: Status | undefined): void {
     shownStatus = said;
@@ -55,9 +55,9 @@ export function createPageLanguage() {
     stepList.parentElement!.setAttribute('aria-label', text.stepsLabel);
     // Each element of the document names the entry it shows (index.html).
     for (const shown of document.querySelectorAll<HTMLElement>('[data-message]'))
-      shown.textContent = entryText(shown.dataset.message!);
+      shown.textContent = entryAt(messages(), shown.dataset.message!) ?? '';
     for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]'))
-      image.alt = entryText(image.dataset.messageAlt!);
+      image.alt = entryAt(messages(), image.dataset.messageAlt!) ?? '';
     brandNameField.placeholder = text.brandNameExample(EXAMPLE_BRAND_NAME);
     const files = CATALOGUE[language].exports;
     dashboard.speak(CATALOGUE[language].dashboard, formatsFor(language).tenths);

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import page from '../../index.html?raw';
-import { prefillHtml } from './prefill-html.ts';
+import { fillEntries, prefillHtml } from './prefill-html.ts';
 
 const filled = prefillHtml(page);
 
@@ -11,7 +11,7 @@ it('writes the French text of each element that names an entry, so that a reader
 });
 
 it('escapes the text it writes into the page', () => {
-  expect(prefillHtml('<p data-message="title"></p>', { title: 'a < b & "c"' })).toBe(
+  expect(fillEntries('<p data-message="title"></p>', { title: 'a < b & "c"' })).toBe(
     '<p data-message="title">a &lt; b &amp; "c"</p>',
   );
 });

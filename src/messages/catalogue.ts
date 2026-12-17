@@ -20,6 +20,14 @@ export function chooseLanguage(preferences: readonly string[]): Language {
   return FALLBACK;
 }
 
+/** The text of an entry at a path such as "steps.name.title", as an element of the page names it; none when it is not text. */
+export function entryAt(entries: unknown, path: string): string | undefined {
+  const entry = path
+    .split('.')
+    .reduce<unknown>((holder, key) => (holder as Record<string, unknown> | undefined)?.[key], entries);
+  return typeof entry === 'string' ? entry : undefined;
+}
+
 /**
  * Every text the tool shows, in its two languages: the page, then the text inside the brand
  * guide. French is written first and sets the entries; English must hold the same ones.

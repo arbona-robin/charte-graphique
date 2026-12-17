@@ -10,7 +10,6 @@
       "licence": "Public domain",
       "rights": "The Met Collection API: isPublicDomain true (Open Access)",
       "covers": "a small subject on a large shaded background",
-      "example": true,
       "brandName": "Atelier Brume"
     },
     {
@@ -231,6 +230,7 @@
       "licence": "CC0 1.0",
       "rights": "Smithsonian Open Access metadata (api.si.edu): media usage 'CC0'",
       "covers": "very saturated, with strongly opposed hues",
+      "example": true,
       "brandName": "Maison Ocre"
     },
     {

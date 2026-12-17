@@ -16,7 +16,7 @@ export interface Logo {
 }
 
 /** The name that stands in when no brand name is given. */
-export const EXAMPLE_BRAND_NAME = 'Atelier Brume';
+export const EXAMPLE_BRAND_NAME = 'Maison Ocre';
 
 /** The side of the square a mark is drawn in. */
 const SIDE = 100;

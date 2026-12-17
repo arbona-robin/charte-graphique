@@ -1,9 +1,9 @@
-import address from '../../reference-set/medici-ewer.jpg?url';
+import address from '../../reference-set/dove-sun.jpg?url';
 import { intentOfScores } from '../core/reading.ts';
 import { CALIBRATION } from '../model/calibration.ts';
 import { orderReadInAdvance } from '../model/mark-orders.ts';
 
-const file = 'medici-ewer.jpg';
+const file = 'dove-sun.jpg';
 
 /**
  * The example image: the one image of the reference set that its manifest marks as such, the

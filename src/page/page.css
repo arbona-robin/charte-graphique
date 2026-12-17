@@ -320,11 +320,22 @@
 .visually-hidden:checked + .proposal .proposal-chosen { visibility: visible; }
 .proposals--side-by-side .proposal-chosen { display: none; }
 
-/* A palette: one wide band of its five colours, the background the widest. Its height lets four palettes and the validation fit in the window. */
+/*
+ * A palette: one wide band of its five colours, the background the widest. Its height lets four
+ * palettes and the validation fit in a window 900 pixels high. Five palettes (#67) share the height
+ * of four, so that the validation stays in that window; four or fewer keep the full height.
+ */
+.proposals {
+  /* The height of a palette's band when the step offers four palettes or fewer. */
+  --palette-band-height: 64px;
+}
 .palette-band {
   display: grid;
   grid-template-columns: 3fr 2fr 1fr 1fr 1fr;
-  height: 64px;
+  height: var(--palette-band-height);
+}
+.proposals:has(> .proposal-choice:nth-child(5)) .palette-band {
+  height: calc(var(--palette-band-height) * 4 / 5);
 }
 
 /* A typography: the brand name as a heading in its faces, a line of running text under it. */

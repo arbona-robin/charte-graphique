@@ -44,6 +44,10 @@ const guide = generateBrandGuide({
 });
 renderSheet(document.querySelector<HTMLElement>('#sheet')!, guide, language);
 await document.fonts.ready;
-// The cover's name is fitted again once its typeface has loaded: a frame or two for that.
-await new Promise((done) => setTimeout(done, 400));
+/**
+ * How long the page waits once the typefaces are loaded before it says it is drawn: the cover's name is
+ * fitted again once its typeface has loaded, a frame or two later. Working value.
+ */
+const SETTLE_MS = 400;
+await new Promise((done) => setTimeout(done, SETTLE_MS));
 document.body.dataset.ready = '1';

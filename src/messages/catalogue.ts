@@ -69,13 +69,13 @@ const fr = {
     removeImage: 'retirer l’image',
     /** Beside the image of the example image at the image step, once in use: who made it, since the explainer is hidden by then. */
     exampleCredit: 'Lioubov Popova, Painterly Architectonic, 1916',
+    /** What the link preview shows, for those who cannot see it: the brand guide of the example image, in this language. */
+    previewAlt:
+      'la charte graphique de l’image d’exemple, Painterly Architectonic de Lioubov Popova, sous le nom Arbona Robin\u00a0: sa couverture orange, son logo et sa palette',
     /**
      * The explainer (#72, ADR 0021): under the tool at the name step, what the tool does, in sections. The link of
      * the first screen that leads to it is named as the explainer is, for assistive technology.
      */
-    /** What the link preview shows, for those who cannot see it: the brand guide of the example image, in this language. */
-    previewAlt:
-      'la charte graphique de l’image d’exemple, Painterly Architectonic de Lioubov Popova, sous le nom Arbona Robin\u00a0: sa couverture orange, son logo et sa palette',
     explainer: {
       link: 'ce que fait l’outil',
       opening: {

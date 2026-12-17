@@ -1,7 +1,7 @@
 /**
  * The links of the export step: the token export, the logo export made at the first click, and
- * the print of the sheet, under the PDF's own name, the brand name's. A file is made in the page and kept at a local address: following the
- * link saves it, and sends nothing.
+ * the print of the sheet, under the PDF's own name, the brand name's. A file is made in the page and
+ * kept at a local address: following the link saves it, and sends nothing.
  */
 import type { BrandGuide } from '../core/brand-guide.ts';
 import { exportTokens } from '../export/token-export.ts';
@@ -33,8 +33,8 @@ export function createExportLinks(language: () => Language, brandName: () => str
   });
 
   // The print dialog names the PDF after the page's title, which says what the page is for search engines:
-  // while the page prints, whatever started it, the title is the PDF's name, the brand name and the document in the
-  // language in use, and the page's own comes back after.
+  // while the page prints, whatever started it, the title is the PDF's name, the brand name and the
+  // document in the language in use, and the page's own comes back after.
   let pageTitle = document.title;
   window.addEventListener('beforeprint', () => {
     pageTitle = document.title;

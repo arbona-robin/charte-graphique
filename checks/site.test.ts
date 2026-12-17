@@ -278,7 +278,7 @@ describe('the checks of the site from outside', () => {
     [
       'a link preview served as a page',
       header(PREVIEWS.en, 'Content-Type', 'text/html'),
-      `${ENGLISH} has a link preview, ${PREVIEWS.en}, served as 'text/html', not as an image`,
+      `the link preview of ${ENGLISH}, ${PREVIEWS.en}, is served as 'text/html', not as an image`,
     ],
     [
       'a link preview that does not answer, the build lacking it',
@@ -286,7 +286,7 @@ describe('the checks of the site from outside', () => {
         site.delete(PREVIEWS.fr);
         built.delete(PREVIEWS.fr);
       },
-      `${FRENCH} has a link preview, ${PREVIEWS.fr}, that answers 404`,
+      `the link preview of ${FRENCH}, ${PREVIEWS.fr}, answers 404, not 200`,
     ],
     [
       'a link preview at a relative address',

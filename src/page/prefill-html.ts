@@ -43,7 +43,10 @@ const escapeText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<
  */
 const AT_ITS_PATH: PictureAddress = (file) => `/${file}`;
 
-/** The page as it leaves the site at the address of a language: its texts, its explainer and its head written in that language. */
+/**
+ * The page as it leaves the site at the address of a language: its texts, its explainer and its head
+ * written in that language.
+ */
 export function prefillHtml(html: string, language: Language, pictureAt: PictureAddress = AT_ITS_PATH): string {
   const filled = fillEntries(html, CATALOGUE[language].page)
     .replace(/<html lang="[^"]*">/, `<html lang="${language}">`)
@@ -86,8 +89,9 @@ const publicAddress = (language: Language) => `${SITE}${CATALOGUE[language].addr
 
 /**
  * The head of the page: its title, its description, itself as canonical and both languages as
- * alternates, the portfolio's icons, a link preview with its picture, at an absolute address on the site, and the tool described for search engines as a free web application
- * in this one language, tied to the author, the business and the site the portfolio describes.
+ * alternates, the portfolio's icons, a link preview with its picture at an absolute address on the
+ * site, and the tool described for search engines as a free web application in this one language,
+ * tied to the author, the business and the site the portfolio describes.
  */
 function withHead(html: string, language: Language, pictureAt: PictureAddress): string {
   const page = CATALOGUE[language].page;

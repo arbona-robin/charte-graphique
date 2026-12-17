@@ -27,38 +27,41 @@ const CONTACT = 'contact@arbona.app';
 /** The address a picture is served at, from its file in the repository: the build gives it a name of its own. */
 export type PictureAddress = (file: string) => string;
 
-const text = escapeMarkup;
-const link = (href: string, words: string) => `<a class="link" href="${text(href)}">${text(words)}</a>`;
+const link = (href: string, words: string) => `<a class="link" href="${escapeMarkup(href)}">${escapeMarkup(words)}</a>`;
 
 /** A section: its title on the left, its body on the right. The first section's title takes the focus the link of the first screen gives. */
 const section = (title: string, body: string, first = false) =>
-  `<div class="explainer-section"><h2${first ? ' tabindex="-1"' : ''}>${text(title)}</h2>` +
+  `<div class="explainer-section"><h2${first ? ' tabindex="-1"' : ''}>${escapeMarkup(title)}</h2>` +
   `<div class="explainer-body">${body}</div></div>`;
-const paragraph = (words: string) => `<p class="explainer-text">${text(words)}</p>`;
+const paragraph = (words: string) => `<p class="explainer-text">${escapeMarkup(words)}</p>`;
 const list = (items: readonly string[]) =>
   `<ul class="explainer-list explainer-text">${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
 
 /** A picture fetched only as it nears the window, decoded apart from the page, its room kept before it comes. */
 const picture = (src: string, width: number, height: number, alt: string) =>
-  `<img src="${text(src)}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${text(alt)}" />`;
+  `<img src="${escapeMarkup(src)}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${escapeMarkup(alt)}" />`;
 
 /** The explainer of a page, in its language, with the pictures at the addresses given. */
 export function explainerHtml(language: Language, pictureAt: PictureAddress): string {
-  const words = CATALOGUE[language].page.explainer;
-  const { opening, how, examples, staysHere, limits, questions, who } = words;
+  const { opening, how, examples, staysHere, limits, questions, who } = CATALOGUE[language].page.explainer;
 
   const example = ({ key, brandName, source }: Example) => {
-    const said = examples[key];
-    const again = 'again' in said ? `<p>${text(said.again)}</p>` : '';
+    const exampleWords = examples[key];
+    const again = 'again' in exampleWords ? `<p>${escapeMarkup(exampleWords.again)}</p>` : '';
     return (
       `<div class="explainer-example">` +
       `<div class="explainer-example-source">` +
-      picture(pictureAt(sourcePicture(key)), source.width, source.height, said.alt.source) +
-      `<h3>${text(brandName)}</h3>` +
-      `<p>${text(said.description)}</p>${again}<p>${text(said.credit)}</p>` +
+      picture(pictureAt(sourcePicture(key)), source.width, source.height, exampleWords.alt.source) +
+      `<h3>${escapeMarkup(brandName)}</h3>` +
+      `<p>${escapeMarkup(exampleWords.description)}</p>${again}<p>${escapeMarkup(exampleWords.credit)}</p>` +
       `</div><div class="explainer-pages">` +
       SHOWN_PAGES.map((page) =>
-        picture(pictureAt(pagePicture(key, page, language)), PAGE_PICTURE.width, PAGE_PICTURE.height, said.alt[page]),
+        picture(
+          pictureAt(pagePicture(key, page, language)),
+          PAGE_PICTURE.width,
+          PAGE_PICTURE.height,
+          exampleWords.alt[page],
+        ),
       ).join('') +
       `</div></div>`
     );
@@ -71,7 +74,7 @@ export function explainerHtml(language: Language, pictureAt: PictureAddress): st
       opening.title,
       paragraph(opening.paragraph) +
         paragraph(opening.holdsIntro) +
-        list(opening.holds.map(text)) +
+        list(opening.holds.map(escapeMarkup)) +
         paragraph(opening.exports),
       true,
     ),
@@ -82,8 +85,8 @@ export function explainerHtml(language: Language, pictureAt: PictureAddress): st
       staysHere.title,
       paragraph(staysHere.intro) +
         list([
-          ...staysHere.checks.map(text),
-          text(sourceCode.before) + link(LINKS.sourceCode, sourceCode.link) + text(sourceCode.after),
+          ...staysHere.checks.map(escapeMarkup),
+          escapeMarkup(sourceCode.before) + link(LINKS.sourceCode, sourceCode.link) + escapeMarkup(sourceCode.after),
         ]) +
         paragraph(staysHere.noTracker),
     ),
@@ -93,7 +96,7 @@ export function explainerHtml(language: Language, pictureAt: PictureAddress): st
       questions.items
         .map(
           ({ question, answer }) =>
-            `<div class="explainer-question explainer-text"><h3>${text(question)}</h3><p>${text(answer)}</p></div>`,
+            `<div class="explainer-question explainer-text"><h3>${escapeMarkup(question)}</h3><p>${escapeMarkup(answer)}</p></div>`,
         )
         .join(''),
     ),

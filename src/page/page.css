@@ -546,14 +546,22 @@
  * The explainer (#72, ADR 0021), layout "en regard", the author's choice: each section's title in the
  * left quarter, its text in the right three quarters, held to a line of 34em; each example's source
  * image, name, description and credit on the left, four of its sheet pages two by two on the right.
- * The brand's two sizes and one weight, its spacings of 26 and 52 pixels; no rule, frame, colour or motion.
+ * The brand's two sizes and one weight; no rule, frame, colour or motion. Its spaces are the brand's
+ * (--gap-statements, 26 pixels, and --gap-groups, 52) and the three named below.
  */
 .explainer {
+  /* Between two sections, and two examples: two groups' gap on a wide screen, one and a half on a phone. Working values. */
+  --explainer-gap-sections: calc(var(--gap-groups) * 2);
+  --explainer-gap-sections-narrow: calc(var(--gap-groups) * 1.5);
+  /* Between the lines of one block, an example's name, description and credit: the gap of a step's own lines. */
+  --explainer-gap-lines: 8px;
+  /* Between the sheet pages of an example on a phone, where 26 pixels would take too much of a narrow screen. Working value. */
+  --explainer-gap-pages-narrow: 12px;
   display: grid;
   grid-template-columns: 1fr 3fr;
   column-gap: var(--margin);
-  row-gap: calc(var(--gap-groups) * 2);
-  padding: var(--gap-groups) var(--margin) calc(var(--gap-groups) * 2);
+  row-gap: var(--explainer-gap-sections);
+  padding: var(--gap-groups) var(--margin) var(--explainer-gap-sections);
 }
 .explainer[hidden] {
   display: none;
@@ -609,7 +617,7 @@
   column-gap: var(--gap-statements);
 }
 .explainer-examples {
-  row-gap: calc(var(--gap-groups) * 2);
+  row-gap: var(--explainer-gap-sections);
 }
 .explainer-example {
   align-items: start;
@@ -623,7 +631,7 @@
 /* The source image's name, description and credit read as one block under it. */
 .explainer-example-source > h3 + p,
 .explainer-example-source > p + p {
-  margin-top: calc(8px - var(--gap-statements));
+  margin-top: calc(var(--explainer-gap-lines) - var(--gap-statements));
 }
 .explainer-pages {
   grid-column: 2;
@@ -643,7 +651,7 @@
 @media (max-width: 720px) {
   .explainer {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: calc(var(--gap-groups) * 1.5);
+    row-gap: var(--explainer-gap-sections-narrow);
   }
   .explainer-section,
   .explainer-examples,
@@ -652,7 +660,7 @@
     row-gap: var(--gap-statements);
   }
   .explainer-examples {
-    row-gap: calc(var(--gap-groups) * 1.5);
+    row-gap: var(--explainer-gap-sections-narrow);
   }
   .explainer-section > h2,
   .explainer-body,
@@ -661,7 +669,7 @@
     grid-column: 1;
   }
   .explainer-pages {
-    gap: 12px;
+    gap: var(--explainer-gap-pages-narrow);
   }
   /* A tall source image is held to half the screen, as wide as it then is. */
   .explainer-example-source > img {

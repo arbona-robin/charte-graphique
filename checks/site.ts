@@ -3,7 +3,8 @@
  * from an address, checked against the folder the build made. The pages in their language and
  * byte for byte as built, the security headers, nothing that bars indexing, the caching, the
  * redirects, the model, the runtime and the service workers, each page's link preview and the
- * contact address kept from the host's rewriting (#72); on arbona.app, the portfolio's home page and its icon too. `npm run check:site` runs it (check-site.ts).
+ * contact address kept from the host's rewriting (#72); on arbona.app, the portfolio's home page
+ * and its icon too. `npm run check:site` runs it (check-site.ts).
  *
  * What is expected is written here by hand, never read from the catalogue or from hosting/, so that
  * a change there that breaks the site is caught. Only the built files come from the built folder:
@@ -94,6 +95,8 @@ const PERMANENT = [301, 308];
 /** The size of a link preview, as LinkedIn and others ask for it, and the card that shows it large. */
 const PREVIEW_SIZE = { width: '1200', height: '630' };
 const LARGE_CARD = 'summary_large_image';
+/** The types of picture a link preview may be, which LinkedIn reads. */
+const PREVIEW_TYPES = /^image\/(jpeg|png)\b/;
 /** The site a link preview must be named on: a preview is fetched from elsewhere, by its absolute address. */
 const PREVIEW_SITE = 'https://arbona.app';
 /** The comments that keep what they hold from Cloudflare's e-mail obfuscation, which would rewrite the page on the way. */
@@ -246,6 +249,14 @@ export async function checkSite(
   const assets = builtPaths.filter((path) => path.startsWith(ASSETS));
   const builtFile = (path: string) => built.get(path.endsWith('/') ? `${path}index.html` : path);
   const onPublicHost = address.hostname === PUBLIC_HOST;
+  /** The faults of an address that must answer as an image of a type its pattern accepts, named as `what` in them. */
+  const imageFaults = async (path: string, types: RegExp, what: string): Promise<string[]> => {
+    const answer = await get(path);
+    if ('fault' in answer) return [answer.fault];
+    if (answer.status !== 200) return [`${what} answers ${answer.status}, not 200`];
+    const type = answer.headers.get('Content-Type') ?? '';
+    return types.test(type) ? [] : [`${what} is served as '${type}', not as an image`];
+  };
   const pagePaths = PAGES.map((page) => page.path);
   const revalidated = [...pagePaths, ...SERVICE_WORKERS, ...MODEL_FILES];
 
@@ -431,14 +442,10 @@ export async function checkSite(
               return [...faults, `${path} names its link preview at ${image}, not at an address on ${PREVIEW_SITE}`];
             // Fetched where the site is checked, at the path it will have on arbona.app.
             const preview = new URL(image).pathname;
-            const served = await get(preview);
-            if ('fault' in served) return [...faults, served.fault];
-            if (served.status !== 200)
-              return [...faults, `${path} has a link preview, ${preview}, that answers ${served.status}`];
-            const type = served.headers.get('Content-Type') ?? '';
-            if (!/^image\/(jpeg|png)\b/.test(type))
-              faults.push(`${path} has a link preview, ${preview}, served as '${type}', not as an image`);
-            return faults;
+            return [
+              ...faults,
+              ...(await imageFaults(preview, PREVIEW_TYPES, `the link preview of ${path}, ${preview},`)),
+            ];
           }),
         );
         return faults.flat();
@@ -469,13 +476,7 @@ export async function checkSite(
       ],
       [
         'the portfolio’s icon, which the pages declare, answers as an image',
-        async () => {
-          const answer = await get(PORTFOLIO_ICON);
-          if ('fault' in answer) return [answer.fault];
-          if (answer.status !== 200) return [`${PORTFOLIO_ICON} answers ${answer.status}, not 200`];
-          const type = answer.headers.get('Content-Type') ?? '';
-          return type.startsWith('image/') ? [] : [`${PORTFOLIO_ICON} is served as '${type}', not as an image`];
-        },
+        () => imageFaults(PORTFOLIO_ICON, /^image\//, PORTFOLIO_ICON),
       ],
     );
 

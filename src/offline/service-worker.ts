@@ -7,7 +7,7 @@
  * registers its own, and both keep their files in one cache per version.
  */
 /// <reference lib="webworker" />
-import { policyFor, release } from './policy.ts';
+import { filesNamedIn, holdsOtherPage, ownPageCopies, policyFor } from './policy.ts';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -42,9 +42,9 @@ self.addEventListener('activate', (event) => {
       for (const name of await caches.keys()) {
         if (!name.startsWith(CACHE_PREFIX) || name === CACHE) continue;
         const older = await caches.open(name);
-        const { forget } = release(await addressesIn(older), self.registration.scope);
-        for (const request of await older.keys()) if (forget.includes(request.url)) await older.delete(request);
-        if (release(await addressesIn(older), self.registration.scope).drop) await caches.delete(name);
+        const copies = ownPageCopies(await addressesIn(older), self.registration.scope);
+        for (const request of await older.keys()) if (copies.includes(request.url)) await older.delete(request);
+        if (!holdsOtherPage(await addressesIn(older), self.registration.scope)) await caches.delete(name);
       }
       // The page of a first visit, loaded before the service worker, comes under it at once.
       await self.clients.claim();
@@ -59,8 +59,11 @@ const addressesIn = async (cache: Cache) => (await cache.keys()).map(({ url }) =
  * The files a page loaded that the service worker did not see pass: on a first visit, before it
  * controlled the page; for a new version, while the old one served the page; for the other page,
  * reached by a switch of language in place. The page sends their addresses and that of the page this
- * worker serves, and the site's own ones are kept as if it had seen them pass. Only what a page has
- * already loaded, and the document of this worker's page: nothing else in advance.
+ * worker serves, and the site's own ones are kept as if it had seen them pass. The files that
+ * document names are kept too, read from its kept copy: a new version's worker may be told by a page
+ * of the older version, whose list names the older files, and its document would have no script
+ * offline. Only what a page has loaded, the document of this worker's page and the files it names:
+ * nothing else in advance, and nothing already kept is fetched again.
  */
 self.addEventListener('message', (event: ExtendableMessageEvent) => {
   const addresses: unknown = event.data?.loaded;
@@ -68,15 +71,19 @@ self.addEventListener('message', (event: ExtendableMessageEvent) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      for (const address of addresses) {
-        if (
-          typeof address !== 'string' ||
-          policyFor({ url: address, method: 'GET', mode: 'cors' }, self.location.href) === 'pass'
-        )
-          continue;
+      /** Keeps a file of the site from the network, unless a copy is kept already. */
+      const keepOnce = async (address: string) => {
         if (!(await cache.match(address, PAGE_LOOKUP)))
           await keep(cache, new Request(address), await fetch(address).catch(() => undefined));
-      }
+      };
+      for (const address of addresses)
+        if (
+          typeof address === 'string' &&
+          policyFor({ url: address, method: 'GET', mode: 'cors' }, self.location.href) !== 'pass'
+        )
+          await keepOnce(address);
+      const page = await cache.match(self.registration.scope, PAGE_LOOKUP);
+      if (page) for (const file of filesNamedIn(await page.text(), self.registration.scope)) await keepOnce(file);
     })(),
   );
 });

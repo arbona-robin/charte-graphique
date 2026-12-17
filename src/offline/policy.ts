@@ -12,7 +12,7 @@
  *
  * And what a new version's worker lets go of an older version's cache, which the workers of both pages share: the
  * copy of its own page, then the cache itself once it holds no copy of the other page, whose worker of that version
- * may still serve an open page from it.
+ * may still serve an open page from it. And the files a kept page's document names, which its worker keeps with it.
  */
 
 /** The runtime's files, whatever folder and fingerprint the build gives them. */
@@ -41,22 +41,45 @@ export function policyFor({ url, method, mode }: Asked, site: string): Policy {
   return address.pathname.startsWith(assets) ? 'cache-first' : 'network-first';
 }
 
-/** Whether an address is that of a page, whatever its query string, with or without its final slash. */
+/**
+ * Whether an address is that of a page, whatever its query string, with or without its final slash: the same rule
+ * as the page's own for its language (languageAt in src/messages/catalogue.ts), which this file cannot import.
+ */
 function isCopyOf(address: string, page: string): boolean {
   const { pathname } = new URL(address);
   return pathname === page || pathname === page.slice(0, -1);
 }
 
 /**
- * What a new version's worker, the worker of the page at `scope`, lets go of an older version's cache, from the
- * addresses that cache keeps: the copies of its own page to forget, and whether the cache goes. A worker forgets its
- * page's copies first and asks again after: so, when the workers of both pages activate together, the last one to
- * ask finds no page left and lets the cache go.
+ * The copies of its own page that a new version's worker, the worker of the page at `scope`, removes from an older
+ * version's cache, among the addresses that cache keeps.
  */
-export function release(kept: string[], scope: string): { forget: string[]; drop: boolean } {
+export function ownPageCopies(kept: string[], scope: string): string[] {
   const page = new URL(scope).pathname;
-  const forget = kept.filter((address) => isCopyOf(address, page));
+  return kept.filter((address) => isCopyOf(address, page));
+}
+
+/**
+ * Whether an older version's cache still holds a copy of the other page than the one at `scope`: that page's worker
+ * of that version may still serve an open page from it, so the cache stays. A worker removes its own page's copies
+ * first and asks after: so, when the workers of both pages activate together, the last one to ask finds no page left
+ * and lets the cache go.
+ */
+export function holdsOtherPage(kept: string[], scope: string): boolean {
+  const page = new URL(scope).pathname;
   const otherPages = __PAGE_ADDRESSES__.filter((address) => address !== page);
-  const drop = !kept.some((address) => otherPages.some((other) => isCopyOf(address, other)));
-  return { forget, drop };
+  return kept.some((address) => otherPages.some((other) => isCopyOf(address, other)));
+}
+
+/**
+ * The site's versioned files a page's document names in its script and link elements, at the page's address: its
+ * entry script, its style and what they preload. A worker keeps them with the document, so that a document of a new
+ * version, kept while the page that sent the list was of an older one, has its own files offline. The code of the
+ * model's worker is never among them: the page loads it only after the visitor's consent.
+ */
+export function filesNamedIn(html: string, page: string): string[] {
+  const named = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)].map(
+    ([, address]) => new URL(address!, page).href,
+  );
+  return named.filter((url) => policyFor({ url, method: 'GET', mode: 'cors' }, page) === 'cache-first');
 }

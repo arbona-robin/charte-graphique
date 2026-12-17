@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keptFiles } from '../model/model-files.ts';
-import { policyFor, release } from './policy.ts';
+import { filesNamedIn, holdsOtherPage, ownPageCopies, policyFor } from './policy.ts';
 
 // The tool as the site publishes it: its files under the French page's address.
 beforeEach(() => {
@@ -64,42 +64,64 @@ describe('an older version’s cache, as a new version’s worker activates', ()
   const ENGLISH_SCOPE = 'https://arbona.app/en/tools/brand-guide/';
   const SCRIPT = 'https://arbona.app/outils/charte-graphique/assets/index-nHsBrRzm.js';
 
-  it('loses the copy of the worker’s own page, and goes when it holds no copy of the other page', () => {
-    expect(release([FRENCH_SCOPE, SCRIPT], FRENCH_SCOPE)).toEqual({ forget: [FRENCH_SCOPE], drop: true });
-    expect(release([ENGLISH_SCOPE, SCRIPT], ENGLISH_SCOPE)).toEqual({ forget: [ENGLISH_SCOPE], drop: true });
+  it('names the copies of the worker’s own page, whatever their query string or final slash', () => {
+    expect(ownPageCopies([FRENCH_SCOPE, ENGLISH_SCOPE, SCRIPT], FRENCH_SCOPE)).toEqual([FRENCH_SCOPE]);
+    expect(ownPageCopies([ENGLISH_SCOPE, SCRIPT], ENGLISH_SCOPE)).toEqual([ENGLISH_SCOPE]);
+    expect(
+      ownPageCopies(
+        [`${FRENCH_SCOPE}?from=a-link`, 'https://arbona.app/outils/charte-graphique', SCRIPT],
+        FRENCH_SCOPE,
+      ),
+    ).toEqual([`${FRENCH_SCOPE}?from=a-link`, 'https://arbona.app/outils/charte-graphique']);
+    expect(ownPageCopies([FRENCH_SCOPE, SCRIPT], ENGLISH_SCOPE)).toEqual([]);
   });
 
-  it('stays while it holds a copy of the other page, whose worker of that version may still need its files', () => {
-    expect(release([FRENCH_SCOPE, ENGLISH_SCOPE, SCRIPT], FRENCH_SCOPE)).toEqual({
-      forget: [FRENCH_SCOPE],
-      drop: false,
-    });
-    expect(release([FRENCH_SCOPE, SCRIPT], ENGLISH_SCOPE)).toEqual({ forget: [], drop: false });
-  });
-
-  it('counts a copy of a page kept with a query string or without its final slash', () => {
-    expect(release([`${FRENCH_SCOPE}?from=a-link`, SCRIPT], FRENCH_SCOPE)).toEqual({
-      forget: [`${FRENCH_SCOPE}?from=a-link`],
-      drop: true,
-    });
-    expect(release(['https://arbona.app/en/tools/brand-guide', SCRIPT], FRENCH_SCOPE)).toEqual({
-      forget: [],
-      drop: false,
-    });
+  it('says whether it holds a copy of the other page, whose worker of that version may still need its files', () => {
+    expect(holdsOtherPage([FRENCH_SCOPE, ENGLISH_SCOPE, SCRIPT], FRENCH_SCOPE)).toBe(true);
+    expect(holdsOtherPage([FRENCH_SCOPE, SCRIPT], ENGLISH_SCOPE)).toBe(true);
+    expect(holdsOtherPage(['https://arbona.app/en/tools/brand-guide?from=a-link', SCRIPT], FRENCH_SCOPE)).toBe(true);
+    expect(holdsOtherPage([FRENCH_SCOPE, SCRIPT], FRENCH_SCOPE)).toBe(false);
+    expect(holdsOtherPage([SCRIPT], FRENCH_SCOPE)).toBe(false);
   });
 
   it('goes once both pages’ workers have activated, whichever comes last, each removing its copy before it checks', () => {
     let kept = [FRENCH_SCOPE, ENGLISH_SCOPE, SCRIPT];
     const activate = (scope: string) => {
-      kept = kept.filter((address) => !release(kept, scope).forget.includes(address));
-      return release(kept, scope).drop;
+      const copies = ownPageCopies(kept, scope);
+      kept = kept.filter((address) => !copies.includes(address));
+      return !holdsOtherPage(kept, scope);
     };
 
     expect(activate(ENGLISH_SCOPE)).toBe(false);
     expect(activate(FRENCH_SCOPE)).toBe(true);
   });
+});
 
-  it('goes when it holds no page at all', () => {
-    expect(release([SCRIPT], FRENCH_SCOPE)).toEqual({ forget: [], drop: true });
+describe('the files a kept page names', () => {
+  it('are the site’s versioned files its script and link elements name, and nothing else', () => {
+    const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="canonical" href="https://arbona.app/en/tools/brand-guide/" />
+    <link rel="alternate" hreflang="fr" href="https://arbona.app/outils/charte-graphique/" />
+    <link rel="alternate" hreflang="x-default" href="https://arbona.app/en/tools/brand-guide/" />
+    <script type="application/ld+json">{"url":"https://arbona.app/outils/charte-graphique/assets/not-a-file.js"}</script>
+    <script type="module" crossorigin src="/outils/charte-graphique/assets/index-B4K-QfkQ.js"></script>
+    <link rel="modulepreload" crossorigin href="/outils/charte-graphique/assets/chunk-Cx9a.js">
+    <link rel="stylesheet" crossorigin href="/outils/charte-graphique/assets/index-BRGMWXct.css">
+    <script src="https://example.com/assets/tracker.js"></script>
+    <link rel="icon" href="/outils/charte-graphique/models/tinyclip-vision/config.json">
+  </head>
+  <body>
+    <a class="wordmark" href="https://arbona.app/">arbona</a>
+    <img src="/outils/charte-graphique/assets/medici-ewer-BDX7QlEO.jpg" alt="" />
+  </body>
+</html>`;
+
+    expect(filesNamedIn(html, 'https://arbona.app/en/tools/brand-guide/')).toEqual([
+      'https://arbona.app/outils/charte-graphique/assets/index-B4K-QfkQ.js',
+      'https://arbona.app/outils/charte-graphique/assets/chunk-Cx9a.js',
+      'https://arbona.app/outils/charte-graphique/assets/index-BRGMWXct.css',
+    ]);
   });
 });

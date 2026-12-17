@@ -2,7 +2,7 @@
  * The strokes of a skeleton drawn as SVG paths in any box of the square a mark is drawn in: the
  * drawing every family of marks that traces a character shares. Organic–geometric rounds the
  * corners and the ends; structured–loose leans and drifts each stroke, by an amount that grows
- * with the size of the box.
+ * with the size of the box. Also the square cells the families that draw in cells share.
  */
 import { between, type Intent } from './intent.ts';
 import { GRID, type Point, type Stroke } from './skeletons.ts';
@@ -37,6 +37,15 @@ export const SHARES: readonly (readonly [lean: number, driftX: number, driftY: n
   [-1, 0.5, 0.7],
 ];
 
+/** Pixels: the share of its place a pixel fills, from a calm intent to an energetic one. Working values. */
+const CALM_PIXEL = 0.62;
+const ENERGETIC_PIXEL = 1;
+/** Pixels that fill their place overlap by this much, so that no seam shows between two of them. */
+const PIXEL_OVERLAP = 0.3;
+/** How far a loose intent makes a cell drift, as a share of its size or its place, and turn, in degrees. Working values. */
+export const CELL_DRIFT = 0.3;
+const CELL_TURN = 20;
+
 /** The colours a mark is drawn in: the one it is read by, legible on the background; a detail, ornament only; and the background. */
 export interface MarkColours {
   main: string;
@@ -53,6 +62,31 @@ export function strokeWeight(intent: Intent, height: number): number {
 export const CIRCLE_FRAME = '<circle cx="50" cy="50" r="42"';
 export const squareFrame = (intent: Intent) =>
   `<rect x="8" y="8" width="84" height="84" rx="${round((1 - intent.organicGeometric) * 20)}"`;
+
+/** The side of a pixel in a place of a given side: more of the place as the intent turns energetic, a little over it once full. */
+export function pixelSide(place: number, intent: Intent): number {
+  const share = between(CALM_PIXEL, ENERGETIC_PIXEL, intent.calmEnergetic);
+  return place * share + (share > 0.99 ? PIXEL_OVERLAP : 0);
+}
+
+/**
+ * A square cell of a given side centred on a point: its corners round off as the intent turns organic, up to a circle,
+ * and, once structured–loose passes `turnsAbove`, it turns by its share of the turn.
+ */
+export function squareCell(
+  [x, y]: Point,
+  size: number,
+  intent: Intent,
+  colour: string,
+  turn: number,
+  turnsAbove: number,
+): string {
+  const loose = intent.structuredLoose;
+  const radius = round(((1 - intent.organicGeometric) * size) / 2);
+  const turned =
+    loose > turnsAbove ? ` transform="rotate(${round(loose * CELL_TURN * turn)} ${round(x)} ${round(y)})"` : '';
+  return `<rect x="${round(x - size / 2)}" y="${round(y - size / 2)}" width="${round(size)}" height="${round(size)}" rx="${radius}" fill="${colour}"${turned}/>`;
+}
 
 /** The box of a character of a given height, centred on a point. */
 export function characterBox(centreX: number, centreY: number, height: number): Box {

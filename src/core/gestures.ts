@@ -19,6 +19,7 @@
  */
 import { between, type Intent } from './intent.ts';
 import {
+  CELL_DRIFT,
   CHARACTER_WIDTH,
   CIRCLE_FRAME,
   characterBox,
@@ -28,8 +29,10 @@ import {
   fingerprint,
   heldInSquare,
   inkOfStrokes,
+  pixelSide,
   round,
   SHARES,
+  squareCell,
   squareFrame,
   stillIntent,
   strokeWeight,
@@ -42,9 +45,8 @@ export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form',
 
 export type GestureFamily = (typeof GESTURE_FAMILIES)[number];
 
-/** How far a loose intent makes a pixel or a dot drift, as a share of its size, and turn, in degrees. */
-const CELL_DRIFT = 0.3;
-const CELL_TURN = 20;
+/** The looseness above which a cell turns: below it, cells stay level. */
+const CELL_TURNS_ABOVE = 0.05;
 /** The line around a frame, where a gesture draws one. */
 const FRAME_LINE = 1.2;
 /** Mirror: the height of the initial. */
@@ -224,36 +226,28 @@ function litCells(
   return { columns, rows, lit };
 }
 
-/** One cell: a square that rounds off as the intent turns organic, and turns and drifts as it turns loose. */
+/** One cell: a square that rounds off as the intent turns organic, and turns and drifts, by a share of its size, as it turns loose. */
 function cell(x: number, y: number, size: number, intent: Intent, colour: string, rank: number): string {
   const [turn, driftX, driftY] = SHARES[rank % SHARES.length]!;
   const loose = intent.structuredLoose;
-  const [cx, cy] = [x + loose * size * CELL_DRIFT * driftX, y + loose * size * CELL_DRIFT * driftY];
-  const radius = round(((1 - intent.organicGeometric) * size) / 2);
-  const turned =
-    loose > 0.05 ? ` transform="rotate(${round(loose * CELL_TURN * turn)} ${round(cx)} ${round(cy)})"` : '';
-  return `<rect x="${round(cx - size / 2)}" y="${round(cy - size / 2)}" width="${round(size)}" height="${round(size)}" rx="${radius}" fill="${colour}"${turned}/>`;
+  const centre: Point = [x + loose * size * CELL_DRIFT * driftX, y + loose * size * CELL_DRIFT * driftY];
+  return squareCell(centre, size, intent, colour, turn, CELL_TURNS_ABOVE);
 }
 
-/** The initial in pixels in a box: the cells of a grid five by seven that the skeleton passes through. */
+/**
+ * The initial in pixels in a box: the points of a grid five by seven that lie within half a cell of the skeleton.
+ * Fewer cells than the initial-in-pixels family lights (logo.ts), which takes every cell a stroke passes through:
+ * the two families draw differently, and stay so.
+ */
 function pixelLetter(skeleton: readonly Stroke[], box: Box, intent: Intent, colour: string): string {
   const { lit } = litCells(skeleton, 1, 0.5, [0, 0], [GRID.width, GRID.height]);
   const size = box.height / (GRID.height + 1);
   const left = box.x + box.width / 2 - size * ((GRID.width + 1) / 2);
-  const share = between(0.62, 1, intent.calmEnergetic);
+  const side = pixelSide(size, intent);
   let drawn = '';
   lit.forEach((row, r) =>
     row.forEach((on, c) => {
-      // Cells that fill their place overlap a little, so that no seam shows between two of them.
-      if (on)
-        drawn += cell(
-          left + size * (c + 0.5),
-          box.y + size * (r + 0.5),
-          size * share + (share > 0.99 ? 0.3 : 0),
-          intent,
-          colour,
-          c + 2 * r,
-        );
+      if (on) drawn += cell(left + size * (c + 0.5), box.y + size * (r + 0.5), side, intent, colour, c + 2 * r);
     }),
   );
   return drawn;

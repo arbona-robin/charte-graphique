@@ -1,7 +1,7 @@
 import { between, type Intent } from './intent.ts';
 import { MARK_FAMILIES, type Mark, type MarkFamily } from './marks.ts';
 import type { Palette, Role } from './palette.ts';
-import { round, SHARES, type MarkColours } from './mark-strokes.ts';
+import { CELL_DRIFT, pixelSide, SHARES, squareCell, type MarkColours } from './mark-strokes.ts';
 import { drawMonograms, monogramInitials } from './monograms.ts';
 import { drawGestures } from './gestures.ts';
 import { drawNoLetter } from './no-letter.ts';
@@ -27,16 +27,10 @@ const BOX_HEIGHT = SIDE - 2 * MARGIN;
 /** Pixels: the grid the character lights, one cell for each point of the skeletons' grid. */
 const PIXEL_COLUMNS = GRID.width + 1;
 const PIXEL_ROWS = GRID.height + 1;
-/** Pixels: the share of its cell a pixel fills, from a calm intent to an energetic one, and how far a loose intent turns it. Working values. */
-const CALM_PIXEL = 0.62;
-const ENERGETIC_PIXEL = 1;
-const PIXEL_TURN = 20;
-/** Pixels: how far a loose intent makes a pixel drift, as a share of its cell. A working value. */
-const PIXEL_DRIFT = 0.3;
 /** Pixels: how many points of each segment of a skeleton are looked at to find the cells it passes through. */
 const PIXEL_SAMPLES = 4 * Math.max(GRID.width, GRID.height);
-/** Pixels that fill their cells overlap by this much, so that no seam shows between two of them. */
-const PIXEL_OVERLAP = 0.3;
+/** Pixels: the looseness above which a pixel turns, any at all, where the gestures' cells wait for a little more. */
+const PIXEL_TURNS_ABOVE = 0;
 
 /** The roles a mark may take its colour from, in order of preference; text is legible on every background. */
 const MARK_ROLES: readonly Role[] = ['primary', 'secondary', 'accent'];
@@ -159,9 +153,7 @@ function drawPixels(skeleton: readonly Stroke[], intent: Intent, colour: string)
 
   const cell = BOX_HEIGHT / PIXEL_ROWS;
   const left = (SIDE - cell * PIXEL_COLUMNS) / 2;
-  const share = between(CALM_PIXEL, ENERGETIC_PIXEL, intent.calmEnergetic);
-  const size = cell * share + (share > 0.99 ? PIXEL_OVERLAP : 0);
-  const radius = cornerRadius(intent, size);
+  const size = pixelSide(cell, intent);
   const loose = intent.structuredLoose;
 
   let pixels = '';
@@ -169,11 +161,10 @@ function drawPixels(skeleton: readonly Stroke[], intent: Intent, colour: string)
     for (let column = 0; column < PIXEL_COLUMNS; column++) {
       if (!lit.has(`${column},${row}`)) continue;
       const [turn, driftX, driftY] = SHARES[(column + 2 * row) % SHARES.length]!;
-      const x = left + cell * (column + 0.5) + loose * cell * PIXEL_DRIFT * driftX;
-      const y = MARGIN + cell * (row + 0.5) + loose * cell * PIXEL_DRIFT * driftY;
-      const turned =
-        loose > 0 ? ` transform="rotate(${round(loose * PIXEL_TURN * turn)} ${round(x)} ${round(y)})"` : '';
-      pixels += `<rect x="${round(x - size / 2)}" y="${round(y - size / 2)}" width="${round(size)}" height="${round(size)}" rx="${radius}" fill="${colour}"${turned}/>`;
+      // A pixel drifts by a share of its cell, where a gesture's cell drifts by a share of its own size.
+      const x = left + cell * (column + 0.5) + loose * cell * CELL_DRIFT * driftX;
+      const y = MARGIN + cell * (row + 0.5) + loose * cell * CELL_DRIFT * driftY;
+      pixels += squareCell([x, y], size, intent, colour, turn, PIXEL_TURNS_ABOVE);
     }
   }
   return pixels;
@@ -184,9 +175,4 @@ function nearestCell(position: number, middle: number): number {
   const below = Math.floor(position);
   if (Math.abs(position - below - 0.5) > 1e-6) return Math.round(position);
   return below + 0.5 < middle ? below + 1 : below;
-}
-
-/** The radius of the corners of a square of a given size: none for a geometric intent, up to a circle for an organic one. */
-function cornerRadius(intent: Intent, size: number): number {
-  return round(((1 - intent.organicGeometric) * size) / 2);
 }

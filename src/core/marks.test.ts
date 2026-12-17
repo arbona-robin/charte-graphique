@@ -31,20 +31,20 @@ it('proposes fewer than four marks when fewer families can draw the brand name',
 });
 
 it('ranks the candidates of one name by the families of an order read for another name, its variants first within a family (#66)', () => {
-  // The other name's order: tiling, then containers (arch), mirror, containers (shield), cropping.
+  // The other name's order: tiling, then containers (arch), mirror, containers (shield), out of frame.
   const order = [
     { family: 'tiling', variant: null },
     { family: 'containers', variant: 'arch' },
     { family: 'mirror', variant: null },
     { family: 'containers', variant: 'shield' },
-    { family: 'cropping', variant: null },
+    { family: 'out-of-frame', variant: null },
   ] as const;
   // This name draws no tiling, a containers (circle) the other did not, and a hatching the order does not name.
-  const drawn = [candidate('hatching'), candidate('containers', 'circle'), candidate('containers', 'shield'), candidate('mirror'), candidate('cropping')];
+  const drawn = [candidate('hatching'), candidate('containers', 'circle'), candidate('containers', 'shield'), candidate('mirror'), candidate('out-of-frame')];
 
   const ordered = inFamilyOrder(drawn, order);
 
   expect(ordered).toEqual([drawn[2], drawn[1], drawn[3], drawn[4], drawn[0]]);
   // The proposals: the first four families, the one the name does not give passed over for the next.
-  expect(proposeMarks(ordered).map(({ family }) => family)).toEqual(['containers', 'mirror', 'cropping', 'hatching']);
+  expect(proposeMarks(ordered).map(({ family }) => family)).toEqual(['containers', 'mirror', 'out-of-frame', 'hatching']);
 });

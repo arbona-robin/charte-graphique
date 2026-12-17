@@ -1,25 +1,27 @@
 /**
- * The gestures on the letter (#37), as the author kept them in the prototype of #34: the
- * brand name's first drawable character, as one gesture or another.
+ * The gestures on the letter (#37), as the author kept them in the prototype of #34, the
+ * initial out of its frame as the author saw it in #68: the brand name's first drawable character, as
+ * one gesture or another.
  * - Mirror: the initial and its reflection, touching on the axis.
  * - Tiling: the initial in pixels, two by two (calm) or three by three (energetic), each tile a
  *   quarter turn on from the one before.
  * - Rotation: the initial turned around the centre, its foot towards it, from three to eight times.
  * - Counter-form: a field of dots (organic) or squares (geometric), the initial read in its gaps.
- * - Cropping: the initial much enlarged, cut by a circle or a square, centred where it has most ink.
+ * - Out of frame: the initial whole, standing out of a smaller square or circle drawn in a line (#68).
  * - Hatching: a container filled with hatches, level when structured and oblique when loose,
  *   closer as the intent is energetic, the initial whole over them.
  * A name with no drawable character has none of them.
  *
  * Calm–energetic sets the weight and the number of elements (tiles, copies, hatches);
  * organic–geometric the rounding, dots against squares, circle against square; structured–loose
- * the drift and the hatches' slant; classic–modern changes nothing.
+ * the drift and the hatches' slant, but for the initial out of its frame, drawn still; classic–modern
+ * changes nothing.
  */
 import { between, type Intent } from './intent.ts';
 import { CHARACTER_WIDTH, CIRCLE_FRAME, characterBox, distance, distanceToSkeleton, drawStrokes, fingerprint, heldInSquare, inkOfStrokes, round, SHARES, squareFrame, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
-export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'] as const;
+export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'] as const;
 
 export type GestureFamily = (typeof GESTURE_FAMILIES)[number];
 
@@ -42,8 +44,13 @@ const TILES = { calm: 2, energetic: 3, width: 88, margin: 6, filled: 0.9 };
 const ROTATION = { calm: 3, energetic: 8, height: 42, gap: 5 };
 /** Counter-form: the width the field takes, the share of its place a cell fills from calm to energetic, and how much of a loose intent's drift the field takes. */
 const FIELD = { width: 84, calm: 0.55, energetic: 0.9, drift: 0.3 };
-/** Cropping: the height the initial is drawn at, the square around each point it measures ink in, the step of that measure and the nearness that counts as ink, and how much lighter its strokes are. */
-const CROP = { height: 160, reach: 1.6, step: 0.2, ink: 0.25, weight: 0.8 };
+/**
+ * Out of frame (#68): the frame, a square from (30, 30) 56 wide whose corners round off up to 14 as the intent turns
+ * organic, or below the middle of organic–geometric the circle in it; the line it is drawn in; and the initial over it,
+ * centred on (44, 50), up and left of the frame's centre, 0.86 of 84 units high, in strokes of the weight of a
+ * character of the whole 84. Working values, the prototype's the author saw.
+ */
+const OUT_OF_FRAME = { x: 30, y: 30, side: 56, rounding: 14, line: 1.6, centre: [44, 50] as Point, height: 0.86 * 84, weighedAt: 84 };
 /** Hatching: the space between hatches from calm to energetic, their width as a share of it, their slant when loose, and the initial's height, extra weight and line of background. */
 const HATCHING = { calmGap: 5, energeticGap: 3, width: 0.35, looseAngle: -45, height: 56, extraWeight: 2, halo: 7 };
 
@@ -55,7 +62,7 @@ export function drawGestures(initial: string, intent: Intent, colours: GestureCo
     tiling: tiling(skeleton, intent, colours),
     rotation: rotation(skeleton, intent, colours),
     'counter-form': counterForm(skeleton, intent, colours),
-    cropping: cropping(skeleton, intent, colours),
+    'out-of-frame': outOfFrame(skeleton, intent, colours),
     hatching: hatching(skeleton, intent, colours),
   };
 }
@@ -114,23 +121,18 @@ function counterForm(skeleton: readonly Stroke[], intent: Intent, { main }: Gest
   return drawn;
 }
 
-/** Cropping: the initial at a large size, centred on its point with most ink around it, cut by its frame, with the frame's outline. */
-function cropping(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
-  let best = { at: [GRID.width / 2, GRID.height / 2] as Point, ink: -1 };
-  for (const stroke of skeleton) {
-    for (const point of stroke) {
-      let ink = 0;
-      for (let y = -CROP.reach; y <= CROP.reach; y += CROP.step) {
-        for (let x = -CROP.reach; x <= CROP.reach; x += CROP.step) if (distanceToSkeleton(skeleton, [point[0] + x, point[1] + y]) < CROP.ink) ink++;
-      }
-      if (ink > best.ink) best = { at: point, ink };
-    }
-  }
-  const height = CROP.height;
-  const box: Box = { x: 50 - (best.at[0] / GRID.width) * height * CHARACTER_WIDTH, y: 50 - (best.at[1] / GRID.height) * height, width: height * CHARACTER_WIDTH, height };
-  const frame = intent.organicGeometric < 0.5 ? CIRCLE : square(intent);
-  const letter = drawStrokes(skeleton, box, intent, main, weightAt(intent, height) * CROP.weight);
-  return clipped(frame, letter, 'cropping') + `${frame} fill="none" stroke="${main}" stroke-width="${FRAME_LINE}"/>`;
+/** Out of frame: a frame drawn in a line, and over it the whole initial, standing out of it; reduced when the initial, at the heaviest, could leave the square. */
+function outOfFrame(skeleton: readonly Stroke[], intent: Intent, { main }: GestureColours): string {
+  const { x, y, side, rounding, line, centre, height, weighedAt } = OUT_OF_FRAME;
+  const frame =
+    intent.organicGeometric < 0.5
+      ? `<circle cx="${x + side / 2}" cy="${y + side / 2}" r="${side / 2}"`
+      : `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="${round((1 - intent.organicGeometric) * rounding)}"`;
+  const box = characterBox(centre[0], centre[1], height);
+  const weight = weightAt(intent, weighedAt);
+  const still = { ...intent, structuredLoose: 0 };
+  const reach = Math.max(...inkOfStrokes(skeleton, box, still, weight).map(({ at: [px, py], around }) => Math.max(Math.abs(px - 50), Math.abs(py - 50)) + around));
+  return heldInSquare(`${frame} fill="none" stroke="${main}" stroke-width="${line}"/>` + drawStrokes(skeleton, box, still, main, weight), reach);
 }
 
 /** Hatching: the frame filled with hatches and outlined, the initial whole over them on a line of the background. */

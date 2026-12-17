@@ -117,7 +117,7 @@ describe('the mark proposals of a brand guide', () => {
   const MONOGRAMS = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'];
   const WHOLE_NAME = ['name-stacked', 'name-in-band'];
   const NO_LETTER = ['concentric-arcs', 'blocks-of-primitives', 'containers', 'containers', 'containers'];
-  const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'];
+  const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'];
   const SCALES = ['shrinking-scales', 'shrinking-scales', 'shrinking-scales', 'shrinking-scales'];
   const FAMILIES = [...MONOGRAMS, ...WHOLE_NAME, ...NO_LETTER, ...GESTURES, ...SCALES, 'initial-in-pixels'];
   const VARIANTS: (string | null)[] = [
@@ -270,13 +270,14 @@ describe('the mark proposals of a brand guide', () => {
 
   it('names what a mark refers to inside itself after what it holds, so that two marks on one page never take each other’s', () => {
     const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
-    const cutOut = (brandName: string) => proposalsOf(brandName).find(({ family }) => family === 'cropping')!.svg;
-    const one = ids(cutOut('Rivage'));
-    const other = ids(cutOut('Oslo'));
+    // The hatching cuts its hatches by its frame, a circle when organic and a square when geometric.
+    const cutOut = (organicGeometric: number) => proposalsOf('Rivage', { organicGeometric }).find(({ family }) => family === 'hatching')!.svg;
+    const one = ids(cutOut(0));
+    const other = ids(cutOut(1));
 
     expect(one.length).toBeGreaterThan(0);
     for (const id of one) expect(other).not.toContain(id);
-    expect(ids(cutOut('Rivage'))).toEqual(one);
+    expect(ids(cutOut(0))).toEqual(one);
   });
 
   it('lights symmetric pixels for a symmetric character', () => {
@@ -514,7 +515,7 @@ describe('the families that need no letter', () => {
 describe('the gestures on the letter', () => {
   const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
   type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
-  const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'cropping', 'hatching'];
+  const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'];
   /** The gesture candidates for a brand name, by family. */
   const marksOf = (brandName: string, intent?: GivenIntent) =>
     Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => GESTURES.includes(family)).map(({ family, svg }) => [family, svg]));
@@ -555,6 +556,24 @@ describe('the gestures on the letter', () => {
 
     expect(copies(0)).toBe(3);
     expect(copies(1)).toBe(8);
+  });
+
+  it('draw the initial whole, standing out of a smaller square frame, from (30, 30) and 56 wide, its corners rounded as the intent is organic', () => {
+    const geometric = marksOf('Tour Nord', { organicGeometric: 1 })['out-of-frame']!;
+    const between = marksOf('Tour Nord', { organicGeometric: 0.5 })['out-of-frame']!;
+
+    expect(geometric).toMatch(/^<svg[^>]*><rect x="30" y="30" width="56" height="56" rx="0" fill="none" stroke="#[0-9a-f]{6}" stroke-width="1.6"\/>/);
+    // (1 − 0.5) × 14.
+    expect(between).toContain('<rect x="30" y="30" width="56" height="56" rx="7" fill="none"');
+    expect(geometric).not.toContain('clip-path');
+  });
+
+  it('draw the frame as a circle of radius 28 centred on (58, 58) below the middle of organic–geometric', () => {
+    expect(marksOf('Tour Nord', { organicGeometric: 0.2 })['out-of-frame']).toMatch(/^<svg[^>]*><circle cx="58" cy="58" r="28" fill="none" stroke="#[0-9a-f]{6}" stroke-width="1.6"\/>/);
+  });
+
+  it('draw the initial out of its frame with no drift, whatever structured–loose', () => {
+    expect(marksOf('Tour Nord', { structuredLoose: 0 })['out-of-frame']).toBe(marksOf('Tour Nord', { structuredLoose: 1 })['out-of-frame']);
   });
 
   /** How much a gesture is reduced about the centre of its square; 1 when it is drawn at its full size. */

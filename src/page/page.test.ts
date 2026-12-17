@@ -706,7 +706,7 @@ describe('the example image', () => {
 
     const names = [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
     // The first four families of the order the model gave the example image under its brand name, Arbona Robin (src/model/mark-orders.json).
-    expect(names).toEqual(['échelles décroissantes', 'recadrage', 'arcs concentriques', 'blocs de formes']);
+    expect(names).toEqual(['échelles décroissantes', 'arcs concentriques', 'hors du cadre', 'blocs de formes']);
     expect(element('#marks-waiting').hidden).toBe(true);
     expect(worker.readings).toEqual([]);
     expect(worker.rankings).toEqual([]);
@@ -723,7 +723,7 @@ describe('the example image', () => {
 
     const names = [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
     // The first four families of the order read in advance under Arbona Robin (src/model/mark-orders.json), each drawn for Maison Verdier.
-    expect(names).toEqual(['échelles décroissantes', 'recadrage', 'arcs concentriques', 'blocs de formes']);
+    expect(names).toEqual(['échelles décroissantes', 'arcs concentriques', 'hors du cadre', 'blocs de formes']);
     expect(element('#step-mark .step-explained').textContent).toBe(
       'choisissez une marque. elle compose le logo, avec votre nom. ce sont les types de marques que le modèle a préférés pour cette image sous le nom d’exemple, dessinés à partir de votre nom.',
     );

@@ -7,10 +7,11 @@ Today every mark draws the same thing: the first character of the brand name, re
   - initials interlaced, initials joined (one shared bar), initial in the hollow;
   - name stacked, name in a band;
   - concentric arcs, blocks of primitives (always 2 × 2);
-  - mirror, tiling, rotation with n arms, shrinking scales, counter-form, cropping, containers (shield, arch, circle), hatching.
+  - mirror, tiling, rotation with n arms, shrinking scales, counter-form, cropping (out of frame since #68), containers (shield, arch, circle), hatching.
 
   The report records the author's comment on each, and the drawing that was judged.
 - **Amended during the spec: a sixteenth family, the initial in pixels.** Today's pixel treatment was the one the author found worked best, and the fifteen families left it out.
+- **Amended (#68): the cropping becomes the initial out of its frame.** The cropping drew the initial much enlarged and cut by a circle or a square. The author had it drawn whole instead, standing out of a smaller frame drawn in a line, a square or below the middle of organic–geometric a circle, and the family took a name that says so, `out-of-frame` ("hors du cadre" in French). It is drawn still: structured–loose no longer acts on it. The orders of the marks read in advance are computed again for it, in a browser (src/model/mark-orders.json).
 - **TinyCLIP's image encoder ranks them** by closeness to the source image: the cosine between each mark's vector and the image's. The nearest are the mark proposals. It is the encoder already loaded to read the intent (ADR 0008).
 - **The axes no longer choose what is drawn; they tune each family.**
   - Calm–energetic sets the weight and the number of elements.

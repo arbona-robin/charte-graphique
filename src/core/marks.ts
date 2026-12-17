@@ -19,7 +19,7 @@ export const MARK_FAMILIES = [
   'tiling',
   'rotation',
   'counter-form',
-  'cropping',
+  'out-of-frame',
   'hatching',
   'shrinking-scales',
   'initial-in-pixels',

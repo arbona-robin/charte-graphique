@@ -23,6 +23,10 @@
           "variant": null
         },
         {
+          "family": "out-of-frame",
+          "variant": null
+        },
+        {
           "family": "mirror",
           "variant": null
         },
@@ -75,10 +79,6 @@
           "variant": "arch"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "blocks-of-primitives",
           "variant": null
         },
@@ -105,6 +105,10 @@
       "order": [
         {
           "family": "initial-in-hollow",
+          "variant": null
+        },
+        {
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -137,10 +141,6 @@
         },
         {
           "family": "joined-initials",
-          "variant": null
-        },
-        {
-          "family": "cropping",
           "variant": null
         },
         {
@@ -229,11 +229,11 @@
           "variant": null
         },
         {
-          "family": "cropping",
+          "family": "joined-initials",
           "variant": null
         },
         {
-          "family": "joined-initials",
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -338,15 +338,15 @@
           "variant": "centred"
         },
         {
+          "family": "out-of-frame",
+          "variant": null
+        },
+        {
           "family": "name-stacked",
           "variant": null
         },
         {
           "family": "hatching",
-          "variant": null
-        },
-        {
-          "family": "cropping",
           "variant": null
         },
         {
@@ -395,10 +395,6 @@
           "variant": "arch"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "tiling",
           "variant": null
         },
@@ -428,6 +424,10 @@
         },
         {
           "family": "name-stacked",
+          "variant": null
+        },
+        {
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -508,7 +508,7 @@
           "variant": null
         },
         {
-          "family": "cropping",
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -573,10 +573,6 @@
           "variant": "row"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "corner"
         },
@@ -609,6 +605,10 @@
           "variant": "centred"
         },
         {
+          "family": "out-of-frame",
+          "variant": null
+        },
+        {
           "family": "concentric-arcs",
           "variant": null
         }
@@ -622,11 +622,11 @@
           "variant": null
         },
         {
-          "family": "cropping",
+          "family": "joined-initials",
           "variant": null
         },
         {
-          "family": "joined-initials",
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -747,6 +747,10 @@
           "variant": null
         },
         {
+          "family": "out-of-frame",
+          "variant": null
+        },
+        {
           "family": "shrinking-scales",
           "variant": "clearest"
         },
@@ -764,10 +768,6 @@
         },
         {
           "family": "initial-in-hollow",
-          "variant": null
-        },
-        {
-          "family": "cropping",
           "variant": null
         },
         {
@@ -816,10 +816,6 @@
           "variant": "clearest"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "mirror",
           "variant": null
         },
@@ -850,6 +846,10 @@
         {
           "family": "containers",
           "variant": "arch"
+        },
+        {
+          "family": "out-of-frame",
+          "variant": null
         },
         {
           "family": "initial-in-hollow",
@@ -937,12 +937,12 @@
           "variant": "circle"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "containers",
           "variant": "shield"
+        },
+        {
+          "family": "out-of-frame",
+          "variant": null
         },
         {
           "family": "name-stacked",
@@ -961,10 +961,6 @@
     "flag-one-hundred-years.jpg": {
       "brandName": "Grand Pavois",
       "order": [
-        {
-          "family": "cropping",
-          "variant": null
-        },
         {
           "family": "blocks-of-primitives",
           "variant": null
@@ -1004,6 +1000,10 @@
         {
           "family": "containers",
           "variant": "arch"
+        },
+        {
+          "family": "out-of-frame",
+          "variant": null
         },
         {
           "family": "joined-initials",
@@ -1075,7 +1075,7 @@
           "variant": null
         },
         {
-          "family": "cropping",
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -1188,10 +1188,6 @@
           "variant": "shield"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "shrinking-scales",
           "variant": "row"
         },
@@ -1206,6 +1202,10 @@
         {
           "family": "containers",
           "variant": "circle"
+        },
+        {
+          "family": "out-of-frame",
+          "variant": null
         },
         {
           "family": "name-stacked",
@@ -1226,10 +1226,6 @@
         },
         {
           "family": "blocks-of-primitives",
-          "variant": null
-        },
-        {
-          "family": "cropping",
           "variant": null
         },
         {
@@ -1293,6 +1289,10 @@
           "variant": "centred"
         },
         {
+          "family": "out-of-frame",
+          "variant": null
+        },
+        {
           "family": "shrinking-scales",
           "variant": "row"
         },
@@ -1350,7 +1350,7 @@
           "variant": "arch"
         },
         {
-          "family": "cropping",
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -1439,10 +1439,6 @@
           "variant": null
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "mirror",
           "variant": null
         },
@@ -1468,6 +1464,10 @@
         },
         {
           "family": "joined-initials",
+          "variant": null
+        },
+        {
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -1536,15 +1536,15 @@
           "variant": null
         },
         {
+          "family": "out-of-frame",
+          "variant": null
+        },
+        {
           "family": "containers",
           "variant": "circle"
         },
         {
           "family": "tiling",
-          "variant": null
-        },
-        {
-          "family": "cropping",
           "variant": null
         },
         {
@@ -1589,11 +1589,11 @@
           "variant": null
         },
         {
-          "family": "cropping",
+          "family": "rotation",
           "variant": null
         },
         {
-          "family": "rotation",
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -1690,10 +1690,6 @@
           "variant": "centred"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "rotation",
           "variant": null
         },
@@ -1731,6 +1727,10 @@
         },
         {
           "family": "joined-initials",
+          "variant": null
+        },
+        {
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -1775,6 +1775,10 @@
           "variant": null
         },
         {
+          "family": "out-of-frame",
+          "variant": null
+        },
+        {
           "family": "initial-in-hollow",
           "variant": null
         },
@@ -1793,10 +1797,6 @@
         {
           "family": "shrinking-scales",
           "variant": "centred"
-        },
-        {
-          "family": "cropping",
-          "variant": null
         },
         {
           "family": "containers",
@@ -1836,11 +1836,11 @@
           "variant": "corner"
         },
         {
-          "family": "cropping",
+          "family": "concentric-arcs",
           "variant": null
         },
         {
-          "family": "concentric-arcs",
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -1965,15 +1965,15 @@
           "variant": null
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "name-stacked",
           "variant": null
         },
         {
           "family": "initial-in-pixels",
+          "variant": null
+        },
+        {
+          "family": "out-of-frame",
           "variant": null
         },
         {
@@ -2038,16 +2038,16 @@
           "variant": "shield"
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "initial-in-hollow",
           "variant": null
         },
         {
           "family": "shrinking-scales",
           "variant": "centred"
+        },
+        {
+          "family": "out-of-frame",
+          "variant": null
         },
         {
           "family": "mirror",
@@ -2099,10 +2099,6 @@
           "variant": null
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "tiling",
           "variant": null
         },
@@ -2121,6 +2117,10 @@
         {
           "family": "containers",
           "variant": "arch"
+        },
+        {
+          "family": "out-of-frame",
+          "variant": null
         },
         {
           "family": "containers",
@@ -2205,10 +2205,6 @@
           "variant": null
         },
         {
-          "family": "cropping",
-          "variant": null
-        },
-        {
           "family": "rotation",
           "variant": null
         },
@@ -2243,6 +2239,10 @@
         {
           "family": "containers",
           "variant": "arch"
+        },
+        {
+          "family": "out-of-frame",
+          "variant": null
         },
         {
           "family": "shrinking-scales",

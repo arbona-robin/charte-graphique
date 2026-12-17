@@ -10,7 +10,6 @@ import manifest from '../../../reference-set/manifest.json';
 import { MARK_PROPOSAL_COUNT, type MarkIdentity } from '../../../src/core/brand-guide.ts';
 import { intentOfScores } from '../../../src/core/reading.ts';
 import { CALIBRATION } from '../../../src/model/calibration.ts';
-import calibration from '../../../src/model/calibration.json';
 import type { ModelEvent } from '../../../src/model/model-events.ts';
 import { createModelReader } from '../../../src/model/model-reader.ts';
 import { readSourceImage } from '../../../src/page/read-source-image.ts';
@@ -56,7 +55,7 @@ async function compute(): Promise<void> {
   const result = {
     about:
       'The order of the mark candidates of every reference image, as the model ranks them by closeness to the image, computed by the visitor’s path in a browser (scripts/model/mark-orders/). Computed again whenever a family of marks, the calibration, the model or a reference image or its brand name changes; never edited by hand (#42).',
-    model: calibration.model,
+    model: CALIBRATION.model,
     computedIn: navigator.userAgent,
     computedOn: new Date().toISOString().slice(0, 10),
     orders,

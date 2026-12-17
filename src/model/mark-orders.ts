@@ -7,10 +7,12 @@
  * the marks of another name are others.
  */
 import type { MarkIdentity } from '../core/brand-guide.ts';
+import type { Calibration } from '../core/reading.ts';
 import orders from './mark-orders.json';
 
 export interface MarkOrders {
-  model: { id: string; revision: string; precision: { image: string; text: string } };
+  /** The model the orders were computed with, as the calibration records it. */
+  model: Calibration['model'];
   computedIn: string;
   computedOn: string;
   orders: Record<string, { brandName: string; order: MarkIdentity[] }>;

@@ -33,6 +33,8 @@ import { listenForDrops } from './page/drop-image.ts';
 import { createExportLinks } from './page/export-links.ts';
 import { createStepHistory } from './page/step-history.ts';
 import { createImageInUse } from './page/image-in-use.ts';
+import { createMarkRanking } from './page/mark-ranking.ts';
+import { createKeptProposals } from './page/kept-proposals.ts';
 import { registerServiceWorker } from './offline/register.ts';
 import {
   canReach,
@@ -83,22 +85,6 @@ const messages = (): PageMessages => CATALOGUE[pageLanguage.language()].page;
 /** Where the visitor is among the steps. */
 let flow: Flow = startFlow();
 
-/** The kept palette proposal, by its kind: its rank may change when the intent does. None before a choice. */
-let keptPalette: PaletteKind | undefined;
-/** The kept typography proposal, by the family of its headings, which no two proposals share: its rank may change when the intent does. None before a choice. */
-let keptTypography: string | undefined;
-/** The kept mark proposal, by its family and variant, which the order of the marks keeps among the proposals whatever palette is kept. None before a choice. */
-let keptMark: MarkIdentity | undefined;
-/**
- * The order of the marks the model gave (#42), for what it ranked: the source image, the brand
- * name and the intent the marks were drawn for, by a key. None, or another key, until it is given.
- */
-let markOrder: { key: string; order: MarkIdentity[] | undefined } | undefined;
-/** The ranking asked of the model and not yet answered: its number, its key, and the candidates its images show, in the order sent. */
-let rankingUnderWay: { ranking: number; key: string; candidates: MarkIdentity[] } | undefined;
-/** Counts the rankings asked, so that only the answer to the latest is kept. */
-let latestRanking = 0;
-
 /** The development controls, once mounted: they show the intent in use. Never in production. */
 let intentControls: { show(intent: Intent): void } | undefined;
 
@@ -114,24 +100,33 @@ const sourceImage = createImageInUse({
   showIntent: (intent) => intentControls?.show(intent),
   placed: showNewImage,
 });
+/** The order of the marks asked of the model for the present inputs. */
+const markRanking = createMarkRanking(model, () => ({
+  pixels: sourceImage.pixels(),
+  brandName: brandNameOrExample(),
+  intent: sourceImage.intent(),
+  reading: sourceImage.reading(),
+  vector: sourceImage.vector(),
+  exampleReadInAdvance: sourceImage.isExample() && sourceImage.intentReadInAdvance(),
+}));
+/** The proposals kept, and the brand guide of the present inputs with them. */
+const keptProposals = createKeptProposals(() => ({
+  pixels: sourceImage.pixels(),
+  brandName: brandNameOrExample(),
+  intent: sourceImage.intent(),
+  ...markRanking.orders(),
+}));
 // What the model worker says. Only the reading of the image in use, and the ranking of its marks,
 // change the page; once read, the reading step shows what the model read, and its link leads on.
 model.listen((event) => {
-  if (sourceImage.hear(event)) render();
-  else if (event.type === 'ranked' && event.ranking === rankingUnderWay?.ranking) {
-    const { key, candidates } = rankingUnderWay;
-    markOrder = { key, order: event.order.map((rank) => candidates[rank]!) };
-    rankingUnderWay = undefined;
-    if (pageLanguage.said() === 'rankingFailed') showStatus(undefined);
+  if (sourceImage.hear(event)) {
     render();
-  } else if (event.type === 'error' && 'ranking' in event) {
-    if (event.ranking !== rankingUnderWay?.ranking) return;
-    // Without the model's order every candidate is offered: an order it did not give is never shown.
-    markOrder = { key: rankingUnderWay.key, order: undefined };
-    rankingUnderWay = undefined;
-    showStatus('rankingFailed');
-    render();
+    return;
   }
+  const ranked = markRanking.hear(event);
+  if (ranked === 'ranked' && pageLanguage.said() === 'rankingFailed') showStatus(undefined);
+  if (ranked === 'failed') showStatus('rankingFailed');
+  if (ranked) render();
 });
 // The dashboard hears every event of the model, and nothing else of the tool.
 model.listen((event) => dashboard.hear(event));
@@ -230,7 +225,7 @@ function showNewImage(file: Blob): void {
   const focusWasOnChoice = document.activeElement === input || document.activeElement === useExample;
   const stepBefore = flow.current;
   showSourceImage(file);
-  rankingUnderWay = undefined;
+  markRanking.letGo();
   flow = withoutImage(flow);
   stepHistory.rewrite();
   // The kept proposals stay, where the next brand guide still offers them.
@@ -242,7 +237,7 @@ function showNewImage(file: Blob): void {
 /** Removes the source image: the ways to choose one come back, and the steps after the image are out of reach again. */
 function removeSourceImage(): void {
   sourceImage.remove();
-  rankingUnderWay = undefined;
+  markRanking.letGo();
   if (preview.src) URL.revokeObjectURL(preview.src);
   preview.removeAttribute('src');
   flow = withoutImage(flow);
@@ -285,80 +280,6 @@ function showSourceImage(file: Blob): void {
   preview.src = URL.createObjectURL(file);
 }
 
-/** The brand guide of the current inputs, with the kept proposals. None before the model has read the image: there is no intent yet. */
-function currentGuide(): BrandGuide | undefined {
-  const pixels = sourceImage.pixels();
-  const intent = sourceImage.intent();
-  if (!pixels || !intent) return undefined;
-  // A first pass lists the proposals of this intent, to find where the kept palette and typography now rank.
-  // When the intent no longer offers a kept proposal, the first one is kept.
-  const brandName = brandNameOrExample();
-  const offered = generateBrandGuide({ pixels, brandName, intent });
-  const palette = offered.paletteProposals.findIndex(({ kind }) => kind === keptPalette);
-  const typography = offered.typographyProposals.findIndex(
-    ({ settings }) => settings.headings.family === keptTypography,
-  );
-  // The mark is kept by its family and variant, which the core finds among its proposals itself.
-  // The model's order for these marks: ranked here, or, for the example image, read in advance under its own name.
-  // Under another name, the example image's order ranks the marks of that name by family alone (#66).
-  const ranked = markOrder?.key === rankingKey() ? markOrder.order : undefined;
-  const advance = exampleOrder();
-  const underExampleName = brandName === EXAMPLE_BRAND_NAME;
-  return generateBrandGuide({
-    pixels,
-    brandName,
-    intent,
-    markOrder: ranked ?? (underExampleName ? advance : undefined),
-    familyOrder: underExampleName ? undefined : advance,
-    keptProposals: { palette, typography, mark: keptMark },
-  });
-}
-
-/** The order of the example image's marks read in advance under the example name, while its intent read in advance is in use. */
-function exampleOrder(): MarkIdentity[] | undefined {
-  return sourceImage.isExample() && sourceImage.intentReadInAdvance()
-    ? EXAMPLE_IMAGE.markOrderFor(EXAMPLE_BRAND_NAME)
-    : undefined;
-}
-
-/** Whether the marks are those of the families the model preferred for the example image, drawn from another name than the example's (#66). */
-function marksByFamily(): boolean {
-  return exampleOrder() !== undefined && brandNameOrExample() !== EXAMPLE_BRAND_NAME;
-}
-
-/** What an order of the marks is for: the image the model read, the brand name and the intent the marks are drawn for. */
-function rankingKey(): string {
-  return `${sourceImage.reading()}|${brandNameOrExample()}|${JSON.stringify(sourceImage.intent())}`;
-}
-
-/** Whether the marks wait for the model's order: an image it read here, whose order for these marks has not come. */
-function marksAwaitOrder(): boolean {
-  return sourceImage.vector() !== undefined && sourceImage.intent() !== undefined && markOrder?.key !== rankingKey();
-}
-
-/**
- * Asks the model to rank the marks by closeness to the source image (#42), once for an image, a
- * brand name and an intent: every candidate drawn in the first palette, as the model reads it.
- * A ranking already asked or given for them is not asked again; one for other inputs is let go.
- */
-async function rankMarks(): Promise<void> {
-  const pixels = sourceImage.pixels();
-  const intent = sourceImage.intent();
-  const vector = sourceImage.vector();
-  const key = rankingKey();
-  // Not from the name step: a name still being typed is not ranked.
-  if (flow.current === 'name' || !pixels || !intent || !vector || !marksAwaitOrder() || rankingUnderWay?.key === key)
-    return;
-  const ranking = ++latestRanking;
-  const { candidates, images: draw } = marksForModel(pixels, brandNameOrExample(), intent);
-  rankingUnderWay = { ranking, key, candidates };
-  const images = await draw();
-  // Inputs changed while the marks were drawn: their ranking is no longer the one awaited.
-  const vectorNow = sourceImage.vector();
-  if (rankingUnderWay?.ranking !== ranking || !vectorNow) return;
-  model.rank(ranking, vectorNow, images);
-}
-
 /** The brand name, or the example name that stands in for a name that is missing or blank. */
 function brandNameOrExample(): string {
   return brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
@@ -368,7 +289,7 @@ function brandNameOrExample(): string {
 function render(): void {
   // A step that can no longer be reached (its intent set by hand, then reset in development) gives way to the image.
   if (!canReach(flow.current, sourceImage.given())) flow = withoutImage(flow);
-  const guide = currentGuide();
+  const guide = keptProposals.guide();
   renderColumn(guide);
   for (const section of document.querySelectorAll<HTMLElement>('.step'))
     section.hidden = section.dataset.step !== flow.current;
@@ -381,11 +302,12 @@ function render(): void {
   if (validation) validation.before(status);
   else section.append(status);
   // Inputs the marks have no order for yet are ranked: once the image is read, and after a new brand name or intent.
-  void rankMarks();
+  // Not from the name step: a name still being typed is not ranked.
+  if (flow.current !== 'name') void markRanking.ask();
 }
 
 /** Writes the column of steps: a step done is a link back to it with what was chosen, the current one plain, those ahead greyed. */
-function renderColumn(guide = currentGuide()): void {
+function renderColumn(guide = keptProposals.guide()): void {
   const now = sourceImage.given();
   stepList.replaceChildren(
     ...STEPS.map((step, rank) => {
@@ -449,7 +371,7 @@ function chosenAt(step: Step, guide: BrandGuide | undefined): string | undefined
       return guide && familiesOf(guide.typography);
     case 'mark':
       // No mark is named before the model has given the order it is chosen from.
-      return guide && !marksAwaitOrder() ? text.markFamilies[guide.logo.mark.family] : undefined;
+      return guide && !markRanking.awaited() ? text.markFamilies[guide.logo.mark.family] : undefined;
     case 'export':
       return undefined;
   }
@@ -504,9 +426,9 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   if (guide && step === 'palette') showPaletteProposals(guide);
   if (guide && step === 'typography') showTypographyProposals(guide);
   // The marks wait for the model's order, saying so; the order once given, they are proposed in it.
-  const waiting = marksAwaitOrder();
+  const waiting = markRanking.awaited();
   // The step's sentence never says the model ranked drawings it did not rank (ADR 0007).
-  markExplained.textContent = marksByFamily()
+  markExplained.textContent = markRanking.byFamily()
     ? messages().steps.mark.explainedByFamily
     : messages().steps.mark.explained;
   setShown(marksWaiting, waiting);
@@ -539,7 +461,7 @@ function showPaletteProposals(guide: BrandGuide): void {
     // The choices stay as they are, so that the keyboard focus is not lost: the column alone is written again, with what is kept.
     chosenWord: messages().chosenProposal,
     onKeep: (rank) => {
-      keptPalette = guide.paletteProposals[rank]!.kind;
+      keptProposals.keep(guide, 'palette', rank);
       renderColumn();
     },
   });
@@ -562,7 +484,7 @@ function showTypographyProposals(guide: BrandGuide): void {
     kept: guide.typographyProposals.indexOf(guide.typography),
     chosenWord: messages().chosenProposal,
     onKeep: (rank) => {
-      keptTypography = guide.typographyProposals[rank]!.settings.headings.family;
+      keptProposals.keep(guide, 'typography', rank);
       renderColumn();
     },
   });
@@ -581,8 +503,7 @@ function showMarkProposals(guide: BrandGuide): void {
     kept: guide.markProposals.indexOf(guide.logo.mark),
     chosenWord: messages().chosenProposal,
     onKeep: (rank) => {
-      const { family, variant } = guide.markProposals[rank]!;
-      keptMark = { family, variant };
+      keptProposals.keep(guide, 'mark', rank);
       renderColumn();
     },
   });

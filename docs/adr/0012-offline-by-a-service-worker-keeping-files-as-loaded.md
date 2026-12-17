@@ -39,6 +39,8 @@ Failures, offline or with no service worker, are caught and only reach the conso
 - server stopped: the English page, never opened by its address since the clearing, reloaded, asked no consent and read a new image; the French page opened too;
 - a second version, simulated by renaming the page's script and the cache's version, opened on the French page alone: its worker took over with its files already kept, the older cache lost its French copy and stayed, and offline each page opened in its own version; once the English page had been opened online too and left, the older cache was gone.
 
+Checked again after that fix, the same day, in the same browser and the same way: a French page of the first version open, the second version put in its place on the server, the first version's script gone, then a switch in place. The English page was kept with the second version's script, and Forward past entries of a replaced image kept the English address. Server stopped, the English page opened in the second version and the French one in the first.
+
 ## Considered Options
 
 - **vite-plugin-pwa (Workbox).** Rejected: a dependency for what a few dozen lines do, and it fetches every file in advance by default, which would have had to be undone for the worker's code, the model and the fonts.

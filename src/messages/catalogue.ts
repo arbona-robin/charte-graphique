@@ -104,7 +104,7 @@ const fr = {
          * phrases are the calibration's first pair for calm–energetic, the English ones held to it by a test.
          */
         paragraphs: [
-          'Nous aurions pu demander cette charte à un grand modèle de langage. Il aurait aussi su en discuter, ce que cet outil ne fait pas. Mais un tel modèle pèse souvent plusieurs gigaoctets et tourne en général sur les serveurs d’un autre, qui consomment de l’électricité et de l’eau. Pour dire si une image est calme ou énergique, c’est beaucoup.',
+          'Vous auriez pu demander cette charte à un grand modèle de langage. Il aurait même su en discuter avec vous, ce que cet outil ne fait pas. Mais un tel modèle pèse souvent plusieurs gigaoctets et tourne en général sur les serveurs d’un autre, qui consomment de l’électricité et de l’eau. Pour dire si une image est calme ou énergique, c’est beaucoup.',
           'TinyCLIP, lui, ne sait faire qu’une chose, mesurer si une image et une phrase se ressemblent. Il les convertit en vecteurs, des listes de nombres qu’il suffit ensuite de comparer. Nous avons donc écrit des phrases qui s’opposent, comme «\u00a0une image calme et tranquille\u00a0» et «\u00a0une image énergique et intense\u00a0». Plus votre image est proche de la seconde, plus les couleurs de la charte sont vives et ses lettres épaisses.',
           'Ces phrases sont les mêmes pour tout le monde, nous les avons donc converties à l’avance. La partie du modèle qui lit le texte devenait inutile. Nous l’avons retirée, et le fichier est passé de 24 à 9\u00a0Mo. C’est moins à télécharger pour vous, et aucun serveur à faire tourner pour calculer votre charte.',
           'Le résultat est aussi répétable. Redonnez la même image et le même nom, vous retrouverez les mêmes propositions.',
@@ -497,7 +497,7 @@ const en: Messages = {
       smallModel: {
         title: 'a small model rather than an LLM',
         paragraphs: [
-          'We could have asked a large language model for this brand guide. It could have talked it over with you too, which this tool does not do. But such a model often weighs several gigabytes and usually runs on someone else’s servers, which use electricity and water. To say whether an image is calm or energetic, that is a lot.',
+          'You could have asked a large language model for this brand guide. It could even have talked it over with you, which this tool does not do. But such a model often weighs several gigabytes and usually runs on someone else’s servers, which use electricity and water. To say whether an image is calm or energetic, that is a lot.',
           'TinyCLIP does one thing only, it measures how alike an image and a phrase are. It converts them into vectors, lists of numbers that are then simply compared. So we wrote phrases that oppose each other, such as “a calm, quiet image” and “an energetic, intense image”. The closer your image is to the second, the more vivid the colours of the brand guide and the heavier its letters.',
           'These phrases are the same for everyone, so we converted them in advance. The part of the model that reads text was no longer needed. We removed it, and the file went from 24 to 9\u00a0MB. That is less for you to download, and no server to run to work out your brand guide.',
           'The result is repeatable too. Give the same image and the same name again, and you will find the same proposals.',

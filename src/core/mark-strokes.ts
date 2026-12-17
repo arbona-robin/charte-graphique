@@ -51,7 +51,8 @@ export function strokeWeight(intent: Intent, height: number): number {
 
 /** The frames some families draw in or around, in the square: a circle, and a square whose corners round off as the intent turns organic. Each lacks its closing, so that a fill or a stroke can be added. */
 export const CIRCLE_FRAME = '<circle cx="50" cy="50" r="42"';
-export const squareFrame = (intent: Intent) => `<rect x="8" y="8" width="84" height="84" rx="${round((1 - intent.organicGeometric) * 20)}"`;
+export const squareFrame = (intent: Intent) =>
+  `<rect x="8" y="8" width="84" height="84" rx="${round((1 - intent.organicGeometric) * 20)}"`;
 
 /** The box of a character of a given height, centred on a point. */
 export function characterBox(centreX: number, centreY: number, height: number): Box {
@@ -63,9 +64,19 @@ export function characterBox(centreX: number, centreY: number, height: number): 
  * The strokes of a skeleton as SVG paths of a given width, in a box. A still drawing ignores
  * structured–loose: the families whose strokes must meet exactly stay in place.
  */
-export function drawStrokes(skeleton: readonly Stroke[], box: Box, intent: Intent, colour: string, strokeWidth: number, still = false): string {
+export function drawStrokes(
+  skeleton: readonly Stroke[],
+  box: Box,
+  intent: Intent,
+  colour: string,
+  strokeWidth: number,
+  still = false,
+): string {
   const roundness = 1 - intent.organicGeometric;
-  const ends = roundness > 0.5 ? 'stroke-linecap="round" stroke-linejoin="round"' : `stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="${MITER_LIMIT}"`;
+  const ends =
+    roundness > 0.5
+      ? 'stroke-linecap="round" stroke-linejoin="round"'
+      : `stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="${MITER_LIMIT}"`;
   const width = round(strokeWidth);
   const loose = still ? 0 : intent.structuredLoose;
   const scale = box.height / REFERENCE_HEIGHT;
@@ -81,13 +92,24 @@ export function drawStrokes(skeleton: readonly Stroke[], box: Box, intent: Inten
 }
 
 /** The points of a stroke of a skeleton, in a box. */
-const pointsIn = (box: Box, stroke: Stroke) => stroke.map(([x, y]): Point => [box.x + (x / GRID.width) * box.width, box.y + (y / GRID.height) * box.height]);
+const pointsIn = (box: Box, stroke: Stroke) =>
+  stroke.map(([x, y]): Point => [box.x + (x / GRID.width) * box.width, box.y + (y / GRID.height) * box.height]);
 
 /** How a loose intent moves a stroke, by its rank: how far it drifts, by `drift`, and leans around its middle, in degrees, by `loose`. */
-function looseMove(points: readonly Point[], rank: number, drift: number, loose: number): { x: number; y: number; lean: number; centre: Point } {
+function looseMove(
+  points: readonly Point[],
+  rank: number,
+  drift: number,
+  loose: number,
+): { x: number; y: number; lean: number; centre: Point } {
   const [lean, driftX, driftY] = SHARES[rank % SHARES.length]!;
   const middle = (axis: 0 | 1) => round(points.reduce((sum, point) => sum + point[axis], 0) / points.length);
-  return { x: round(drift * DRIFT * driftX), y: round(drift * DRIFT * driftY), lean: round(loose * LEAN * lean), centre: [middle(0), middle(1)] };
+  return {
+    x: round(drift * DRIFT * driftX),
+    y: round(drift * DRIFT * driftY),
+    lean: round(loose * LEAN * lean),
+    centre: [middle(0), middle(1)],
+  };
 }
 
 /**
@@ -95,7 +117,12 @@ function looseMove(points: readonly Point[], rank: number, drift: number, loose:
  * width of the stroke around it, and the tip of each sharp corner, with nothing around it. What a family measures
  * a drawing by, to keep it in the square.
  */
-export function inkOfStrokes(skeleton: readonly Stroke[], box: Box, intent: Intent, strokeWidth: number): { at: Point; around: number }[] {
+export function inkOfStrokes(
+  skeleton: readonly Stroke[],
+  box: Box,
+  intent: Intent,
+  strokeWidth: number,
+): { at: Point; around: number }[] {
   const loose = intent.structuredLoose;
   return skeleton.flatMap((stroke, rank) => {
     const points = pointsIn(box, stroke);
@@ -106,7 +133,10 @@ export function inkOfStrokes(skeleton: readonly Stroke[], box: Box, intent: Inte
       return [centre[0] + dx * cos - dy * sin + x, centre[1] + dx * sin + dy * cos + y];
     };
     const tips = intent.organicGeometric < 0.5 ? [] : sharpTips(points, strokeWidth);
-    return [...points.map((point) => ({ at: moved(point), around: strokeWidth / 2 })), ...tips.map((tip) => ({ at: moved(tip), around: 0 }))];
+    return [
+      ...points.map((point) => ({ at: moved(point), around: strokeWidth / 2 })),
+      ...tips.map((tip) => ({ at: moved(tip), around: 0 })),
+    ];
   });
 }
 
@@ -156,7 +186,10 @@ function pathThrough(points: readonly Point[], roundness: number): string {
 
   if (closed) {
     const turns = corners.map((_, rank) => turn(rank));
-    return `M${at(turns[0]!.from)}${turns.map(({ path }) => path).join('').replace(/^L[^LQ]*/, '')}Z`;
+    return `M${at(turns[0]!.from)}${turns
+      .map(({ path }) => path)
+      .join('')
+      .replace(/^L[^LQ]*/, '')}Z`;
   }
   const inner = corners.slice(1, -1).map((_, rank) => turn(rank + 1).path);
   return `M${at(corners[0]!)}${inner.join('')}L${at(corners.at(-1)!)}`;
@@ -189,7 +222,8 @@ export function fingerprint(drawing: string): string {
 export function distanceToSkeleton(skeleton: readonly Stroke[], point: Point): number {
   let nearest = Infinity;
   for (const stroke of skeleton) {
-    for (let rank = 1; rank < stroke.length; rank++) nearest = Math.min(nearest, distanceToSegment(point, stroke[rank - 1]!, stroke[rank]!));
+    for (let rank = 1; rank < stroke.length; rank++)
+      nearest = Math.min(nearest, distanceToSegment(point, stroke[rank - 1]!, stroke[rank]!));
   }
   return nearest;
 }
@@ -197,6 +231,9 @@ export function distanceToSkeleton(skeleton: readonly Stroke[], point: Point): n
 /** The distance from a point to a straight piece. */
 export function distanceToSegment(point: Point, from: Point, to: Point): number {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-  const along = Math.max(0, Math.min(1, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / (dx * dx + dy * dy || 1)));
+  const along = Math.max(
+    0,
+    Math.min(1, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / (dx * dx + dy * dy || 1)),
+  );
   return distance(point, [from[0] + along * dx, from[1] + along * dy]);
 }

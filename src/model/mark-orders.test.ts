@@ -23,7 +23,8 @@ it('records the model, its revision and its precision, those of the calibration'
 });
 
 it('orders exactly the candidates each brand name draws at the intent read in the image, each once', () => {
-  const name = ({ family, variant }: { family: string; variant: string | null }) => (variant ? `${family}/${variant}` : family);
+  const name = ({ family, variant }: { family: string; variant: string | null }) =>
+    variant ? `${family}/${variant}` : family;
   for (const { file, brandName } of manifest.images) {
     // A family may draw or not according to the intent, as the initial in the hollow finds room or not.
     const intent = intentOfScores(CALIBRATION.references[file]!, CALIBRATION);

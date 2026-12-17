@@ -6,7 +6,17 @@
  */
 import path from 'node:path';
 import { AutoTokenizer, env } from '@huggingface/transformers';
-import { CACHE, COMBINED_FILE, CUT_FILE, MODEL, REFERENCE_SET, modelInputOf, ort, referenceFiles, sessionOf } from './model.mjs';
+import {
+  CACHE,
+  COMBINED_FILE,
+  CUT_FILE,
+  MODEL,
+  REFERENCE_SET,
+  modelInputOf,
+  ort,
+  referenceFiles,
+  sessionOf,
+} from './model.mjs';
 
 env.cacheDir = CACHE;
 const tokenizer = await AutoTokenizer.from_pretrained(MODEL.id, { revision: MODEL.revision });
@@ -20,7 +30,9 @@ let largest = 0;
 const files = await referenceFiles();
 for (const file of files) {
   const pixel_values = await modelInputOf(path.join(REFERENCE_SET, file));
-  const whole = (await combined.run({ input_ids: int64(text.input_ids), attention_mask: int64(text.attention_mask), pixel_values })).image_embeds.data;
+  const whole = (
+    await combined.run({ input_ids: int64(text.input_ids), attention_mask: int64(text.attention_mask), pixel_values })
+  ).image_embeds.data;
   const alone = (await cut.run({ pixel_values })).image_embeds.data;
   for (let at = 0; at < whole.length; at++) largest = Math.max(largest, Math.abs(whole[at] - alone[at]));
 }

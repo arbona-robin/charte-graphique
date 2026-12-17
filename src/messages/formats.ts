@@ -22,7 +22,8 @@ export interface Formats {
  * replaced, since not every typeface of the selection draws it.
  */
 export function formatsFor(language: Language): Formats {
-  const written = (format: Intl.NumberFormat | Intl.DateTimeFormat) => (value: number & Date) => format.format(value).replace(/\u202f/g, '\u00a0');
+  const written = (format: Intl.NumberFormat | Intl.DateTimeFormat) => (value: number & Date) =>
+    format.format(value).replace(/\u202f/g, '\u00a0');
   return {
     decimal: written(new Intl.NumberFormat(language, { maximumFractionDigits: 2 })),
     tenths: written(new Intl.NumberFormat(language, { maximumFractionDigits: 1 })),

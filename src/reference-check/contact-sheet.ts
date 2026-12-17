@@ -5,7 +5,15 @@
  * extreme intents; those guard the rules automatically and appear here only when one fails.
  * It shows whatever a brand guide holds today and grows as derivation rules arrive.
  */
-import { AXES, markName, POLES, type BrandGuide, type Intent, type Mark, type PaletteProposal } from '../core/brand-guide.ts';
+import {
+  AXES,
+  markName,
+  POLES,
+  type BrandGuide,
+  type Intent,
+  type Mark,
+  type PaletteProposal,
+} from '../core/brand-guide.ts';
 import { OTHER_ROLES } from './contrast-rules.ts';
 
 /** What one intent gave for an image: a brand guide, or the reason there is none. */
@@ -64,17 +72,23 @@ function candidateMarkup({ markProposals, logo }: BrandGuide, mark: Mark, rank: 
 /** What one intent gave, as the author reviews it: the brand guide drawn small, or why there is none. */
 function entryMarkup({ intent, read, guide, failure, brokenRules }: ContactSheetEntry): string {
   const heading = `<h3>${read ? `read by the model: ${escape(describeReadIntent(intent))}` : escape(describeIntent(intent))}</h3>`;
-  if (!guide) return `<article class="broken">${heading}<p>Generation failed: ${escape(failure ?? 'unknown reason')}</p></article>`;
+  if (!guide)
+    return `<article class="broken">${heading}<p>Generation failed: ${escape(failure ?? 'unknown reason')}</p></article>`;
 
   const { background, text } = guide.palette;
-  const extracted = guide.extractedColours.map((colour) => `<span class="extracted-colour" style="background:${colour}" title="${colour}"></span>`);
-  const sizes = guide.typeScale.sizes.map(({ name, size }) => `<span style="font-size:${size}px">${name} ${size}</span>`);
+  const extracted = guide.extractedColours.map(
+    (colour) => `<span class="extracted-colour" style="background:${colour}" title="${colour}"></span>`,
+  );
+  const sizes = guide.typeScale.sizes.map(
+    ({ name, size }) => `<span style="font-size:${size}px">${name} ${size}</span>`,
+  );
   const { hierarchy, settings } = guide.typography;
   const families = guide.typography.families.map(
     ({ name, uses }) => `${escape(name)} (${uses.map((use) => `${use} ${settings[use].weight}`).join(', ')})`,
   );
   const steps = guide.spacingScale.map(
-    ({ name, size }) => `<span class="step" style="width:${size}px;background:${text.colour}" title="${name} ${size}px"></span>`,
+    ({ name, size }) =>
+      `<span class="step" style="width:${size}px;background:${text.colour}" title="${name} ${size}px"></span>`,
   );
   return `<article${brokenRules.length > 0 ? ' class="broken"' : ''}>
 ${heading}
@@ -137,7 +151,10 @@ export function contactSheet(images: ContactSheetImage[]): string {
     ({ address, file, covers, entries }) => `<section>
 <header><img src="${escape(address)}" alt="" loading="lazy"><div><h2>${escape(file)}</h2><div>${escape(covers)}</div></div></header>
 <div class="guides">
-${entries.filter(({ read }) => read).map(entryMarkup).join('\n')}
+${entries
+  .filter(({ read }) => read)
+  .map(entryMarkup)
+  .join('\n')}
 </div>
 </section>`,
   );

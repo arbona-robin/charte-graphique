@@ -151,7 +151,8 @@ export class ArbonaDashboard extends HTMLElement {
         this.underWay = { name: event.name };
         break;
       case 'progress':
-        if (this.underWay?.name === event.name) this.underWay = { name: event.name, done: event.done, total: event.total };
+        if (this.underWay?.name === event.name)
+          this.underWay = { name: event.name, done: event.done, total: event.total };
         break;
       case 'step':
         if (!isNamed(event.name)) break;
@@ -240,10 +241,16 @@ export class ArbonaDashboard extends HTMLElement {
   private show(view: View, newPhase: boolean): void {
     this.shown = view;
     if (newPhase && this.announced.textContent !== view.doing) this.announced.textContent = view.doing;
-    const doing = Object.assign(document.createElement('span'), { className: 'dashboard-doing', textContent: view.doing });
+    const doing = Object.assign(document.createElement('span'), {
+      className: 'dashboard-doing',
+      textContent: view.doing,
+    });
     // Assistive technology hears the phase once, from the announcement.
     doing.setAttribute('aria-hidden', 'true');
-    const value = Object.assign(document.createElement('span'), { className: 'dashboard-value', textContent: view.value });
+    const value = Object.assign(document.createElement('span'), {
+      className: 'dashboard-value',
+      textContent: view.value,
+    });
     if (view.sentence) value.title = view.sentence;
     const line = document.createElement('span');
     line.className = 'dashboard-line';
@@ -257,33 +264,52 @@ export class ArbonaDashboard extends HTMLElement {
     if (this.state === 'loading') {
       const { received, total, knownTotal } = this.loaded();
       const fromCache = [...this.files.values()].every(({ origin }) => origin === 'cache');
-      const megabytes = knownTotal ? text.megabytesOf(this.number(received / 1e6), this.number(total / 1e6)) : undefined;
+      const megabytes = knownTotal
+        ? text.megabytesOf(this.number(received / 1e6), this.number(total / 1e6))
+        : undefined;
       return {
         doing: fromCache ? text.doing.loadingFromCache : text.doing.loading,
         sand: 'cool',
         filled: knownTotal && total > 0 ? Math.round((received / total) * HEAP_DASHES) : 0,
         moving: false,
         value: megabytes ?? '—',
-        sentence: [megabytes && `${text.received} ${megabytes}`, text.origins[fromCache ? 'cache' : 'network'], text.engineValue].filter(Boolean).join(' · '),
+        sentence: [
+          megabytes && `${text.received} ${megabytes}`,
+          text.origins[fromCache ? 'cache' : 'network'],
+          text.engineValue,
+        ]
+          .filter(Boolean)
+          .join(' · '),
       };
     }
     if (this.state === 'computing') {
       // The step heard starting; without one, a ranking that has just finished, or the first step of a reading not yet done.
       const underWay: StepName =
-        this.underWay?.name ?? (this.stepsDone.has(STEPS.ranking) ? STEPS.ranking : (READING_STEPS.find((step) => !this.stepsDone.has(step)) ?? STEPS.reading));
+        this.underWay?.name ??
+        (this.stepsDone.has(STEPS.ranking)
+          ? STEPS.ranking
+          : (READING_STEPS.find((step) => !this.stepsDone.has(step)) ?? STEPS.reading));
       const done = [...this.stepsDone];
-      const counted = this.underWay?.total !== undefined ? `${this.underWay.done ?? 0} / ${this.underWay.total}` : undefined;
+      const counted =
+        this.underWay?.total !== undefined ? `${this.underWay.done ?? 0} / ${this.underWay.total}` : undefined;
       return {
         doing: `${text.steps[STEP_KEYS[underWay]]}…`,
         sand: 'warm',
         filled: 0,
         moving: true,
         value: counted ?? (done.length > 0 ? ms(done.at(-1)![1]) : '…'),
-        sentence: done.map(([step, durationMs]) => `${text.steps[STEP_KEYS[step as StepName]]} ${ms(durationMs)}`).join(' · '),
+        sentence: done
+          .map(([step, durationMs]) => `${text.steps[STEP_KEYS[step as StepName]]} ${ms(durationMs)}`)
+          .join(' · '),
       };
     }
     const reading = this.shownReading ? this.lastReading : undefined;
-    const durations = reading ? [`${text.lastReading} ${ms(reading.durationMs)}`, ...(this.lastRanking !== undefined ? [`${text.lastRanking} ${ms(this.lastRanking)}`] : [])] : [];
+    const durations = reading
+      ? [
+          `${text.lastReading} ${ms(reading.durationMs)}`,
+          ...(this.lastRanking !== undefined ? [`${text.lastRanking} ${ms(this.lastRanking)}`] : []),
+        ]
+      : [];
     const requests = reading?.requests;
     return {
       doing: text.doing.rest,
@@ -292,7 +318,10 @@ export class ArbonaDashboard extends HTMLElement {
       moving: false,
       value: !reading ? '' : requests === undefined ? ms(reading.durationMs) : text.requestCount(requests),
       // No request says what it proves; any other count is given as it is, with nothing claimed of it.
-      sentence: [...(requests === undefined ? [] : [requests === 0 ? text.nothingSent : `${text.requests}\u00a0: ${requests}`]), ...durations].join(' · '),
+      sentence: [
+        ...(requests === undefined ? [] : [requests === 0 ? text.nothingSent : `${text.requests}\u00a0: ${requests}`]),
+        ...durations,
+      ].join(' · '),
     };
   }
 

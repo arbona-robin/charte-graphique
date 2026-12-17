@@ -33,7 +33,8 @@ const fr = {
     /** The name of the tool, after the wordmark and a slash. */
     toolName: 'charte graphique',
     /** What the tool is, for search engines and link previews: the page as it leaves the site. */
-    description: 'un outil gratuit, sans inscription, qui crée une charte graphique à partir d’une image et du nom de votre marque\u00a0: palette, typographie, marque et logo, exportés en pdf, css et svg. le modèle d’IA tourne dans votre navigateur\u00a0; votre image ne le quitte pas.',
+    description:
+      'un outil gratuit, sans inscription, qui crée une charte graphique à partir d’une image et du nom de votre marque\u00a0: palette, typographie, marque et logo, exportés en pdf, css et svg. le modèle d’IA tourne dans votre navigateur\u00a0; votre image ne le quitte pas.',
     sourceImage: 'image choisie',
     chooseImage: 'choisir une image',
     useExample: 'ou utiliser l’image d’exemple',
@@ -43,7 +44,8 @@ const fr = {
     printSheet: 'enregistrer en pdf',
     tokenExport: 'télécharger les valeurs en css',
     logoExport: 'télécharger le logo en svg',
-    notice: 'cette charte graphique est une première intention, générée automatiquement. faites appel à un graphiste pour capter l’essence de votre projet.',
+    notice:
+      'cette charte graphique est une première intention, générée automatiquement. faites appel à un graphiste pour capter l’essence de votre projet.',
     removeImage: 'retirer l’image',
     /** How assistive technology names the column of steps. */
     stepsLabel: 'étapes',
@@ -54,11 +56,18 @@ const fr = {
      * link that validates it. The reading's sentence gives the sizes of the two parts of what its link downloads: the model, and the engine that executes it.
      */
     steps: {
-      name: { label: 'nom', title: 'le nom de votre marque', explained: 'écrivez le nom de votre marque. il compose le logo et sert d’exemple dans toute la charte. laissé vide, un nom d’exemple tient sa place\u00a0: vous pourrez y revenir à tout moment.', validate: 'valider le nom' },
+      name: {
+        label: 'nom',
+        title: 'le nom de votre marque',
+        explained:
+          'écrivez le nom de votre marque. il compose le logo et sert d’exemple dans toute la charte. laissé vide, un nom d’exemple tient sa place\u00a0: vous pourrez y revenir à tout moment.',
+        validate: 'valider le nom',
+      },
       image: {
         label: 'image',
         title: 'une image qui porte votre intention',
-        explained: 'choisissez l’image qui inspirera votre charte\u00a0: une photo, une œuvre, une matière. ses couleurs font la palette, et l’intention qu’on y lit oriente les lettres et la marque. l’image reste dans votre navigateur\u00a0: elle n’est envoyée nulle part.',
+        explained:
+          'choisissez l’image qui inspirera votre charte\u00a0: une photo, une œuvre, une matière. ses couleurs font la palette, et l’intention qu’on y lit oriente les lettres et la marque. l’image reste dans votre navigateur\u00a0: elle n’est envoyée nulle part.',
         validate: 'valider l’image',
       },
       reading: {
@@ -77,21 +86,36 @@ const fr = {
         explainedRead:
           'regardez ce que le modèle y a lu. cette lecture guide les palettes, les typographies et les marques qui vous seront proposées. c’est une lecture, pas un verdict\u00a0: à chaque étape, c’est vous qui choisissez.',
       },
-      palette: { label: 'palette', title: 'la palette', explained: 'choisissez la palette qui vous parle. elle donne à chaque couleur de l’image un rôle\u00a0: fond, texte, principale, secondaire, accent. chaque couple de couleurs est vérifié pour rester lisible. quand elle est proposée, la dernière, singulière, prend pour accent une couleur rare de l’image.', validate: 'valider la palette' },
-      typography: { label: 'typographie', title: 'la typographie', explained: 'choisissez une typographie. elle fixe les familles de lettres des titres et du texte. ce sont les familles les plus proches de votre image, toutes libres d’usage, essayées sur votre nom.', validate: 'valider la typographie' },
+      palette: {
+        label: 'palette',
+        title: 'la palette',
+        explained:
+          'choisissez la palette qui vous parle. elle donne à chaque couleur de l’image un rôle\u00a0: fond, texte, principale, secondaire, accent. chaque couple de couleurs est vérifié pour rester lisible. quand elle est proposée, la dernière, singulière, prend pour accent une couleur rare de l’image.',
+        validate: 'valider la palette',
+      },
+      typography: {
+        label: 'typographie',
+        title: 'la typographie',
+        explained:
+          'choisissez une typographie. elle fixe les familles de lettres des titres et du texte. ce sont les familles les plus proches de votre image, toutes libres d’usage, essayées sur votre nom.',
+        validate: 'valider la typographie',
+      },
       mark: {
         label: 'marque',
         title: 'la marque',
-        explained: 'choisissez une marque. elle compose le logo, avec votre nom. chacune est dessinée à partir de votre nom, puis classée par le modèle selon sa proximité avec votre image.',
+        explained:
+          'choisissez une marque. elle compose le logo, avec votre nom. chacune est dessinée à partir de votre nom, puis classée par le modèle selon sa proximité avec votre image.',
         /** The example image under another name than the example's: the model ranked the example name's marks, not these (#66). */
-        explainedByFamily: 'choisissez une marque. elle compose le logo, avec votre nom. ce sont les types de marques que le modèle a préférés pour cette image sous le nom d’exemple, dessinés à partir de votre nom.',
+        explainedByFamily:
+          'choisissez une marque. elle compose le logo, avec votre nom. ce sont les types de marques que le modèle a préférés pour cette image sous le nom d’exemple, dessinés à partir de votre nom.',
         validate: 'valider la marque',
       },
       /** The last step; on a narrow screen only, the sentence that sends the visitor to the PDF to read the brand guide. */
       export: {
         label: 'charte',
         title: 'votre charte',
-        explained: 'enregistrez votre charte\u00a0: en pdf pour la partager, ses valeurs en css et son logo en svg pour l’appliquer.',
+        explained:
+          'enregistrez votre charte\u00a0: en pdf pour la partager, ses valeurs en css et son logo en svg pour l’appliquer.',
         readThePdf: 'sur un écran si étroit, la charte est trop petite pour être lue\u00a0: lisez-la en pdf.',
       },
     },
@@ -121,7 +145,15 @@ const fr = {
     /** The line of running text under the brand name, in each typography proposal: a pangram, every letter shown (with accents in French). */
     typographySample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
     legends: { palette: 'palette', typography: 'typographie', mark: 'marque' },
-    paletteKinds: { light: 'claire', dark: 'sombre', dominant: 'dominante', vivid: 'vive', other: 'autre', soft: 'douce', singular: 'singulière' },
+    paletteKinds: {
+      light: 'claire',
+      dark: 'sombre',
+      dominant: 'dominante',
+      vivid: 'vive',
+      other: 'autre',
+      soft: 'douce',
+      singular: 'singulière',
+    },
     /** The name each family of marks is proposed by. */
     markFamilies: {
       'interlaced-initials': 'initiales entrelacées',
@@ -165,7 +197,11 @@ const fr = {
     /** How assistive technology names the dashboard. */
     label: 'tableau de bord du modèle',
     /** What it does now: the steps say themselves, followed by an ellipsis. */
-    doing: { loading: 'téléchargement du modèle…', loadingFromCache: 'chargement du modèle depuis le cache…', rest: 'modèle chargé' },
+    doing: {
+      loading: 'téléchargement du modèle…',
+      loadingFromCache: 'chargement du modèle depuis le cache…',
+      rest: 'modèle chargé',
+    },
     steps: { decoding: 'décodage de l’image', reading: 'lecture de l’image', ranking: 'préparation des marques' },
     origins: { network: 'depuis le réseau', cache: 'depuis le cache du navigateur' },
     /** The library reports the files of the model alone, the model's size the reading step names beside that of the engine that executes it. */
@@ -198,9 +234,11 @@ const fr = {
     accentShare: (share: string) => `${share} de la surface`,
     typography: 'typographie',
     uses: { headings: 'titres', body: 'texte courant' },
-    weight: (use: string, weight: number, tracking: string) => `${use}\u00a0: graisse ${weight}, interlettrage ${tracking}\u00a0em`,
+    weight: (use: string, weight: number, tracking: string) =>
+      `${use}\u00a0: graisse ${weight}, interlettrage ${tracking}\u00a0em`,
     leading: (leading: string) => `interligne ${leading}`,
-    sample: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis. «\u00a0Affiche officielle\u00a0»\u00a0: déjà\u00a0? Où ça\u00a0!',
+    sample:
+      'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis. «\u00a0Affiche officielle\u00a0»\u00a0: déjà\u00a0? Où ça\u00a0!',
     obtain: { before: 'à obtenir sur ', after: (licence: string) => `, sous licence ${licence}` },
     typeScale: 'échelle typographique',
     ratio: (ratio: string) => `rapport entre deux tailles voisines de l’échelle complète\u00a0: ${ratio}`,
@@ -225,7 +263,8 @@ const fr = {
       caption: 'Photographie de l’atelier, printemps.',
     },
     /** How much larger than their true sizes the text and its spaces are drawn, the notes beside them keeping the true values (#67). */
-    sampleEnlarged: (factor: string) => `dessiné ${factor}\u00a0fois plus grand\u00a0; les valeurs notées sont les vraies`,
+    sampleEnlarged: (factor: string) =>
+      `dessiné ${factor}\u00a0fois plus grand\u00a0; les valeurs notées sont les vraies`,
     /** The sheet page of the spacing scale and the corners (#51). */
     spacingAndCorners: 'espacement et angles',
     corners: 'angles',
@@ -251,7 +290,8 @@ const en: Messages = {
   page: {
     title: 'brand guide — arbona',
     toolName: 'brand guide',
-    description: 'a free tool, with no sign-up, that makes a brand guide from an image and your brand name: palette, typography, mark and logo, exported as pdf, css and svg. the AI model runs in your browser; your image never leaves it.',
+    description:
+      'a free tool, with no sign-up, that makes a brand guide from an image and your brand name: palette, typography, mark and logo, exported as pdf, css and svg. the AI model runs in your browser; your image never leaves it.',
     sourceImage: 'chosen image',
     chooseImage: 'choose an image',
     useExample: 'or use the example image',
@@ -260,16 +300,24 @@ const en: Messages = {
     printSheet: 'save as pdf',
     tokenExport: 'download the values as css',
     logoExport: 'download the logo as svg',
-    notice: 'this brand guide is a first draft, generated automatically. work with a graphic designer to capture the essence of your project.',
+    notice:
+      'this brand guide is a first draft, generated automatically. work with a graphic designer to capture the essence of your project.',
     removeImage: 'remove the image',
     stepsLabel: 'steps',
     stepCount: (step: number, steps: number) => `step ${step} of ${steps}`,
     steps: {
-      name: { label: 'name', title: 'the name of your brand', explained: 'write the name of your brand. it makes up the logo and serves as the example throughout the brand guide. left empty, an example name stands in: you can come back to it at any time.', validate: 'confirm the name' },
+      name: {
+        label: 'name',
+        title: 'the name of your brand',
+        explained:
+          'write the name of your brand. it makes up the logo and serves as the example throughout the brand guide. left empty, an example name stands in: you can come back to it at any time.',
+        validate: 'confirm the name',
+      },
       image: {
         label: 'image',
         title: 'an image that carries your intent',
-        explained: 'choose the image that will inspire your brand guide: a photo, a work of art, a material. its colours make the palette, and the intent read in it guides the letters and the mark. the image stays in your browser: it is sent nowhere.',
+        explained:
+          'choose the image that will inspire your brand guide: a photo, a work of art, a material. its colours make the palette, and the intent read in it guides the letters and the mark. the image stays in your browser: it is sent nowhere.',
         validate: 'confirm the image',
       },
       reading: {
@@ -282,15 +330,30 @@ const en: Messages = {
         explainedReadInAdvance:
           'look at what the same model read in it in advance, with nothing to download. this reading guides the palettes, typefaces and marks you will be offered. your own image will be read here, without leaving this browser.',
         titleRead: 'the model has read the image',
-        explainedRead: 'look at what the model read in it. this reading guides the palettes, typefaces and marks you will be offered. it is a reading, not a verdict: at every step, you choose.',
+        explainedRead:
+          'look at what the model read in it. this reading guides the palettes, typefaces and marks you will be offered. it is a reading, not a verdict: at every step, you choose.',
       },
-      palette: { label: 'palette', title: 'the palette', explained: 'choose the palette that speaks to you. it gives each colour of the image a role: background, text, primary, secondary, accent. every pair of colours is checked to stay legible. when it is offered, the last one, singular, takes a rare colour of the image as its accent.', validate: 'confirm the palette' },
-      typography: { label: 'typography', title: 'the typography', explained: 'choose a typography. it sets the families of the headings and of the text. they are the families nearest to your image, all free to use, tried on your name.', validate: 'confirm the typography' },
+      palette: {
+        label: 'palette',
+        title: 'the palette',
+        explained:
+          'choose the palette that speaks to you. it gives each colour of the image a role: background, text, primary, secondary, accent. every pair of colours is checked to stay legible. when it is offered, the last one, singular, takes a rare colour of the image as its accent.',
+        validate: 'confirm the palette',
+      },
+      typography: {
+        label: 'typography',
+        title: 'the typography',
+        explained:
+          'choose a typography. it sets the families of the headings and of the text. they are the families nearest to your image, all free to use, tried on your name.',
+        validate: 'confirm the typography',
+      },
       mark: {
         label: 'mark',
         title: 'the mark',
-        explained: 'choose a mark. it makes up the logo, with your name. each is drawn from your name, then ranked by the model by how close it is to your image.',
-        explainedByFamily: 'choose a mark. it makes up the logo, with your name. these are the types of mark the model preferred for this image under the example name, drawn from your name.',
+        explained:
+          'choose a mark. it makes up the logo, with your name. each is drawn from your name, then ranked by the model by how close it is to your image.',
+        explainedByFamily:
+          'choose a mark. it makes up the logo, with your name. these are the types of mark the model preferred for this image under the example name, drawn from your name.',
         validate: 'confirm the mark',
       },
       export: {
@@ -318,7 +381,15 @@ const en: Messages = {
     chosenProposal: 'chosen',
     typographySample: 'The quick brown fox jumps over the lazy dog.',
     legends: { palette: 'palette', typography: 'typography', mark: 'mark' },
-    paletteKinds: { light: 'light', dark: 'dark', dominant: 'dominant', vivid: 'vivid', other: 'other', soft: 'soft', singular: 'singular' },
+    paletteKinds: {
+      light: 'light',
+      dark: 'dark',
+      dominant: 'dominant',
+      vivid: 'vivid',
+      other: 'other',
+      soft: 'soft',
+      singular: 'singular',
+    },
     markFamilies: {
       'interlaced-initials': 'interlaced initials',
       'joined-initials': 'joined initials',
@@ -352,7 +423,11 @@ const en: Messages = {
   },
   dashboard: {
     label: 'the model’s dashboard',
-    doing: { loading: 'downloading the model…', loadingFromCache: 'loading the model from the cache…', rest: 'model loaded' },
+    doing: {
+      loading: 'downloading the model…',
+      loadingFromCache: 'loading the model from the cache…',
+      rest: 'model loaded',
+    },
     steps: { decoding: 'decoding the image', reading: 'reading the image', ranking: 'preparing the marks' },
     origins: { network: 'from the network', cache: 'from the browser’s cache' },
     received: 'model received',
@@ -382,7 +457,8 @@ const en: Messages = {
     accentShare: (share: string) => `${share} of the surface`,
     typography: 'typography',
     uses: { headings: 'headings', body: 'body' },
-    weight: (use: string, weight: number, tracking: string) => `${use}: weight ${weight}, letter spacing ${tracking}\u00a0em`,
+    weight: (use: string, weight: number, tracking: string) =>
+      `${use}: weight ${weight}, letter spacing ${tracking}\u00a0em`,
     leading: (leading: string) => `line height ${leading}`,
     sample: 'Sphinx of black quartz, judge my vow. “Official offices”: déjà vu, façade, naïve, cœur?',
     obtain: { before: 'available from ', after: (licence: string) => `, under the ${licence}` },

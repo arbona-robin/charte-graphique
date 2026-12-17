@@ -67,7 +67,13 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
   };
 
   // A family that cannot draw the brand name is left out of the candidates.
-  type Drawn = { family: MarkFamily; variant: string | null; drawing: string; character: string | null; holdsName: boolean };
+  type Drawn = {
+    family: MarkFamily;
+    variant: string | null;
+    drawing: string;
+    character: string | null;
+    holdsName: boolean;
+  };
   const drawn: Drawn[] = [];
   const initials = monogramInitials(brandName);
   if (initials) {
@@ -79,7 +85,13 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
     drawn.push({ family: family as MarkFamily, variant: null, drawing, character, holdsName: true });
   }
   for (const { family, variant, drawing } of drawNoLetter(brandName, character, intent, colours)) {
-    drawn.push({ family, variant, drawing, character: variant === null || variant === 'empty' ? null : character, holdsName: false });
+    drawn.push({
+      family,
+      variant,
+      drawing,
+      character: variant === null || variant === 'empty' ? null : character,
+      holdsName: false,
+    });
   }
   // The gestures, the shrinking scales and the pixels draw a character: a name with none keeps only the families that need no letter.
   if (character) {
@@ -89,7 +101,13 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
     for (const [variant, drawing] of Object.entries(drawShrinkingScales(character, intent, colours))) {
       drawn.push({ family: 'shrinking-scales', variant, drawing, character, holdsName: false });
     }
-    drawn.push({ family: 'initial-in-pixels', variant: null, drawing: drawPixels(SKELETONS[character]!, intent, colours.main), character, holdsName: false });
+    drawn.push({
+      family: 'initial-in-pixels',
+      variant: null,
+      drawing: drawPixels(SKELETONS[character]!, intent, colours.main),
+      character,
+      holdsName: false,
+    });
   }
 
   // In declaration order of the families, each family's variants in the order it draws them.
@@ -109,9 +127,12 @@ export function drawMarkCandidates(brandName: string, intent: Intent, palette: P
 
 /** The role a mark takes the colour it is read by from: the first that can be told from the background, the text colour when none can. */
 function markRole(palette: Palette): Role {
-  return MARK_ROLES.find((candidate) => palette[candidate].pairedWith === 'background' && palette[candidate].contrast >= GRAPHIC_CONTRAST) ?? 'text';
+  return (
+    MARK_ROLES.find(
+      (candidate) => palette[candidate].pairedWith === 'background' && palette[candidate].contrast >= GRAPHIC_CONTRAST,
+    ) ?? 'text'
+  );
 }
-
 
 /** The first character of the name that can be drawn, as the capital or digit it is drawn as: a letter loses its accent, a digit its width or style. Null when there is none. */
 function drawnCharacter(brandName: string): string | null {
@@ -150,7 +171,8 @@ function drawPixels(skeleton: readonly Stroke[], intent: Intent, colour: string)
       const [turn, driftX, driftY] = SHARES[(column + 2 * row) % SHARES.length]!;
       const x = left + cell * (column + 0.5) + loose * cell * PIXEL_DRIFT * driftX;
       const y = MARGIN + cell * (row + 0.5) + loose * cell * PIXEL_DRIFT * driftY;
-      const turned = loose > 0 ? ` transform="rotate(${round(loose * PIXEL_TURN * turn)} ${round(x)} ${round(y)})"` : '';
+      const turned =
+        loose > 0 ? ` transform="rotate(${round(loose * PIXEL_TURN * turn)} ${round(x)} ${round(y)})"` : '';
       pixels += `<rect x="${round(x - size / 2)}" y="${round(y - size / 2)}" width="${round(size)}" height="${round(size)}" rx="${radius}" fill="${colour}"${turned}/>`;
     }
   }

@@ -28,7 +28,12 @@ const { pixel_values } = await processor(new RawImage(new Uint8ClampedArray(224 
 const { text_embeds } = await textModel({ ...tokenizer(phrases, { padding: true, truncation: true }), pixel_values });
 const [, dimension] = text_embeds.dims;
 const vectors = Object.fromEntries(
-  phrases.map((phrase, rank) => [phrase, Array.from(text_embeds.data.subarray(rank * dimension, (rank + 1) * dimension), (value) => Number(value.toPrecision(DIGITS)))]),
+  phrases.map((phrase, rank) => [
+    phrase,
+    Array.from(text_embeds.data.subarray(rank * dimension, (rank + 1) * dimension), (value) =>
+      Number(value.toPrecision(DIGITS)),
+    ),
+  ]),
 );
 await textModel.dispose();
 
@@ -37,9 +42,13 @@ const encoder = await sessionOf(CUT_FILE);
 for (const file of await referenceFiles()) {
   const { image_embeds } = await encoder.run({ pixel_values: await modelInputOf(path.join(REFERENCE_SET, file)) });
   // Scored with the vectors as written, so that the tool, reading the same file, finds the same scores.
-  calibration.references[file] = Object.fromEntries(AXES.map((axis) => [axis, axisScore(image_embeds.data, axis, calibration)]));
+  calibration.references[file] = Object.fromEntries(
+    AXES.map((axis) => [axis, axisScore(image_embeds.data, axis, calibration)]),
+  );
 }
 
 const target = path.join(ROOT, 'src/model/calibration.json');
 await writeFile(target, `${JSON.stringify(calibration, null, 1)}\n`);
-console.log(`${phrases.length} phrasings and ${Object.keys(calibration.references).length} reference images written to ${path.relative(ROOT, target)}`);
+console.log(
+  `${phrases.length} phrasings and ${Object.keys(calibration.references).length} reference images written to ${path.relative(ROOT, target)}`,
+);

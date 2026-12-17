@@ -18,8 +18,14 @@ describe('the fields of the sheet pages', () => {
   });
 
   it('on a vivid palette leaves the cover on the background and gives its colour to the spacing and corners page', () => {
-    expect(pageFields(palette('#2a3d66', '#c9c3b5'), 'vivid')).toEqual({ typography: 'secondary', spacingAndCorners: 'primary' });
-    expect(pageFields(palette('#c9c3b5', '#2a3d66'), 'vivid')).toEqual({ typography: 'primary', spacingAndCorners: 'secondary' });
+    expect(pageFields(palette('#2a3d66', '#c9c3b5'), 'vivid')).toEqual({
+      typography: 'secondary',
+      spacingAndCorners: 'primary',
+    });
+    expect(pageFields(palette('#c9c3b5', '#2a3d66'), 'vivid')).toEqual({
+      typography: 'primary',
+      spacingAndCorners: 'secondary',
+    });
   });
 
   it('sets what stands on a field in the colour the palette pairs with its role, never in the accent', () => {

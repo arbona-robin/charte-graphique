@@ -23,7 +23,8 @@ const model = createModelReader();
 const waiting = new Map<number, (event: ModelEvent) => void>();
 model.listen((event) => {
   const number = 'reading' in event ? event.reading : 'ranking' in event ? event.ranking : undefined;
-  if (number !== undefined && (event.type === 'done' || event.type === 'ranked' || event.type === 'error')) waiting.get(number)?.(event);
+  if (number !== undefined && (event.type === 'done' || event.type === 'ranked' || event.type === 'error'))
+    waiting.get(number)?.(event);
 });
 let requests = 0;
 const answered = (number: number) => new Promise<ModelEvent>((resolve) => waiting.set(number, resolve));
@@ -71,12 +72,16 @@ async function compute(): Promise<void> {
 
 const proposals = document.querySelector('#proposals')!;
 const copy = document.querySelector<HTMLButtonElement>('#copy')!;
-copy.addEventListener('click', () => void navigator.clipboard.writeText(proposals.textContent ?? '').then(() => (copy.textContent = 'copied')));
+copy.addEventListener(
+  'click',
+  () => void navigator.clipboard.writeText(proposals.textContent ?? '').then(() => (copy.textContent = 'copied')),
+);
 
 /** The proposals an order gives: its first candidates from different families, as many as the tool proposes. */
 function proposalsOf(order: MarkIdentity[]): string[] {
   const families: string[] = [];
-  for (const { family } of order) if (families.length < MARK_PROPOSAL_COUNT && !families.includes(family)) families.push(family);
+  for (const { family } of order)
+    if (families.length < MARK_PROPOSAL_COUNT && !families.includes(family)) families.push(family);
   return families;
 }
 
@@ -93,4 +98,6 @@ function browserName(): string {
   return safari ? `Safari ${safari[1]}` : agent;
 }
 
-document.querySelector('#compute')!.addEventListener('click', () => void compute().catch((error) => (state.textContent = String(error))));
+document
+  .querySelector('#compute')!
+  .addEventListener('click', () => void compute().catch((error) => (state.textContent = String(error))));

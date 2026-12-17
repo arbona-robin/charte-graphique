@@ -7,7 +7,8 @@ import { keptFiles } from '../model/model-files.ts';
 import { policyFor } from './policy.ts';
 
 const SITE = 'https://arbona.app/';
-const asked = (url: string, more: { method?: string; mode?: string } = {}) => policyFor({ url, method: more.method ?? 'GET', mode: more.mode ?? 'cors' }, SITE);
+const asked = (url: string, more: { method?: string; mode?: string } = {}) =>
+  policyFor({ url, method: more.method ?? 'GET', mode: more.mode ?? 'cors' }, SITE);
 
 it('serves the page from the network while there is one, from its copy when there is none', () => {
   expect(asked('https://arbona.app/', { mode: 'navigate' })).toBe('network-first');
@@ -15,7 +16,13 @@ it('serves the page from the network while there is one, from its copy when ther
 });
 
 it('serves a versioned file of the site from the cache once kept: its name changes with its content', () => {
-  for (const file of ['index-nHsBrRzm.js', 'index-5jTDgy-K.css', 'inter-latin-wght-normal-Dx4kXJAl.woff2', 'medici-ewer-BDX7QlEO.jpg', 'model-worker-DDgPXb07.js']) {
+  for (const file of [
+    'index-nHsBrRzm.js',
+    'index-5jTDgy-K.css',
+    'inter-latin-wght-normal-Dx4kXJAl.woff2',
+    'medici-ewer-BDX7QlEO.jpg',
+    'model-worker-DDgPXb07.js',
+  ]) {
     expect(asked(`https://arbona.app/assets/${file}`), file).toBe('cache-first');
   }
 });

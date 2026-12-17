@@ -18,7 +18,10 @@
     <div class="page">
       <!-- The wordmark and, after a slash, the name of the tool; on its line the link to the other language. -->
       <header class="page-header">
-        <p class="tool-heading"><a class="wordmark" href="https://arbona.app/">arbona</a><span class="tool-name" data-message="toolName"></span></p>
+        <p class="tool-heading">
+          <a class="wordmark" href="https://arbona.app/">arbona</a
+          ><span class="tool-name" data-message="toolName"></span>
+        </p>
         <a class="detail link" id="language-switch" href="#"></a>
       </header>
 
@@ -36,7 +39,9 @@
           <!-- The brand name: a bare field with a rule under it, since the Arbona brand has no framed or tinted surface. -->
           <label class="detail field-label" for="brand-name" data-message="brandName"></label>
           <input class="statement keep-case field" type="text" id="brand-name" autocomplete="off" spellcheck="false" />
-          <p class="step-validate"><a class="statement link" id="validate-name" href="#" data-message="steps.name.validate"></a></p>
+          <p class="step-validate">
+            <a class="statement link" id="validate-name" href="#" data-message="steps.name.validate"></a>
+          </p>
         </section>
 
         <section class="step" id="step-image" data-step="image" hidden>
@@ -52,7 +57,9 @@
           <label class="detail link" for="source-image" id="choose-image" data-message="chooseImage"></label>
           <!-- An action is a link, never a button: the script gives it the address of the example image and reads that image in place. -->
           <p class="detail"><a class="link" id="use-example" data-message="useExample"></a></p>
-          <p class="step-validate"><a class="statement link" id="validate-image" href="#" data-message="steps.image.validate"></a></p>
+          <p class="step-validate">
+            <a class="statement link" id="validate-image" href="#" data-message="steps.image.validate"></a>
+          </p>
         </section>
 
         <section class="step" id="step-reading" data-step="reading" hidden>
@@ -62,11 +69,21 @@
           <h1 class="statement step-title" tabindex="-1" id="reading-title"></h1>
           <p class="detail step-explained" id="reading-explained"></p>
           <!-- Once the image is read: the image, and the figure of what the model read in it (#48), drawn by the script. -->
-          <img class="source-preview reading-preview" id="reading-preview" alt="" data-message-alt="sourceImage" hidden />
+          <img
+            class="source-preview reading-preview"
+            id="reading-preview"
+            alt=""
+            data-message-alt="sourceImage"
+            hidden
+          />
           <div class="reading-figure" id="reading-figure" hidden></div>
           <!-- The consent to the model's download: nothing is fetched before the click. -->
-          <p class="step-validate"><a class="statement link" id="read-image" href="#" data-message="steps.reading.validate" hidden></a></p>
-          <p class="step-validate"><a class="statement link" id="continue-reading" href="#" data-message="toPalettes"></a></p>
+          <p class="step-validate">
+            <a class="statement link" id="read-image" href="#" data-message="steps.reading.validate" hidden></a>
+          </p>
+          <p class="step-validate">
+            <a class="statement link" id="continue-reading" href="#" data-message="toPalettes"></a>
+          </p>
         </section>
 
         <section class="step" id="step-palette" data-step="palette" hidden>
@@ -74,7 +91,9 @@
           <h1 class="statement step-title" tabindex="-1" data-message="steps.palette.title"></h1>
           <p class="detail step-explained" data-message="steps.palette.explained"></p>
           <fieldset class="proposal-group" id="palette-proposals"></fieldset>
-          <p class="step-validate"><a class="statement link" id="validate-palette" href="#" data-message="steps.palette.validate"></a></p>
+          <p class="step-validate">
+            <a class="statement link" id="validate-palette" href="#" data-message="steps.palette.validate"></a>
+          </p>
         </section>
 
         <section class="step" id="step-typography" data-step="typography" hidden>
@@ -82,7 +101,9 @@
           <h1 class="statement step-title" tabindex="-1" data-message="steps.typography.title"></h1>
           <p class="detail step-explained" data-message="steps.typography.explained"></p>
           <fieldset class="proposal-group" id="typography-proposals"></fieldset>
-          <p class="step-validate"><a class="statement link" id="validate-typography" href="#" data-message="steps.typography.validate"></a></p>
+          <p class="step-validate">
+            <a class="statement link" id="validate-typography" href="#" data-message="steps.typography.validate"></a>
+          </p>
         </section>
 
         <section class="step" id="step-mark" data-step="mark" hidden>
@@ -93,7 +114,9 @@
           <!-- While the model ranks the marks (#42), the step says so: an order it did not give is never shown. -->
           <p class="detail" id="marks-waiting" data-message="rankingMarks" hidden></p>
           <fieldset class="proposal-group" id="mark-proposals"></fieldset>
-          <p class="step-validate"><a class="statement link" id="validate-mark" href="#" data-message="steps.mark.validate"></a></p>
+          <p class="step-validate">
+            <a class="statement link" id="validate-mark" href="#" data-message="steps.mark.validate"></a>
+          </p>
         </section>
 
         <section class="step" id="step-export" data-step="export" hidden>
@@ -101,7 +124,10 @@
           <h1 class="statement step-title" tabindex="-1" data-message="steps.export.title"></h1>
           <!-- What is saved, then, in the same paragraph, that the brand guide is a starting point for a graphic designer;
                on a narrow screen, where the sheet's smallest text is too small to read (ADR 0004), that the PDF is the version to read. -->
-          <p class="detail step-explained"><span data-message="steps.export.explained"></span> <span data-message="notice"></span><span class="narrow-only"> <span data-message="steps.export.readThePdf"></span></span></p>
+          <p class="detail step-explained">
+            <span data-message="steps.export.explained"></span> <span data-message="notice"></span
+            ><span class="narrow-only"> <span data-message="steps.export.readThePdf"></span></span>
+          </p>
           <!-- The exports, one link each. The PDF: the print dialog of the browser, where the visitor saves the sheet. The script opens it; the address of the sheet is there for the link to take the keyboard focus. -->
           <!-- The token export and the logo export: files made in the page, at a local address. -->
           <!-- While the model ranks the marks of a new brand name, the sheet waits for their order, as the mark step does. -->

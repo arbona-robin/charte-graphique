@@ -8,7 +8,11 @@ import { generateBrandGuide, type Intent, type MarkIdentity, type SourcePixels }
 import type { Pixels } from '../model/model-events.ts';
 import { renderForModel } from './render-mark.ts';
 
-export function marksForModel(pixels: SourcePixels, brandName: string, intent: Intent): { candidates: MarkIdentity[]; images: () => Promise<Pixels[]> } {
+export function marksForModel(
+  pixels: SourcePixels,
+  brandName: string,
+  intent: Intent,
+): { candidates: MarkIdentity[]; images: () => Promise<Pixels[]> } {
   // Without kept proposals the marks are drawn in the first palette, the one they are ranked in.
   const { markCandidates, paletteProposals } = generateBrandGuide({ pixels, brandName, intent });
   const background = paletteProposals[0]!.palette.background.colour;

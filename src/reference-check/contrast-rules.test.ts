@@ -20,7 +20,9 @@ describe('the contrast rules of a brand guide', () => {
 
     const broken = brokenContrastRules(guide);
 
-    expect(broken.some((rule) => rule.includes(`palette proposal 2 (${second.kind})`) && rule.includes('7:1'))).toBe(true);
+    expect(broken.some((rule) => rule.includes(`palette proposal 2 (${second.kind})`) && rule.includes('7:1'))).toBe(
+      true,
+    );
     expect(broken.every((rule) => !rule.includes('palette proposal 1 '))).toBe(true);
   });
 
@@ -40,7 +42,9 @@ describe('the contrast rules of a brand guide', () => {
     const { palette } = guide.paletteProposals[0]!;
     palette.accent.colour = palette.background.colour;
 
-    expect(brokenContrastRules(guide)).toContainEqual(expect.stringMatching(/^palette proposal 1 \(\w+\): accent cannot be seen on the background$/));
+    expect(brokenContrastRules(guide)).toContainEqual(
+      expect.stringMatching(/^palette proposal 1 \(\w+\): accent cannot be seen on the background$/),
+    );
   });
 
   it('names the role that states more contrast than it reaches', () => {
@@ -59,7 +63,9 @@ describe('the contrast rules of the marks of a brand guide', () => {
     const data = new Uint8ClampedArray([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255]);
 
     paletteProposals.forEach((_, palette) => {
-      expect(brokenMarkRules(generateBrandGuide({ pixels: { width: 4, height: 1, data }, keptProposals: { palette } }))).toEqual([]);
+      expect(
+        brokenMarkRules(generateBrandGuide({ pixels: { width: 4, height: 1, data }, keptProposals: { palette } })),
+      ).toEqual([]);
     });
   });
 
@@ -69,7 +75,9 @@ describe('the contrast rules of the marks of a brand guide', () => {
     last.svg = last.svg.replaceAll(last.mainColour, guide.palette.background.colour);
     last.mainColour = guide.palette.background.colour;
 
-    expect(brokenMarkRules(guide)).toEqual([`mark candidate ${last.family}: main colour reaches 1:1 against the background, under 3:1`]);
+    expect(brokenMarkRules(guide)).toEqual([
+      `mark candidate ${last.family}: main colour reaches 1:1 against the background, under 3:1`,
+    ]);
   });
 
   it('names the candidate that does not draw in the main colour it states', () => {
@@ -77,6 +85,8 @@ describe('the contrast rules of the marks of a brand guide', () => {
     const first = guide.markCandidates[0]!;
     first.svg = first.svg.replaceAll(first.mainColour, guide.palette.background.colour);
 
-    expect(brokenMarkRules(guide)).toEqual([`mark candidate ${first.family}: main colour ${first.mainColour} is not drawn`]);
+    expect(brokenMarkRules(guide)).toEqual([
+      `mark candidate ${first.family}: main colour ${first.mainColour} is not drawn`,
+    ]);
   });
 });

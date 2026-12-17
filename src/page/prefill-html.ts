@@ -13,7 +13,9 @@ const escapeAttribute = (text: string) => escape(text).replaceAll('"', '&quot;')
 
 /** The text of an entry at a path such as "steps.name.title", when the entry is text. */
 function entryAt(entries: unknown, path: string): string | undefined {
-  const entry = path.split('.').reduce<unknown>((holder, key) => (holder as Record<string, unknown> | undefined)?.[key], entries);
+  const entry = path
+    .split('.')
+    .reduce<unknown>((holder, key) => (holder as Record<string, unknown> | undefined)?.[key], entries);
   return typeof entry === 'string' ? entry : undefined;
 }
 
@@ -21,10 +23,13 @@ function entryAt(entries: unknown, path: string): string | undefined {
 export function prefillHtml(html: string, entries: unknown = CATALOGUE.fr.page): string {
   const written = html
     // An empty element naming an entry gets its text.
-    .replace(/(<([a-z0-9]+)\b[^>]*\bdata-message="([^"]+)"[^>]*>)(<\/\2>)/g, (whole, open: string, _tag, path: string, close: string) => {
-      const text = entryAt(entries, path);
-      return text === undefined ? whole : `${open}${escape(text)}${close}`;
-    })
+    .replace(
+      /(<([a-z0-9]+)\b[^>]*\bdata-message="([^"]+)"[^>]*>)(<\/\2>)/g,
+      (whole, open: string, _tag, path: string, close: string) => {
+        const text = entryAt(entries, path);
+        return text === undefined ? whole : `${open}${escape(text)}${close}`;
+      },
+    )
     // An image naming the entry of its alternative text gets it.
     .replace(/alt=""([^>]*\bdata-message-alt="([^"]+)")/g, (whole, rest: string, path: string) => {
       const text = entryAt(entries, path);

@@ -102,7 +102,8 @@ export function prepareModelInput({ width, height, data }: SourcePixels): Float3
     for (let x = 0; x < side; x++) {
       for (let channel = 0; channel < 3; channel++) {
         let value = 0;
-        for (let tap = 0; tap < weights.length; tap++) value += weights[tap]! * across[((first + tap) * side + x) * 3 + channel]!;
+        for (let tap = 0; tap < weights.length; tap++)
+          value += weights[tap]! * across[((first + tap) * side + x) * 3 + channel]!;
         input[channel * side * side + y * side + x] = (clamp(value) / 255 - MEAN[channel]!) / STD[channel]!;
       }
     }

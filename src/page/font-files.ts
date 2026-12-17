@@ -7,7 +7,10 @@
 export async function fontFilesOf(family: string): Promise<Uint8Array[]> {
   const addresses = [...document.styleSheets]
     .flatMap((sheet) => [...sheet.cssRules])
-    .filter((rule): rule is CSSFontFaceRule => rule instanceof CSSFontFaceRule && rule.style.getPropertyValue('font-family').replace(/["']/g, '') === family)
+    .filter(
+      (rule): rule is CSSFontFaceRule =>
+        rule instanceof CSSFontFaceRule && rule.style.getPropertyValue('font-family').replace(/["']/g, '') === family,
+    )
     .map((rule) => /url\(["']?([^"')]+)["']?\)/.exec(rule.style.getPropertyValue('src'))![1]!)
     .reverse();
   return Promise.all(

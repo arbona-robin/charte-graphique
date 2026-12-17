@@ -6,8 +6,13 @@ import { intentOfScores, readIntent, type Calibration } from './reading.ts';
  * A hand-made calibration in two dimensions: on every axis, the first pole points along x
  * and the second along y, so that an image's similarity to each is read off its coordinates.
  */
-function calibrationWith(pairs: (readonly [string, string])[], vectors: Record<string, number[]>, references: number[]): Calibration {
-  const everyAxis = <Value>(value: Value) => Object.fromEntries(AXES.map((axis) => [axis, value])) as Record<Axis, Value>;
+function calibrationWith(
+  pairs: (readonly [string, string])[],
+  vectors: Record<string, number[]>,
+  references: number[],
+): Calibration {
+  const everyAxis = <Value>(value: Value) =>
+    Object.fromEntries(AXES.map((axis) => [axis, value])) as Record<Axis, Value>;
   return {
     model: { id: 'hand-made', revision: '0', precision: { image: 'none', text: 'none' } },
     phrasings: everyAxis(pairs),
@@ -17,7 +22,8 @@ function calibrationWith(pairs: (readonly [string, string])[], vectors: Record<s
 }
 
 /** One pair: "first" along x, "second" along y. */
-const onePair = (references: number[]) => calibrationWith([['first', 'second']], { first: [1, 0], second: [0, 1] }, references);
+const onePair = (references: number[]) =>
+  calibrationWith([['first', 'second']], { first: [1, 0], second: [0, 1] }, references);
 
 /** An image vector at an angle from x towards y, in degrees. */
 const towards = (degrees: number) => [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
@@ -65,7 +71,10 @@ describe('reading the intent from an image vector', () => {
     const image = [0.4, 0.6];
     const length = Math.hypot(...image);
     const calibration = calibrationWith(
-      [['first', 'second'], ['first', 'again']],
+      [
+        ['first', 'second'],
+        ['first', 'again'],
+      ],
       { first: [1, 0], second: [0, 1], again: [1, 0] },
       [-0.2 / length, 0, 0.2 / length],
     );

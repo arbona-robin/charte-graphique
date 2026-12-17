@@ -37,7 +37,8 @@ export function pageFields(palette: Palette, kind: PaletteKind | undefined): Pag
     const [l, a, b] = labOf(palette[role].colour);
     return Math.hypot(l - background[0], a - background[1], b - background[2]);
   };
-  const [farther, other]: [FieldRole, FieldRole] = distance('primary') >= distance('secondary') ? ['primary', 'secondary'] : ['secondary', 'primary'];
+  const [farther, other]: [FieldRole, FieldRole] =
+    distance('primary') >= distance('secondary') ? ['primary', 'secondary'] : ['secondary', 'primary'];
   return kind === 'vivid' ? { typography: other, spacingAndCorners: farther } : { cover: farther, typography: other };
 }
 

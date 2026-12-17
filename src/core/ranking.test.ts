@@ -38,5 +38,7 @@ it('keeps every candidate, once each', () => {
 });
 
 it('takes the vectors as the model gives them, typed arrays', () => {
-  expect(rankByCloseness(new Float32Array([0, 1]), [new Float32Array([1, 0]), new Float32Array([0, 2])])).toEqual([1, 0]);
+  expect(rankByCloseness(new Float32Array([0, 1]), [new Float32Array([1, 0]), new Float32Array([0, 2])])).toEqual([
+    1, 0,
+  ]);
 });

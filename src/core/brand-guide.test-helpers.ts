@@ -23,7 +23,6 @@ export const times = (count: number, colour: Rgb): Rgb[] => Array.from({ length:
 
 export const ROLES = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
 
-
 /** Contrast ratio between two "#rrggbb" colours, as defined by WCAG 2. */
 export function contrastBetween(p: string, q: string): number {
   const luminance = (hex: string) => {
@@ -41,12 +40,31 @@ export function contrastBetween(p: string, q: string): number {
 export const DIFFICULT_IMAGES: Record<string, Rgb[]> = {
   'a single mid grey': times(4, [128, 128, 128]),
   'a single saturated red': times(4, [230, 20, 20]),
-  'five mid-tones': [[120, 140, 90], [150, 110, 100], [100, 130, 160], [140, 140, 140], [160, 120, 60]],
-  'close oranges': [[220, 105, 20], [225, 110, 25], [230, 120, 30], [235, 130, 40], [240, 140, 50], [245, 150, 60]],
+  'five mid-tones': [
+    [120, 140, 90],
+    [150, 110, 100],
+    [100, 130, 160],
+    [140, 140, 140],
+    [160, 120, 60],
+  ],
+  'close oranges': [
+    [220, 105, 20],
+    [225, 110, 25],
+    [230, 120, 30],
+    [235, 130, 40],
+    [240, 140, 50],
+    [245, 150, 60],
+  ],
   'black and white': [...times(3, [255, 255, 255]), [0, 0, 0]],
   'a very dark image': [...times(3, [8, 8, 12]), [20, 16, 30], [12, 24, 18]],
   'pale pastels': [...times(2, [250, 240, 230]), [230, 245, 250], [240, 250, 235], [250, 235, 245]],
-  'vivid primaries': [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255]],
+  'vivid primaries': [
+    [255, 0, 0],
+    [0, 255, 0],
+    [0, 0, 255],
+    [255, 255, 0],
+    [255, 0, 255],
+  ],
 };
 
 export const ANY_IMAGE = () => pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);

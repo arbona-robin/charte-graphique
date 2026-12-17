@@ -31,7 +31,9 @@ interface ReferenceImage {
   brandName: string;
 }
 
-const { images } = JSON.parse(readFileSync(join(referenceSet, 'manifest.json'), 'utf8')) as { images: ReferenceImage[] };
+const { images } = JSON.parse(readFileSync(join(referenceSet, 'manifest.json'), 'utf8')) as {
+  images: ReferenceImage[];
+};
 
 /** The sixteen intents that sit at a pole of every axis. */
 const EXTREME_INTENTS: Intent[] = [0, 1].flatMap((calmEnergetic) =>
@@ -51,7 +53,11 @@ async function decode(file: string): Promise<SourcePixels> {
   const image = sharp(join(referenceSet, file)).autoOrient();
   const stored = await image.metadata();
   const { width, height } = analysedSize(stored.autoOrient.width, stored.autoOrient.height);
-  const { data } = await image.resize(width, height, { fit: 'fill' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data } = await image
+    .resize(width, height, { fit: 'fill' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   return { width, height, data: new Uint8ClampedArray(data) };
 }
 
@@ -75,7 +81,11 @@ describe.each(images)('$file', ({ file, covers, brandName }) => {
   let pixels: Promise<SourcePixels> | undefined;
 
   // The intent the model reads in the image, from the scores the calibration holds for it, then the extremes.
-  const readIntent = { intent: intentOfScores(CALIBRATION.references[file]!, CALIBRATION), read: true, inWords: 'the intent the model reads' };
+  const readIntent = {
+    intent: intentOfScores(CALIBRATION.references[file]!, CALIBRATION),
+    read: true,
+    inWords: 'the intent the model reads',
+  };
   const extremes = EXTREME_INTENTS.map((intent) => ({ intent, read: false, inWords: describeIntent(intent) }));
 
   it.each([readIntent, ...extremes])('at $inWords', async ({ intent, read }) => {
@@ -90,8 +100,13 @@ describe.each(images)('$file', ({ file, covers, brandName }) => {
       brokenRules.push(...brokenContrastRules(guide));
       // The marks are drawn in the kept palette: each palette proposal is kept in turn.
       for (const [rank, { kind }] of guide.paletteProposals.entries()) {
-        const kept = rank === 0 ? guide : generateBrandGuide({ pixels: source, brandName, intent, markOrder, keptProposals: { palette: rank } });
-        brokenRules.push(...brokenMarkRules(kept).map((rule) => `palette proposal ${rank + 1} (${kind}) kept: ${rule}`));
+        const kept =
+          rank === 0
+            ? guide
+            : generateBrandGuide({ pixels: source, brandName, intent, markOrder, keptProposals: { palette: rank } });
+        brokenRules.push(
+          ...brokenMarkRules(kept).map((rule) => `palette proposal ${rank + 1} (${kind}) kept: ${rule}`),
+        );
       }
     } catch (error) {
       guide = undefined;

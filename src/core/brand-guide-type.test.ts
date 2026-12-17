@@ -2,14 +2,27 @@
 import { describe, expect, it } from 'vitest';
 import { completeIntent, generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
 import { proposeTypographies } from './typography.ts';
-import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import {
+  ANY_IMAGE,
+  DIFFICULT_IMAGES,
+  EXTREME_INTENTS,
+  ROLES,
+  colourfulness,
+  contrastBetween,
+  pixelsOf,
+  stack,
+  times,
+  type Rgb,
+} from './brand-guide.test-helpers.ts';
 import { rgbFromHex } from './oklab.ts';
 
 describe('the type scale of a brand guide', () => {
   const scaleAt = (intent: { calmEnergetic?: number; classicModern?: number }) =>
     generateBrandGuide({ pixels: ANY_IMAGE(), intent }).typeScale;
   const RUNNING_TEXT = ['caption', 'body'];
-  const SCALE_INTENTS = [0, 0.5, 1].flatMap((calmEnergetic) => [0, 0.5, 1].map((classicModern) => ({ calmEnergetic, classicModern })));
+  const SCALE_INTENTS = [0, 0.5, 1].flatMap((calmEnergetic) =>
+    [0, 0.5, 1].map((classicModern) => ({ calmEnergetic, classicModern })),
+  );
 
   it('gives each size its leading: running text between 1.4 and 1.65, headings between 1 and 1.3, in hundredths', () => {
     for (const intent of SCALE_INTENTS) {
@@ -29,16 +42,20 @@ describe('the type scale of a brand guide', () => {
       const headings = sizes.filter(({ name }) => !RUNNING_TEXT.includes(name));
       const body = sizes.find(({ name }) => name === 'body')!;
 
-      for (const [rank, heading] of headings.slice(1).entries()) expect(heading.leading).toBeLessThanOrEqual(headings[rank]!.leading);
+      for (const [rank, heading] of headings.slice(1).entries())
+        expect(heading.leading).toBeLessThanOrEqual(headings[rank]!.leading);
       for (const heading of headings) expect(body.leading).toBeGreaterThan(heading.leading);
     }
     // Six sizes far apart: the smallest heading is set on clearly more open lines than the largest.
     const wide = scaleAt({ calmEnergetic: 1, classicModern: 0 }).sizes;
-    expect(wide.find(({ name }) => name === 'subheading')!.leading - wide.find(({ name }) => name === 'display')!.leading).toBeGreaterThanOrEqual(0.1);
+    expect(
+      wide.find(({ name }) => name === 'subheading')!.leading - wide.find(({ name }) => name === 'display')!.leading,
+    ).toBeGreaterThanOrEqual(0.1);
   });
 
   it('sets running text and the title on more open lines for a calm intent', () => {
-    const leadingOf = (calmEnergetic: number, name: string) => scaleAt({ calmEnergetic, classicModern: 0 }).sizes.find((size) => size.name === name)!.leading;
+    const leadingOf = (calmEnergetic: number, name: string) =>
+      scaleAt({ calmEnergetic, classicModern: 0 }).sizes.find((size) => size.name === name)!.leading;
 
     for (const name of ['body', 'title']) expect(leadingOf(0, name)).toBeGreaterThan(leadingOf(1, name));
   });
@@ -49,12 +66,15 @@ describe('the type scale of a brand guide', () => {
   });
 
   it('has five or six sizes towards classic and two or three towards modern', () => {
-    for (const classic of [0, 0.1, 0.2, 0.3]) expect([5, 6]).toContain(scaleAt({ classicModern: classic }).sizes.length);
+    for (const classic of [0, 0.1, 0.2, 0.3])
+      expect([5, 6]).toContain(scaleAt({ classicModern: classic }).sizes.length);
     for (const modern of [0.7, 0.8, 0.9, 1]) expect([2, 3]).toContain(scaleAt({ classicModern: modern }).sizes.length);
   });
 
   it('never gains a size as the intent moves towards modern', () => {
-    const counts = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map((at) => scaleAt({ classicModern: at }).sizes.length);
+    const counts = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map(
+      (at) => scaleAt({ classicModern: at }).sizes.length,
+    );
 
     expect(counts).toEqual([...counts].sort((p, q) => q - p));
   });
@@ -71,7 +91,12 @@ describe('the type scale of a brand guide', () => {
 
   it('names the six sizes of the longest scale by their use, smallest first', () => {
     expect(scaleAt({ classicModern: 0 }).sizes.map(({ name }) => name)).toEqual([
-      'caption', 'body', 'subheading', 'heading', 'title', 'display',
+      'caption',
+      'body',
+      'subheading',
+      'heading',
+      'title',
+      'display',
     ]);
   });
 
@@ -121,7 +146,10 @@ describe('the type scale of a brand guide', () => {
         for (const size of scaleAt({ calmEnergetic, classicModern }).sizes) expect(longest).toContainEqual(size);
       }
     }
-    expect(scaleAt({ calmEnergetic: 1, classicModern: 1 }).sizes).toEqual([{ name: 'body', size: 16, leading: 1.4 }, { name: 'title', size: 54, leading: 1.05 }]);
+    expect(scaleAt({ calmEnergetic: 1, classicModern: 1 }).sizes).toEqual([
+      { name: 'body', size: 16, leading: 1.4 },
+      { name: 'title', size: 54, leading: 1.05 },
+    ]);
   });
 
   it('never sets text under 12 pixels', () => {
@@ -132,7 +160,8 @@ describe('the type scale of a brand guide', () => {
 });
 
 describe('the spacing scale of a brand guide', () => {
-  const spacingAt = (calmEnergetic: number) => generateBrandGuide({ pixels: ANY_IMAGE(), intent: { calmEnergetic } }).spacingScale;
+  const spacingAt = (calmEnergetic: number) =>
+    generateBrandGuide({ pixels: ANY_IMAGE(), intent: { calmEnergetic } }).spacingScale;
 
   it('has five named steps, smallest first', () => {
     expect(spacingAt(0.5).map(({ name }) => name)).toEqual(['xs', 's', 'm', 'l', 'xl']);
@@ -212,7 +241,8 @@ describe('the intent of a brand guide', () => {
 
   it('leaves the extracted colours as the image gives them', () => {
     const pixels = () => pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
-    const extractedAt = (calmEnergetic: number) => generateBrandGuide({ pixels: pixels(), intent: { calmEnergetic } }).extractedColours;
+    const extractedAt = (calmEnergetic: number) =>
+      generateBrandGuide({ pixels: pixels(), intent: { calmEnergetic } }).extractedColours;
 
     expect(extractedAt(0)).toEqual(extractedAt(1));
   });
@@ -265,7 +295,8 @@ describe('the intent of a brand guide', () => {
 
     it('still gives the five roles five different colours in every proposal', () => {
       for (const { paletteProposals } of guides()) {
-        for (const { palette } of paletteProposals) expect(new Set(ROLES.map((role) => palette[role].colour)).size).toBe(5);
+        for (const { palette } of paletteProposals)
+          expect(new Set(ROLES.map((role) => palette[role].colour)).size).toBe(5);
       }
     });
   });
@@ -273,7 +304,9 @@ describe('the intent of a brand guide', () => {
   it('sits in the middle of every axis when no intent is given', () => {
     const middle = { calmEnergetic: 0.5, classicModern: 0.5, structuredLoose: 0.5, organicGeometric: 0.5 };
 
-    expect(generateBrandGuide({ pixels: ANY_IMAGE() })).toEqual(generateBrandGuide({ pixels: ANY_IMAGE(), intent: middle }));
+    expect(generateBrandGuide({ pixels: ANY_IMAGE() })).toEqual(
+      generateBrandGuide({ pixels: ANY_IMAGE(), intent: middle }),
+    );
   });
 
   it('brings a position beyond a pole back to that pole', () => {
@@ -287,13 +320,16 @@ describe('the intent of a brand guide', () => {
   it('gives the same brand guide for the same intent', () => {
     const intent = { calmEnergetic: 0.83, classicModern: 0.21, structuredLoose: 0.4, organicGeometric: 0.9 };
 
-    expect(generateBrandGuide({ pixels: ANY_IMAGE(), intent })).toEqual(generateBrandGuide({ pixels: ANY_IMAGE(), intent }));
+    expect(generateBrandGuide({ pixels: ANY_IMAGE(), intent })).toEqual(
+      generateBrandGuide({ pixels: ANY_IMAGE(), intent }),
+    );
   });
 });
 
 describe('the typography of a brand guide', () => {
   const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
-  const typographyAt = (intent: Parameters<typeof generateBrandGuide>[0]['intent']) => generateBrandGuide({ pixels, intent }).typography;
+  const typographyAt = (intent: Parameters<typeof generateBrandGuide>[0]['intent']) =>
+    generateBrandGuide({ pixels, intent }).typography;
 
   /** Every intent of a grid of three positions on each axis: both poles and the middle. */
   const INTENTS = [0, 0.5, 1].flatMap((calmEnergetic) =>
@@ -339,7 +375,8 @@ describe('the typography of a brand guide', () => {
     for (const classicModern of positions)
       for (const calmEnergetic of positions) {
         // The rule alone, the whole brand guide being too slow to make ten thousand times.
-        const { tracking } = proposeTypographies(completeIntent({ classicModern, calmEnergetic }))[0]!.settings.headings;
+        const { tracking } = proposeTypographies(completeIntent({ classicModern, calmEnergetic }))[0]!.settings
+          .headings;
         expect(Object.is(tracking, -0), `classic–modern ${classicModern}, calm–energetic ${calmEnergetic}`).toBe(false);
       }
   });
@@ -358,7 +395,14 @@ describe('the typography of a brand guide', () => {
       const { settings, sizes } = typographyAt(intent);
 
       expect(settings.body).toMatchObject({ uppercase: false, tracking: 0 });
-      expect(sizes).toEqual({ caption: 'body', body: 'body', subheading: 'headings', heading: 'headings', title: 'headings', display: 'headings' });
+      expect(sizes).toEqual({
+        caption: 'body',
+        body: 'body',
+        subheading: 'headings',
+        heading: 'headings',
+        title: 'headings',
+        display: 'headings',
+      });
     }
   });
 
@@ -376,12 +420,15 @@ describe('the typography of a brand guide', () => {
     expect(energetic).toBeGreaterThanOrEqual(0.05);
   });
 
-  it.each([0, 1])('chooses another family for a geometric intent than for an organic one, with classic–modern at %s', (classicModern) => {
-    const organic = typographyAt({ classicModern, organicGeometric: 0 }).families.map(({ name }) => name);
-    const geometric = typographyAt({ classicModern, organicGeometric: 1 }).families.map(({ name }) => name);
+  it.each([0, 1])(
+    'chooses another family for a geometric intent than for an organic one, with classic–modern at %s',
+    (classicModern) => {
+      const organic = typographyAt({ classicModern, organicGeometric: 0 }).families.map(({ name }) => name);
+      const geometric = typographyAt({ classicModern, organicGeometric: 1 }).families.map(({ name }) => name);
 
-    for (const name of organic) expect(geometric).not.toContain(name);
-  });
+      for (const name of organic) expect(geometric).not.toContain(name);
+    },
+  );
 
   it('chooses another family for a modern intent than for a classic one', () => {
     const classic = typographyAt({ classicModern: 0 }).families.map(({ name }) => name);
@@ -465,7 +512,11 @@ describe('the typography proposals of a brand guide', () => {
     // The corner where classic–modern and organic–geometric both sit at 1 is where Space Grotesk is placed.
     const { typographyProposals } = generateBrandGuide({ pixels, intent: { classicModern: 1, organicGeometric: 1 } });
 
-    expect(typographyProposals.map(({ families }) => families[0]!.name)).toEqual(['Space Grotesk', 'Inter', 'Atkinson Hyperlegible Next']);
+    expect(typographyProposals.map(({ families }) => families[0]!.name)).toEqual([
+      'Space Grotesk',
+      'Inter',
+      'Atkinson Hyperlegible Next',
+    ]);
   });
 
   it('keeps the first proposal when none is chosen', () => {
@@ -484,11 +535,14 @@ describe('the typography proposals of a brand guide', () => {
     expect(guide.typographyProposals).toEqual(byDefault.typographyProposals);
   });
 
-  it.each([-1, 3, 1.5, Number.NaN])('keeps the first proposal when asked for proposal %s, which does not exist', (chosen) => {
-    const guide = generateBrandGuide({ pixels, keptProposals: { typography: chosen } });
+  it.each([-1, 3, 1.5, Number.NaN])(
+    'keeps the first proposal when asked for proposal %s, which does not exist',
+    (chosen) => {
+      const guide = generateBrandGuide({ pixels, keptProposals: { typography: chosen } });
 
-    expect(guide.typography).toEqual(guide.typographyProposals[0]);
-  });
+      expect(guide.typography).toEqual(guide.typographyProposals[0]);
+    },
+  );
 
   it('keeps a typography proposal and a palette proposal independently', () => {
     const byDefault = generateBrandGuide({ pixels });

@@ -17,7 +17,18 @@
  * meet, or keep clear of each other, exactly where they are drawn.
  */
 import { between, type Intent } from './intent.ts';
-import { CHARACTER_WIDTH, characterBox, distance, distanceToSegment, drawStrokes, fingerprint, round, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
+import {
+  CHARACTER_WIDTH,
+  characterBox,
+  distance,
+  distanceToSegment,
+  drawStrokes,
+  fingerprint,
+  round,
+  strokeWeight,
+  type Box,
+  type MarkColours,
+} from './mark-strokes.ts';
 import { drawableCharacters, GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
 export const MONOGRAM_FAMILIES = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'] as const;
@@ -69,7 +80,11 @@ export function monogramInitials(brandName: string): [string, string] | null {
 }
 
 /** The monograms of two initials, each the inside of a square SVG 100 units wide; one the initials cannot give is left out. */
-export function drawMonograms([first, second]: [string, string], intent: Intent, colours: MonogramColours): Partial<Record<MonogramFamily, string>> {
+export function drawMonograms(
+  [first, second]: [string, string],
+  intent: Intent,
+  colours: MonogramColours,
+): Partial<Record<MonogramFamily, string>> {
   const [a, b] = [SKELETONS[first]!, SKELETONS[second]!];
   // Still: no drift on structured–loose.
   const still = { ...intent, structuredLoose: 0 };
@@ -89,7 +104,12 @@ const weightAt = strokeWeight;
  * the other in turn: the one over is drawn again within a small circle around the crossing, on a
  * line of the background that breaks the one under. Outside those circles nothing is cut.
  */
-function interlaced(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { main, background }: MonogramColours): string {
+function interlaced(
+  a: readonly Stroke[],
+  b: readonly Stroke[],
+  intent: Intent,
+  { main, background }: MonogramColours,
+): string {
   const [boxA, boxB] = INTERLACED_CENTRES.map((x) => characterBox(x, 50, INTERLACED_HEIGHT)) as [Box, Box];
   const weight = Math.max(INTERLACED_MIN_WEIGHT, weightAt(intent, INTERLACED_HEIGHT));
   // The line of background around a stroke that passes over another, so that the crossing reads.
@@ -101,18 +121,31 @@ function interlaced(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, 
 
   const over = (skeleton: readonly Stroke[], box: Box, at: Point[], name: string) => {
     if (at.length === 0) return '';
-    const drawing = drawStrokes(skeleton, box, intent, background, halo) + drawStrokes(skeleton, box, intent, main, weight);
-    const circles = at.map(([x, y]) => `<circle cx="${round(x)}" cy="${round(y)}" r="${round(halo * CROSSING_RADIUS)}"/>`).join('');
+    const drawing =
+      drawStrokes(skeleton, box, intent, background, halo) + drawStrokes(skeleton, box, intent, main, weight);
+    const circles = at
+      .map(([x, y]) => `<circle cx="${round(x)}" cy="${round(y)}" r="${round(halo * CROSSING_RADIUS)}"/>`)
+      .join('');
     const id = `${name}-${fingerprint(circles + drawing)}`;
     return `<clipPath id="${id}">${circles}</clipPath><g clip-path="url(#${id})">${drawing}</g>`;
   };
-  return drawStrokes(a, boxA, intent, main, weight) + drawStrokes(b, boxB, intent, main, weight) + over(b, boxB, overB, 'interlaced-b') + over(a, boxA, overA, 'interlaced-a');
+  return (
+    drawStrokes(a, boxA, intent, main, weight) +
+    drawStrokes(b, boxB, intent, main, weight) +
+    over(b, boxB, overB, 'interlaced-b') +
+    over(a, boxA, overA, 'interlaced-a')
+  );
 }
 
 /** The straight pieces of a skeleton drawn in a box, in the units of the square. */
 function segmentsIn(skeleton: readonly Stroke[], box: Box): [Point, Point][] {
-  const place = ([x, y]: Point): Point => [box.x + (x / GRID.width) * box.width, box.y + (y / GRID.height) * box.height];
-  return skeleton.flatMap((stroke) => stroke.slice(1).map((point, rank): [Point, Point] => [place(stroke[rank]!), place(point)]));
+  const place = ([x, y]: Point): Point => [
+    box.x + (x / GRID.width) * box.width,
+    box.y + (y / GRID.height) * box.height,
+  ];
+  return skeleton.flatMap((stroke) =>
+    stroke.slice(1).map((point, rank): [Point, Point] => [place(stroke[rank]!), place(point)]),
+  );
 }
 
 /** Where the pieces of one letter cross those of the other, from the top of the square down, then from the left. */
@@ -149,7 +182,8 @@ function joined(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { ma
   if (barA === undefined || barB === undefined || Math.abs(barA - barB) > JOINED_BAR_TOLERANCE) {
     return drawStrokes(a, boxA, intent, main, weight) + drawStrokes(b, boxB, intent, main, weight);
   }
-  const withoutBar = (skeleton: readonly Stroke[], at: number) => skeleton.filter((stroke) => !(isLevel(stroke) && stroke[0]![1] === at));
+  const withoutBar = (skeleton: readonly Stroke[], at: number) =>
+    skeleton.filter((stroke) => !(isLevel(stroke) && stroke[0]![1] === at));
   // The shared bar runs from the first initial's leftmost stroke at its height to the second's rightmost.
   const from = boxA.x + (Math.min(...crossings(a, barB), GRID.width) / GRID.width) * width;
   const to = boxB.x + (Math.max(...crossings(b, barB), 0) / GRID.width) * width;
@@ -167,7 +201,12 @@ function joined(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { ma
  * at which some place lets it keep clear of the first by a gap, within the square; of those
  * places, the one furthest from the first. None when no place lets even the smallest fit.
  */
-function inHollow(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { main }: MonogramColours): string | null {
+function inHollow(
+  a: readonly Stroke[],
+  b: readonly Stroke[],
+  intent: Intent,
+  { main }: MonogramColours,
+): string | null {
   const box = characterBox(50, 50, HOLLOW_HEIGHT);
   const weight = weightAt(intent, HOLLOW_HEIGHT);
   const big = segmentsIn(a, box);
@@ -179,7 +218,13 @@ function inHollow(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { 
     for (let y = box.y; y <= box.y + box.height; y += HOLLOW_STEP) {
       for (let x = box.x; x <= box.x + box.width; x += HOLLOW_STEP) {
         const small = characterBox(x, y, height);
-        if (small.x < HOLLOW_EDGE || small.y < HOLLOW_EDGE || small.x + small.width > 100 - HOLLOW_EDGE || small.y + small.height > 100 - HOLLOW_EDGE) continue;
+        if (
+          small.x < HOLLOW_EDGE ||
+          small.y < HOLLOW_EDGE ||
+          small.x + small.width > 100 - HOLLOW_EDGE ||
+          small.y + small.height > 100 - HOLLOW_EDGE
+        )
+          continue;
         // A place must keep the gap, and beat the best found so far: one that cannot is given up as soon as that shows.
         const clearance = clearanceBetween(b, small, big, needed, best ? best.clearance + 1e-6 : -Infinity);
         if (clearance !== undefined) best = { box: small, clearance };
@@ -197,7 +242,13 @@ function inHollow(a: readonly Stroke[], b: readonly Stroke[], intent: Intent, { 
  * tried, so it works point by point, making no list: the same arithmetic as segmentsIn and
  * distanceToSegment, in the same order, so the same places are found.
  */
-function clearanceBetween(skeleton: readonly Stroke[], box: Box, other: [Point, Point][], needed: number, toBeat: number): number | undefined {
+function clearanceBetween(
+  skeleton: readonly Stroke[],
+  box: Box,
+  other: [Point, Point][],
+  needed: number,
+  toBeat: number,
+): number | undefined {
   let nearest = Infinity;
   for (const stroke of skeleton) {
     for (let rank = 1; rank < stroke.length; rank++) {

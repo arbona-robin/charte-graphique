@@ -1,15 +1,32 @@
 /** The brand guide: its logo, and its marks, family by family. */
 import { describe, expect, it } from 'vitest';
 import { generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
-import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import {
+  ANY_IMAGE,
+  DIFFICULT_IMAGES,
+  EXTREME_INTENTS,
+  ROLES,
+  colourfulness,
+  contrastBetween,
+  pixelsOf,
+  stack,
+  times,
+  type Rgb,
+} from './brand-guide.test-helpers.ts';
 
 describe('the logo of a brand guide', () => {
   const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
   // The logo with the initial in pixels kept, the family these tests describe: the other families have tests of their own.
   const logoOf = (brandName?: string, intent?: Parameters<typeof generateBrandGuide>[0]['intent']) =>
-    generateBrandGuide({ pixels, brandName, intent, keptProposals: { mark: { family: 'initial-in-pixels', variant: null } } }).logo;
+    generateBrandGuide({
+      pixels,
+      brandName,
+      intent,
+      keptProposals: { mark: { family: 'initial-in-pixels', variant: null } },
+    }).logo;
   /** The width of each pixel of a mark, as its SVG gives them. */
-  const pixelWidths = (svg: string) => [...svg.matchAll(/<rect [^>]*width="([\d.]+)"/g)].map(([, width]) => Number(width));
+  const pixelWidths = (svg: string) =>
+    [...svg.matchAll(/<rect [^>]*width="([\d.]+)"/g)].map(([, width]) => Number(width));
   /** The widths of the strokes of a mark, as its SVG gives them. */
   const strokeWidths = (svg: string) => [...svg.matchAll(/stroke-width="([\d.]+)"/g)].map(([, width]) => Number(width));
 
@@ -64,22 +81,29 @@ describe('the logo of a brand guide', () => {
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
-    it.each([0, 0.5, 1])('uses only colours of the palette, legible on its background, in every palette proposal, with calm–energetic at %s', (calmEnergetic) => {
-      const intent = { calmEnergetic };
-      const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours), intent });
+    it.each([0, 0.5, 1])(
+      'uses only colours of the palette, legible on its background, in every palette proposal, with calm–energetic at %s',
+      (calmEnergetic) => {
+        const intent = { calmEnergetic };
+        const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours), intent });
 
-      paletteProposals.forEach((_proposal, rank) => {
-        const { palette, logo } = generateBrandGuide({ pixels: pixelsOf(colours), intent, keptProposals: { palette: rank, mark: { family: 'initial-in-pixels', variant: null } } });
-        const used = new Set(logo.mark.svg.match(/#[0-9a-f]{6}/g));
+        paletteProposals.forEach((_proposal, rank) => {
+          const { palette, logo } = generateBrandGuide({
+            pixels: pixelsOf(colours),
+            intent,
+            keptProposals: { palette: rank, mark: { family: 'initial-in-pixels', variant: null } },
+          });
+          const used = new Set(logo.mark.svg.match(/#[0-9a-f]{6}/g));
 
-        expect(used.size).toBeGreaterThan(0);
-        for (const colour of used) {
-          expect(ROLES.map((role) => palette[role].colour)).toContain(colour);
-          // What a graphic needs to be told from its background, as WCAG 2 defines it.
-          expect(contrastBetween(colour, palette.background.colour)).toBeGreaterThanOrEqual(3);
-        }
-      });
-    });
+          expect(used.size).toBeGreaterThan(0);
+          for (const colour of used) {
+            expect(ROLES.map((role) => palette[role].colour)).toContain(colour);
+            // What a graphic needs to be told from its background, as WCAG 2 defines it.
+            expect(contrastBetween(colour, palette.background.colour)).toBeGreaterThanOrEqual(3);
+          }
+        });
+      },
+    );
   });
 
   it('rounds the pixels for an organic intent, and keeps them square for a geometric one', () => {
@@ -113,7 +137,8 @@ describe('the logo of a brand guide', () => {
 describe('the mark proposals of a brand guide', () => {
   const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
   type GivenIntent = Parameters<typeof generateBrandGuide>[0]['intent'];
-  const proposalsOf = (brandName: string, intent?: GivenIntent) => generateBrandGuide({ pixels, brandName, intent }).markProposals;
+  const proposalsOf = (brandName: string, intent?: GivenIntent) =>
+    generateBrandGuide({ pixels, brandName, intent }).markProposals;
   const MONOGRAMS = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'];
   const WHOLE_NAME = ['name-stacked', 'name-in-band'];
   const NO_LETTER = ['concentric-arcs', 'blocks-of-primitives', 'containers', 'containers', 'containers'];
@@ -127,12 +152,15 @@ describe('the mark proposals of a brand guide', () => {
     ...['corner', 'clearest', 'centred', 'row'],
     null,
   ];
-  const identities = (marks: { family: string; variant: string | null }[]) => marks.map(({ family, variant }) => ({ family, variant }));
+  const identities = (marks: { family: string; variant: string | null }[]) =>
+    marks.map(({ family, variant }) => ({ family, variant }));
 
   it('holds every candidate, each named by its family and variant, in declaration order when no order is given', () => {
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud' });
 
-    expect(identities(guide.markCandidates)).toEqual(FAMILIES.map((family, rank) => ({ family, variant: VARIANTS[rank] })));
+    expect(identities(guide.markCandidates)).toEqual(
+      FAMILIES.map((family, rank) => ({ family, variant: VARIANTS[rank] })),
+    );
   });
 
   it('proposes every candidate while the model has given no order: until it ranks the marks, the visitor sees every family', () => {
@@ -142,11 +170,19 @@ describe('the mark proposals of a brand guide', () => {
   });
 
   it('proposes, once the model has given an order, its first four candidates from four families', () => {
-    const order = ['initial-in-pixels', 'mirror', 'name-stacked', 'concentric-arcs', ...MONOGRAMS].map((family) => ({ family, variant: null })) as never[];
+    const order = ['initial-in-pixels', 'mirror', 'name-stacked', 'concentric-arcs', ...MONOGRAMS].map((family) => ({
+      family,
+      variant: null,
+    })) as never[];
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markProposals.map(({ family }) => family)).toEqual(['initial-in-pixels', 'mirror', 'name-stacked', 'concentric-arcs']);
+    expect(guide.markProposals.map(({ family }) => family)).toEqual([
+      'initial-in-pixels',
+      'mirror',
+      'name-stacked',
+      'concentric-arcs',
+    ]);
   });
 
   it('draws a different mark for every candidate', () => {
@@ -165,7 +201,10 @@ describe('the mark proposals of a brand guide', () => {
   it('keeps the proposal named by its family and variant, and offers the same proposals', () => {
     const byDefault = generateBrandGuide({ pixels });
 
-    const guide = generateBrandGuide({ pixels, keptProposals: { mark: { family: 'initial-in-pixels', variant: null } } });
+    const guide = generateBrandGuide({
+      pixels,
+      keptProposals: { mark: { family: 'initial-in-pixels', variant: null } },
+    });
 
     expect(guide.logo.mark).toEqual(byDefault.markProposals.find(({ family }) => family === 'initial-in-pixels'));
     expect(guide.logo.mark.family).toBe('initial-in-pixels');
@@ -206,7 +245,10 @@ describe('the mark proposals of a brand guide', () => {
 
     const guide = generateBrandGuide({ pixels, brandName: 'Rivage Sud', markOrder: order });
 
-    expect(guide.markCandidates.map(({ family }) => family)).toEqual(['mirror', ...FAMILIES.filter((family) => family !== 'mirror')]);
+    expect(guide.markCandidates.map(({ family }) => family)).toEqual([
+      'mirror',
+      ...FAMILIES.filter((family) => family !== 'mirror'),
+    ]);
   });
 
   it('keeps the kept mark, and the order, when another palette is kept: it only recolours the marks', () => {
@@ -217,9 +259,19 @@ describe('the mark proposals of a brand guide', () => {
       { family: 'concentric-arcs', variant: null },
     ] as const;
     const mark = { family: 'mirror', variant: null } as const;
-    const first = generateBrandGuide({ pixels, brandName: 'Rivage', markOrder: order, keptProposals: { palette: 0, mark } });
+    const first = generateBrandGuide({
+      pixels,
+      brandName: 'Rivage',
+      markOrder: order,
+      keptProposals: { palette: 0, mark },
+    });
 
-    const other = generateBrandGuide({ pixels, brandName: 'Rivage', markOrder: order, keptProposals: { palette: 1, mark } });
+    const other = generateBrandGuide({
+      pixels,
+      brandName: 'Rivage',
+      markOrder: order,
+      keptProposals: { palette: 1, mark },
+    });
 
     expect(identities(other.markCandidates)).toEqual(identities(first.markCandidates));
     expect(identities(other.markProposals)).toEqual(identities(first.markProposals));
@@ -245,7 +297,10 @@ describe('the mark proposals of a brand guide', () => {
       const { paletteProposals } = generateBrandGuide({ pixels: pixelsOf(colours) });
 
       paletteProposals.forEach((_proposal, rank) => {
-        const { palette, markCandidates } = generateBrandGuide({ pixels: pixelsOf(colours), keptProposals: { palette: rank } });
+        const { palette, markCandidates } = generateBrandGuide({
+          pixels: pixelsOf(colours),
+          keptProposals: { palette: rank },
+        });
         for (const { svg, mainColour } of markCandidates) {
           const used = [...new Set(svg.match(/#[0-9a-f]{6}/g))];
 
@@ -271,7 +326,8 @@ describe('the mark proposals of a brand guide', () => {
   it('names what a mark refers to inside itself after what it holds, so that two marks on one page never take each other’s', () => {
     const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
     // The hatching cuts its hatches by its frame, a circle when organic and a square when geometric.
-    const cutOut = (organicGeometric: number) => proposalsOf('Rivage', { organicGeometric }).find(({ family }) => family === 'hatching')!.svg;
+    const cutOut = (organicGeometric: number) =>
+      proposalsOf('Rivage', { organicGeometric }).find(({ family }) => family === 'hatching')!.svg;
     const one = ids(cutOut(0));
     const other = ids(cutOut(1));
 
@@ -282,8 +338,12 @@ describe('the mark proposals of a brand guide', () => {
 
   it('lights symmetric pixels for a symmetric character', () => {
     const pixelsOfMark = (brandName: string) => {
-      const { svg } = proposalsOf(brandName, { classicModern: 0, structuredLoose: 0 }).find(({ family }) => family === 'initial-in-pixels')!;
-      return [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map(([, x, y, width]) => [Number(x), Number(y), Number(width)] as const);
+      const { svg } = proposalsOf(brandName, { classicModern: 0, structuredLoose: 0 }).find(
+        ({ family }) => family === 'initial-in-pixels',
+      )!;
+      return [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map(
+        ([, x, y, width]) => [Number(x), Number(y), Number(width)] as const,
+      );
     };
 
     for (const brandName of ['Oslo', 'Atelier', 'Vague', 'Xénon']) {
@@ -310,7 +370,11 @@ describe('the monogram families', () => {
   const MONOGRAMS = ['interlaced-initials', 'joined-initials', 'initial-in-hollow'] as const;
   /** The monogram candidates for a brand name, by family. */
   const monogramsOf = (brandName: string, intent?: GivenIntent) =>
-    Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => (MONOGRAMS as readonly string[]).includes(family)).map(({ family, svg }) => [family, svg]));
+    Object.fromEntries(
+      generateBrandGuide({ pixels, brandName, intent })
+        .markCandidates.filter(({ family }) => (MONOGRAMS as readonly string[]).includes(family))
+        .map(({ family, svg }) => [family, svg]),
+    );
 
   it('are three candidates, drawn from the initials of the first two words', () => {
     const marks = monogramsOf('Rivage Sud');
@@ -326,9 +390,12 @@ describe('the monogram families', () => {
     expect(monogramsOf('1924')).toEqual(monogramsOf('1 9'));
   });
 
-  it.each(['X', '7 !', '東京 X', '東京'])('are left out for a name with fewer than two drawable characters: %s', (brandName) => {
-    expect(monogramsOf(brandName)).toEqual({});
-  });
+  it.each(['X', '7 !', '東京 X', '東京'])(
+    'are left out for a name with fewer than two drawable characters: %s',
+    (brandName) => {
+      expect(monogramsOf(brandName)).toEqual({});
+    },
+  );
 
   it('change nothing with classic–modern', () => {
     expect(monogramsOf('Rivage Sud', { classicModern: 0 })).toEqual(monogramsOf('Rivage Sud', { classicModern: 1 }));
@@ -342,16 +409,22 @@ describe('the monogram families', () => {
   });
 
   it('stay still at a loose intent, so that their strokes meet where they are drawn to', () => {
-    expect(monogramsOf('Rivage Sud', { structuredLoose: 1 })).toEqual(monogramsOf('Rivage Sud', { structuredLoose: 0 }));
+    expect(monogramsOf('Rivage Sud', { structuredLoose: 1 })).toEqual(
+      monogramsOf('Rivage Sud', { structuredLoose: 0 }),
+    );
   });
 
   /** The paths of a mark drawn in a colour, as its SVG gives them. */
-  const pathsIn = (svg: string, colour: string) => [...svg.matchAll(/<path [^>]*stroke="(#[0-9a-f]{6})"/g)].filter(([, used]) => used === colour).length;
+  const pathsIn = (svg: string, colour: string) =>
+    [...svg.matchAll(/<path [^>]*stroke="(#[0-9a-f]{6})"/g)].filter(([, used]) => used === colour).length;
   const mainOf = (brandName: string) => generateBrandGuide({ pixels, brandName }).markCandidates[0]!.mainColour;
 
-  it.each(['Victoire', 'Club 7', 'Mariner 10', 'Minuit'])('leave the interlaced initials out when the second is a narrow upright, I, 1 or 7, with little to interlace: %s', (brandName) => {
-    expect(Object.keys(monogramsOf(brandName))).toEqual(['joined-initials', 'initial-in-hollow']);
-  });
+  it.each(['Victoire', 'Club 7', 'Mariner 10', 'Minuit'])(
+    'leave the interlaced initials out when the second is a narrow upright, I, 1 or 7, with little to interlace: %s',
+    (brandName) => {
+      expect(Object.keys(monogramsOf(brandName))).toEqual(['joined-initials', 'initial-in-hollow']);
+    },
+  );
 
   it('interlace the initials crossing by crossing, never cutting a letter along a line', () => {
     const svg = monogramsOf('Atelier Brume')['interlaced-initials']!;
@@ -376,7 +449,16 @@ describe('the monogram families', () => {
   });
 
   it('set the second initial in the hollow without touching the first: no line of the background cuts it', () => {
-    for (const brandName of ['Atelier Brume', 'Tour Nord', 'Disque Vif', 'Œuvre', 'Grand Pavois', 'Lande Douce', 'Blanc', 'Duo 2']) {
+    for (const brandName of [
+      'Atelier Brume',
+      'Tour Nord',
+      'Disque Vif',
+      'Œuvre',
+      'Grand Pavois',
+      'Lande Douce',
+      'Blanc',
+      'Duo 2',
+    ]) {
       const svg = monogramsOf(brandName)['initial-in-hollow'];
       if (svg === undefined) continue;
       const colours = new Set([...svg.matchAll(/stroke="(#[0-9a-f]{6})"/g)].map(([, colour]) => colour));
@@ -392,10 +474,15 @@ describe('the families that set the whole name', () => {
   const WHOLE_NAME = ['name-stacked', 'name-in-band'] as const;
   /** The whole-name candidates for a brand name, by family. */
   const marksOf = (brandName: string, intent?: GivenIntent) =>
-    Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => (WHOLE_NAME as readonly string[]).includes(family)).map((mark) => [mark.family, mark]));
+    Object.fromEntries(
+      generateBrandGuide({ pixels, brandName, intent })
+        .markCandidates.filter(({ family }) => (WHOLE_NAME as readonly string[]).includes(family))
+        .map((mark) => [mark.family, mark]),
+    );
   const mainOf = (brandName: string) => generateBrandGuide({ pixels, brandName }).markCandidates[0]!.mainColour;
   /** The strokes of the letters a mark draws: the paths in its main colour. */
-  const strokesIn = (svg: string, colour: string) => [...svg.matchAll(/<path [^>]*stroke="(#[0-9a-f]{6})"/g)].filter(([, used]) => used === colour).length;
+  const strokesIn = (svg: string, colour: string) =>
+    [...svg.matchAll(/<path [^>]*stroke="(#[0-9a-f]{6})"/g)].filter(([, used]) => used === colour).length;
 
   it('are both candidates for a short name of a few words', () => {
     expect(Object.keys(marksOf('Tour Nord'))).toEqual([...WHOLE_NAME]);
@@ -403,7 +490,8 @@ describe('the families that set the whole name', () => {
 
   it('draw every drawable character of the name, none cut or left out', () => {
     // T 2 strokes, O 1, U 1, R 2; N 1, O 1, R 2, D 1.
-    for (const family of WHOLE_NAME) expect(strokesIn(marksOf('Tour Nord')[family]!.svg, mainOf('Tour Nord')), family).toBe(11);
+    for (const family of WHOLE_NAME)
+      expect(strokesIn(marksOf('Tour Nord')[family]!.svg, mainOf('Tour Nord')), family).toBe(11);
   });
 
   it.each([
@@ -411,17 +499,23 @@ describe('the families that set the whole name', () => {
     ['Imprimerie 1924', ['name-stacked']],
     ['Bar de la Mer', ['name-in-band']],
     ['Les Amis du Parc Jefferson', []],
-  ])('keep to their length limits: three words at most stacked, twelve characters at most in a band: %s', (brandName, families) => {
-    expect(Object.keys(marksOf(brandName))).toEqual(families);
-  });
+  ])(
+    'keep to their length limits: three words at most stacked, twelve characters at most in a band: %s',
+    (brandName, families) => {
+      expect(Object.keys(marksOf(brandName))).toEqual(families);
+    },
+  );
 
   it('are left out for a name with no drawable character', () => {
     expect(marksOf('東京')).toEqual({});
   });
 
-  it.each(['東京 Bar', 'Zoë & Co', 'Bar ★'])('are left out when a character of the name cannot be drawn, since the mark would be the logo with part of the name missing: %s', (brandName) => {
-    expect(marksOf(brandName)).toEqual({});
-  });
+  it.each(['東京 Bar', 'Zoë & Co', 'Bar ★'])(
+    'are left out when a character of the name cannot be drawn, since the mark would be the logo with part of the name missing: %s',
+    (brandName) => {
+      expect(marksOf(brandName)).toEqual({});
+    },
+  );
 
   it('draw a name whose accents and ligatures the skeletons draw as plain capitals', () => {
     expect(Object.keys(marksOf('Café Œuvre'))).toEqual([...WHOLE_NAME]);
@@ -429,7 +523,8 @@ describe('the families that set the whole name', () => {
 
   it('draw a line of one character stacked no taller than a line of two, so that it does not dwarf the other words', () => {
     // The first line, CLUB in five strokes, is drawn alike when the last is one character or two: both take the height of two.
-    const firstLine = (brandName: string) => marksOf(brandName)['name-stacked']!.svg.split('<path').slice(0, 6).join('<path');
+    const firstLine = (brandName: string) =>
+      marksOf(brandName)['name-stacked']!.svg.split('<path').slice(0, 6).join('<path');
 
     expect(firstLine('Club 7')).toBe(firstLine('Club 77'));
   });
@@ -439,13 +534,17 @@ describe('the families that set the whole name', () => {
   });
 
   it.each(['calmEnergetic', 'organicGeometric'] as const)('follow %s', (axis) => {
-    for (const family of WHOLE_NAME) expect(marksOf('Tour Nord', { [axis]: 1 })[family]!.svg).not.toBe(marksOf('Tour Nord', { [axis]: 0 })[family]!.svg);
+    for (const family of WHOLE_NAME)
+      expect(marksOf('Tour Nord', { [axis]: 1 })[family]!.svg).not.toBe(
+        marksOf('Tour Nord', { [axis]: 0 })[family]!.svg,
+      );
   });
 
   it('hold the brand name, and are the logo on their own: no other family does', () => {
     const { markCandidates } = generateBrandGuide({ pixels, brandName: 'Tour Nord' });
 
-    for (const mark of markCandidates) expect(mark.holdsName, mark.family).toBe((WHOLE_NAME as readonly string[]).includes(mark.family));
+    for (const mark of markCandidates)
+      expect(mark.holdsName, mark.family).toBe((WHOLE_NAME as readonly string[]).includes(mark.family));
   });
 });
 
@@ -462,37 +561,69 @@ describe('the families that need no letter', () => {
     );
 
   it('are candidates for any name, the containers once for each shape, with the initial inside', () => {
-    expect(Object.keys(marksOf('Tour Nord'))).toEqual(['concentric-arcs', 'blocks-of-primitives', 'containers (shield)', 'containers (arch)', 'containers (circle)']);
+    expect(Object.keys(marksOf('Tour Nord'))).toEqual([
+      'concentric-arcs',
+      'blocks-of-primitives',
+      'containers (shield)',
+      'containers (arch)',
+      'containers (circle)',
+    ]);
   });
 
   it('are all a name with no drawable character keeps, with an empty container in place of those holding an initial', () => {
     const { markCandidates } = generateBrandGuide({ pixels, brandName: '東京' });
 
-    expect(markCandidates.map(({ family, variant }) => (variant ? `${family} (${variant})` : family))).toEqual(['concentric-arcs', 'blocks-of-primitives', 'containers (empty)']);
+    expect(markCandidates.map(({ family, variant }) => (variant ? `${family} (${variant})` : family))).toEqual([
+      'concentric-arcs',
+      'blocks-of-primitives',
+      'containers (empty)',
+    ]);
   });
 
   it('offer fewer than four proposals when fewer families can draw the name, once the model has ranked them', () => {
-    const order = [{ family: 'containers', variant: 'empty' }, { family: 'concentric-arcs', variant: null }] as const;
+    const order = [
+      { family: 'containers', variant: 'empty' },
+      { family: 'concentric-arcs', variant: null },
+    ] as const;
 
     const { markProposals } = generateBrandGuide({ pixels, brandName: '東京', markOrder: order });
 
-    expect(markProposals.map(({ family }) => family)).toEqual(['containers', 'concentric-arcs', 'blocks-of-primitives']);
+    expect(markProposals.map(({ family }) => family)).toEqual([
+      'containers',
+      'concentric-arcs',
+      'blocks-of-primitives',
+    ]);
   });
 
   it('are proposed by the families of an order read for another name, a family the name cannot draw passed over, the kept one kept in another palette (#66)', () => {
     // The order of another name's marks: a tiling and a container (arch) this name cannot draw, then the arcs.
-    const order = [{ family: 'tiling', variant: null }, { family: 'containers', variant: 'arch' }, { family: 'concentric-arcs', variant: null }] as const;
+    const order = [
+      { family: 'tiling', variant: null },
+      { family: 'containers', variant: 'arch' },
+      { family: 'concentric-arcs', variant: null },
+    ] as const;
 
     const { markProposals } = generateBrandGuide({ pixels, brandName: '東京', familyOrder: order });
-    const kept = generateBrandGuide({ pixels, brandName: '東京', familyOrder: order, keptProposals: { palette: 1, mark: { family: 'concentric-arcs', variant: null } } });
+    const kept = generateBrandGuide({
+      pixels,
+      brandName: '東京',
+      familyOrder: order,
+      keptProposals: { palette: 1, mark: { family: 'concentric-arcs', variant: null } },
+    });
 
-    expect(markProposals.map(({ family, variant }) => (variant ? `${family} (${variant})` : family))).toEqual(['containers (empty)', 'concentric-arcs', 'blocks-of-primitives']);
+    expect(markProposals.map(({ family, variant }) => (variant ? `${family} (${variant})` : family))).toEqual([
+      'containers (empty)',
+      'concentric-arcs',
+      'blocks-of-primitives',
+    ]);
     expect(kept.logo.mark.family).toBe('concentric-arcs');
   });
 
   it('draw the same blocks for the same name, and may draw others for another letter', () => {
     expect(marksOf('Tour Nord')['blocks-of-primitives']).toBe(marksOf('Tour Nord')['blocks-of-primitives']);
-    const others = ['Tour Nore', 'Tour Norf', 'Tour Norg', 'Tour Norh'].map((name) => marksOf(name)['blocks-of-primitives']);
+    const others = ['Tour Nore', 'Tour Norf', 'Tour Norg', 'Tour Norh'].map(
+      (name) => marksOf(name)['blocks-of-primitives'],
+    );
     expect(others.some((blocks) => blocks !== marksOf('Tour Nord')['blocks-of-primitives'])).toBe(true);
   });
 
@@ -508,7 +639,9 @@ describe('the families that need no letter', () => {
   });
 
   it('add a second set of arcs in the opposite corner when loose', () => {
-    expect(marksOf('Tour Nord', { structuredLoose: 1 })['concentric-arcs']).not.toBe(marksOf('Tour Nord', { structuredLoose: 0 })['concentric-arcs']);
+    expect(marksOf('Tour Nord', { structuredLoose: 1 })['concentric-arcs']).not.toBe(
+      marksOf('Tour Nord', { structuredLoose: 0 })['concentric-arcs'],
+    );
   });
 });
 
@@ -518,7 +651,11 @@ describe('the gestures on the letter', () => {
   const GESTURES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'];
   /** The gesture candidates for a brand name, by family. */
   const marksOf = (brandName: string, intent?: GivenIntent) =>
-    Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => GESTURES.includes(family)).map(({ family, svg }) => [family, svg]));
+    Object.fromEntries(
+      generateBrandGuide({ pixels, brandName, intent })
+        .markCandidates.filter(({ family }) => GESTURES.includes(family))
+        .map(({ family, svg }) => [family, svg]),
+    );
 
   it('are six candidates for a name with a drawable character', () => {
     expect(Object.keys(marksOf('Tour Nord'))).toEqual(GESTURES);
@@ -552,7 +689,8 @@ describe('the gestures on the letter', () => {
   });
 
   it('turn as many copies of the initial around the centre as the intent is energetic, from three to eight', () => {
-    const copies = (calmEnergetic: number) => marksOf('Tour Nord', { calmEnergetic }).rotation!.match(/<g transform="rotate\(/g)!.length;
+    const copies = (calmEnergetic: number) =>
+      marksOf('Tour Nord', { calmEnergetic }).rotation!.match(/<g transform="rotate\(/g)!.length;
 
     expect(copies(0)).toBe(3);
     expect(copies(1)).toBe(8);
@@ -562,22 +700,29 @@ describe('the gestures on the letter', () => {
     const geometric = marksOf('Tour Nord', { organicGeometric: 1 })['out-of-frame']!;
     const between = marksOf('Tour Nord', { organicGeometric: 0.5 })['out-of-frame']!;
 
-    expect(geometric).toMatch(/^<svg[^>]*><rect x="30" y="30" width="56" height="56" rx="0" fill="none" stroke="#[0-9a-f]{6}" stroke-width="1.6"\/>/);
+    expect(geometric).toMatch(
+      /^<svg[^>]*><rect x="30" y="30" width="56" height="56" rx="0" fill="none" stroke="#[0-9a-f]{6}" stroke-width="1.6"\/>/,
+    );
     // (1 − 0.5) × 14.
     expect(between).toContain('<rect x="30" y="30" width="56" height="56" rx="7" fill="none"');
     expect(geometric).not.toContain('clip-path');
   });
 
   it('draw the frame as a circle of radius 28 centred on (58, 58) below the middle of organic–geometric', () => {
-    expect(marksOf('Tour Nord', { organicGeometric: 0.2 })['out-of-frame']).toMatch(/^<svg[^>]*><circle cx="58" cy="58" r="28" fill="none" stroke="#[0-9a-f]{6}" stroke-width="1.6"\/>/);
+    expect(marksOf('Tour Nord', { organicGeometric: 0.2 })['out-of-frame']).toMatch(
+      /^<svg[^>]*><circle cx="58" cy="58" r="28" fill="none" stroke="#[0-9a-f]{6}" stroke-width="1.6"\/>/,
+    );
   });
 
   it('draw the initial out of its frame with no drift, whatever structured–loose', () => {
-    expect(marksOf('Tour Nord', { structuredLoose: 0 })['out-of-frame']).toBe(marksOf('Tour Nord', { structuredLoose: 1 })['out-of-frame']);
+    expect(marksOf('Tour Nord', { structuredLoose: 0 })['out-of-frame']).toBe(
+      marksOf('Tour Nord', { structuredLoose: 1 })['out-of-frame'],
+    );
   });
 
   /** How much a gesture is reduced about the centre of its square; 1 when it is drawn at its full size. */
-  const reductionOf = (svg: string) => Number(svg.match(/<g transform="translate\(50 50\) scale\(([\d.]+)\) translate\(-50 -50\)">/)?.[1] ?? 1);
+  const reductionOf = (svg: string) =>
+    Number(svg.match(/<g transform="translate\(50 50\) scale\(([\d.]+)\) translate\(-50 -50\)">/)?.[1] ?? 1);
 
   it('reduce the turned initial that would leave the square: the bar of a loose, round T was cut at the edge', () => {
     // Seen by the author on 2026-12-17 under the name "Turfu". Rasterised, its bar stood up to 5 units out of the square.
@@ -608,7 +753,11 @@ describe('the shrinking scales', () => {
   const VARIANTS = ['corner', 'clearest', 'centred', 'row'];
   /** The shrinking scales for a brand name, by variant. */
   const scalesOf = (brandName: string, intent?: GivenIntent) =>
-    Object.fromEntries(generateBrandGuide({ pixels, brandName, intent }).markCandidates.filter(({ family }) => family === 'shrinking-scales').map(({ variant, svg }) => [variant, svg]));
+    Object.fromEntries(
+      generateBrandGuide({ pixels, brandName, intent })
+        .markCandidates.filter(({ family }) => family === 'shrinking-scales')
+        .map(({ variant, svg }) => [variant, svg]),
+    );
 
   it('are four candidates, one for each arrangement', () => {
     expect(Object.keys(scalesOf('Kiosque Sud'))).toEqual(VARIANTS);
@@ -624,7 +773,9 @@ describe('the shrinking scales', () => {
 
     const { markProposals } = generateBrandGuide({ pixels, brandName: 'Kiosque Sud', markOrder: order });
 
-    expect(markProposals.filter(({ family }) => family === 'shrinking-scales').map(({ variant }) => variant)).toEqual(['corner']);
+    expect(markProposals.filter(({ family }) => family === 'shrinking-scales').map(({ variant }) => variant)).toEqual([
+      'corner',
+    ]);
   });
 
   it('change nothing with classic–modern', () => {

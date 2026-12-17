@@ -19,7 +19,9 @@ arbona-dashboard {
   font-variant-numeric: tabular-nums;
 }
 arbona-dashboard[data-state='empty'],
-arbona-dashboard[hidden] { display: none; }
+arbona-dashboard[hidden] {
+  display: none;
+}
 
 /* What is announced to assistive technology: out of sight, its words being on screen already. */
 .dashboard-announced {
@@ -37,9 +39,13 @@ arbona-dashboard[hidden] { display: none; }
 }
 /* A new phase fades in (#60): the line is written anew for each phase only. */
 @media (prefers-reduced-motion: no-preference) {
-  .dashboard-doing { animation: dashboard-doing-in 150ms ease-out; }
+  .dashboard-doing {
+    animation: dashboard-doing-in 150ms ease-out;
+  }
   @keyframes dashboard-doing-in {
-    from { opacity: 0; }
+    from {
+      opacity: 0;
+    }
   }
 }
 
@@ -54,7 +60,9 @@ arbona-dashboard[hidden] { display: none; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.dashboard-value[title] { cursor: help; }
+.dashboard-value[title] {
+  cursor: help;
+}
 
 /* The heap: sand dashes, as in the brand, 7 by 2 pixels, four across and three high. One not yet filled is its sand, faint. */
 .dashboard-heap {
@@ -68,15 +76,24 @@ arbona-dashboard[hidden] { display: none; }
   height: 2px;
   opacity: 0.25;
 }
-.dashboard-dash.is-filled { opacity: 1; }
+.dashboard-dash.is-filled {
+  opacity: 1;
+}
 /* While computing, a wave runs up the heap, as sand on a plate that vibrates. */
 .dashboard-heap.is-moving .dashboard-dash {
   animation: dashboard-wave 1.4s ease-in-out infinite;
   animation-delay: calc(var(--wave, 0) * 60ms);
 }
 @keyframes dashboard-wave {
-  0%, 100% { opacity: 0.25; transform: translateY(0); }
-  50% { opacity: 1; transform: translateY(-2px); }
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .dashboard-heap.is-moving .dashboard-dash {
@@ -87,10 +104,14 @@ arbona-dashboard[hidden] { display: none; }
 
 /* On a phone the page is one column, with no room at its foot for the dashboard. */
 @media (max-width: 720px) {
-  arbona-dashboard { display: none; }
+  arbona-dashboard {
+    display: none;
+  }
 }
 
 /* A part of the tool, never of the printed sheet. */
 @media print {
-  arbona-dashboard { display: none; }
+  arbona-dashboard {
+    display: none;
+  }
 }

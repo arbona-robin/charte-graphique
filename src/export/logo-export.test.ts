@@ -9,7 +9,15 @@ import { exportLogo, insideOf } from './logo-export.ts';
 const PIXELS = {
   width: 5,
   height: 1,
-  data: new Uint8ClampedArray([[120, 140, 90], [150, 110, 100], [100, 130, 160], [240, 236, 228], [160, 120, 60]].flatMap((rgb) => [...rgb, 255])),
+  data: new Uint8ClampedArray(
+    [
+      [120, 140, 90],
+      [150, 110, 100],
+      [100, 130, 160],
+      [240, 236, 228],
+      [160, 120, 60],
+    ].flatMap((rgb) => [...rgb, 255]),
+  ),
 };
 
 const guideOf = (inputs: Omit<BrandGuideInputs, 'pixels'> = {}) => generateBrandGuide({ pixels: PIXELS, ...inputs });
@@ -17,7 +25,14 @@ const guideOf = (inputs: Omit<BrandGuideInputs, 'pixels'> = {}) => generateBrand
 /** The font files of the family of the headings, Latin first then Latin-extended, as the sheet declares them. */
 function fontFilesOnDisk(guide: BrandGuide): Uint8Array[] {
   const slug = guide.typography.settings.headings.family.toLowerCase().replace(/ /g, '-');
-  return ['latin', 'latin-ext'].map((subset) => readFileSync(new URL(`../../node_modules/@fontsource-variable/${slug}/files/${slug}-${subset}-wght-normal.woff2`, import.meta.url)));
+  return ['latin', 'latin-ext'].map((subset) =>
+    readFileSync(
+      new URL(
+        `../../node_modules/@fontsource-variable/${slug}/files/${slug}-${subset}-wght-normal.woff2`,
+        import.meta.url,
+      ),
+    ),
+  );
 }
 
 /** The logo export written for an English page, as most tests read it. */
@@ -29,7 +44,9 @@ function isWellFormed(document: string): boolean {
   if (comments.some((inside) => inside.includes('--') || inside.endsWith('-'))) return false;
   const xml = document.replace(/<!--.*?-->/gs, '');
   const open: string[] = [];
-  for (const [, closing, name, , selfClosing] of xml.matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>/g)) {
+  for (const [, closing, name, , selfClosing] of xml.matchAll(
+    /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>/g,
+  )) {
     if (closing) {
       if (open.pop() !== name) return false;
     } else if (!selfClosing) open.push(name!);
@@ -49,24 +66,36 @@ describe('the logo export of a brand guide', () => {
     expect(svg).toContain(insideOf(guide.logo.mark.svg));
     expect(svg).not.toContain('<text');
     // One outline for each letter of the name: the space draws nothing.
-    const outlines = svg.slice(svg.indexOf(insideOf(guide.logo.mark.svg)) + insideOf(guide.logo.mark.svg).length).match(/<path d="M/g);
+    const outlines = svg
+      .slice(svg.indexOf(insideOf(guide.logo.mark.svg)) + insideOf(guide.logo.mark.svg).length)
+      .match(/<path d="M/g);
     expect(outlines).toHaveLength('AtelierBrume'.length);
   });
 
   it('holds the mark alone when the mark holds the brand name: the name is not set beside it again', () => {
-    const guide = guideOf({ brandName: 'Tour Nord', keptProposals: { mark: { family: 'name-stacked', variant: null } } });
+    const guide = guideOf({
+      brandName: 'Tour Nord',
+      keptProposals: { mark: { family: 'name-stacked', variant: null } },
+    });
 
     const svg = logoOf(guide);
 
     expect(guide.logo.mark.holdsName).toBe(true);
-    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 (\d+) \1" role="img"><title>Tour Nord<\/title>/);
-    expect(svg.replace(/<title>.*<\/title>/, '')).toBe(svg.replace(/<title>.*<\/title>/, '').replace(insideOf(guide.logo.mark.svg), insideOf(guide.logo.mark.svg)));
+    expect(svg).toMatch(
+      /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 (\d+) \1" role="img"><title>Tour Nord<\/title>/,
+    );
+    expect(svg.replace(/<title>.*<\/title>/, '')).toBe(
+      svg.replace(/<title>.*<\/title>/, '').replace(insideOf(guide.logo.mark.svg), insideOf(guide.logo.mark.svg)),
+    );
     // Nothing but the mark after its title: no outline of a name, no text.
     expect(svg.slice(svg.indexOf('</title>') + '</title>'.length)).toBe(`${insideOf(guide.logo.mark.svg)}</svg>\n`);
   });
 
   it('is a well-formed, standalone file in the colours of the palette alone, whatever mark proposal is kept', () => {
-    for (const intent of [{ organicGeometric: 0, structuredLoose: 1, calmEnergetic: 1 }, { organicGeometric: 1, structuredLoose: 0, classicModern: 1 }]) {
+    for (const intent of [
+      { organicGeometric: 0, structuredLoose: 1, calmEnergetic: 1 },
+      { organicGeometric: 1, structuredLoose: 0, classicModern: 1 },
+    ]) {
       for (const { family, variant } of guideOf({ intent }).markProposals) {
         const guide = guideOf({ intent, keptProposals: { mark: { family, variant } } });
 
@@ -109,7 +138,8 @@ describe('the logo export of a brand guide', () => {
 
   it('draws letters of Latin-extended from the file that holds them', () => {
     // Both letters are missing from the Latin file: drawn from it, they would both be the same empty box.
-    const outlinesOf = (brandName: string) => logoOf(guideOf({ brandName: `A${brandName}` })).replace(/^.*<g fill[^>]*>/, '');
+    const outlinesOf = (brandName: string) =>
+      logoOf(guideOf({ brandName: `A${brandName}` })).replace(/^.*<g fill[^>]*>/, '');
 
     expect(outlinesOf('Ł')).not.toBe(outlinesOf('Ħ'));
     expect(outlinesOf('Ł')).not.toContain('<text');
@@ -128,7 +158,9 @@ describe('the logo export of a brand guide', () => {
     expect(svg).toContain(`font-weight="${weight}"`);
     expect(svg).toMatch(new RegExp(`<!-- [^>]*${family}[^>]*${source.replace(/[.+]/g, '\\$&')}[^>]* -->`));
     // The name is not also drawn: no outline follows the mark.
-    expect(svg.slice(svg.indexOf(insideOf(guide.logo.mark.svg)) + insideOf(guide.logo.mark.svg).length)).not.toContain('<path');
+    expect(svg.slice(svg.indexOf(insideOf(guide.logo.mark.svg)) + insideOf(guide.logo.mark.svg).length)).not.toContain(
+      '<path',
+    );
   });
 
   it('says in the language of the page which typeface a name set as text needs', () => {
@@ -137,7 +169,11 @@ describe('the logo export of a brand guide', () => {
 
     const french = exportLogo(guide, fontFilesOnDisk(guide), 'fr');
 
-    expect(french).toMatch(new RegExp(`<!-- Le nom de la marque est composé en ${family} \\(SIL Open Font License 1\\.1\\), à installer depuis https://[^ ]+\u00a0; ailleurs, il s’affiche dans un autre caractère\\. -->`));
+    expect(french).toMatch(
+      new RegExp(
+        `<!-- Le nom de la marque est composé en ${family} \\(SIL Open Font License 1\\.1\\), à installer depuis https://[^ ]+\u00a0; ailleurs, il s’affiche dans un autre caractère\\. -->`,
+      ),
+    );
     expect(french.replace(/<!--.*?-->/, '')).toBe(logoOf(guide).replace(/<!--.*?-->/, ''));
   });
 });

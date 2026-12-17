@@ -11,9 +11,9 @@ import { CALIBRATION } from '../model/calibration.ts';
 
 /** The address of every image of the reference set, by its file name. */
 const REFERENCE_IMAGES = Object.fromEntries(
-  Object.entries(import.meta.glob<string>('../../reference-set/*.{jpg,png}', { query: '?url', import: 'default', eager: true })).map(
-    ([path, address]) => [path.split('/').at(-1)!, address],
-  ),
+  Object.entries(
+    import.meta.glob<string>('../../reference-set/*.{jpg,png}', { query: '?url', import: 'default', eager: true }),
+  ).map(([path, address]) => [path.split('/').at(-1)!, address]),
 );
 
 /**
@@ -73,7 +73,11 @@ export function mountIntentControls(
 }
 
 /** A list of the reference images: the one chosen is opened at its read intent, which the controls then show. */
-function referenceChoice(current: Intent, controls: AxisControl[], onReferenceImage: (image: Blob, intent: Intent) => void): HTMLElement {
+function referenceChoice(
+  current: Intent,
+  controls: AxisControl[],
+  onReferenceImage: (image: Blob, intent: Intent) => void,
+): HTMLElement {
   const select = document.createElement('select');
   select.style.gridColumn = '1 / -1';
   const option = (text: string, value: string) => Object.assign(document.createElement('option'), { text, value });

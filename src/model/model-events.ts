@@ -29,7 +29,9 @@ export interface Pixels {
  * source image file as the visitor gave it; or a ranking of images, already decoded, by closeness
  * to a vector the model gave (the source image's).
  */
-export type ModelRequest = { type: 'read'; reading: number; image: Blob } | { type: 'rank'; ranking: number; vector: Float32Array; images: Pixels[] };
+export type ModelRequest =
+  | { type: 'read'; reading: number; image: Blob }
+  | { type: 'rank'; ranking: number; vector: Float32Array; images: Pixels[] };
 
 /** The kinds of failure the page words: a device that cannot run the model, a download that failed, a reading that failed. */
 export type ModelErrorKind = 'unsupported' | 'download' | 'reading';
@@ -46,4 +48,9 @@ export type ModelEvent =
   | { type: 'error'; ranking: number; kind: ModelErrorKind; detail: string };
 
 /** The names of the steps the worker measures. */
-export const STEPS = { loading: 'loading the model', decoding: 'decoding the image', reading: 'reading the image', ranking: 'ranking the images' } as const;
+export const STEPS = {
+  loading: 'loading the model',
+  decoding: 'decoding the image',
+  reading: 'reading the image',
+  ranking: 'ranking the images',
+} as const;

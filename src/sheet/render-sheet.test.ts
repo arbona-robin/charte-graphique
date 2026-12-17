@@ -10,8 +10,18 @@ import { renderSheet } from './render-sheet.ts';
 
 /** A small image of mid-tones, as the page test reads. */
 const pixels: SourcePixels = (() => {
-  const colours = [[120, 140, 90], [150, 110, 100], [100, 130, 160], [140, 140, 140], [160, 120, 60]];
-  return { width: colours.length, height: 1, data: new Uint8ClampedArray(colours.flatMap((colour) => [...colour, 255])) };
+  const colours = [
+    [120, 140, 90],
+    [150, 110, 100],
+    [100, 130, 160],
+    [140, 140, 140],
+    [160, 120, 60],
+  ];
+  return {
+    width: colours.length,
+    height: 1,
+    data: new Uint8ClampedArray(colours.flatMap((colour) => [...colour, 255])),
+  };
 })();
 
 const colour = (hex: string, pairedWith: 'background' | 'text') => ({ colour: hex, pairedWith, contrast: 5 });
@@ -36,13 +46,22 @@ const drawn = (language: 'fr' | 'en' = 'fr', shown: BrandGuide = guide) => {
 };
 
 /** The colours a sheet page sets for itself: its surface, its text and the rule of its heading. */
-const coloursOf = (page: HTMLElement) => ['--guide-background', '--guide-text', '--guide-accent'].map((name) => page.style.getPropertyValue(name));
+const coloursOf = (page: HTMLElement) =>
+  ['--guide-background', '--guide-text', '--guide-accent'].map((name) => page.style.getPropertyValue(name));
 
 describe('the sheet', () => {
   it('holds six sheet pages, the cover first, each other one numbered out of six', () => {
     const pages = drawn();
-    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles']);
-    expect(pages.slice(1).map((page) => page.querySelector('.sheet-page-foot')!.lastElementChild!.textContent)).toEqual(['02 / 06', '03 / 06', '04 / 06', '05 / 06', '06 / 06']);
+    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual([
+      'logo',
+      'palette',
+      'typographie',
+      'typographie et espacement',
+      'espacement et angles',
+    ]);
+    expect(pages.slice(1).map((page) => page.querySelector('.sheet-page-foot')!.lastElementChild!.textContent)).toEqual(
+      ['02 / 06', '03 / 06', '04 / 06', '05 / 06', '06 / 06'],
+    );
     expect(pages[0]!.querySelector('.sheet-page-foot')).toBeNull();
   });
 
@@ -69,7 +88,13 @@ describe('the sheet', () => {
 });
 
 /** The same brand guide, its palette kept as the vivid proposal: its background is the palette's most colourful colour. */
-const vivid: BrandGuide = { ...guide, paletteProposals: [{ kind: 'light', palette: { ...guide.palette } }, { kind: 'vivid', palette: guide.palette }] };
+const vivid: BrandGuide = {
+  ...guide,
+  paletteProposals: [
+    { kind: 'light', palette: { ...guide.palette } },
+    { kind: 'vivid', palette: guide.palette },
+  ],
+};
 
 describe('the sheet of a vivid palette', () => {
   it('leaves the cover on the background, its faint mark in its own colours', () => {
@@ -102,16 +127,45 @@ const withScales = (sizes: [SizeName, number, number][], steps: number[]): Brand
   spacingScale: (['xs', 's', 'm', 'l', 'xl'] as const).map((name, rank) => ({ name, size: steps[rank]! })),
 });
 /** Six sizes, as for duncanson-romantic-landscape.jpg. */
-const sixSizes = withScales([['caption', 13, 1.6], ['body', 16, 1.6], ['subheading', 19, 1.28], ['heading', 23, 1.25], ['title', 28, 1.21], ['display', 33, 1.18]], [4, 8, 20, 36, 72]);
+const sixSizes = withScales(
+  [
+    ['caption', 13, 1.6],
+    ['body', 16, 1.6],
+    ['subheading', 19, 1.28],
+    ['heading', 23, 1.25],
+    ['title', 28, 1.21],
+    ['display', 33, 1.18],
+  ],
+  [4, 8, 20, 36, 72],
+);
 /** Five sizes, as for myers-italians-in-jefferson-park.jpg. */
-const fiveSizes = withScales([['caption', 12, 1.41], ['body', 16, 1.41], ['subheading', 24, 1.19], ['heading', 35, 1.12], ['title', 52, 1.06]], [4, 8, 12, 24, 48]);
+const fiveSizes = withScales(
+  [
+    ['caption', 12, 1.41],
+    ['body', 16, 1.41],
+    ['subheading', 24, 1.19],
+    ['heading', 35, 1.12],
+    ['title', 52, 1.06],
+  ],
+  [4, 8, 12, 24, 48],
+);
 /** Two sizes, as for synthetic-vivid-bands.png. */
-const twoSizes = withScales([['body', 16, 1.4], ['title', 54, 1.05]], [4, 8, 12, 24, 48]);
+const twoSizes = withScales(
+  [
+    ['body', 16, 1.4],
+    ['title', 54, 1.05],
+  ],
+  [4, 8, 12, 24, 48],
+);
 
 /** What stands on each row of the drawing of the type and spacing page, in order, as its grid lays it out. */
 const rowsOf = (page: HTMLElement, selector: string) => {
   const rows = new Map<string, string[]>();
-  for (const cell of page.querySelectorAll<HTMLElement>('.sheet-sample > *')) rows.set(cell.style.gridRow, [...(rows.get(cell.style.gridRow) ?? []), ...(cell.matches(selector) ? [cell.textContent!] : [])]);
+  for (const cell of page.querySelectorAll<HTMLElement>('.sheet-sample > *'))
+    rows.set(cell.style.gridRow, [
+      ...(rows.get(cell.style.gridRow) ?? []),
+      ...(cell.matches(selector) ? [cell.textContent!] : []),
+    ]);
   return [...rows.values()].filter((row) => row.length > 0);
 };
 /** The lines of the type and spacing page, in order: each text, then the name of its size and its values as noted beside it. */
@@ -149,8 +203,20 @@ describe('the type and spacing page', () => {
   it('draws each space between two lines as a band as high as its step, noted beside it with its true value', () => {
     const page = drawn('fr', sixSizes)[4]!;
 
-    expect(rowsOf(page, '.sheet-sample-step')).toEqual([['m · 20px'], ['l · 36px'], ['s · 8px'], ['s · 8px'], ['m · 20px']]);
-    expect([...page.querySelectorAll<HTMLElement>('.sheet-sample-band')].map((band) => band.style.height)).toEqual(['20px', '36px', '8px', '8px', '20px']);
+    expect(rowsOf(page, '.sheet-sample-step')).toEqual([
+      ['m · 20px'],
+      ['l · 36px'],
+      ['s · 8px'],
+      ['s · 8px'],
+      ['m · 20px'],
+    ]);
+    expect([...page.querySelectorAll<HTMLElement>('.sheet-sample-band')].map((band) => band.style.height)).toEqual([
+      '20px',
+      '36px',
+      '8px',
+      '8px',
+      '20px',
+    ]);
     expect(rowsOf(drawn('fr', twoSizes)[4]!, '.sheet-sample-step')).toEqual([['l · 24px']]);
   });
 
@@ -165,7 +231,10 @@ describe('the type and spacing page', () => {
   });
 
   /** The lines under the drawing, as shown: how much it is enlarged, when it is, then the ratio of the scale. */
-  const footOf = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('.sheet-sample-foot .sheet-note')].filter((note) => !note.hidden).map((note) => note.textContent);
+  const footOf = (page: HTMLElement) =>
+    [...page.querySelectorAll<HTMLElement>('.sheet-sample-foot .sheet-note')]
+      .filter((note) => !note.hidden)
+      .map((note) => note.textContent);
 
   it('draws the text at its true sizes and says nothing of an enlargement where the page is not laid out', () => {
     const page = drawn('fr', twoSizes)[4]!;
@@ -182,7 +251,11 @@ describe('the type and spacing page', () => {
     const measures: [string, keyof HTMLElement, (element: HTMLElement) => number][] = [
       ['.sheet-page-body', 'clientWidth', () => 1011],
       ['.sheet-type-and-spacing', 'clientHeight', () => 140],
-      ['.sheet-type-and-spacing', 'scrollHeight', (element) => parseFloat(element.querySelector<HTMLElement>('.sheet-sample-text')!.style.fontSize)],
+      [
+        '.sheet-type-and-spacing',
+        'scrollHeight',
+        (element) => parseFloat(element.querySelector<HTMLElement>('.sheet-sample-text')!.style.fontSize),
+      ],
     ];
     const kept = new Map<string, PropertyDescriptor | undefined>();
     beforeEach(() => {
@@ -207,15 +280,26 @@ describe('the type and spacing page', () => {
     it('enlarges the text and its spaces by the largest factor that holds, the notes keeping the true values', () => {
       const page = drawn('fr', twoSizes)[4]!;
 
-      expect([...page.querySelectorAll<HTMLElement>('.sheet-sample-text')].map((text) => text.style.fontSize)).toEqual(['135px', '40px']);
+      expect([...page.querySelectorAll<HTMLElement>('.sheet-sample-text')].map((text) => text.style.fontSize)).toEqual([
+        '135px',
+        '40px',
+      ]);
       expect(page.querySelector<HTMLElement>('.sheet-sample-band')!.style.height).toBe('60px');
       expect(linesOf(page)[0]).toEqual(['Atelier Brume', 'titre', '54/1,05']);
       expect(rowsOf(page, '.sheet-sample-step')).toEqual([['l · 24px']]);
     });
 
     it.each([
-      ['fr', 'dessiné 2,5\u00a0fois plus grand\u00a0; les valeurs notées sont les vraies', 'rapport entre deux tailles voisines de l’échelle complète\u00a0: 1,2'],
-      ['en', 'drawn 2.5 times larger; the values noted are the true ones', 'ratio between two neighbouring sizes of the full scale: 1.2'],
+      [
+        'fr',
+        'dessiné 2,5\u00a0fois plus grand\u00a0; les valeurs notées sont les vraies',
+        'rapport entre deux tailles voisines de l’échelle complète\u00a0: 1,2',
+      ],
+      [
+        'en',
+        'drawn 2.5 times larger; the values noted are the true ones',
+        'ratio between two neighbouring sizes of the full scale: 1.2',
+      ],
     ] as const)('says how much the drawing is enlarged, then the ratio, in %s', (language, enlarged, ratio) => {
       expect(footOf(drawn(language, twoSizes)[4]!)).toEqual([enlarged, ratio]);
     });
@@ -223,7 +307,8 @@ describe('the type and spacing page', () => {
 });
 
 /** The drawing of the corner on the spacing and corners page, for a brand guide of the given corner radius. */
-const cornerOf = (cornerRadius: number, language: 'fr' | 'en' = 'fr') => drawn(language, { ...guide, cornerRadius })[5]!.querySelector('.sheet-corner-item')!;
+const cornerOf = (cornerRadius: number, language: 'fr' | 'en' = 'fr') =>
+  drawn(language, { ...guide, cornerRadius })[5]!.querySelector('.sheet-corner-item')!;
 /** The numbers of a drawn shape, by attribute name. */
 const numbersOf = (shape: Element, ...names: string[]) => names.map((name) => Number(shape.getAttribute(name)));
 
@@ -234,7 +319,9 @@ describe('the corner on the spacing and corners page', () => {
     const svg = cornerOf(24).querySelector('svg')!;
 
     expect(svg.getAttribute('viewBox')).toBe('0 0 380 380');
-    expect(svg.querySelector('.sheet-corner-band')!.getAttribute('d')).toBe('M0 0 H212 A168 168 0 0 1 380 168 V380 H344 V168 A132 132 0 0 0 212 36 H0 Z');
+    expect(svg.querySelector('.sheet-corner-band')!.getAttribute('d')).toBe(
+      'M0 0 H212 A168 168 0 0 1 380 168 V380 H344 V168 A132 132 0 0 0 212 36 H0 Z',
+    );
   });
 
   it('draws the whole circle of the radius set 6 pixels inside the band, its centre, one radius on the diagonal and the radius noted, with no axes', () => {
@@ -244,8 +331,17 @@ describe('the corner on the spacing and corners page', () => {
     const construction = item.querySelector('.sheet-corner-construction')!;
 
     expect([...construction.children].map((shape) => shape.tagName.toLowerCase())).toEqual(['circle', 'line']);
-    expect(numbersOf(construction.querySelector('circle')!, 'cx', 'cy', 'r', 'stroke-width')).toEqual([190, 190, 183, 2]);
-    const [x1, y1, x2, y2, width] = numbersOf(construction.querySelector('line')!, 'x1', 'y1', 'x2', 'y2', 'stroke-width');
+    expect(numbersOf(construction.querySelector('circle')!, 'cx', 'cy', 'r', 'stroke-width')).toEqual([
+      190, 190, 183, 2,
+    ]);
+    const [x1, y1, x2, y2, width] = numbersOf(
+      construction.querySelector('line')!,
+      'x1',
+      'y1',
+      'x2',
+      'y2',
+      'stroke-width',
+    );
     expect([x1, y1, width]).toEqual([190, 190, 3]);
     expect(x2).toBeCloseTo(319.4, 1);
     expect(y2).toBeCloseTo(60.6, 1);
@@ -272,22 +368,26 @@ describe('the corner on the spacing and corners page', () => {
   /** What a shape is drawn in: its stroke or fill, as its style sets it. */
   const paintOf = (shape: Element) => shape.getAttribute('style');
 
-  it.each([24, 0])('draws the band in the accent, the construction in the colour of the text, and again in the colour of the background where it crosses the band (radius %i)', (radius) => {
-    // The palette guarantees the text against the background and the background against the accent (ADR 0014).
-    const svg = cornerOf(radius).querySelector('svg')!;
-    const band = svg.querySelector('.sheet-corner-band')!;
-    const [onBackground, onBand, ...more] = svg.querySelectorAll('.sheet-corner-construction');
+  it.each([24, 0])(
+    'draws the band in the accent, the construction in the colour of the text, and again in the colour of the background where it crosses the band (radius %i)',
+    (radius) => {
+      // The palette guarantees the text against the background and the background against the accent (ADR 0014).
+      const svg = cornerOf(radius).querySelector('svg')!;
+      const band = svg.querySelector('.sheet-corner-band')!;
+      const [onBackground, onBand, ...more] = svg.querySelectorAll('.sheet-corner-construction');
 
-    expect(paintOf(band)).toBe('fill: var(--guide-accent)');
-    expect(more).toEqual([]);
-    expect(paintOf(onBackground!)).toBe('fill: none; stroke: var(--guide-text)');
-    expect(paintOf(onBand!)).toBe('fill: none; stroke: var(--guide-background)');
-    expect(onBand!.innerHTML).toBe(onBackground!.innerHTML);
-    const [, clipId] = /^url\(#(.+)\)$/.exec(onBand!.getAttribute('clip-path')!)!;
-    expect(svg.querySelector(`clipPath[id="${clipId}"] path`)!.getAttribute('d')).toBe(band.getAttribute('d'));
-    expect(onBackground!.hasAttribute('clip-path')).toBe(false);
-    for (const noted of svg.querySelectorAll('.sheet-corner-centre, .sheet-corner-label')) expect(paintOf(noted)).toBe('fill: var(--guide-text)');
-  });
+      expect(paintOf(band)).toBe('fill: var(--guide-accent)');
+      expect(more).toEqual([]);
+      expect(paintOf(onBackground!)).toBe('fill: none; stroke: var(--guide-text)');
+      expect(paintOf(onBand!)).toBe('fill: none; stroke: var(--guide-background)');
+      expect(onBand!.innerHTML).toBe(onBackground!.innerHTML);
+      const [, clipId] = /^url\(#(.+)\)$/.exec(onBand!.getAttribute('clip-path')!)!;
+      expect(svg.querySelector(`clipPath[id="${clipId}"] path`)!.getAttribute('d')).toBe(band.getAttribute('d'));
+      expect(onBackground!.hasAttribute('clip-path')).toBe(false);
+      for (const noted of svg.querySelectorAll('.sheet-corner-centre, .sheet-corner-label'))
+        expect(paintOf(noted)).toBe('fill: var(--guide-text)');
+    },
+  );
 
   it('gives the clip of the band an id of its own each time the sheet is drawn', () => {
     const ids = [cornerOf(24), cornerOf(24)].map((item) => item.querySelector('clipPath')!.id);
@@ -304,16 +404,24 @@ describe('the corner on the spacing and corners page', () => {
     ['en', 190, 'border-radius: 190px'],
     ['fr', 0, 'border-radius: 0'],
     ['en', 0, 'border-radius: 0'],
-  ] as const)('says the radius in text, in %s, and how much the drawing is enlarged when it is (radius %i)', (language, radius, caption) => {
-    const item = cornerOf(radius, language);
+  ] as const)(
+    'says the radius in text, in %s, and how much the drawing is enlarged when it is (radius %i)',
+    (language, radius, caption) => {
+      const item = cornerOf(radius, language);
 
-    expect(item.querySelector('.sheet-corner-caption')!.textContent).toBe(caption);
-    expect(item.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
-  });
+      expect(item.querySelector('.sheet-corner-caption')!.textContent).toBe(caption);
+      expect(item.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    },
+  );
 
   it('holds the whole circle in the drawing for every radius the derivation rule gives, from 1 to 24 pixels', () => {
     for (let radius = 1; radius <= 24; radius++) {
-      const [cx, cy, r] = numbersOf(cornerOf(radius).querySelector('.sheet-corner-construction circle')!, 'cx', 'cy', 'r');
+      const [cx, cy, r] = numbersOf(
+        cornerOf(radius).querySelector('.sheet-corner-construction circle')!,
+        'cx',
+        'cy',
+        'r',
+      );
 
       expect(Math.min(cx! - r!, cy! - r!), `radius ${radius}`).toBeGreaterThanOrEqual(0);
       expect(Math.max(cx! + r!, cy! + r!), `radius ${radius}`).toBeLessThanOrEqual(380);

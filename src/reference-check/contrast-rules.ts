@@ -45,7 +45,8 @@ const stated = (ratio: number) => `${Math.floor(ratio * 100) / 100}:1`;
 export function brokenContrastRules(guide: BrandGuide): string[] {
   return guide.paletteProposals.flatMap(({ kind, palette }, rank) => {
     const broken: string[] = [];
-    const reached = (role: Role) => contrastRatio(rgbFromHex(palette[role].colour), rgbFromHex(palette[palette[role].pairedWith].colour));
+    const reached = (role: Role) =>
+      contrastRatio(rgbFromHex(palette[role].colour), rgbFromHex(palette[palette[role].pairedWith].colour));
 
     const bodyText = contrastRatio(rgbFromHex(palette.text.colour), rgbFromHex(palette.background.colour));
     if (bodyText < BODY_TEXT_CONTRAST) {
@@ -53,15 +54,19 @@ export function brokenContrastRules(guide: BrandGuide): string[] {
     }
     for (const role of OTHER_ROLES) {
       if (reached(role) < contrastFor(role)) {
-        broken.push(`${role} reaches ${stated(reached(role))} against the ${palette[role].pairedWith}, under ${contrastFor(role)}:1`);
+        broken.push(
+          `${role} reaches ${stated(reached(role))} against the ${palette[role].pairedWith}, under ${contrastFor(role)}:1`,
+        );
       }
     }
     const accent = labFromRgb(...rgbFromHex(palette.accent.colour));
     const background = labFromRgb(...rgbFromHex(palette.background.colour));
     const apart =
-      contrastRatio(rgbFromHex(palette.accent.colour), rgbFromHex(palette.background.colour)) >= ACCENT_APART_CONTRAST ||
+      contrastRatio(rgbFromHex(palette.accent.colour), rgbFromHex(palette.background.colour)) >=
+        ACCENT_APART_CONTRAST ||
       (Math.min(accent[0], background[0]) >= HUE_VISIBLE_FROM &&
-        Math.hypot(accent[0] - background[0], accent[1] - background[1], accent[2] - background[2]) >= ACCENT_APART_DISTANCE);
+        Math.hypot(accent[0] - background[0], accent[1] - background[1], accent[2] - background[2]) >=
+          ACCENT_APART_DISTANCE);
     if (!apart) broken.push('accent cannot be seen on the background');
     for (const role of ROLES) {
       if (palette[role].contrast > reached(role)) {
@@ -85,7 +90,8 @@ export function brokenMarkRules(guide: BrandGuide): string[] {
     const broken: string[] = [];
     if (!svg.includes(mainColour)) broken.push(`main colour ${mainColour} is not drawn`);
     const reached = contrastRatio(rgbFromHex(mainColour), rgbFromHex(background));
-    if (reached < MARK_CONTRAST) broken.push(`main colour reaches ${stated(reached)} against the background, under ${MARK_CONTRAST}:1`);
+    if (reached < MARK_CONTRAST)
+      broken.push(`main colour reaches ${stated(reached)} against the background, under ${MARK_CONTRAST}:1`);
     return broken.map((rule) => `mark candidate ${markName(mark)}: ${rule}`);
   });
 }

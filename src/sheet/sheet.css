@@ -9,13 +9,17 @@
   font-size: 16px;
 }
 
-.sheet[hidden] { display: none; }
+.sheet[hidden] {
+  display: none;
+}
 
 /* Sizes inside the sheet include padding and borders, whatever the page around it sets. */
 .sheet,
 .sheet *,
 .sheet *::before,
-.sheet *::after { box-sizing: border-box; }
+.sheet *::after {
+  box-sizing: border-box;
+}
 
 /*
  * A sheet page: A4 in landscape, a surface in the colours of the brand guide. It takes the
@@ -44,7 +48,9 @@
   transform-origin: 0 0;
 }
 
-.sheet-heading { margin: 0 0 32px; }
+.sheet-heading {
+  margin: 0 0 32px;
+}
 /* A short rule in the accent colour under the heading of a sheet page, in the colour paired with a field on one; on the cover, above it. */
 .sheet-heading::after,
 .sheet-page--cover .sheet-heading::before {
@@ -55,10 +61,16 @@
   margin-top: 12px;
   background: var(--guide-accent);
 }
-.sheet-page--cover .sheet-heading::after { content: none; }
-.sheet-page--cover .sheet-heading::before { margin: 0 0 16px; }
+.sheet-page--cover .sheet-heading::after {
+  content: none;
+}
+.sheet-page--cover .sheet-heading::before {
+  margin: 0 0 16px;
+}
 
-.sheet-page-body { min-height: 0; }
+.sheet-page-body {
+  min-height: 0;
+}
 
 .sheet-page-body ul {
   margin: 0;
@@ -86,7 +98,9 @@
   grid-row: 1;
   position: relative;
 }
-.sheet-cover-title .sheet-heading { margin-bottom: 10px; }
+.sheet-cover-title .sheet-heading {
+  margin-bottom: 10px;
+}
 /* As wide as the sheet page lets it be, never as wide as the name: the name is measured against it (render-sheet.ts). */
 .sheet-cover-name {
   grid-row: 3;
@@ -105,7 +119,9 @@
   opacity: 0.12;
 }
 /* On the background, a cover of a vivid palette (#68), the mark a little more present. Working value, the prototype's the author saw. */
-.sheet-page--cover:not(.is-field) .sheet-cover-motif { opacity: 0.28; }
+.sheet-page--cover:not(.is-field) .sheet-cover-motif {
+  opacity: 0.28;
+}
 
 /* Printed, a sheet page is a page of paper, at its true size. */
 @page {
@@ -121,12 +137,19 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .sheet-page + .sheet-page { break-before: page; }
-  .sheet-page-content { transform: none; }
+  .sheet-page + .sheet-page {
+    break-before: page;
+  }
+  .sheet-page-content {
+    transform: none;
+  }
 }
 
 .sheet-value {
-  font: 400 16px / 1.5 ui-monospace, Menlo, monospace;
+  font:
+    400 16px / 1.5 ui-monospace,
+    Menlo,
+    monospace;
   user-select: all;
 }
 
@@ -153,7 +176,9 @@
   margin-bottom: 14px;
 }
 .sheet-role-contrast,
-.sheet-role-share { opacity: 0.75; }
+.sheet-role-share {
+  opacity: 0.75;
+}
 .sheet-role--background {
   grid-row: 2;
   grid-column: 5;
@@ -163,12 +188,16 @@
 }
 /* The background named large, twice the size of the other roles: it holds most of the sheet page. Its contrast, a figure and no name, stays at the size of the others'. */
 .sheet-role--background,
-.sheet-role--background .sheet-value { font-size: 32px; }
+.sheet-role--background .sheet-value {
+  font-size: 32px;
+}
 .sheet-role--background .sheet-role-contrast {
   margin-top: 6px;
   font-size: 16px;
 }
-.sheet-role--background ~ .sheet-role { grid-row: 1; }
+.sheet-role--background ~ .sheet-role {
+  grid-row: 1;
+}
 
 .sheet-subheading {
   margin: 0 0 16px;
@@ -188,31 +217,43 @@
  * The two letters at the top, everything said about the family at the bottom. The families share the
  * rows of the list, so that their names start on one line whatever the length of what follows them.
  */
-.sheet-families { grid-template-rows: minmax(0, 1fr) auto; }
+.sheet-families {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
 .sheet-family {
   display: grid;
   grid-row: span 2;
   grid-template-rows: subgrid;
 }
-.sheet-family-details { align-self: start; }
+.sheet-family-details {
+  align-self: start;
+}
 
-.sheet-family p { margin: 0; }
+.sheet-family p {
+  margin: 0;
+}
 
 .sheet-family-letters {
   display: block;
   font-size: 220px;
 }
 
-.sheet-family-name { display: block; }
+.sheet-family-name {
+  display: block;
+}
 
 .sheet-family .sheet-family-sample {
   margin: 8px 0 16px;
   font-size: 22px;
 }
 
-.sheet-family-source { color: inherit; }
+.sheet-family-source {
+  color: inherit;
+}
 
-.sheet-note { margin: 0; }
+.sheet-note {
+  margin: 0;
+}
 
 /*
  * The type and spacing page (#49, #51, #67): a text at the sizes of the type scale, enlarged as the page lets it be,
@@ -244,7 +285,10 @@
   background: var(--guide-accent);
 }
 .sheet-sample-note {
-  font: 400 16px / 1.25 ui-monospace, Menlo, monospace;
+  font:
+    400 16px / 1.25 ui-monospace,
+    Menlo,
+    monospace;
   white-space: nowrap;
 }
 /* The note of a space stands beside its band, in its middle, and may stand out of a band thinner than itself. */
@@ -281,14 +325,18 @@
   gap: 0 64px;
   height: 100%;
 }
-.sheet-page--spacing-and-corners .sheet-table:first-child { align-self: center; }
+.sheet-page--spacing-and-corners .sheet-table:first-child {
+  align-self: center;
+}
 .sheet-table .sheet-subheading {
   margin-bottom: 10px;
   padding-bottom: 6px;
   border-bottom: 1px solid color-mix(in srgb, var(--guide-text) 30%, transparent);
 }
 /* The steps of the spacing scale stand 20 pixels apart (#68). Working value, the prototype's the author chose. */
-.sheet-page--spacing-and-corners .sheet-step { margin-bottom: 20px; }
+.sheet-page--spacing-and-corners .sheet-step {
+  margin-bottom: 20px;
+}
 /* The corner stands back from the right margin, as far as the spacing scale's own room on the left: against the margin, it pulled the page to that edge. */
 .sheet-page--spacing-and-corners .sheet-table:last-child {
   display: grid;
@@ -305,13 +353,21 @@
   justify-items: end;
   gap: 12px;
 }
-.sheet-corner { display: block; }
+.sheet-corner {
+  display: block;
+}
 .sheet-corner-label {
-  font: 400 16px ui-monospace, Menlo, monospace;
+  font:
+    400 16px ui-monospace,
+    Menlo,
+    monospace;
 }
 .sheet-corner-caption {
   margin: 0;
-  font: 400 14px / 1.4 ui-monospace, Menlo, monospace;
+  font:
+    400 14px / 1.4 ui-monospace,
+    Menlo,
+    monospace;
   opacity: 0.7;
 }
 
@@ -350,7 +406,9 @@
   grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
 }
-.sheet-logo.is-large { gap: 40px; }
+.sheet-logo.is-large {
+  gap: 40px;
+}
 .sheet-logo.is-large .sheet-mark {
   width: 300px;
   height: 300px;
@@ -367,7 +425,6 @@
   align-items: flex-start;
   gap: 8px;
 }
-
 
 /* A bar of the spacing scale: 44 pixels high, in the accent (#68). Working value, the prototype's the author chose. */
 .sheet-step-bar {

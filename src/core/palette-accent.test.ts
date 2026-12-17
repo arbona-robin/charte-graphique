@@ -6,7 +6,8 @@ import { labFromRgb, rgbFromHex, type Lab } from './oklab.ts';
 import { proposePalettes } from './palette.ts';
 
 const lab = (hex: string): Lab => labFromRgb(...rgbFromHex(hex));
-const extracted = (shares: Record<string, number>) => Object.entries(shares).map(([hex, share]) => ({ lab: lab(hex), share }));
+const extracted = (shares: Record<string, number>) =>
+  Object.entries(shares).map(([hex, share]) => ({ lab: lab(hex), share }));
 
 /** Colours as the extraction keeps them from images whose accent fell close to the background. */
 const CASES = {
@@ -15,7 +16,13 @@ const CASES = {
   // Greys only, as a greyscale photograph of a street gives them.
   'greys only': extracted({ '#565656': 0.4, '#727272': 0.25, '#e8e8e8': 0.15, '#cecece': 0.1, '#121212': 0.1 }),
   // A black, a near black and light greys, as the photograph of a spacecraft gives them.
-  'a near black on black': extracted({ '#000000': 0.55, '#1e1e1e': 0.2, '#48403b': 0.1, '#f3e5d8': 0.1, '#cabdb0': 0.05 }),
+  'a near black on black': extracted({
+    '#000000': 0.55,
+    '#1e1e1e': 0.2,
+    '#48403b': 0.1,
+    '#f3e5d8': 0.1,
+    '#cabdb0': 0.05,
+  }),
   // Browns and an ochre, close in lightness, as a sunny landscape gives them.
   'close browns': extracted({ '#705225': 0.4, '#4a563e': 0.2, '#949982': 0.15, '#917144': 0.15, '#0e190e': 0.1 }),
 };

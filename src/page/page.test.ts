@@ -28,20 +28,33 @@ vi.mock('../model/kept-model.ts', () => ({ modelIsKept: async () => kept.model }
 vi.mock('../model/model-reader.ts', () => ({
   createModelReader: () => ({
     read: (reading: number, image: Blob) => worker.readings.push({ reading, image }),
-    rank: (ranking: number, vector: Float32Array, images: unknown[]) => worker.rankings.push({ ranking, vector, images }),
+    rank: (ranking: number, vector: Float32Array, images: unknown[]) =>
+      worker.rankings.push({ ranking, vector, images }),
     listen: (listener: (event: ModelEvent) => void) => worker.listeners.push(listener),
   }),
 }));
 
 // A mark rendered as the model reads it: canvas drawing is beyond happy-dom; the pixels do not matter to the fake worker.
-vi.mock('./render-mark.ts', () => ({ renderForModel: async () => ({ width: 224, height: 224, data: new Uint8ClampedArray(4) }) }));
+vi.mock('./render-mark.ts', () => ({
+  renderForModel: async () => ({ width: 224, height: 224, data: new Uint8ClampedArray(4) }),
+}));
 
 // Decoding for the palette: a small image of mid-tones, whatever the file.
 vi.mock('./read-source-image.ts', async (original) => ({
   ...(await original<typeof import('./read-source-image.ts')>()),
   readSourceImage: vi.fn(async () => {
-    const colours = [[120, 140, 90], [150, 110, 100], [100, 130, 160], [140, 140, 140], [160, 120, 60]];
-    return { width: colours.length, height: 1, data: new Uint8ClampedArray(colours.flatMap((colour) => [...colour, 255])) };
+    const colours = [
+      [120, 140, 90],
+      [150, 110, 100],
+      [100, 130, 160],
+      [140, 140, 140],
+      [160, 120, 60],
+    ];
+    return {
+      width: colours.length,
+      height: 1,
+      data: new Uint8ClampedArray(colours.flatMap((colour) => [...colour, 255])),
+    };
   }),
 }));
 
@@ -50,13 +63,15 @@ const vectorOf = (phrase: string) => new Float32Array(CALIBRATION.vectors[phrase
 const CLASSIC = vectorOf(PHRASINGS.classicModern[0]![0]);
 const MODERN = vectorOf(PHRASINGS.classicModern[0]![1]);
 
-const element = <Element extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<Element>(selector)!;
+const element = <Element extends HTMLElement = HTMLElement>(selector: string) =>
+  document.querySelector<Element>(selector)!;
 const consentLink = () => element<HTMLAnchorElement>('#read-image');
 const sheet = () => element('#sheet');
 const status = () => element('#status').textContent;
 
 /** The steps shown in the main area: one only, by its name. */
-const shownSteps = () => [...document.querySelectorAll<HTMLElement>('.step')].filter((step) => !step.hidden).map((step) => step.dataset.step);
+const shownSteps = () =>
+  [...document.querySelectorAll<HTMLElement>('.step')].filter((step) => !step.hidden).map((step) => step.dataset.step);
 
 /** The column of steps, each line as it reads, and whether it is a link back. */
 const column = () =>
@@ -72,7 +87,8 @@ const follow = (selector: string) => element<HTMLAnchorElement>(selector).click(
 const disabled = (selector: string) => element(selector).getAttribute('aria-disabled') === 'true';
 
 /** The name of each typography proposal: the families it sets, without the sample shown large. */
-const typographyNames = () => [...document.querySelectorAll('#typography-proposals .proposal-name')].map((name) => name.textContent ?? '');
+const typographyNames = () =>
+  [...document.querySelectorAll('#typography-proposals .proposal-name')].map((name) => name.textContent ?? '');
 
 /** Chooses a source image through the file control, as the visitor does. */
 async function chooseImage(name = 'photo.jpg'): Promise<Blob> {
@@ -95,7 +111,13 @@ async function reachReading(): Promise<Blob> {
 /** The worker's answer to the last reading asked: the model loads, then reads the image as `vector`. */
 function answer(vector: Float32Array): void {
   const { reading } = worker.readings.at(-1)!;
-  worker.send({ type: 'download-progress', file: 'onnx/vision_model_quantized.onnx', received: 4, total: 9, origin: 'network' });
+  worker.send({
+    type: 'download-progress',
+    file: 'onnx/vision_model_quantized.onnx',
+    received: 4,
+    total: 9,
+    origin: 'network',
+  });
   worker.send({ type: 'ready' });
   worker.send({ type: 'step', name: 'reading the image', durationMs: 30 });
   worker.send({ type: 'done', reading, vector, durationMs: 50 });
@@ -128,7 +150,9 @@ async function reachPalette(vector = CLASSIC): Promise<void> {
  */
 function declaredFor(shown: Element, property: string): string[] {
   const rules = (list: CSSRuleList): CSSRule[] =>
-    [...list].flatMap((rule) => (rule instanceof CSSMediaRule ? (rule.media.mediaText === 'print' ? [] : rules(rule.cssRules)) : [rule]));
+    [...list].flatMap((rule) =>
+      rule instanceof CSSMediaRule ? (rule.media.mediaText === 'print' ? [] : rules(rule.cssRules)) : [rule],
+    );
   return [...document.styleSheets]
     .flatMap((sheet) => rules(sheet.cssRules))
     .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && shown.matches(rule.selectorText))
@@ -148,10 +172,14 @@ async function openPage(): Promise<void> {
   // Back and Forward) are taken off, so that only the page under test answers them.
   for (const [type, listener] of windowListeners.splice(0)) window.removeEventListener(type, listener);
   const listen = window.addEventListener.bind(window);
-  const spy = vi.spyOn(window, 'addEventListener').mockImplementation((type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => {
-    windowListeners.push([type, listener]);
-    listen(type, listener, options);
-  });
+  const spy = vi
+    .spyOn(window, 'addEventListener')
+    .mockImplementation(
+      (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) => {
+        windowListeners.push([type, listener]);
+        listen(type, listener, options);
+      },
+    );
   await import('../main.ts');
   spy.mockRestore();
   await vi.waitFor(() => expect(document.querySelectorAll('input[type=range]')).toHaveLength(4));
@@ -165,8 +193,13 @@ beforeEach(async () => {
   kept.model = false;
   Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
   // The example image, as the tool's origin serves it: its bytes do not matter, the decoding is faked.
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }))));
-  document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }))),
+  );
+  document.documentElement.innerHTML = page
+    .slice(page.indexOf('<head>'), page.lastIndexOf('</html>'))
+    .replace(/<script[^>]*><\/script>/, '');
   await openPage();
 });
 
@@ -272,7 +305,11 @@ describe('the step-by-step page', () => {
     follow('#remove-image');
 
     expect(shownSteps()).toEqual(['image']);
-    expect(column().slice(2).every(({ link }) => !link)).toBe(true);
+    expect(
+      column()
+        .slice(2)
+        .every(({ link }) => !link),
+    ).toBe(true);
   });
 
   it('explains the reading with the sizes of the two parts of the download, and downloads nothing before the click', async () => {
@@ -282,7 +319,9 @@ describe('the step-by-step page', () => {
     // The sizes of the files on 2026-12-16 (ls -l): the model, its weights and configuration, 8,957,217 and 850 bytes, as the
     // dashboard counts it, 9.0 MB written to the tenth as 9; the engine, the runtime's WASM build and its loader and the
     // library's code, 14,264,838, 24,381 and 456,110 bytes.
-    expect(element('#step-reading .step-explained').textContent).toContain('le modèle (9 Mo) et le moteur qui l’exécute (14,7 Mo)');
+    expect(element('#step-reading .step-explained').textContent).toContain(
+      'le modèle (9 Mo) et le moteur qui l’exécute (14,7 Mo)',
+    );
     expect(consentLink().textContent).toBe('lire l’image');
     expect(worker.readings).toEqual([]);
   });
@@ -332,7 +371,9 @@ describe('the step-by-step page', () => {
     expect(element('#step-reading h1').textContent).toBe('le modèle a lu l’image');
     // The link onwards names what follows, never a bare "continue".
     expect(element('#continue-reading').textContent).toBe('voir les palettes');
-    expect(element('#step-reading .step-explained').textContent).toContain('regardez ce que le modèle y a lu. cette lecture guide les palettes, les typographies et les marques qui vous seront proposées.');
+    expect(element('#step-reading .step-explained').textContent).toContain(
+      'regardez ce que le modèle y a lu. cette lecture guide les palettes, les typographies et les marques qui vous seront proposées.',
+    );
     expect(element<HTMLImageElement>('#reading-preview').hidden).toBe(false);
     expect(element<HTMLImageElement>('#reading-preview').src).toBe(element<HTMLImageElement>('#source-preview').src);
     expect([...readingFigure().querySelectorAll('.reading-axis')]).toHaveLength(4);
@@ -360,7 +401,10 @@ describe('the step-by-step page', () => {
 
     await vi.waitFor(() => expect(readingFigure().hidden).toBe(false));
     expect(element('#step-reading h1').textContent).toBe('the model has read the image');
-    expect([...readingFigure().querySelectorAll('.reading-pole')].slice(0, 2).map((pole) => pole.textContent)).toEqual(['calm', 'energetic']);
+    expect([...readingFigure().querySelectorAll('.reading-pole')].slice(0, 2).map((pole) => pole.textContent)).toEqual([
+      'calm',
+      'energetic',
+    ]);
   });
 
   it('offers the reading again after it failed on the device, so that the step is never a dead end', async () => {
@@ -417,9 +461,13 @@ describe('the step-by-step page', () => {
     expect(proposals.map((proposal) => style(proposal).opacity || '1')).toEqual(proposals.map(() => '1'));
     // The kept one alone has its rule drawn, 4 pixels wide on its left; the others keep its room, unseen.
     expect(proposals.map((proposal) => style(proposal).borderLeftWidth)).toEqual(proposals.map(() => '4px'));
-    expect(proposals.map((proposal) => declaredFor(proposal, 'border-left-color').includes('var(--ink)'))).toEqual(proposals.map((_, rank) => rank === 1));
+    expect(proposals.map((proposal) => declaredFor(proposal, 'border-left-color').includes('var(--ink)'))).toEqual(
+      proposals.map((_, rank) => rank === 1),
+    );
     // Names: the kept one in full ink, the others at 60 % of it; the rule says which is kept, not an underline.
-    expect(proposals.map((proposal) => style(proposal.querySelector('.proposal-caption')!).opacity || '1')).toEqual(proposals.map((_, rank) => (rank === 1 ? '1' : '0.6')));
+    expect(proposals.map((proposal) => style(proposal.querySelector('.proposal-caption')!).opacity || '1')).toEqual(
+      proposals.map((_, rank) => (rank === 1 ? '1' : '0.6')),
+    );
     expect(style(proposals[1]!.querySelector('.proposal-number')!).textDecorationLine || 'none').toBe('none');
   });
 
@@ -429,12 +477,20 @@ describe('the step-by-step page', () => {
     follow('#validate-palette');
     follow('#validate-typography');
     const proposals = [...document.querySelectorAll<HTMLElement>('#mark-proposals .proposal')];
-    const kept = [...document.querySelectorAll<HTMLInputElement>('#mark-proposals input')].findIndex((input) => input.checked);
+    const kept = [...document.querySelectorAll<HTMLInputElement>('#mark-proposals input')].findIndex(
+      (input) => input.checked,
+    );
 
     expect(proposals.map((proposal) => getComputedStyle(proposal).opacity || '1')).toEqual(proposals.map(() => '1'));
-    expect(proposals.map((proposal) => getComputedStyle(proposal).borderBottomWidth)).toEqual(proposals.map(() => '4px'));
-    expect(proposals.map((proposal) => declaredFor(proposal, 'border-bottom-color').includes('var(--ink)'))).toEqual(proposals.map((_, rank) => rank === kept));
-    expect(proposals.map((proposal) => getComputedStyle(proposal).borderLeftWidth || '0px')).toEqual(proposals.map(() => '0px'));
+    expect(proposals.map((proposal) => getComputedStyle(proposal).borderBottomWidth)).toEqual(
+      proposals.map(() => '4px'),
+    );
+    expect(proposals.map((proposal) => declaredFor(proposal, 'border-bottom-color').includes('var(--ink)'))).toEqual(
+      proposals.map((_, rank) => rank === kept),
+    );
+    expect(proposals.map((proposal) => getComputedStyle(proposal).borderLeftWidth || '0px')).toEqual(
+      proposals.map(() => '0px'),
+    );
   });
 
   it('shows the typographies set in their faces and the marks drawn, then the sheet at the export step only', async () => {
@@ -465,18 +521,24 @@ describe('the step-by-step page', () => {
       follow('#validate-palette');
       follow('#validate-typography');
       follow('#validate-mark');
-      return [...document.querySelectorAll<HTMLElement>('#step-export .step-explained *')].find((shown) => shown.textContent!.includes('trop petite'));
+      return [...document.querySelectorAll<HTMLElement>('#step-export .step-explained *')].find((shown) =>
+        shown.textContent!.includes('trop petite'),
+      );
     }
 
     // happy-dom's own control of the window's size, which its typings leave off the window. It keeps a style once computed: the size is set first.
-    const { happyDOM } = window as unknown as { happyDOM: { setViewport(size: { width: number; height: number }): void } };
+    const { happyDOM } = window as unknown as {
+      happyDOM: { setViewport(size: { width: number; height: number }): void };
+    };
 
     it('says on a narrow screen that the PDF is the version of the brand guide to read', async () => {
       happyDOM.setViewport({ width: 390, height: 844 });
       try {
         const sentence = await pdfSentence();
 
-        expect(sentence?.textContent?.trim()).toBe('sur un écran si étroit, la charte est trop petite pour être lue\u00a0: lisez-la en pdf.');
+        expect(sentence?.textContent?.trim()).toBe(
+          'sur un écran si étroit, la charte est trop petite pour être lue\u00a0: lisez-la en pdf.',
+        );
         expect(getComputedStyle(sentence!).display).not.toBe('none');
       } finally {
         happyDOM.setViewport({ width: 1024, height: 768 });
@@ -496,7 +558,13 @@ describe('the step-by-step page', () => {
     follow('#validate-mark');
 
     const pages = [...sheet().querySelectorAll('.sheet-page')];
-    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual(['logo', 'palette', 'typographie', 'typographie et espacement', 'espacement et angles']);
+    expect(pages.slice(1).map((page) => page.querySelector('.sheet-heading')!.textContent)).toEqual([
+      'logo',
+      'palette',
+      'typographie',
+      'typographie et espacement',
+      'espacement et angles',
+    ]);
 
     expect(sheet().querySelector('img')).toBeNull();
 
@@ -509,14 +577,28 @@ describe('the step-by-step page', () => {
     // The text opens with the brand name; every size of the example's scale is named once in a note, and every space is noted with its step.
     const type = pages[4]!;
     expect(type.querySelector('.sheet-sample-text')!.textContent).toBe('Arbona Robin');
-    expect([...type.querySelectorAll('.sheet-sample-size')].map((note) => note.textContent)).toEqual(['titre', 'titre de section', 'texte courant', 'légende']);
-    expect([...type.querySelectorAll('.sheet-sample-step')].every((note) => /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!))).toBe(true);
+    expect([...type.querySelectorAll('.sheet-sample-size')].map((note) => note.textContent)).toEqual([
+      'titre',
+      'titre de section',
+      'texte courant',
+      'légende',
+    ]);
+    expect(
+      [...type.querySelectorAll('.sheet-sample-step')].every((note) =>
+        /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!),
+      ),
+    ).toBe(true);
     expect(type.querySelector('.sheet-table')).toBeNull();
 
     const corners = pages[5]!;
-    expect([...corners.querySelectorAll('.sheet-subheading')].map((heading) => heading.textContent)).toEqual(['échelle d’espacement', 'angles']);
+    expect([...corners.querySelectorAll('.sheet-subheading')].map((heading) => heading.textContent)).toEqual([
+      'échelle d’espacement',
+      'angles',
+    ]);
     // The whole circle of the radius holds in the 380 pixels of the drawing: the enlargement is the largest whole factor at which its diameter does.
-    const [, radius, zoom] = /^border-radius: (\d+)px · dessin agrandi ×(\d+)$/.exec(corners.querySelector('.sheet-corner-caption')!.textContent!)!.map(Number);
+    const [, radius, zoom] = /^border-radius: (\d+)px · dessin agrandi ×(\d+)$/
+      .exec(corners.querySelector('.sheet-corner-caption')!.textContent!)!
+      .map(Number);
     expect(2 * radius! * zoom!).toBeLessThanOrEqual(380);
     expect(2 * radius! * (zoom! + 1)).toBeGreaterThan(380);
   });
@@ -528,7 +610,11 @@ describe('the step-by-step page', () => {
     follow('#step-list li:nth-child(1) a');
 
     expect(shownSteps()).toEqual(['name']);
-    expect(column().slice(1, 5).map(({ link }) => link)).toEqual([true, true, true, true]);
+    expect(
+      column()
+        .slice(1, 5)
+        .map(({ link }) => link),
+    ).toEqual([true, true, true, true]);
   });
 
   it('writes the steps in English for an English visitor', () => {
@@ -546,7 +632,11 @@ describe('a visitor’s source image', () => {
 
     expect(worker.readings).toHaveLength(1);
     expect(shownSteps()).toEqual(['reading']);
-    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
+    expect(
+      column()
+        .slice(3)
+        .every(({ link }) => !link),
+    ).toBe(true);
   });
 
   it('reads the image after the click, and shows the proposals of the intent it reads', async () => {
@@ -601,7 +691,9 @@ describe('a visitor’s source image', () => {
     await reachReading();
 
     expect(consentLink().textContent).toBe('read the image');
-    expect(element('#step-reading .step-explained').textContent).toContain('the model (9 MB) and the engine that executes it (14.7 MB)');
+    expect(element('#step-reading .step-explained').textContent).toContain(
+      'the model (9 MB) and the engine that executes it (14.7 MB)',
+    );
   });
 
   it('says so when the download fails, shows no brand guide, and offers the link again', async () => {
@@ -623,7 +715,11 @@ describe('a visitor’s source image', () => {
     await chooseImage('other.jpg');
 
     worker.send({ type: 'done', reading: first, vector: CLASSIC, durationMs: 50 });
-    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
+    expect(
+      column()
+        .slice(3)
+        .every(({ link }) => !link),
+    ).toBe(true);
 
     answer(MODERN);
     follow('#validate-image');
@@ -665,7 +761,9 @@ describe('the example image', () => {
 
     expect(shownSteps()).toEqual(['reading']);
     expect(element('#step-reading h1').textContent).toBe('le modèle a déjà lu l’image');
-    expect(element('#step-reading .step-explained').textContent).toContain('le même modèle y a lu d’avance, sans rien télécharger');
+    expect(element('#step-reading .step-explained').textContent).toContain(
+      'le même modèle y a lu d’avance, sans rien télécharger',
+    );
     expect(element('#step-reading .step-explained').textContent).not.toContain('Mo');
     expect(consentLink().hidden).toBe(true);
     expect(worker.readings).toEqual([]);
@@ -753,7 +851,9 @@ describe('the example image', () => {
     follow('#validate-palette');
     follow('#validate-typography');
 
-    expect(element('#step-mark .step-explained').textContent).toContain('puis classée par le modèle selon sa proximité avec votre image');
+    expect(element('#step-mark .step-explained').textContent).toContain(
+      'puis classée par le modèle selon sa proximité avec votre image',
+    );
   });
 
   it('says so in English for an English visitor', async () => {
@@ -761,7 +861,9 @@ describe('the example image', () => {
     await reachReadingWithExample();
 
     expect(element('#step-reading h1').textContent).toBe('the model has already read the image');
-    expect(element('#step-reading .step-explained').textContent).toContain('the same model read in it in advance, with nothing to download');
+    expect(element('#step-reading .step-explained').textContent).toContain(
+      'the same model read in it in advance, with nothing to download',
+    );
     follow('#continue-reading');
     expect(column()[2]!.text).toBe('3 reading — read in advance');
   });
@@ -790,7 +892,11 @@ describe('the example image', () => {
     expect(element('#step-reading h1').textContent).toBe('le modèle lit l’image');
     expect(element('#step-reading .step-explained').textContent).toContain('le modèle (9\u00a0Mo)');
     expect(consentLink().hidden).toBe(false);
-    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
+    expect(
+      column()
+        .slice(3)
+        .every(({ link }) => !link),
+    ).toBe(true);
   });
 });
 
@@ -799,7 +905,9 @@ describe('a model the browser keeps already', () => {
   async function openWithModelKept(): Promise<void> {
     kept.model = true;
     vi.resetModules();
-    document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
+    document.documentElement.innerHTML = page
+      .slice(page.indexOf('<head>'), page.lastIndexOf('</html>'))
+      .replace(/<script[^>]*><\/script>/, '');
     await openPage();
     // The page's check of the cache answers.
     await new Promise((settled) => setTimeout(settled));
@@ -842,7 +950,9 @@ describe('a model the browser keeps already', () => {
     const answered = new Promise<void>((settle) => (answerCheck = settle));
     vi.doMock('../model/kept-model.ts', () => ({ modelIsKept: async () => (await answered, true) }));
     vi.resetModules();
-    document.documentElement.innerHTML = page.slice(page.indexOf('<head>'), page.lastIndexOf('</html>')).replace(/<script[^>]*><\/script>/, '');
+    document.documentElement.innerHTML = page
+      .slice(page.indexOf('<head>'), page.lastIndexOf('</html>'))
+      .replace(/<script[^>]*><\/script>/, '');
     await openPage();
     await reachReading();
 
@@ -858,23 +968,35 @@ describe('a model the browser keeps already', () => {
 
 describe('a reading that fails', () => {
   it.each([
-    ['unsupported', 'ce navigateur ne peut pas faire tourner le modèle\u00a0: sans lui, pas de charte.', 'this browser cannot run the model: without it, there is no brand guide.', false],
+    [
+      'unsupported',
+      'ce navigateur ne peut pas faire tourner le modèle\u00a0: sans lui, pas de charte.',
+      'this browser cannot run the model: without it, there is no brand guide.',
+      false,
+    ],
     ['download', 'le téléchargement du modèle s’est interrompu.', 'the model’s download broke off.', true],
     ['reading', 'le modèle n’a pas pu lire cette image.', 'the model could not read this image.', true],
-  ] as const)('of kind %s says so in its own words, in both languages, shows no brand guide, and offers a retry where one can help', async (kind, french, english, retry) => {
-    await reachReading();
-    consentLink().click();
-    const { reading } = worker.readings[0]!;
+  ] as const)(
+    'of kind %s says so in its own words, in both languages, shows no brand guide, and offers a retry where one can help',
+    async (kind, french, english, retry) => {
+      await reachReading();
+      consentLink().click();
+      const { reading } = worker.readings[0]!;
 
-    worker.send({ type: 'error', reading, kind, detail: 'fabricated' });
+      worker.send({ type: 'error', reading, kind, detail: 'fabricated' });
 
-    expect(status()).toBe(french);
-    expect(shownSteps()).toEqual(['reading']);
-    expect(column().slice(3).every(({ link }) => !link)).toBe(true);
-    expect(consentLink().hidden).toBe(!retry);
-    follow('#language-switch');
-    expect(status()).toBe(english);
-  });
+      expect(status()).toBe(french);
+      expect(shownSteps()).toEqual(['reading']);
+      expect(
+        column()
+          .slice(3)
+          .every(({ link }) => !link),
+      ).toBe(true);
+      expect(consentLink().hidden).toBe(!retry);
+      follow('#language-switch');
+      expect(status()).toBe(english);
+    },
+  );
 
   it('asks no consent again for the next image after a reading that failed: the model is loaded', async () => {
     await reachReading();
@@ -910,7 +1032,13 @@ describe('the dashboard of the model', () => {
 
     await reachReading();
     consentLink().click();
-    worker.send({ type: 'download-progress', file: 'onnx/vision_model_quantized.onnx', received: 4, total: 9, origin: 'network' });
+    worker.send({
+      type: 'download-progress',
+      file: 'onnx/vision_model_quantized.onnx',
+      received: 4,
+      total: 9,
+      origin: 'network',
+    });
     expect(dashboard().dataset.state).toBe('loading');
     expect(shown()).toBe(true);
 
@@ -927,7 +1055,9 @@ describe('the dashboard of the model', () => {
     await vi.waitFor(() => expect(element<HTMLImageElement>('#source-preview').hidden).toBe(false));
 
     // The model stays loaded, which is true; the last reading was of another image, and none is given.
-    await vi.waitFor(() => expect(dashboard().querySelector('.dashboard-doing')!.textContent).toBe('modèle chargé'), { timeout: 5000 });
+    await vi.waitFor(() => expect(dashboard().querySelector('.dashboard-doing')!.textContent).toBe('modèle chargé'), {
+      timeout: 5000,
+    });
     expect(dashboard().querySelector('.dashboard-value')!.textContent).toBe('');
   });
 
@@ -951,7 +1081,8 @@ describe('the dashboard of the model', () => {
 
 describe('the marks offered on the page', () => {
   /** The proposals of the mark step, by the name each is read by. */
-  const markNames = () => [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
+  const markNames = () =>
+    [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
 
   it('sets a mark that holds the brand name as the logo on its own on the sheet, with no name beside it', async () => {
     await reachPalette();
@@ -962,7 +1093,9 @@ describe('the marks offered on the page', () => {
     worker.send({ type: 'ranked', ranking, order: stackedFirst, durationMs: 2400 });
     follow('#validate-palette');
     follow('#validate-typography');
-    const stacked = [...document.querySelectorAll<HTMLInputElement>('#mark-proposals input')].find((input) => input.labels![0]!.textContent!.includes('nom empilé'))!;
+    const stacked = [...document.querySelectorAll<HTMLInputElement>('#mark-proposals input')].find((input) =>
+      input.labels![0]!.textContent!.includes('nom empilé'),
+    )!;
     stacked.click();
     follow('#validate-mark');
 
@@ -990,7 +1123,8 @@ describe('the marks offered on the page', () => {
 
 describe('the marks ranked by the model', () => {
   /** The proposals of the mark step, by the name each is read by. */
-  const markNames = () => [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
+  const markNames = () =>
+    [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
   /** The worker's answer to the last ranking asked: the images in the given order, by their indices. */
   const rankAs = (order: (count: number) => number[]) => {
     const { ranking, images } = worker.rankings.at(-1)!;
@@ -1041,7 +1175,12 @@ describe('the marks ranked by the model', () => {
     follow('#validate-name');
 
     await vi.waitFor(() => expect(worker.rankings).toHaveLength(2));
-    worker.send({ type: 'ranked', ranking: first.ranking, order: first.images.map((_, rank) => rank), durationMs: 2400 });
+    worker.send({
+      type: 'ranked',
+      ranking: first.ranking,
+      order: first.images.map((_, rank) => rank),
+      durationMs: 2400,
+    });
     follow('#step-list li:nth-child(6) a');
     expect(element('#marks-waiting').hidden).toBe(false);
 
@@ -1177,7 +1316,11 @@ describe('the browser’s Back and Forward buttons', () => {
     // The palette and the reading before it are out of reach, and the image is the step shown: Back goes on to the name.
     await press('back', 'name');
     await press('forward', 'image');
-    expect(column().slice(2).every(({ link }) => !link)).toBe(true);
+    expect(
+      column()
+        .slice(2)
+        .every(({ link }) => !link),
+    ).toBe(true);
   });
 
   it('pass over the steps reached with an image since replaced, while the new one is read', async () => {
@@ -1195,7 +1338,10 @@ describe('the browser’s Back and Forward buttons', () => {
   /** Gives a new image at a later step, through the file control, and waits for the page to bring the visitor back to the image step. */
   async function replaceImage(name: string): Promise<void> {
     const input = element<HTMLInputElement>('#source-image');
-    Object.defineProperty(input, 'files', { value: [new File([new Uint8Array([4, 5, 6])], name, { type: 'image/jpeg' })], configurable: true });
+    Object.defineProperty(input, 'files', {
+      value: [new File([new Uint8Array([4, 5, 6])], name, { type: 'image/jpeg' })],
+      configurable: true,
+    });
     input.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(shownSteps()).toEqual(['image']));
   }

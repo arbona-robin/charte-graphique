@@ -18,7 +18,23 @@
  * changes nothing.
  */
 import { between, type Intent } from './intent.ts';
-import { CHARACTER_WIDTH, CIRCLE_FRAME, characterBox, distance, distanceToSkeleton, drawStrokes, fingerprint, heldInSquare, inkOfStrokes, round, SHARES, squareFrame, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
+import {
+  CHARACTER_WIDTH,
+  CIRCLE_FRAME,
+  characterBox,
+  distance,
+  distanceToSkeleton,
+  drawStrokes,
+  fingerprint,
+  heldInSquare,
+  inkOfStrokes,
+  round,
+  SHARES,
+  squareFrame,
+  strokeWeight,
+  type Box,
+  type MarkColours,
+} from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
 export const GESTURE_FAMILIES = ['mirror', 'tiling', 'rotation', 'counter-form', 'out-of-frame', 'hatching'] as const;
@@ -50,7 +66,16 @@ const FIELD = { width: 84, calm: 0.55, energetic: 0.9, drift: 0.3 };
  * centred on (44, 50), up and left of the frame's centre, 0.86 of 84 units high, in strokes of the weight of a
  * character of the whole 84. Working values, the prototype's the author saw.
  */
-const OUT_OF_FRAME = { x: 30, y: 30, side: 56, rounding: 14, line: 1.6, centre: [44, 50] as Point, height: 0.86 * 84, weighedAt: 84 };
+const OUT_OF_FRAME = {
+  x: 30,
+  y: 30,
+  side: 56,
+  rounding: 14,
+  line: 1.6,
+  centre: [44, 50] as Point,
+  height: 0.86 * 84,
+  weighedAt: 84,
+};
 /** Hatching: the space between hatches from calm to energetic, their width as a share of it, their slant when loose, and the initial's height, extra weight and line of background. */
 const HATCHING = { calmGap: 5, energeticGap: 3, width: 0.35, looseAngle: -45, height: 56, extraWeight: 2, halo: 7 };
 
@@ -74,7 +99,11 @@ function mirror(skeleton: readonly Stroke[], intent: Intent, { main }: GestureCo
   const weight = weightAt(intent, height);
   const box = { x: 50 - width + weight / 2, y: 50 - height / 2, width, height };
   const half = drawStrokes(skeleton, box, intent, main, weight);
-  const reach = Math.max(...inkOfStrokes(skeleton, box, intent, weight).map(({ at: [x, y], around }) => Math.max(Math.abs(x - 50), Math.abs(y - 50)) + around));
+  const reach = Math.max(
+    ...inkOfStrokes(skeleton, box, intent, weight).map(
+      ({ at: [x, y], around }) => Math.max(Math.abs(x - 50), Math.abs(y - 50)) + around,
+    ),
+  );
   return heldInSquare(half + `<g transform="translate(100 0) scale(-1 1)">${half}</g>`, reach);
 }
 
@@ -100,8 +129,13 @@ function rotation(skeleton: readonly Stroke[], intent: Intent, { main }: Gesture
   const box = characterBox(50, 50 - ROTATION.gap - height / 2, height);
   const weight = weightAt(intent, height);
   const arm = drawStrokes(skeleton, box, intent, main, weight);
-  const turned = Array.from({ length: copies }, (_, copy) => `<g transform="rotate(${round((360 / copies) * copy)} 50 50)">${arm}</g>`).join('');
-  const reach = Math.max(...inkOfStrokes(skeleton, box, intent, weight).map(({ at, around }) => distance(at, [50, 50]) + around));
+  const turned = Array.from(
+    { length: copies },
+    (_, copy) => `<g transform="rotate(${round((360 / copies) * copy)} 50 50)">${arm}</g>`,
+  ).join('');
+  const reach = Math.max(
+    ...inkOfStrokes(skeleton, box, intent, weight).map(({ at, around }) => distance(at, [50, 50]) + around),
+  );
   return heldInSquare(turned, reach);
 }
 
@@ -115,7 +149,15 @@ function counterForm(skeleton: readonly Stroke[], intent: Intent, { main }: Gest
   let drawn = '';
   lit.forEach((row, r) =>
     row.forEach((on, c) => {
-      if (!on) drawn += cell(50 + step * (c - (columns - 1) / 2), 50 + step * (r - (rows - 1) / 2), size, settled, main, c + 2 * r);
+      if (!on)
+        drawn += cell(
+          50 + step * (c - (columns - 1) / 2),
+          50 + step * (r - (rows - 1) / 2),
+          size,
+          settled,
+          main,
+          c + 2 * r,
+        );
     }),
   );
   return drawn;
@@ -131,8 +173,15 @@ function outOfFrame(skeleton: readonly Stroke[], intent: Intent, { main }: Gestu
   const box = characterBox(centre[0], centre[1], height);
   const weight = weightAt(intent, weighedAt);
   const still = { ...intent, structuredLoose: 0 };
-  const reach = Math.max(...inkOfStrokes(skeleton, box, still, weight).map(({ at: [px, py], around }) => Math.max(Math.abs(px - 50), Math.abs(py - 50)) + around));
-  return heldInSquare(`${frame} fill="none" stroke="${main}" stroke-width="${line}"/>` + drawStrokes(skeleton, box, still, main, weight), reach);
+  const reach = Math.max(
+    ...inkOfStrokes(skeleton, box, still, weight).map(
+      ({ at: [px, py], around }) => Math.max(Math.abs(px - 50), Math.abs(py - 50)) + around,
+    ),
+  );
+  return heldInSquare(
+    `${frame} fill="none" stroke="${main}" stroke-width="${line}"/>` + drawStrokes(skeleton, box, still, main, weight),
+    reach,
+  );
 }
 
 /** Hatching: the frame filled with hatches and outlined, the initial whole over them on a line of the background. */
@@ -141,7 +190,8 @@ function hatching(skeleton: readonly Stroke[], intent: Intent, { main, backgroun
   const gap = between(HATCHING.calmGap, HATCHING.energeticGap, intent.calmEnergetic);
   const angle = intent.structuredLoose < 0.5 ? 0 : HATCHING.looseAngle;
   let lines = '';
-  for (let y = -50; y <= 150; y += gap) lines += `<line x1="-50" y1="${round(y)}" x2="150" y2="${round(y)}" stroke="${main}" stroke-width="${round(gap * HATCHING.width)}"/>`;
+  for (let y = -50; y <= 150; y += gap)
+    lines += `<line x1="-50" y1="${round(y)}" x2="150" y2="${round(y)}" stroke="${main}" stroke-width="${round(gap * HATCHING.width)}"/>`;
   const height = HATCHING.height;
   const weight = weightAt(intent, height) + HATCHING.extraWeight;
   const box = characterBox(50, 50, height);
@@ -161,11 +211,20 @@ function clipped(frame: string, drawing: string, name: string): string {
 }
 
 /** The cells of a grid over a skeleton, at a given step in units of its grid, that the skeleton passes near. */
-function litCells(skeleton: readonly Stroke[], step: number, tolerance: number, from: Point, to: Point): { columns: number; rows: number; lit: boolean[][] } {
+function litCells(
+  skeleton: readonly Stroke[],
+  step: number,
+  tolerance: number,
+  from: Point,
+  to: Point,
+): { columns: number; rows: number; lit: boolean[][] } {
   const columns = Math.round((to[0] - from[0]) / step) + 1;
   const rows = Math.round((to[1] - from[1]) / step) + 1;
   const lit = Array.from({ length: rows }, (_, row) =>
-    Array.from({ length: columns }, (_, column) => distanceToSkeleton(skeleton, [from[0] + column * step, from[1] + row * step]) <= tolerance),
+    Array.from(
+      { length: columns },
+      (_, column) => distanceToSkeleton(skeleton, [from[0] + column * step, from[1] + row * step]) <= tolerance,
+    ),
   );
   return { columns, rows, lit };
 }
@@ -176,7 +235,8 @@ function cell(x: number, y: number, size: number, intent: Intent, colour: string
   const loose = intent.structuredLoose;
   const [cx, cy] = [x + loose * size * CELL_DRIFT * driftX, y + loose * size * CELL_DRIFT * driftY];
   const radius = round(((1 - intent.organicGeometric) * size) / 2);
-  const turned = loose > 0.05 ? ` transform="rotate(${round(loose * CELL_TURN * turn)} ${round(cx)} ${round(cy)})"` : '';
+  const turned =
+    loose > 0.05 ? ` transform="rotate(${round(loose * CELL_TURN * turn)} ${round(cx)} ${round(cy)})"` : '';
   return `<rect x="${round(cx - size / 2)}" y="${round(cy - size / 2)}" width="${round(size)}" height="${round(size)}" rx="${radius}" fill="${colour}"${turned}/>`;
 }
 
@@ -190,7 +250,15 @@ function pixelLetter(skeleton: readonly Stroke[], box: Box, intent: Intent, colo
   lit.forEach((row, r) =>
     row.forEach((on, c) => {
       // Cells that fill their place overlap a little, so that no seam shows between two of them.
-      if (on) drawn += cell(left + size * (c + 0.5), box.y + size * (r + 0.5), size * share + (share > 0.99 ? 0.3 : 0), intent, colour, c + 2 * r);
+      if (on)
+        drawn += cell(
+          left + size * (c + 0.5),
+          box.y + size * (r + 0.5),
+          size * share + (share > 0.99 ? 0.3 : 0),
+          intent,
+          colour,
+          c + 2 * r,
+        );
     }),
   );
   return drawn;

@@ -1,4 +1,16 @@
-import { LICENCE_NAMES, ROLES, type BrandGuide, type PaletteKind, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
+import {
+  LICENCE_NAMES,
+  ROLES,
+  type BrandGuide,
+  type PaletteKind,
+  type Logo,
+  type Role,
+  type SizeName,
+  type SpacingStep,
+  type TypeSetting,
+  type TypeSize,
+  type UsedTypeface,
+} from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
 import { cornerDrawing } from './corner-drawing.ts';
@@ -8,8 +20,6 @@ import { markElement } from './mark-element.ts';
 import { sampleEnlargement, type SampleTextKind } from './sample-enlargement.ts';
 import './sheet.css';
 import './typefaces.css';
-
-
 
 /**
  * A sheet page is laid out at this width, in CSS pixels: A4 in landscape, 297 mm at 96 pixels
@@ -58,7 +68,11 @@ function fitCoverName(name: HTMLElement, sizes: number[]): () => void {
     const holds = (size: number, lines: 1 | 2) => {
       setAt(size, lines);
       // The name is set on a leading of 1: its height counts its lines.
-      return name.scrollWidth <= name.clientWidth && Math.round(name.offsetHeight / size) <= lines && cover.scrollHeight <= cover.clientHeight;
+      return (
+        name.scrollWidth <= name.clientWidth &&
+        Math.round(name.offsetHeight / size) <= lines &&
+        cover.scrollHeight <= cover.clientHeight
+      );
     };
     const { size, lines } = coverNameSetting(sizes, holds);
     setAt(size, lines);
@@ -71,7 +85,8 @@ const watched = new WeakSet<HTMLElement>();
 /** Scales the sheet pages to the width of the sheet, now and whenever that width changes. */
 function fitSheetPages(sheet: HTMLElement): void {
   // The width as it is laid out, to a fraction of a pixel: rounded, it would leave a hairline beside a sheet page.
-  const fit = () => sheet.style.setProperty('--sheet-page-scale', String(sheet.getBoundingClientRect().width / SHEET_PAGE_WIDTH));
+  const fit = () =>
+    sheet.style.setProperty('--sheet-page-scale', String(sheet.getBoundingClientRect().width / SHEET_PAGE_WIDTH));
   fit();
   if (watched.has(sheet)) return;
   watched.add(sheet);
@@ -185,7 +200,11 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     sheetPage('palette', messages.palette, [roles]),
     asField(sheetPage('typography', messages.typography, [families]), guide, fields.typography),
     sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing.drawn]),
-    asField(sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]), guide, fields.spacingAndCorners),
+    asField(
+      sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]),
+      guide,
+      fields.spacingAndCorners,
+    ),
   ];
 
   // The foot of a sheet page: whose brand guide this is, and where the sheet page stands in it. The cover has none.
@@ -227,7 +246,11 @@ function roleItem(guide: BrandGuide, role: Role, messages: Messages, formats: Fo
   item.append(
     element('span', 'sheet-role-name', messages.roles[role]),
     element('code', 'sheet-value', colour),
-    element('span', 'sheet-role-contrast', messages.contrast(`${formats.decimal(contrast)}:1`, messages.roles[pairedWith])),
+    element(
+      'span',
+      'sheet-role-contrast',
+      messages.contrast(`${formats.decimal(contrast)}:1`, messages.roles[pairedWith]),
+    ),
   );
   return item;
 }
@@ -236,7 +259,12 @@ function roleItem(guide: BrandGuide, role: Role, messages: Messages, formats: Fo
  * One family: two letters of it set very large, its name and a sentence set in it, what the
  * brand guide sets in it and at which weight, then where to obtain it and under which licence.
  */
-function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandGuide, messages: Messages, formats: Formats): HTMLElement {
+function familyItem(
+  { name, uses, licence, source }: UsedTypeface,
+  guide: BrandGuide,
+  messages: Messages,
+  formats: Formats,
+): HTMLElement {
   const { settings } = guide.typography;
   // The letters show the drawing of the family, a capital and a lower case: they are no text to read,
   // and stand alone, without the leading of a line of text.
@@ -248,7 +276,11 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandG
   title.style.textTransform = letters.style.textTransform = 'none';
   // The sentence shows the accents, ligatures and punctuation of the family, in the setting of its last use.
   // Set larger than running text, it takes the leading of running text when that is its last use, that of the title otherwise.
-  const sample = setText(element('p', 'sheet-family-sample', messages.sample), settings[uses.at(-1)!], leadingOf(guide, uses.at(-1) === 'body' ? 'body' : 'title'));
+  const sample = setText(
+    element('p', 'sheet-family-sample', messages.sample),
+    settings[uses.at(-1)!],
+    leadingOf(guide, uses.at(-1) === 'body' ? 'body' : 'title'),
+  );
 
   const link = element('a', 'sheet-family-source', new URL(source).hostname) as HTMLAnchorElement;
   link.href = source;
@@ -263,7 +295,13 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandG
   details.append(
     title,
     sample,
-    ...uses.map((use) => element('p', 'sheet-family-use', messages.weight(messages.uses[use], settings[use].weight, formats.decimal(settings[use].tracking)))),
+    ...uses.map((use) =>
+      element(
+        'p',
+        'sheet-family-use',
+        messages.weight(messages.uses[use], settings[use].weight, formats.decimal(settings[use].tracking)),
+      ),
+    ),
     obtain,
   );
   item.append(letters, details);
@@ -276,7 +314,12 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
   bar.style.width = `${size}px`;
 
   const item = element('li', 'sheet-step');
-  item.append(bar, element('code', 'sheet-value', name), element('span', 'sheet-step-name', messages.steps[name]), element('code', 'sheet-value', `${size}px`));
+  item.append(
+    bar,
+    element('code', 'sheet-value', name),
+    element('span', 'sheet-step-name', messages.steps[name]),
+    element('code', 'sheet-value', `${size}px`),
+  );
   return item;
 }
 
@@ -295,7 +338,11 @@ function table(title: string, ...holds: HTMLElement[]): HTMLElement {
  * enlarged by one factor, as large as the page lets them be (sample-enlargement.ts); the notes keep the true values,
  * and the lines under the drawing say how much it is enlarged, when it is, then the ratio of the scale.
  */
-function typeAndSpacingDrawing(guide: BrandGuide, messages: Messages, formats: Formats): { drawn: HTMLElement; fit: () => void } {
+function typeAndSpacingDrawing(
+  guide: BrandGuide,
+  messages: Messages,
+  formats: Formats,
+): { drawn: HTMLElement; fit: () => void } {
   const { settings, sizes: setAs } = guide.typography;
   const has = (name: SizeName) => guide.typeScale.sizes.some((size) => size.name === name);
   const { title, sectionTitles, paragraph, caption } = messages.typeAndSpacingText;
@@ -308,7 +355,11 @@ function typeAndSpacingDrawing(guide: BrandGuide, messages: Messages, formats: F
     row += 1;
     const { size, leading } = sizeNamed(guide, name);
     const set = setText(element('p', 'sheet-sample-text', words), settings[setAs[name]], leading);
-    const cells = [set, element('code', 'sheet-sample-note sheet-sample-size', messages.sizes[name].name), element('code', 'sheet-sample-note sheet-sample-values', `${size}/${formats.decimal(leading)}`)];
+    const cells = [
+      set,
+      element('code', 'sheet-sample-note sheet-sample-size', messages.sizes[name].name),
+      element('code', 'sheet-sample-note sheet-sample-values', `${size}/${formats.decimal(leading)}`),
+    ];
     for (const cell of cells) cell.style.gridRow = String(row);
     sample.append(...cells);
     texts.push({ set, kind, size, leading });
@@ -366,7 +417,11 @@ function typeAndSpacingDrawing(guide: BrandGuide, messages: Messages, formats: F
       drawAt(at, true);
       return {
         overflows: drawn.scrollHeight > drawn.clientHeight || drawn.scrollWidth > drawn.clientWidth,
-        texts: texts.map(({ set, kind, size, leading }) => ({ kind, lines: Math.round(set.offsetHeight / (size * at * leading)), cut: set.scrollWidth > set.clientWidth })),
+        texts: texts.map(({ set, kind, size, leading }) => ({
+          kind,
+          lines: Math.round(set.offsetHeight / (size * at * leading)),
+          cut: set.scrollWidth > set.clientWidth,
+        })),
       };
     });
     drawAt(factor, fits);
@@ -381,14 +436,23 @@ function typeAndSpacingDrawing(guide: BrandGuide, messages: Messages, formats: F
 function cornerItem(radius: number, messages: Messages, formats: Formats): HTMLElement {
   const { svg, enlargement } = cornerDrawing(radius);
   const value = `border-radius: ${radius}${radius > 0 ? 'px' : ''}`;
-  const caption = element('p', 'sheet-corner-caption', enlargement > 1 ? `${value} · ${messages.enlarged(formats.decimal(enlargement))}` : value);
+  const caption = element(
+    'p',
+    'sheet-corner-caption',
+    enlargement > 1 ? `${value} · ${messages.enlarged(formats.decimal(enlargement))}` : value,
+  );
   const item = element('div', 'sheet-corner-item');
   item.append(svg, caption);
   return item;
 }
 
 /** The logo: the mark, then the brand name set as a title of the brand guide; a mark that holds the name alone, the logo on its own. */
-function logoItem({ brandName, mark }: Logo, setting: TypeSetting, { size, leading }: Pick<TypeSize, 'size' | 'leading'>, messages: Messages): HTMLElement {
+function logoItem(
+  { brandName, mark }: Logo,
+  setting: TypeSetting,
+  { size, leading }: Pick<TypeSize, 'size' | 'leading'>,
+  messages: Messages,
+): HTMLElement {
   const drawn = drawnMark({ brandName, mark });
   drawn.setAttribute('class', 'sheet-mark');
   drawn.setAttribute('role', 'img');
@@ -481,7 +545,11 @@ function sizeNamed(guide: BrandGuide, name: TypeSize['name']): TypeSize {
 }
 
 /** Sets the text of an element as the brand guide sets a size: family, weight, case and tracking, and the leading of that size. */
-function setText<Target extends HTMLElement>(target: Target, { family, generic, weight, uppercase, tracking }: TypeSetting, leading: number): Target {
+function setText<Target extends HTMLElement>(
+  target: Target,
+  { family, generic, weight, uppercase, tracking }: TypeSetting,
+  leading: number,
+): Target {
   // The generic family only shows while the file of the family is on its way.
   target.style.fontFamily = `'${family}', ${generic}`;
   target.style.fontWeight = String(weight);

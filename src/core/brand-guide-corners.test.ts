@@ -4,7 +4,8 @@ import { generateBrandGuide } from './brand-guide.ts';
 import { ANY_IMAGE } from './brand-guide.test-helpers.ts';
 
 describe('the corner radius of a brand guide', () => {
-  const radiusAt = (organicGeometric: number) => generateBrandGuide({ pixels: ANY_IMAGE(), intent: { organicGeometric } }).cornerRadius;
+  const radiusAt = (organicGeometric: number) =>
+    generateBrandGuide({ pixels: ANY_IMAGE(), intent: { organicGeometric } }).cornerRadius;
 
   it('rounds the corners by 24 pixels for the most organic intent', () => {
     expect(radiusAt(0)).toBe(24);

@@ -1,7 +1,17 @@
 import { contrastRatio } from './contrast.ts';
 import type { ExtractedColour } from './extract-colours.ts';
 import { between, type Intent } from './intent.ts';
-import { chroma, distanceSquared, hexFromRgb, labFromRgb, rgbFromLab, withChroma, withLightness, type Lab, type Rgb } from './oklab.ts';
+import {
+  chroma,
+  distanceSquared,
+  hexFromRgb,
+  labFromRgb,
+  rgbFromLab,
+  withChroma,
+  withLightness,
+  type Lab,
+  type Rgb,
+} from './oklab.ts';
 
 export const ROLES = ['background', 'text', 'primary', 'secondary', 'accent'] as const;
 
@@ -115,7 +125,11 @@ interface BackgroundChoice {
  * they will be shown. A proposal may still come or go with the intent, when its background
  * starts or stops looking like another's.
  */
-export function proposePalettes(extracted: ExtractedColour[], intent: Intent, leftOut?: ExtractedColour): PaletteProposal[] {
+export function proposePalettes(
+  extracted: ExtractedColour[],
+  intent: Intent,
+  leftOut?: ExtractedColour,
+): PaletteProposal[] {
   const saturation = between(CALM_SATURATION, ENERGETIC_SATURATION, intent.calmEnergetic);
 
   const weighted = extracted.length > 0 ? extracted : [NEUTRAL];
@@ -142,7 +156,11 @@ export function proposePalettes(extracted: ExtractedColour[], intent: Intent, le
   // the dark one always differ, so a single filler is ever kept.
   const fillers: BackgroundChoice[] = [
     ...sources.slice(1).map((from) => ({ kind: 'other' as const, from })),
-    { kind: 'soft', from: asTheImage.from, lightness: asTheImage === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
+    {
+      kind: 'soft',
+      from: asTheImage.from,
+      lightness: asTheImage === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND,
+    },
     { kind: 'soft', from: opposite.from, lightness: opposite === light ? SOFT_LIGHT_BACKGROUND : SOFT_DARK_BACKGROUND },
   ];
 
@@ -165,7 +183,8 @@ export function proposePalettes(extracted: ExtractedColour[], intent: Intent, le
   if (leftOut) {
     const { palette } = buildPalette(sources, { ...chosen[0]!, kind: 'singular' }, saturation, leftOut.lab);
     const shown = JSON.stringify(palette);
-    if (proposals.every((proposal) => JSON.stringify(proposal.palette) !== shown)) proposals.push({ kind: 'singular', palette });
+    if (proposals.every((proposal) => JSON.stringify(proposal.palette) !== shown))
+      proposals.push({ kind: 'singular', palette });
   }
   return proposals;
 }
@@ -186,12 +205,21 @@ export function deriveAccentShare(intent: Intent): number {
  * has are reused at other lightnesses: no hue is invented. Every colour is `saturation`
  * times as colourful as its source, before its lightness is corrected.
  */
-function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: number, accentFrom?: Lab): { palette: Palette; background: Lab } {
+function buildPalette(
+  sources: Lab[],
+  choice: BackgroundChoice,
+  saturation: number,
+  accentFrom?: Lab,
+): { palette: Palette; background: Lab } {
   const saturated = (source: Lab) => withChroma(source, saturation);
   const colourful = (list: Lab[]) => list.filter((lab) => chroma(lab) >= COLOURFUL);
 
   const backgroundSource = choice.from;
-  const textSource = mostContrasting(sources.filter((source) => source !== backgroundSource), backgroundSource) ?? backgroundSource;
+  const textSource =
+    mostContrasting(
+      sources.filter((source) => source !== backgroundSource),
+      backgroundSource,
+    ) ?? backgroundSource;
   const [background, text] = legiblePair(
     saturated(choice.lightness === undefined ? backgroundSource : withLightness(backgroundSource, choice.lightness)),
     saturated(textSource),
@@ -215,15 +243,23 @@ function buildPalette(sources: Lab[], choice: BackgroundChoice, saturation: numb
   const settled: Lab[] = [background, text];
   const settle = (source: Lab, accent = false) => {
     const colour = accent
-      ? legibleAndDistinct(saturated(source), background, text, settled, ACCENT_CONTRAST, (candidate) => apartFrom(candidate, background))
+      ? legibleAndDistinct(saturated(source), background, text, settled, ACCENT_CONTRAST, (candidate) =>
+          apartFrom(candidate, background),
+        )
       : legibleAndDistinct(saturated(source), background, text, settled);
     settled.push(colour);
     return colour;
   };
   // Colours the image provides settle first, so that they are the ones least corrected.
   // The accent, drawn and never set as text, has its own contrast and must be seen on the background.
-  const provided = [primarySource, secondarySource, accentSource].map((source, role) => source && settle(source, role === 2));
-  const [primary, secondary, accent] = provided.map((colour, role) => colour ?? settle(reuse(), role === 2)) as [Lab, Lab, Lab];
+  const provided = [primarySource, secondarySource, accentSource].map(
+    (source, role) => source && settle(source, role === 2),
+  );
+  const [primary, secondary, accent] = provided.map((colour, role) => colour ?? settle(reuse(), role === 2)) as [
+    Lab,
+    Lab,
+    Lab,
+  ];
 
   const colours: Record<Role, Lab> = { background, text, primary, secondary, accent };
   const describe = (role: Role, pairedWith: Role): PaletteColour => ({
@@ -350,7 +386,8 @@ function legibleAndDistinct(
   contrast = OTHER_TEXT_CONTRAST,
   apart: (colour: Lab) => boolean = () => true,
 ): Lab {
-  const legible = (colour: Lab) => Math.max(contrastBetween(colour, background), contrastBetween(colour, text)) >= contrast;
+  const legible = (colour: Lab) =>
+    Math.max(contrastBetween(colour, background), contrastBetween(colour, text)) >= contrast;
   const distinct = (colour: Lab) => looksDifferent(colour, settled);
 
   let apartOnly: Lab | undefined;

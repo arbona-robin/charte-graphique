@@ -57,7 +57,13 @@ function loadModel(): Promise<CLIPVisionModelWithProjection> {
       progress_callback: (progress) => {
         if (progress.status !== 'progress') return;
         const origin = kept.has(new URL(`${MODEL}/${progress.file}`, env.localModelPath).href) ? 'cache' : 'network';
-        send({ type: 'download-progress', file: progress.file, received: progress.loaded, total: progress.total, origin });
+        send({
+          type: 'download-progress',
+          file: progress.file,
+          received: progress.loaded,
+          total: progress.total,
+          origin,
+        });
       },
     });
   }).then((loaded) => {
@@ -73,7 +79,11 @@ async function decode(image: Blob) {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
     const context = canvas.getContext('2d')!;
     context.drawImage(bitmap, 0, 0);
-    return { width: bitmap.width, height: bitmap.height, data: context.getImageData(0, 0, bitmap.width, bitmap.height).data };
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      data: context.getImageData(0, 0, bitmap.width, bitmap.height).data,
+    };
   } finally {
     bitmap.close();
   }
@@ -127,7 +137,10 @@ async function vectorOf(loaded: CLIPVisionModelWithProjection, pixels: Pixels): 
  * Ranks images by closeness to a vector (#42): each read by the model in turn, its progress sent,
  * then put in order by the core's ranking. Used for the marks, nearest to the source image first.
  */
-async function rank({ ranking, vector, images }: Extract<ModelRequest, { type: 'rank' }>, loaded: CLIPVisionModelWithProjection): Promise<void> {
+async function rank(
+  { ranking, vector, images }: Extract<ModelRequest, { type: 'rank' }>,
+  loaded: CLIPVisionModelWithProjection,
+): Promise<void> {
   try {
     const started = performance.now();
     const order = await timed(STEPS.ranking, async () => {

@@ -23,7 +23,10 @@ export type CoverNameLines = 1 | 2 | 'as many as needed';
  * one line or on two, as laid out: the largest size on one line, unless two lines hold it at a size clearly
  * larger; when neither holds at any size, the smallest, on as many lines as it needs.
  */
-export function coverNameSetting(sizes: number[], holds: (size: number, lines: 1 | 2) => boolean): { size: number; lines: CoverNameLines } {
+export function coverNameSetting(
+  sizes: number[],
+  holds: (size: number, lines: 1 | 2) => boolean,
+): { size: number; lines: CoverNameLines } {
   const largestHolding = (lines: 1 | 2) => sizes.filter((size) => holds(size, lines)).at(-1);
   const one = largestHolding(1);
   const two = largestHolding(2);

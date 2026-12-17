@@ -25,12 +25,18 @@ describe('a position on an axis, in words', () => {
 
 describe('the strongest trait of a reading', () => {
   it('is the axis read farthest from its middle, in words', () => {
-    expect(strongestTrait({ calmEnergetic: 0.3, classicModern: 0.5, structuredLoose: 0.92, organicGeometric: 0.4 }, fr)).toBe('très libre');
-    expect(strongestTrait({ calmEnergetic: 0.3, classicModern: 0.5, structuredLoose: 0.55, organicGeometric: 0.4 }, en)).toBe('rather calm');
+    expect(
+      strongestTrait({ calmEnergetic: 0.3, classicModern: 0.5, structuredLoose: 0.92, organicGeometric: 0.4 }, fr),
+    ).toBe('très libre');
+    expect(
+      strongestTrait({ calmEnergetic: 0.3, classicModern: 0.5, structuredLoose: 0.55, organicGeometric: 0.4 }, en),
+    ).toBe('rather calm');
   });
 
   it('is nothing when every axis is read between its poles', () => {
-    expect(strongestTrait({ calmEnergetic: 0.45, classicModern: 0.5, structuredLoose: 0.6, organicGeometric: 0.4 }, fr)).toBeUndefined();
+    expect(
+      strongestTrait({ calmEnergetic: 0.45, classicModern: 0.5, structuredLoose: 0.6, organicGeometric: 0.4 }, fr),
+    ).toBeUndefined();
   });
 });
 
@@ -39,7 +45,9 @@ describe('the figure of the reading', () => {
 
   it('shows one row per axis, the first pole on the left and the second on the right', () => {
     const figure = readingFigure(intent, fr);
-    const rows = [...figure.querySelectorAll('.reading-axis')].map((row) => [...row.querySelectorAll('.reading-pole')].map((pole) => pole.textContent));
+    const rows = [...figure.querySelectorAll('.reading-axis')].map((row) =>
+      [...row.querySelectorAll('.reading-pole')].map((pole) => pole.textContent),
+    );
     expect(rows).toEqual([
       ['calme', 'énergique'],
       ['classique', 'moderne'],
@@ -50,14 +58,28 @@ describe('the figure of the reading', () => {
 
   it('puts the stroke of each axis at the position read, as a share of the rule', () => {
     const figure = readingFigure(intent, fr);
-    const strokes = [...figure.querySelectorAll<SVGLineElement>('.reading-stroke')].map((stroke) => stroke.getAttribute('x1'));
+    const strokes = [...figure.querySelectorAll<SVGLineElement>('.reading-stroke')].map((stroke) =>
+      stroke.getAttribute('x1'),
+    );
     expect(strokes).toEqual(['20%', '50%', '100%', '0%']);
   });
 
   it('graduates each rule in tenths, its ends included, the ticks taller toward the poles and shortest at the middle', () => {
     const rule = readingFigure(intent, fr).querySelector('.reading-rule')!;
     const ticks = [...rule.querySelectorAll('.reading-tick')];
-    expect(ticks.map((tick) => tick.getAttribute('x1'))).toEqual(['0%', '10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%']);
+    expect(ticks.map((tick) => tick.getAttribute('x1'))).toEqual([
+      '0%',
+      '10%',
+      '20%',
+      '30%',
+      '40%',
+      '50%',
+      '60%',
+      '70%',
+      '80%',
+      '90%',
+      '100%',
+    ]);
     const height = (tick: Element) => parseFloat(tick.getAttribute('y2')!) - parseFloat(tick.getAttribute('y1')!);
     expect(height(ticks[5]!)).toBeLessThan(height(ticks[4]!));
     expect(height(ticks[0]!)).toBe(height(ticks[10]!));
@@ -78,6 +100,8 @@ describe('the figure of the reading', () => {
       'très libre',
       'très organique',
     ]);
-    expect([...figure.querySelectorAll('svg')].every((drawing) => drawing.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect([...figure.querySelectorAll('svg')].every((drawing) => drawing.getAttribute('aria-hidden') === 'true')).toBe(
+      true,
+    );
   });
 });

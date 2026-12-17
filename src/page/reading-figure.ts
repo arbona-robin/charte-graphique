@@ -36,7 +36,9 @@ export function positionInWords(axis: Axis, position: number, words: FigureMessa
  * of steps says what was read. Nothing when every axis is read between its poles.
  */
 export function strongestTrait(intent: Intent, words: FigureMessages): string | undefined {
-  const strongest = AXES.reduce((best, axis) => (Math.abs(intent[axis] - 0.5) > Math.abs(intent[best] - 0.5) ? axis : best));
+  const strongest = AXES.reduce((best, axis) =>
+    Math.abs(intent[axis] - 0.5) > Math.abs(intent[best] - 0.5) ? axis : best,
+  );
   const position = intent[strongest];
   return position < RATHER || position > 1 - RATHER ? positionInWords(strongest, position, words) : undefined;
 }
@@ -50,7 +52,11 @@ export function readingFigure(intent: Intent, words: FigureMessages): HTMLElemen
 
   const said = document.createElement('ul');
   said.className = 'visually-hidden';
-  said.append(...AXES.map((axis) => Object.assign(document.createElement('li'), { textContent: positionInWords(axis, intent[axis], words) })));
+  said.append(
+    ...AXES.map((axis) =>
+      Object.assign(document.createElement('li'), { textContent: positionInWords(axis, intent[axis], words) }),
+    ),
+  );
 
   figure.append(said, ...AXES.map((axis, rank) => axisRow(axis, intent[axis], words, rank)));
   return figure;

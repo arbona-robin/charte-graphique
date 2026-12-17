@@ -14,7 +14,14 @@
  * the copies stay still; classic–modern changes nothing.
  */
 import type { Intent } from './intent.ts';
-import { CHARACTER_WIDTH, distanceToSkeleton, drawStrokes, strokeWeight, type Box, type MarkColours } from './mark-strokes.ts';
+import {
+  CHARACTER_WIDTH,
+  distanceToSkeleton,
+  drawStrokes,
+  strokeWeight,
+  type Box,
+  type MarkColours,
+} from './mark-strokes.ts';
 import { GRID, SKELETONS, type Point, type Stroke } from './skeletons.ts';
 
 export const SHRINKING_VARIANTS = ['corner', 'clearest', 'centred', 'row'] as const;
@@ -34,7 +41,12 @@ const LEAST_WEIGHT = 1.4;
 const HALO = 4;
 /** The first copy of a nested arrangement, in the square: its height and its top. */
 const FIRST_HEIGHT = 80;
-const FIRST: Box = { x: 50 - (FIRST_HEIGHT * CHARACTER_WIDTH) / 2, y: 10, width: FIRST_HEIGHT * CHARACTER_WIDTH, height: FIRST_HEIGHT };
+const FIRST: Box = {
+  x: 50 - (FIRST_HEIGHT * CHARACTER_WIDTH) / 2,
+  y: 10,
+  width: FIRST_HEIGHT * CHARACTER_WIDTH,
+  height: FIRST_HEIGHT,
+};
 /** Row: the space between two copies, as a share of the second one's width; the width the row takes and the most height of its first copy; how far its foot line sits below the middle, as a share of that height. */
 const ROW_GAP = 0.18;
 const ROW_WIDTH = 84;
@@ -46,7 +58,11 @@ const CLEARANCE_SAMPLES = 8;
 const weightAt = (intent: Intent, height: number) => Math.max(LEAST_WEIGHT, strokeWeight(intent, height));
 
 /** The four arrangements of an initial, each the inside of a square SVG 100 units wide. */
-export function drawShrinkingScales(initial: string, intent: Intent, colours: ShrinkingColours): Record<ShrinkingVariant, string> {
+export function drawShrinkingScales(
+  initial: string,
+  intent: Intent,
+  colours: ShrinkingColours,
+): Record<ShrinkingVariant, string> {
   const skeleton = SKELETONS[initial]!;
   const still = { ...intent, structuredLoose: 0 };
   const copies = intent.calmEnergetic < 0.5 ? CALM_COPIES : ENERGETIC_COPIES;
@@ -60,7 +76,10 @@ export function drawShrinkingScales(initial: string, intent: Intent, colours: Sh
     [GRID.width * (1 - SCALE), (GRID.height / 2) * (1 - SCALE)],
     [0, (GRID.height / 2) * (1 - SCALE)],
   ];
-  const clearest = spots.reduce((best, spot) => (clearance(skeleton, spot) > clearance(skeleton, best) + 1e-6 ? spot : best), spots[0]!);
+  const clearest = spots.reduce(
+    (best, spot) => (clearance(skeleton, spot) > clearance(skeleton, best) + 1e-6 ? spot : best),
+    spots[0]!,
+  );
   return {
     corner: nested(skeleton, spots[0]!, copies, still, colours),
     clearest: nested(skeleton, clearest, copies, still, colours),
@@ -70,14 +89,25 @@ export function drawShrinkingScales(initial: string, intent: Intent, colours: Sh
 }
 
 /** Copies nested one in the other, each at the same place in the one before, a line of the background around every one but the first. */
-function nested(skeleton: readonly Stroke[], spot: Point, copies: number, intent: Intent, { main, detail, background }: ShrinkingColours): string {
+function nested(
+  skeleton: readonly Stroke[],
+  spot: Point,
+  copies: number,
+  intent: Intent,
+  { main, detail, background }: ShrinkingColours,
+): string {
   let box = FIRST;
   let drawn = '';
   for (let copy = 0; copy < copies; copy++) {
     const weight = weightAt(intent, box.height);
     if (copy > 0) drawn += drawStrokes(skeleton, box, intent, background, weight + HALO);
     drawn += drawStrokes(skeleton, box, intent, copy % 2 ? detail : main, weight);
-    box = { x: box.x + (spot[0] / GRID.width) * box.width, y: box.y + (spot[1] / GRID.height) * box.height, width: box.width * SCALE, height: box.height * SCALE };
+    box = {
+      x: box.x + (spot[0] / GRID.width) * box.width,
+      y: box.y + (spot[1] / GRID.height) * box.height,
+      width: box.width * SCALE,
+      height: box.height * SCALE,
+    };
   }
   return drawn;
 }
@@ -93,7 +123,13 @@ function row(skeleton: readonly Stroke[], copies: number, intent: Intent, { main
   let drawn = '';
   shares.forEach((share, copy) => {
     const height = share * unit;
-    drawn += drawStrokes(skeleton, { x, y: foot - height, width: height * CHARACTER_WIDTH, height }, intent, copy % 2 ? detail : main, weightAt(intent, height));
+    drawn += drawStrokes(
+      skeleton,
+      { x, y: foot - height, width: height * CHARACTER_WIDTH, height },
+      intent,
+      copy % 2 ? detail : main,
+      weightAt(intent, height),
+    );
     x += height * CHARACTER_WIDTH + gap * unit;
   });
   return drawn;
@@ -107,7 +143,13 @@ function clearance(skeleton: readonly Stroke[], [x, y]: Point): number {
     for (let rank = 1; rank < stroke.length; rank++) {
       const [[ax, ay], [bx, by]] = [stroke[rank - 1]!, stroke[rank]!];
       for (let step = 0; step <= CLEARANCE_SAMPLES; step++) {
-        sum += Math.min(1, distanceToSkeleton(skeleton, [x + SCALE * (ax + ((bx - ax) * step) / CLEARANCE_SAMPLES), y + SCALE * (ay + ((by - ay) * step) / CLEARANCE_SAMPLES)]));
+        sum += Math.min(
+          1,
+          distanceToSkeleton(skeleton, [
+            x + SCALE * (ax + ((bx - ax) * step) / CLEARANCE_SAMPLES),
+            y + SCALE * (ay + ((by - ay) * step) / CLEARANCE_SAMPLES),
+          ]),
+        );
         count++;
       }
     }

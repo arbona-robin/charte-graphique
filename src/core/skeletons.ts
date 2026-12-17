@@ -64,8 +64,9 @@ export const SKELETONS: Readonly<Record<string, readonly Stroke[]>> = {
 /** The capitals that have no skeleton of their own and no accent to lose, and the capital drawn in their place. */
 export const DRAWN_AS: Readonly<Record<string, string>> = { Œ: 'O', Æ: 'A', Ø: 'O', Ł: 'L', Đ: 'D' };
 
-
 /** The characters of a text the skeletons can draw, in order, as the capitals or digits they are drawn as: a letter loses its accent, a digit its width or style. */
 export function drawableCharacters(text: string): string[] {
-  return [...text.normalize('NFKD').toUpperCase()].map((written) => DRAWN_AS[written] ?? written).filter((character) => Object.hasOwn(SKELETONS, character));
+  return [...text.normalize('NFKD').toUpperCase()]
+    .map((written) => DRAWN_AS[written] ?? written)
+    .filter((character) => Object.hasOwn(SKELETONS, character));
 }

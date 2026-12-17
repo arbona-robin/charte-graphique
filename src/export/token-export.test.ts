@@ -9,14 +9,24 @@ const englishTokens = (guide: BrandGuide) => exportTokens(guide, 'en');
 const PIXELS = {
   width: 5,
   height: 1,
-  data: new Uint8ClampedArray([[120, 140, 90], [150, 110, 100], [100, 130, 160], [240, 236, 228], [160, 120, 60]].flatMap((rgb) => [...rgb, 255])),
+  data: new Uint8ClampedArray(
+    [
+      [120, 140, 90],
+      [150, 110, 100],
+      [100, 130, 160],
+      [240, 236, 228],
+      [160, 120, 60],
+    ].flatMap((rgb) => [...rgb, 255]),
+  ),
 };
 
 const guideOf = (inputs: Omit<BrandGuideInputs, 'pixels'> = {}) => generateBrandGuide({ pixels: PIXELS, ...inputs });
 
 /** The custom properties a CSS text declares, by name. */
 function propertiesOf(css: string): Record<string, string> {
-  return Object.fromEntries([...css.matchAll(/^\s*(--[a-z0-9-]+):\s*([^;]+);$/gm)].map(([, name, value]) => [name!, value!]));
+  return Object.fromEntries(
+    [...css.matchAll(/^\s*(--[a-z0-9-]+):\s*([^;]+);$/gm)].map(([, name, value]) => [name!, value!]),
+  );
 }
 
 describe('the token export of a brand guide', () => {
@@ -88,13 +98,28 @@ describe('the token export of a brand guide', () => {
     const modern = guideOf({ intent: { classicModern: 1 } });
 
     expect(Object.keys(propertiesOf(englishTokens(modern)))).toEqual([
-      '--color-background', '--color-text', '--color-primary', '--color-secondary', '--color-accent',
-      '--font-headings', '--font-body',
-      '--font-weight-headings', '--font-weight-body',
-      '--letter-spacing-headings', '--letter-spacing-body',
-      '--text-transform-headings', '--text-transform-body',
-      '--font-size-body', '--line-height-body', '--font-size-title', '--line-height-title',
-      '--space-xs', '--space-s', '--space-m', '--space-l', '--space-xl',
+      '--color-background',
+      '--color-text',
+      '--color-primary',
+      '--color-secondary',
+      '--color-accent',
+      '--font-headings',
+      '--font-body',
+      '--font-weight-headings',
+      '--font-weight-body',
+      '--letter-spacing-headings',
+      '--letter-spacing-body',
+      '--text-transform-headings',
+      '--text-transform-body',
+      '--font-size-body',
+      '--line-height-body',
+      '--font-size-title',
+      '--line-height-title',
+      '--space-xs',
+      '--space-s',
+      '--space-m',
+      '--space-l',
+      '--space-xl',
     ]);
   });
 
@@ -177,7 +202,9 @@ describe('the token export of a brand guide', () => {
     expect(other.typography.settings.headings.family).not.toBe(first.typography.settings.headings.family);
     expect(englishTokens(guideOf())).toBe(englishTokens(first));
     expect(propertiesOf(englishTokens(other))['--color-background']).toBe(other.palette.background.colour);
-    expect(propertiesOf(englishTokens(other))['--font-headings']).toContain(`'${other.typography.settings.headings.family}'`);
+    expect(propertiesOf(englishTokens(other))['--font-headings']).toContain(
+      `'${other.typography.settings.headings.family}'`,
+    );
     expect(englishTokens(other)).not.toBe(englishTokens(first));
   });
 
@@ -187,7 +214,9 @@ describe('the token export of a brand guide', () => {
 
     const french = exportTokens(classic, 'fr');
 
-    expect(french).toContain('  /* Tailles des titres\u00a0: subheading, heading, title, display. Tailles du texte courant\u00a0: caption, body. */\n  --font-size-caption:');
+    expect(french).toContain(
+      '  /* Tailles des titres\u00a0: subheading, heading, title, display. Tailles du texte courant\u00a0: caption, body. */\n  --font-size-caption:',
+    );
     expect(french).toContain(`/* ${headings!.name}\u00a0: SIL Open Font License 1.1, ${headings!.source} */`);
     expect(propertiesOf(french)).toEqual(propertiesOf(englishTokens(classic)));
   });

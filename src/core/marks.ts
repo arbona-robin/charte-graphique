@@ -84,7 +84,9 @@ export function inFamilyOrder(candidates: readonly Mark[], order: readonly MarkI
   const familyRank = (mark: Mark) => rankOf(order.findIndex(({ family }) => family === mark.family));
   const variantRank = (mark: Mark) => rankOf(order.findIndex((identity) => isSameMark(identity, mark)));
   // A stable sort: candidates of equal rank keep their declaration order.
-  return [...candidates].sort((one, other) => familyRank(one) - familyRank(other) || variantRank(one) - variantRank(other));
+  return [...candidates].sort(
+    (one, other) => familyRank(one) - familyRank(other) || variantRank(one) - variantRank(other),
+  );
 }
 
 /**

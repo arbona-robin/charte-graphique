@@ -63,7 +63,9 @@
   margin-bottom: -6px;
 }
 /* A step ahead cannot be reached yet: the same ink, lighter, as the example name of an empty field. */
-.step-ahead { opacity: 0.45; }
+.step-ahead {
+  opacity: 0.45;
+}
 
 .step-area {
   grid-column: 2;
@@ -88,7 +90,9 @@
   justify-items: start;
   max-width: 720px;
 }
-.step > * { grid-column: 1 / -1; }
+.step > * {
+  grid-column: 1 / -1;
+}
 .step > .step-title {
   grid-column: 1;
   grid-row: 1;
@@ -99,17 +103,27 @@
   white-space: nowrap;
 }
 .step[hidden],
-.step [hidden] { display: none; }
+.step [hidden] {
+  display: none;
+}
 .step > p,
-.step-title { margin: 0; }
+.step-title {
+  margin: 0;
+}
 /*
  * A step's title takes the focus when the step is shown, so that assistive technology reads it and
  * the keyboard goes on from there; it is not a control, so it shows no frame, which would make it
  * look like a field (#63). Links, fields and proposals keep their visible focus.
  */
-.step-title:focus { outline: none; }
-.step > .step-explained { margin-bottom: calc(var(--gap-groups) - 8px); }
-.step .link { cursor: pointer; }
+.step-title:focus {
+  outline: none;
+}
+.step > .step-explained {
+  margin-bottom: calc(var(--gap-groups) - 8px);
+}
+.step .link {
+  cursor: pointer;
+}
 /* The link that validates the step stands apart, in a group of its own: lower down, on the right of the block. */
 .step > .step-validate {
   justify-self: end;
@@ -146,7 +160,9 @@
 }
 
 /* The brand name: text of the page with a rule under it, and nothing around it. */
-.field-label { display: block; }
+.field-label {
+  display: block;
+}
 .field {
   display: block;
   justify-self: stretch;
@@ -157,7 +173,9 @@
   border-radius: 0;
   background: none;
   color: inherit;
-  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  transition:
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
 }
 /*
  * In focus, the rule alone thickens and takes the colour of the focus: a frame around a
@@ -169,7 +187,9 @@
   box-shadow: 0 1px 0 var(--focus);
 }
 @media (prefers-reduced-motion: reduce) {
-  .field { transition: none; }
+  .field {
+    transition: none;
+  }
 }
 /* The example name that stands in for an empty field: the same ink, lighter. */
 .field::placeholder {
@@ -182,7 +202,9 @@
  * than at the image step, a reminder of the image read, so that the figure and the link onwards show
  * without scrolling in a window 900 pixels high (#63). Working value.
  */
-.reading-preview { max-height: 28vh; }
+.reading-preview {
+  max-height: 28vh;
+}
 
 /*
  * What the model read (#48): a semantic differential in hairlines, one row per axis, its first pole
@@ -197,8 +219,12 @@
   align-items: center;
   margin-top: 8px;
 }
-.reading-axis { display: contents; }
-.reading-pole--first { text-align: right; }
+.reading-axis {
+  display: contents;
+}
+.reading-pole--first {
+  text-align: right;
+}
 .reading-rule {
   display: block;
   width: 100%;
@@ -210,7 +236,9 @@
   stroke-width: 1px;
 }
 .reading-hairline,
-.reading-tick { stroke-opacity: 0.35; }
+.reading-tick {
+  stroke-opacity: 0.35;
+}
 
 /*
  * Transitions (#60, ADR 0015): text shows at once, as the brand has it; only a change of state moves,
@@ -219,21 +247,38 @@
  * Nothing moves when the visitor asks for less motion.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :root { --motion: 150ms; }
+  :root {
+    --motion: 150ms;
+  }
   @keyframes step-in {
-    from { opacity: 0; transform: translateY(6px); }
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
   @keyframes fade-in {
-    from { opacity: 0; }
+    from {
+      opacity: 0;
+    }
   }
   @keyframes stroke-in {
-    from { transform: translateX(var(--from)); }
+    from {
+      transform: translateX(var(--from));
+    }
   }
-  .step:not([hidden]) { animation: step-in var(--motion) ease-out; }
-  .source-preview:not([hidden]) { animation: fade-in calc(var(--motion) * 1.5) ease-out; }
+  .step:not([hidden]) {
+    animation: step-in var(--motion) ease-out;
+  }
+  .source-preview:not([hidden]) {
+    animation: fade-in calc(var(--motion) * 1.5) ease-out;
+  }
   .link,
-  .proposal-caption { transition: opacity var(--motion) ease-out; }
-  .proposal { transition: border-color var(--motion) ease-out; }
+  .proposal-caption {
+    transition: opacity var(--motion) ease-out;
+  }
+  .proposal {
+    transition: border-color var(--motion) ease-out;
+  }
   .reading-stroke {
     transform-box: view-box;
     animation: stroke-in calc(var(--motion) * 4) cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -249,9 +294,13 @@
   border: 0;
   min-width: 0;
 }
-.proposals { display: grid; }
+.proposals {
+  display: grid;
+}
 /* Palettes and typographies one per line; the marks side by side. */
-.proposals--stacked { gap: 16px; }
+.proposals--stacked {
+  gap: 16px;
+}
 .proposals--side-by-side {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 20px;
@@ -267,14 +316,18 @@
   grid-template-rows: subgrid;
   row-gap: 6px;
 }
-.proposals--side-by-side .proposal-caption { align-self: start; }
+.proposals--side-by-side .proposal-caption {
+  align-self: start;
+}
 
 .proposal {
   display: grid;
   gap: 6px;
   cursor: pointer;
 }
-.proposal-caption { margin: 0; }
+.proposal-caption {
+  margin: 0;
+}
 
 /*
  * The sign of the kept proposal (#63, chosen by the author among three): a rule of ink, and its
@@ -288,7 +341,9 @@
   --kept-rule: 4px;
   --kept-rule-gap: 14px;
 }
-.visually-hidden:not(:checked) + .proposal .proposal-caption { opacity: 0.6; }
+.visually-hidden:not(:checked) + .proposal .proposal-caption {
+  opacity: 0.6;
+}
 
 /*
  * Stacked, the rule stands on the left, in the margin: the proposals keep the edge and the width
@@ -299,14 +354,18 @@
   padding-left: var(--kept-rule-gap);
   margin-left: calc(-1 * (var(--kept-rule) + var(--kept-rule-gap)));
 }
-.proposals--stacked .visually-hidden:checked + .proposal { border-left-color: var(--ink); }
+.proposals--stacked .visually-hidden:checked + .proposal {
+  border-left-color: var(--ink);
+}
 
 /* Side by side, the rule lies under the drawing: on the left it read as a line between two columns. */
 .proposals--side-by-side .proposal {
   border-bottom: var(--kept-rule) solid transparent;
   padding-bottom: 8px;
 }
-.proposals--side-by-side .visually-hidden:checked + .proposal { border-bottom-color: var(--ink); }
+.proposals--side-by-side .visually-hidden:checked + .proposal {
+  border-bottom-color: var(--ink);
+}
 
 /*
  * Stacked, the kept proposal says it is chosen beside its name: the word is held by every name and
@@ -317,8 +376,12 @@
   visibility: hidden;
   opacity: 0.6;
 }
-.visually-hidden:checked + .proposal .proposal-chosen { visibility: visible; }
-.proposals--side-by-side .proposal-chosen { display: none; }
+.visually-hidden:checked + .proposal .proposal-chosen {
+  visibility: visible;
+}
+.proposals--side-by-side .proposal-chosen {
+  display: none;
+}
 
 /*
  * A palette: one wide band of its five colours, the background the widest. Its height lets four
@@ -339,7 +402,10 @@
 }
 
 /* A typography: the brand name as a heading in its faces, a line of running text under it. */
-.type-sample { display: grid; gap: 4px; }
+.type-sample {
+  display: grid;
+  gap: 4px;
+}
 .type-sample-heading {
   font-size: 40px;
   line-height: 1.1;
@@ -362,7 +428,9 @@
 }
 
 /* A sentence said on a narrow screen only (#63): that the PDF is the version of the brand guide to read. */
-.narrow-only { display: none; }
+.narrow-only {
+  display: none;
+}
 
 /* On a phone, one column: the wordmark, the steps, then the current step under them. */
 @media (max-width: 720px) {
@@ -383,17 +451,25 @@
    * at each stays on a wider screen. The row of steps says where the visitor stands, so the step's own
    * count goes; the step's title takes a breath after the row.
    */
-  .step-column { margin-bottom: calc(var(--gap-groups) - var(--gap-statements)); }
+  .step-column {
+    margin-bottom: calc(var(--gap-groups) - var(--gap-statements));
+  }
   .step-list {
     display: flex;
     flex-wrap: wrap;
     gap: 2px 18px;
   }
   .step-chosen,
-  .step > .step-count { display: none; }
+  .step > .step-count {
+    display: none;
+  }
   /* On a phone the text above it takes more lines: the source image is smaller still at the reading step, so that the link onwards comes as near to the fold as the text allows. Working value. */
-  .reading-preview { max-height: 16vh; }
-  .narrow-only { display: inline; }
+  .reading-preview {
+    max-height: 16vh;
+  }
+  .narrow-only {
+    display: inline;
+  }
 }
 
 /* The sheet pages, one under the other: empty space parts them, with no rule and no shadow. That space is the tool's own (docs/adr/0004). */
@@ -416,20 +492,27 @@
   .page-header,
   .step-column,
   .step,
-  #status { display: none; }
-  .sheet { display: block; }
+  #status {
+    display: none;
+  }
+  .sheet {
+    display: block;
+  }
   /* No colour of the Arbona brand on paper: where a sheet page ends, the paper shows. */
   html,
-  body { background: none; }
+  body {
+    background: none;
+  }
 }
-
 
 /*
  * The status line takes no room while it has nothing to say, except at the image step once an
  * image is shown: there it says the model is reading the image and then falls silent, and its
  * line stays, so that the validation under it does not climb under the pointer (#63).
  */
-#status:empty { display: none; }
+#status:empty {
+  display: none;
+}
 .step[data-step='image']:has(#source-preview:not([hidden])) > #status {
   display: block;
   min-height: 1lh;

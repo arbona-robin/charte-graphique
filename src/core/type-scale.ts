@@ -81,7 +81,9 @@ export function deriveTypeScale(intent: Intent): TypeScale {
   const leadingOf = (name: SizeName, size: number) =>
     RUNNING_TEXT_SIZES.includes(name)
       ? hundredth(bodyLeading)
-      : hundredth(Math.min(OPENEST_HEADING, Math.max(TIGHTEST_HEADING, titleLeading * (titleSize / size) ** LEADING_BY_SIZE)));
+      : hundredth(
+          Math.min(OPENEST_HEADING, Math.max(TIGHTEST_HEADING, titleLeading * (titleSize / size) ** LEADING_BY_SIZE)),
+        );
 
   const sizes = SIZE_NAMES.map((name, rank) => {
     const size = sizeOf(rank);

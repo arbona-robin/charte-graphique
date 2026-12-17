@@ -34,7 +34,9 @@ export interface Typography {
 }
 
 /** Each size set as running text or as a heading; its leading is set by the type scale. */
-const SIZES = Object.fromEntries(SIZE_NAMES.map((name) => [name, RUNNING_TEXT_SIZES.includes(name) ? 'body' : 'headings'])) as Record<SizeName, TypefaceUse>;
+const SIZES = Object.fromEntries(
+  SIZE_NAMES.map((name) => [name, RUNNING_TEXT_SIZES.includes(name) ? 'body' : 'headings']),
+) as Record<SizeName, TypefaceUse>;
 
 /** Weights from a calm intent to an energetic one, before a family's range limits them. Working values. */
 const CALM_BODY_WEIGHT = 300;
@@ -68,10 +70,15 @@ const PROPOSAL_COUNT = 3;
 export function proposeTypographies(intent: Intent): Typography[] {
   const modern = intent.classicModern >= 0.5;
   const suiting = (...uses: TypefaceUse[]) =>
-    nearestFirst(TYPEFACE_SELECTION.filter(({ suits }) => uses.every((use) => (suits as readonly TypefaceUse[]).includes(use))), intent);
+    nearestFirst(
+      TYPEFACE_SELECTION.filter(({ suits }) => uses.every((use) => (suits as readonly TypefaceUse[]).includes(use))),
+      intent,
+    );
 
   const bodyWeight = between(CALM_BODY_WEIGHT, ENERGETIC_BODY_WEIGHT, intent.calmEnergetic);
-  const headingWeight = modern ? bodyWeight : between(CALM_HEADING_WEIGHT, ENERGETIC_HEADING_WEIGHT, intent.calmEnergetic);
+  const headingWeight = modern
+    ? bodyWeight
+    : between(CALM_HEADING_WEIGHT, ENERGETIC_HEADING_WEIGHT, intent.calmEnergetic);
   const forBody = suiting('body');
   // To the nearest hundredth, never the negative zero a small negative value rounds to: the sheet would write it "-0".
   const hundredth = (value: number) => Math.round(value * 100) / 100 || 0;
@@ -79,11 +86,18 @@ export function proposeTypographies(intent: Intent): Typography[] {
     ? between(CALM_CAPITALS_TRACKING, ENERGETIC_CAPITALS_TRACKING, intent.calmEnergetic)
     : between(CALM_HEADING_TRACKING, ENERGETIC_HEADING_TRACKING, intent.calmEnergetic);
 
-  const usedFor = ({ name, licence, source }: Typeface, uses: TypefaceUse[]): UsedTypeface => ({ name, uses, licence, source });
+  const usedFor = ({ name, licence, source }: Typeface, uses: TypefaceUse[]): UsedTypeface => ({
+    name,
+    uses,
+    licence,
+    source,
+  });
   return (modern ? suiting('headings', 'body') : suiting('headings')).slice(0, PROPOSAL_COUNT).map((headingFamily) => {
     const bodyFamily = modern ? headingFamily : forBody.find((family) => family !== headingFamily)!;
     return {
-      families: modern ? [usedFor(headingFamily, ['headings', 'body'])] : [usedFor(headingFamily, ['headings']), usedFor(bodyFamily, ['body'])],
+      families: modern
+        ? [usedFor(headingFamily, ['headings', 'body'])]
+        : [usedFor(headingFamily, ['headings']), usedFor(bodyFamily, ['body'])],
       hierarchy: modern ? 'case-and-tracking' : 'size-and-weight',
       settings: {
         headings: {

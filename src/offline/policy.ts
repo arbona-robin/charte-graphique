@@ -31,7 +31,11 @@ export interface Asked {
 export function policyFor({ url, method, mode }: Asked, site: string): Policy {
   const address = new URL(url);
   if (method !== 'GET' || address.origin !== new URL(site).origin) return 'pass';
-  if (address.pathname.startsWith(new URL(`${import.meta.env.BASE_URL}models/`, site).pathname) || RUNTIME.test(address.pathname)) return 'pass';
+  if (
+    address.pathname.startsWith(new URL(`${import.meta.env.BASE_URL}models/`, site).pathname) ||
+    RUNTIME.test(address.pathname)
+  )
+    return 'pass';
   if (mode === 'navigate') return 'network-first';
   const assets = new URL(`${import.meta.env.BASE_URL}assets/`, site).pathname;
   return address.pathname.startsWith(assets) ? 'cache-first' : 'network-first';

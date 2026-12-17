@@ -50,25 +50,37 @@ export function cornerDrawing(radius: number): CornerDrawing {
 
   // The band: along the top, round the corner on the true arc, down the right edge, and back inside it.
   const inner = drawn - BAND;
-  const band = drawn > 0
-    ? `M0 0 H${centre.x} A${drawn} ${drawn} 0 0 1 ${SIDE} ${drawn} V${SIDE} H${SIDE - BAND} V${drawn} A${inner} ${inner} 0 0 0 ${centre.x} ${BAND} H0 Z`
-    : `M0 0 H${SIDE} V${SIDE} H${SIDE - BAND} V${BAND} H0 Z`;
+  const band =
+    drawn > 0
+      ? `M0 0 H${centre.x} A${drawn} ${drawn} 0 0 1 ${SIDE} ${drawn} V${SIDE} H${SIDE - BAND} V${drawn} A${inner} ${inner} 0 0 0 ${centre.x} ${BAND} H0 Z`
+      : `M0 0 H${SIDE} V${SIDE} H${SIDE - BAND} V${BAND} H0 Z`;
   svg.append(shape('path', { class: 'sheet-corner-band', d: band, style: 'fill: var(--guide-accent)' }));
 
   // The construction: the circle and one radius, or a right-angle mark; the note stands from the centre or from the mark's angle.
-  const construction = shape('g', { class: 'sheet-corner-construction', style: 'fill: none; stroke: var(--guide-text)' });
+  const construction = shape('g', {
+    class: 'sheet-corner-construction',
+    style: 'fill: none; stroke: var(--guide-text)',
+  });
   let noted: { x: number; y: number };
   if (drawn > 0) {
     const circle = drawn - 1 - INSET;
     const reach = circle * Math.SQRT1_2;
     construction.append(
       shape('circle', { cx: centre.x, cy: centre.y, r: circle, 'stroke-width': CIRCLE_LINE }),
-      shape('line', { x1: centre.x, y1: centre.y, x2: centre.x + reach, y2: centre.y - reach, 'stroke-width': RADIUS_LINE }),
+      shape('line', {
+        x1: centre.x,
+        y1: centre.y,
+        x2: centre.x + reach,
+        y2: centre.y - reach,
+        'stroke-width': RADIUS_LINE,
+      }),
     );
     noted = centre;
   } else {
     noted = { x: SIDE - RIGHT_ANGLE, y: RIGHT_ANGLE };
-    construction.append(shape('path', { d: `M${noted.x} ${INSET} V${noted.y} H${SIDE - INSET}`, 'stroke-width': RADIUS_LINE }));
+    construction.append(
+      shape('path', { d: `M${noted.x} ${INSET} V${noted.y} H${SIDE - INSET}`, 'stroke-width': RADIUS_LINE }),
+    );
   }
 
   // The text's colour is guaranteed on the background, the background's on the accent (ADR 0014): where the construction
@@ -81,8 +93,29 @@ export function cornerDrawing(radius: number): CornerDrawing {
   svg.append(clip, construction, onBand);
 
   // The centre and the note stand off the band, on the background.
-  if (drawn > 0) svg.append(shape('circle', { class: 'sheet-corner-centre', cx: centre.x, cy: centre.y, r: CENTRE_DOT, style: 'fill: var(--guide-text)' }));
-  svg.append(shape('text', { class: 'sheet-corner-label', x: noted.x - NOTE_OFFSET.x, y: noted.y + NOTE_OFFSET.y, 'text-anchor': 'end', style: 'fill: var(--guide-text)' }, drawn > 0 ? `r ${radius}px` : '90°'));
+  if (drawn > 0)
+    svg.append(
+      shape('circle', {
+        class: 'sheet-corner-centre',
+        cx: centre.x,
+        cy: centre.y,
+        r: CENTRE_DOT,
+        style: 'fill: var(--guide-text)',
+      }),
+    );
+  svg.append(
+    shape(
+      'text',
+      {
+        class: 'sheet-corner-label',
+        x: noted.x - NOTE_OFFSET.x,
+        y: noted.y + NOTE_OFFSET.y,
+        'text-anchor': 'end',
+        style: 'fill: var(--guide-text)',
+      },
+      drawn > 0 ? `r ${radius}px` : '90°',
+    ),
+  );
   return { svg, enlargement };
 }
 

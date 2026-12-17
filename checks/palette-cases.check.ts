@@ -16,7 +16,11 @@ async function decode(file: string): Promise<SourcePixels> {
   const image = sharp(join(cases, file)).autoOrient();
   const stored = await image.metadata();
   const { width, height } = analysedSize(stored.autoOrient.width, stored.autoOrient.height);
-  const { data } = await image.resize(width, height, { fit: 'fill' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data } = await image
+    .resize(width, height, { fit: 'fill' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   return { width, height, data: new Uint8ClampedArray(data) };
 }
 

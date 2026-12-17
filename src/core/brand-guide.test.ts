@@ -1,7 +1,18 @@
 /** The brand guide: its palette, and what generating it always gives. */
 import { describe, expect, it } from 'vitest';
 import { generateBrandGuide, TYPEFACE_SELECTION } from './brand-guide.ts';
-import { ANY_IMAGE, DIFFICULT_IMAGES, EXTREME_INTENTS, ROLES, colourfulness, contrastBetween, pixelsOf, stack, times, type Rgb } from './brand-guide.test-helpers.ts';
+import {
+  ANY_IMAGE,
+  DIFFICULT_IMAGES,
+  EXTREME_INTENTS,
+  ROLES,
+  colourfulness,
+  contrastBetween,
+  pixelsOf,
+  stack,
+  times,
+  type Rgb,
+} from './brand-guide.test-helpers.ts';
 import { rgbFromHex } from './oklab.ts';
 
 describe('the palette of a brand guide', () => {
@@ -14,7 +25,8 @@ describe('the palette of a brand guide', () => {
   });
 
   describe.each(Object.entries(DIFFICULT_IMAGES))('from %s', (_, colours) => {
-    const proposals = () => generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals.map(({ palette }) => palette);
+    const proposals = () =>
+      generateBrandGuide({ pixels: pixelsOf(colours) }).paletteProposals.map(({ palette }) => palette);
 
     it('offers three or four palette proposals, all different', () => {
       const offered = proposals();
@@ -46,7 +58,9 @@ describe('the palette of a brand guide', () => {
       for (const [i, background] of backgrounds.entries()) {
         for (const other of backgrounds.slice(i + 1)) {
           const sameLightness = contrastBetween(background, other) < 1.2;
-          const sameHue = rgbFromHex(background).every((byte, channel) => Math.abs(byte - rgbFromHex(other)[channel]!) < 8);
+          const sameHue = rgbFromHex(background).every(
+            (byte, channel) => Math.abs(byte - rgbFromHex(other)[channel]!) < 8,
+          );
           expect(sameLightness && sameHue).toBe(false);
         }
       }
@@ -78,7 +92,9 @@ describe('the palette of a brand guide', () => {
 
           expect(['background', 'text']).toContain(pairedWith);
           // The accent is drawn, never set as text: it needs the contrast of a graphic (#54).
-          expect(contrastBetween(colour, palette[pairedWith].colour)).toBeGreaterThanOrEqual(role === 'accent' ? 3 : 4.5);
+          expect(contrastBetween(colour, palette[pairedWith].colour)).toBeGreaterThanOrEqual(
+            role === 'accent' ? 3 : 4.5,
+          );
         }
       }
     });
@@ -119,16 +135,21 @@ describe('the palette of a brand guide', () => {
     expect(guide.paletteProposals).toEqual(byDefault.paletteProposals);
   });
 
-  it.each([-1, 7, 1.5, Number.NaN])('keeps the first proposal when asked for proposal %s, which does not exist', (chosen) => {
-    const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
+  it.each([-1, 7, 1.5, Number.NaN])(
+    'keeps the first proposal when asked for proposal %s, which does not exist',
+    (chosen) => {
+      const pixels = pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
 
-    const guide = generateBrandGuide({ pixels, keptProposals: { palette: chosen } });
+      const guide = generateBrandGuide({ pixels, keptProposals: { palette: chosen } });
 
-    expect(guide.palette).toEqual(guide.paletteProposals[0]!.palette);
-  });
+      expect(guide.palette).toEqual(guide.paletteProposals[0]!.palette);
+    },
+  );
 
   it('puts a dark background first for a dark image', () => {
-    const { palette, paletteProposals } = generateBrandGuide({ pixels: pixelsOf(DIFFICULT_IMAGES['a very dark image']!) });
+    const { palette, paletteProposals } = generateBrandGuide({
+      pixels: pixelsOf(DIFFICULT_IMAGES['a very dark image']!),
+    });
 
     expect(paletteProposals[0]!.kind).toBe('dark');
     expect(contrastBetween(palette.background.colour, '#ffffff')).toBeGreaterThanOrEqual(14);
@@ -212,8 +233,14 @@ describe('generateBrandGuide', () => {
 
   it('extracts at most five colours', () => {
     const pixels = pixelsOf([
-      [255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0],
-      [0, 255, 255], [255, 0, 255], [0, 0, 0], [255, 255, 255],
+      [255, 0, 0],
+      [0, 255, 0],
+      [0, 0, 255],
+      [255, 255, 0],
+      [0, 255, 255],
+      [255, 0, 255],
+      [0, 0, 0],
+      [255, 255, 255],
     ]);
 
     expect(generateBrandGuide({ pixels }).extractedColours).toHaveLength(5);
@@ -229,14 +256,22 @@ describe('generateBrandGuide', () => {
   });
 
   it('counts colours the eye cannot tell apart as one', () => {
-    const pixels = pixelsOf([[200, 100, 47], [200, 100, 48]]);
+    const pixels = pixelsOf([
+      [200, 100, 47],
+      [200, 100, 48],
+    ]);
 
     expect(generateBrandGuide({ pixels }).extractedColours).toHaveLength(1);
   });
 
   it('draws several colours, all of them orange, from an image of close oranges', () => {
     const oranges: Rgb[] = [
-      [220, 105, 20], [225, 110, 25], [230, 120, 30], [235, 130, 40], [240, 140, 50], [245, 150, 60],
+      [220, 105, 20],
+      [225, 110, 25],
+      [230, 120, 30],
+      [235, 130, 40],
+      [240, 140, 50],
+      [245, 150, 60],
     ];
 
     const { extractedColours } = generateBrandGuide({ pixels: pixelsOf(oranges) });
@@ -280,7 +315,11 @@ describe('generateBrandGuide', () => {
   it('leaves out the few blended pixels at the edges of flat shapes', () => {
     // A flat mark in three colours, reduced in size: where two shapes meet, a handful of pixels mix them.
     const flat: Rgb[] = [...times(1500, [228, 87, 46]), ...times(300, [23, 190, 187]), ...times(150, [45, 48, 71])];
-    const blended: Rgb[] = [[110, 148, 130], [181, 111, 79], [125, 138, 116]];
+    const blended: Rgb[] = [
+      [110, 148, 130],
+      [181, 111, 79],
+      [125, 138, 116],
+    ];
 
     const { extractedColours } = generateBrandGuide({ pixels: pixelsOf([...flat, ...blended]) });
 
@@ -313,8 +352,16 @@ describe('generateBrandGuide', () => {
 
   it('gives the same brand guide whatever the order of the pixels', () => {
     const colours: Rgb[] = [
-      [12, 200, 90], [240, 30, 30], [5, 5, 80], [240, 32, 30], [130, 130, 10],
-      [250, 250, 240], [12, 198, 95], [90, 20, 140], [5, 9, 84], [240, 30, 30],
+      [12, 200, 90],
+      [240, 30, 30],
+      [5, 5, 80],
+      [240, 32, 30],
+      [130, 130, 10],
+      [250, 250, 240],
+      [12, 198, 95],
+      [90, 20, 140],
+      [5, 9, 84],
+      [240, 30, 30],
     ];
     const reversed = [...colours].reverse();
     const interleaved = [...colours.filter((_, i) => i % 2 === 1), ...colours.filter((_, i) => i % 2 === 0)];
@@ -327,11 +374,19 @@ describe('generateBrandGuide', () => {
   });
 
   it('leaves the source pixels untouched', () => {
-    const pixels = pixelsOf([[12, 200, 90], [240, 30, 30]]);
+    const pixels = pixelsOf([
+      [12, 200, 90],
+      [240, 30, 30],
+    ]);
 
     generateBrandGuide({ pixels });
 
-    expect(pixels).toEqual(pixelsOf([[12, 200, 90], [240, 30, 30]]));
+    expect(pixels).toEqual(
+      pixelsOf([
+        [12, 200, 90],
+        [240, 30, 30],
+      ]),
+    );
   });
 
   it('gives a brand guide that survives serialisation', () => {

@@ -36,7 +36,12 @@ describe('the core', () => {
 
 describe('the page', () => {
   it('stores nothing on the visitor’s device', () => {
-    expect(uses(sourceFiles(src), /\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|\bdocument\.cookie\b|\bcaches\b/).filter(outsideModelCache)).toEqual([]);
+    expect(
+      uses(
+        sourceFiles(src),
+        /\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|\bdocument\.cookie\b|\bcaches\b/,
+      ).filter(outsideModelCache),
+    ).toEqual([]);
   });
 });
 
@@ -47,4 +52,5 @@ describe('the page', () => {
  * whether the model is kept already (#31). The service worker keeps the site's other files there,
  * as the page loads them, for offline use after a reload (#47).
  */
-const outsideModelCache = (use: string) => !/^(model\/(model-worker|kept-model)|offline\/service-worker)\.ts:\d+ caches$/.test(use);
+const outsideModelCache = (use: string) =>
+  !/^(model\/(model-worker|kept-model)|offline\/service-worker)\.ts:\d+ caches$/.test(use);

@@ -93,11 +93,25 @@ export interface BrandGuide {
   logo: Logo;
 }
 
-export function generateBrandGuide({ pixels, brandName, intent: givenIntent, markOrder, familyOrder, keptProposals }: BrandGuideInputs): BrandGuide {
+export function generateBrandGuide({
+  pixels,
+  brandName,
+  intent: givenIntent,
+  markOrder,
+  familyOrder,
+  keptProposals,
+}: BrandGuideInputs): BrandGuide {
   const intent = completeIntent(givenIntent);
   const extracted = extractColours(pixels);
   // A colour of the image the extraction left out, if any, makes a proposal of its own (#52).
-  const paletteProposals = proposePalettes(extracted, intent, findDistinctColour(pixels, extracted.map(({ lab }) => lab)));
+  const paletteProposals = proposePalettes(
+    extracted,
+    intent,
+    findDistinctColour(
+      pixels,
+      extracted.map(({ lab }) => lab),
+    ),
+  );
   const typographyProposals = proposeTypographies(intent);
   const { palette } = kept(paletteProposals, keptProposals?.palette);
   const name = nameOrExample(brandName);

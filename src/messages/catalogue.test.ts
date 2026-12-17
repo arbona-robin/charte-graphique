@@ -22,7 +22,10 @@ function entriesOf(messages: object, path = ''): Map<string, { kind: string; tex
     const at = path ? `${path}.${key}` : key;
     if (typeof value === 'string') entries.set(at, { kind: 'text', texts: [value] });
     else if (typeof value === 'function') {
-      const samples = [Array.from({ length: value.length }, () => 1234567), Array.from({ length: value.length }, () => 'Atelier Brume')];
+      const samples = [
+        Array.from({ length: value.length }, () => 1234567),
+        Array.from({ length: value.length }, () => 'Atelier Brume'),
+      ];
       entries.set(at, { kind: `message of ${value.length}`, texts: samples.map((sample) => String(value(...sample))) });
     } else for (const [inner, entry] of entriesOf(value as object, at)) entries.set(inner, entry);
   }
@@ -42,7 +45,8 @@ describe('the message catalogue', () => {
   });
 
   it('gives no entry an empty text', () => {
-    for (const entries of [french, english]) for (const [path, { texts }] of entries) for (const text of texts) expect(text.trim(), path).not.toBe('');
+    for (const entries of [french, english])
+      for (const [path, { texts }] of entries) for (const text of texts) expect(text.trim(), path).not.toBe('');
   });
 
   it('spaces French with the ordinary no-break space, never the narrow one', () => {

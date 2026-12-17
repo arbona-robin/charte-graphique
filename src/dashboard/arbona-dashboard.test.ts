@@ -48,7 +48,12 @@ const heap = () => {
 /** Lets every phase waiting its turn show, each for its least time. */
 const settle = () => vi.advanceTimersByTime(10_000);
 
-const progress = (received: number, total: number, origin: 'network' | 'cache' = 'network', file = 'onnx/vision_model_quantized.onnx'): ModelEvent => ({
+const progress = (
+  received: number,
+  total: number,
+  origin: 'network' | 'cache' = 'network',
+  file = 'onnx/vision_model_quantized.onnx',
+): ModelEvent => ({
   type: 'download-progress',
   file,
   received,
@@ -123,7 +128,11 @@ describe('the dashboard', () => {
     ];
     // The browser reports the page's resources to a dashboard that is in the page.
     mount();
-    hear({ type: 'ready' }, { type: 'step', name: STEPS.decoding, durationMs: 30 }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
+    hear(
+      { type: 'ready' },
+      { type: 'step', name: STEPS.decoding, durationMs: 30 },
+      { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 },
+    );
     settle();
 
     expect(state()).toBe('rest');
@@ -141,7 +150,9 @@ describe('the dashboard', () => {
     settle();
 
     expect(value()).toBe('0 requête');
-    expect(sentence()).toBe('aucune requête pendant la lecture : votre image n’a pas quitté ce navigateur · dernière lecture 141 ms');
+    expect(sentence()).toBe(
+      'aucune requête pendant la lecture : votre image n’a pas quitté ce navigateur · dernière lecture 141 ms',
+    );
   });
 
   it('gives the reading’s duration in a browser that cannot count the requests', () => {
@@ -159,7 +170,11 @@ describe('the dashboard', () => {
     hear(progress(1, 2), { type: 'error', reading: 1, kind: 'download', detail: 'network' });
     expect(state()).toBe('empty');
 
-    hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 }, { type: 'step', name: STEPS.decoding, durationMs: 30 });
+    hear(
+      { type: 'ready' },
+      { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 },
+      { type: 'step', name: STEPS.decoding, durationMs: 30 },
+    );
     hear({ type: 'error', reading: 2, kind: 'reading', detail: 'fabricated' });
     expect(state()).toBe('rest');
   });
@@ -188,7 +203,11 @@ describe('the dashboard', () => {
     vi.stubGlobal('PerformanceObserver', undefined);
     mount();
     hear({ type: 'ready' }, { type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 141 });
-    hear({ type: 'started', name: STEPS.ranking }, { type: 'step', name: STEPS.ranking, durationMs: 2412.4 }, { type: 'ranked', ranking: 1, order: [0], durationMs: 2412.4 });
+    hear(
+      { type: 'started', name: STEPS.ranking },
+      { type: 'step', name: STEPS.ranking, durationMs: 2412.4 },
+      { type: 'ranked', ranking: 1, order: [0], durationMs: 2412.4 },
+    );
     settle();
 
     expect(state()).toBe('rest');
@@ -197,7 +216,11 @@ describe('the dashboard', () => {
 
   it('shows each phase at least a second, then the next, skipping none', () => {
     const shown: string[] = [];
-    new MutationObserver(() => shown.at(-1) !== doing() && shown.push(doing()!)).observe(dashboard, { subtree: true, childList: true, characterData: true });
+    new MutationObserver(() => shown.at(-1) !== doing() && shown.push(doing()!)).observe(dashboard, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
     hear({ type: 'ready' });
     hear({ type: 'step', name: STEPS.decoding, durationMs: 20 });
     hear({ type: 'done', reading: 1, vector: new Float32Array(1), durationMs: 60 });
@@ -224,7 +247,9 @@ describe('the dashboard', () => {
   it('draws its heap in sand alone, the dashes not yet filled too', () => {
     hear(progress(12_400_000, 23_700_000));
 
-    const colours = [...dashboard.querySelectorAll<HTMLElement>('.dashboard-dash')].map((dash) => dash.style.backgroundColor);
+    const colours = [...dashboard.querySelectorAll<HTMLElement>('.dashboard-dash')].map(
+      (dash) => dash.style.backgroundColor,
+    );
     expect(colours.every((colour) => colour.startsWith('var(--sand-'))).toBe(true);
   });
 
@@ -249,7 +274,12 @@ describe('the dashboard', () => {
   });
 
   it('forgets what a broken download had received: a retry counts from nothing', () => {
-    hear(progress(5_000_000, 23_700_000, 'network'), { type: 'error', reading: 1, kind: 'download', detail: 'network' });
+    hear(progress(5_000_000, 23_700_000, 'network'), {
+      type: 'error',
+      reading: 1,
+      kind: 'download',
+      detail: 'network',
+    });
 
     hear(progress(1_000_000, 23_700_000, 'cache'));
     settle();

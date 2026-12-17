@@ -59,7 +59,11 @@ it('names each proposal by its number and its name, as two words', () => {
 
 it('shows each proposal large in its label, hidden from assistive technology, which reads its name', () => {
   const radios = radiosOf(paletteGroup());
-  expect(radios.map((radio) => radio.labels![0]!.querySelector('[aria-hidden=true] .view, .view[aria-hidden=true]')?.textContent)).toEqual(['#ffffff', '#000000', '#ff0000']);
+  expect(
+    radios.map(
+      (radio) => radio.labels![0]!.querySelector('[aria-hidden=true] .view, .view[aria-hidden=true]')?.textContent,
+    ),
+  ).toEqual(['#ffffff', '#000000', '#ff0000']);
 });
 
 it('says beside each name that it is the chosen one, shown by the page for the checked proposal alone and kept from assistive technology, which says the checked one itself', () => {

@@ -17,7 +17,10 @@ const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.
  * image (ADR 0010). Sizes are those of the files, before any compression in transit.
  */
 const MODEL_DOWNLOAD_BYTES = {
-  model: ['./public/models/tinyclip-vision/onnx/vision_model_quantized.onnx', './public/models/tinyclip-vision/config.json'],
+  model: [
+    './public/models/tinyclip-vision/onnx/vision_model_quantized.onnx',
+    './public/models/tinyclip-vision/config.json',
+  ],
   engine: [
     './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
     './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
@@ -41,13 +44,20 @@ function serviceWorker(): Plugin {
     config: () => ({
       build: {
         rollupOptions: {
-          input: { index: fileURLToPath(new URL('./index.html', import.meta.url)), sw: fileURLToPath(new URL('./src/offline/service-worker.ts', import.meta.url)) },
-          output: { entryFileNames: (chunk: { name: string }) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js') },
+          input: {
+            index: fileURLToPath(new URL('./index.html', import.meta.url)),
+            sw: fileURLToPath(new URL('./src/offline/service-worker.ts', import.meta.url)),
+          },
+          output: {
+            entryFileNames: (chunk: { name: string }) => (chunk.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
+          },
         },
       },
     }),
     generateBundle(_options, bundle) {
-      const names = Object.keys(bundle).filter((name) => name !== 'sw.js').sort();
+      const names = Object.keys(bundle)
+        .filter((name) => name !== 'sw.js')
+        .sort();
       const version = createHash('sha256').update(names.join('\n')).digest('hex').slice(0, 12);
       const worker = bundle['sw.js'];
       if (worker?.type !== 'chunk') this.error('The service worker was not built as sw.js');
@@ -63,7 +73,10 @@ function prefilledPage(): Plugin {
 
 export default defineConfig({
   define: {
-    __MODEL_DOWNLOAD_BYTES__: JSON.stringify({ model: bytesOf(MODEL_DOWNLOAD_BYTES.model), engine: bytesOf(MODEL_DOWNLOAD_BYTES.engine) }),
+    __MODEL_DOWNLOAD_BYTES__: JSON.stringify({
+      model: bytesOf(MODEL_DOWNLOAD_BYTES.model),
+      engine: bytesOf(MODEL_DOWNLOAD_BYTES.engine),
+    }),
     __SITE_VERSION__: JSON.stringify(SITE_VERSION),
   },
   plugins: [prefilledPage(), serviceWorker()],

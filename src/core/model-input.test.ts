@@ -29,7 +29,12 @@ describe('the image as the model reads it', () => {
     const input = prepareModelInput(imageOf(300, 500, () => [200, 100, 50, 255]));
 
     for (const [channel, value] of [200, 100, 50].entries()) {
-      for (const [x, y] of [[0, 0], [223, 223], [17, 140]] as const) expect(at(input, channel, x, y)).toBeCloseTo(normalised(value, channel), 5);
+      for (const [x, y] of [
+        [0, 0],
+        [223, 223],
+        [17, 140],
+      ] as const)
+        expect(at(input, channel, x, y)).toBeCloseTo(normalised(value, channel), 5);
     }
   });
 
@@ -78,7 +83,8 @@ describe('the image as the model reads it', () => {
     // columns, one of them white, so it reads the mean, 85, and not whichever column it falls on.
     const input = prepareModelInput(imageOf(672, 672, (x) => (x % 3 === 1 ? [255, 255, 255, 255] : [0, 0, 0, 255])));
 
-    for (const x of [10, 100, 200]) expect(Math.abs(at(input, 0, x, 50) - normalised(85, 0))).toBeLessThan(normalised(90, 0) - normalised(85, 0));
+    for (const x of [10, 100, 200])
+      expect(Math.abs(at(input, 0, x, 50) - normalised(85, 0))).toBeLessThan(normalised(90, 0) - normalised(85, 0));
   });
 
   it('enlarges a small image to 224 on its short side', () => {

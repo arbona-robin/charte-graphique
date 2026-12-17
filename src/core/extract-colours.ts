@@ -75,8 +75,7 @@ export function extractColours(pixels: SourcePixels): ExtractedColour[] {
     const centres = clusters.map(mean);
     const next = assign(colours, centres).filter((cluster) => cluster.length > 0);
     const settled =
-      next.length === centres.length &&
-      next.every((cluster, c) => distanceSquared(mean(cluster), centres[c]!) < 1e-10);
+      next.length === centres.length && next.every((cluster, c) => distanceSquared(mean(cluster), centres[c]!) < 1e-10);
     clusters = next;
     if (settled) break;
   }
@@ -84,11 +83,13 @@ export function extractColours(pixels: SourcePixels): ExtractedColour[] {
   // The share is the true part of the image, whatever the colours weighed in the clustering.
   const pixelCount = (cluster: WeightedColour[]) => cluster.reduce((sum, { count }) => sum + count, 0);
   const total = pixelCount(colours);
-  return clusters
-    .map((cluster) => ({ lab: mean(cluster), share: pixelCount(cluster) / total }))
-    // The largest group always stays, however the image is made.
-    .filter(({ share }, _, all) => share >= MIN_SHARE || share === Math.max(...all.map((other) => other.share)))
-    .sort((p, q) => q.share - p.share || (hexFromLab(p.lab) < hexFromLab(q.lab) ? -1 : 1));
+  return (
+    clusters
+      .map((cluster) => ({ lab: mean(cluster), share: pixelCount(cluster) / total }))
+      // The largest group always stays, however the image is made.
+      .filter(({ share }, _, all) => share >= MIN_SHARE || share === Math.max(...all.map((other) => other.share)))
+      .sort((p, q) => q.share - p.share || (hexFromLab(p.lab) < hexFromLab(q.lab) ? -1 : 1))
+  );
 }
 
 /**
@@ -229,7 +230,9 @@ const HUE_SECTORS = 24;
 export function findDistinctColour({ data }: SourcePixels, kept: Lab[]): ExtractedColour | undefined {
   const hueOf = (lab: Lab) => (Math.atan2(lab[2], lab[1]) * 180) / Math.PI;
   const chromaOf = (lab: Lab) => Math.hypot(lab[1], lab[2]);
-  const keptHues = kept.filter((colour) => chromaOf(colour) >= KEPT_HUE_FROM).map((colour) => ({ hue: hueOf(colour), chroma: chromaOf(colour) }));
+  const keptHues = kept
+    .filter((colour) => chromaOf(colour) >= KEPT_HUE_FROM)
+    .map((colour) => ({ hue: hueOf(colour), chroma: chromaOf(colour) }));
   const hueApart = (hue: number, other: number) => {
     const difference = Math.abs(hue - other) % 360;
     return Math.min(difference, 360 - difference) >= DISTINCT_HUE_ANGLE;
@@ -244,7 +247,8 @@ export function findDistinctColour({ data }: SourcePixels, kept: Lab[]): Extract
     if (kept.some((colour) => Math.hypot(lab[1] - colour[1], lab[2] - colour[2]) < DISTINCT_FROM_KEPT)) continue;
     const hue = hueOf(lab);
     // A kept hue holds back the pixels of its hue that are no more vivid than it, by the distance that tells two colours apart.
-    if (keptHues.some((other) => !hueApart(hue, other.hue) && chromaOf(lab) < other.chroma + DISTINCT_FROM_KEPT)) continue;
+    if (keptHues.some((other) => !hueApart(hue, other.hue) && chromaOf(lab) < other.chroma + DISTINCT_FROM_KEPT))
+      continue;
     const turn = (Math.atan2(lab[2], lab[1]) + Math.PI) / (2 * Math.PI);
     const sector = sectors[Math.floor(turn * HUE_SECTORS) % HUE_SECTORS]!;
     sector.count++;

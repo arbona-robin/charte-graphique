@@ -21,7 +21,10 @@ export const MODEL_CACHE = 'transformers-cache';
 export const modelsFolder = (base: string) => new URL(`${import.meta.env.BASE_URL}models/`, base).href;
 
 /** The runtime's two files, as the library is told to fetch them, from an address of the site. */
-export const runtimeFiles = (base: string) => ({ mjs: new URL(runtimeModule, base).href, wasm: new URL(runtimeBinary, base).href });
+export const runtimeFiles = (base: string) => ({
+  mjs: new URL(runtimeModule, base).href,
+  wasm: new URL(runtimeBinary, base).href,
+});
 
 /** The address of every file a reading needs, from an address of the site: the ones the library keeps in its cache. */
 export function keptFiles(base: string): string[] {

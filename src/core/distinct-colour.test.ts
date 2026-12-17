@@ -5,7 +5,11 @@ import { labFromRgb, type Lab } from './oklab.ts';
 import { pixelsOf, times, type Rgb } from './brand-guide.test-helpers.ts';
 
 const lab = ([r, g, b]: Rgb): Lab => labFromRgb(r, g, b);
-const NEUTRALS: Rgb[] = [[240, 236, 230], [40, 30, 28], [120, 80, 60]];
+const NEUTRALS: Rgb[] = [
+  [240, 236, 230],
+  [40, 30, 28],
+  [120, 80, 60],
+];
 /** An image of the neutrals, 98 pixels each, and the given pixels besides. */
 const imageWith = (extra: Rgb[]) => pixelsOf([...NEUTRALS.flatMap((colour) => times(98, colour)), ...extra]);
 const kept = NEUTRALS.map(lab);
@@ -43,6 +47,11 @@ describe('a colour of the image that the extraction left out', () => {
   });
 
   it('is not found in an image with no colour', () => {
-    expect(findDistinctColour(pixelsOf([...times(150, [20, 20, 20]), ...times(150, [230, 230, 230])]), [lab([20, 20, 20]), lab([230, 230, 230])])).toBeUndefined();
+    expect(
+      findDistinctColour(pixelsOf([...times(150, [20, 20, 20]), ...times(150, [230, 230, 230])]), [
+        lab([20, 20, 20]),
+        lab([230, 230, 230]),
+      ]),
+    ).toBeUndefined();
   });
 });

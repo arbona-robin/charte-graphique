@@ -11,7 +11,9 @@ it('writes the French text of each element that names an entry, so that a reader
 });
 
 it('escapes the text it writes into the page', () => {
-  expect(prefillHtml('<p data-message="title"></p>', { title: 'a < b & "c"' })).toBe('<p data-message="title">a &lt; b &amp; "c"</p>');
+  expect(prefillHtml('<p data-message="title"></p>', { title: 'a < b & "c"' })).toBe(
+    '<p data-message="title">a &lt; b &amp; "c"</p>',
+  );
 });
 
 it('gives the page its title, a description and the tags of a link preview, from the catalogue', () => {

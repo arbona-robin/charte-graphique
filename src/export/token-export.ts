@@ -17,7 +17,8 @@ export function exportTokens(guide: BrandGuide, language: Language): string {
   const { settings, sizes: setAs } = guide.typography;
   const sizeNames = guide.typeScale.sizes.map(({ name }) => name);
   /** One declaration for headings and one for running text. */
-  const forEachUse = (property: string, value: (use: TypefaceUse) => string | number) => TYPEFACE_USES.map((use) => declaration(`${property}-${use}`, value(use)));
+  const forEachUse = (property: string, value: (use: TypefaceUse) => string | number) =>
+    TYPEFACE_USES.map((use) => declaration(`${property}-${use}`, value(use)));
 
   const declarations = [
     ROLES.map((role) => declaration(`color-${role}`, guide.palette[role].colour)),
@@ -30,13 +31,18 @@ export function exportTokens(guide: BrandGuide, language: Language): string {
     [
       `  ${comment(TYPEFACE_USES.map((use) => messages.listed(messages.sizesSetAs[use], sizeNames.filter((name) => setAs[name] === use).join(', '))).join(' '))}`,
       // Each size with the leading it is set on.
-      ...guide.typeScale.sizes.flatMap(({ name, size, leading }) => [declaration(`font-size-${name}`, `${size}px`), declaration(`line-height-${name}`, leading)]),
+      ...guide.typeScale.sizes.flatMap(({ name, size, leading }) => [
+        declaration(`font-size-${name}`, `${size}px`),
+        declaration(`line-height-${name}`, leading),
+      ]),
     ],
     guide.spacingScale.map(({ name, size }) => declaration(`space-${name}`, `${size}px`)),
   ];
   const comments = [
     guide.logo.brandName,
-    ...guide.typography.families.map(({ name, licence, source }) => messages.typeface(name, LICENCE_NAMES[licence], source)),
+    ...guide.typography.families.map(({ name, licence, source }) =>
+      messages.typeface(name, LICENCE_NAMES[licence], source),
+    ),
   ].map(comment);
   return [...comments, ':root {', declarations.map((group) => group.join('\n')).join('\n\n'), '}', ''].join('\n');
 }

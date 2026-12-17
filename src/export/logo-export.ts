@@ -79,7 +79,12 @@ export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[], 
  * whole: the file then shows it as the brand guide sets it only where that family is
  * installed, and says so, with where to obtain it. Its width is the one the files give it.
  */
-function liveName(guide: BrandGuide, text: string, language: Language, at: { x: number; y: number; size: number; colour: string }): string {
+function liveName(
+  guide: BrandGuide,
+  text: string,
+  language: Language,
+  at: { x: number; y: number; size: number; colour: string },
+): string {
   const { family, generic, weight, tracking } = guide.typography.settings.headings;
   const { licence, source } = guide.typography.families.find(({ name }) => name === family)!;
   const note = `<!-- ${CATALOGUE[language].exports.nameNeedsTypeface(family, LICENCE_NAMES[licence], source)} -->`;

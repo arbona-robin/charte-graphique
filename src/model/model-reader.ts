@@ -45,7 +45,10 @@ export function createModelReader(): ModelReader {
     },
     rank(ranking, vector, images) {
       // The pixels are handed over, not copied: the page has no further use for them.
-      started().postMessage({ type: 'rank', ranking, vector, images } satisfies ModelRequest, images.map(({ data }) => data.buffer as ArrayBuffer));
+      started().postMessage(
+        { type: 'rank', ranking, vector, images } satisfies ModelRequest,
+        images.map(({ data }) => data.buffer as ArrayBuffer),
+      );
     },
     listen(listener) {
       listeners.push(listener);

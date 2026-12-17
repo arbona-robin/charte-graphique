@@ -23,19 +23,30 @@ export const CUT_FILE = path.join(ROOT, 'public/models/tinyclip-vision/onnx/visi
 export const COMBINED_FILE = path.join(CACHE, MODEL.id, MODEL.revision, 'onnx/model_quantized.onnx');
 
 export const REFERENCE_SET = path.join(ROOT, 'reference-set');
-export const referenceFiles = async () => JSON.parse(await readFile(path.join(REFERENCE_SET, 'manifest.json'), 'utf8')).images.map(({ file }) => file);
+export const referenceFiles = async () =>
+  JSON.parse(await readFile(path.join(REFERENCE_SET, 'manifest.json'), 'utf8')).images.map(({ file }) => file);
 
 /**
  * An image file's pixels at full size, upright, as RGBA bytes: what a browser hands the page
  * once it has decoded a file. Decoding is the one step still done differently in Node.
  */
 export async function decodeImage(file) {
-  const { data, info } = await sharp(file).autoOrient().toColourspace('srgb').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  return { width: info.width, height: info.height, data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length) };
+  const { data, info } = await sharp(file)
+    .autoOrient()
+    .toColourspace('srgb')
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    width: info.width,
+    height: info.height,
+    data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length),
+  };
 }
 
 /** The values the model reads for an image file, prepared by the core as the tool prepares them. */
-export const modelInputOf = async (file) => new ort.Tensor('float32', prepareModelInput(await decodeImage(file)), [1, 3, MODEL_INPUT_SIDE, MODEL_INPUT_SIDE]);
+export const modelInputOf = async (file) =>
+  new ort.Tensor('float32', prepareModelInput(await decodeImage(file)), [1, 3, MODEL_INPUT_SIDE, MODEL_INPUT_SIDE]);
 
 /** An ONNX session on the WASM engine of the browser's plain build, single-threaded so that every run sums in the same order. */
 export async function sessionOf(file) {

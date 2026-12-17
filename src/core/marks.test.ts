@@ -40,11 +40,22 @@ it('ranks the candidates of one name by the families of an order read for anothe
     { family: 'out-of-frame', variant: null },
   ] as const;
   // This name draws no tiling, a containers (circle) the other did not, and a hatching the order does not name.
-  const drawn = [candidate('hatching'), candidate('containers', 'circle'), candidate('containers', 'shield'), candidate('mirror'), candidate('out-of-frame')];
+  const drawn = [
+    candidate('hatching'),
+    candidate('containers', 'circle'),
+    candidate('containers', 'shield'),
+    candidate('mirror'),
+    candidate('out-of-frame'),
+  ];
 
   const ordered = inFamilyOrder(drawn, order);
 
   expect(ordered).toEqual([drawn[2], drawn[1], drawn[3], drawn[4], drawn[0]]);
   // The proposals: the first four families, the one the name does not give passed over for the next.
-  expect(proposeMarks(ordered).map(({ family }) => family)).toEqual(['containers', 'mirror', 'out-of-frame', 'hatching']);
+  expect(proposeMarks(ordered).map(({ family }) => family)).toEqual([
+    'containers',
+    'mirror',
+    'out-of-frame',
+    'hatching',
+  ]);
 });

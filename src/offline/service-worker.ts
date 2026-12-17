@@ -31,7 +31,8 @@ const PAGE_LOOKUP: CacheQueryOptions = { ignoreVary: true, ignoreSearch: true };
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) if (name.startsWith(CACHE_PREFIX) && name !== CACHE) await caches.delete(name);
+      for (const name of await caches.keys())
+        if (name.startsWith(CACHE_PREFIX) && name !== CACHE) await caches.delete(name);
       // The page of a first visit, loaded before the service worker, comes under it at once.
       await self.clients.claim();
     })(),
@@ -50,8 +51,13 @@ self.addEventListener('message', (event: ExtendableMessageEvent) => {
     (async () => {
       const cache = await caches.open(CACHE);
       for (const address of addresses) {
-        if (typeof address !== 'string' || policyFor({ url: address, method: 'GET', mode: 'cors' }, self.location.href) === 'pass') continue;
-        if (!(await cache.match(address, PAGE_LOOKUP))) await keep(cache, new Request(address), await fetch(address).catch(() => undefined));
+        if (
+          typeof address !== 'string' ||
+          policyFor({ url: address, method: 'GET', mode: 'cors' }, self.location.href) === 'pass'
+        )
+          continue;
+        if (!(await cache.match(address, PAGE_LOOKUP)))
+          await keep(cache, new Request(address), await fetch(address).catch(() => undefined));
       }
     })(),
   );

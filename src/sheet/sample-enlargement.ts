@@ -38,6 +38,7 @@ export function sampleEnlargement(laidOutAt: (factor: number) => SampleLaidOut):
     const { overflows, texts } = laidOutAt(factor);
     return !overflows && texts.every(({ kind, lines, cut }) => !cut && lines <= MOST_LINES[kind]);
   };
-  for (let factor = LARGEST_FACTOR; factor >= 1; factor -= FACTOR_STEP) if (holds(factor)) return { factor, fits: true };
+  for (let factor = LARGEST_FACTOR; factor >= 1; factor -= FACTOR_STEP)
+    if (holds(factor)) return { factor, fits: true };
   return { factor: 1, fits: false };
 }

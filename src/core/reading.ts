@@ -64,7 +64,11 @@ function positionAmong(score: number, references: readonly number[]): number {
  */
 export function intentOfScores(scores: AxisScores, calibration: Calibration): Intent {
   const references = Object.values(calibration.references);
-  const position = (axis: Axis) => positionAmong(scores[axis], references.map((reference) => reference[axis]));
+  const position = (axis: Axis) =>
+    positionAmong(
+      scores[axis],
+      references.map((reference) => reference[axis]),
+    );
   return Object.fromEntries(AXES.map((axis) => [axis, position(axis)])) as Intent;
 }
 

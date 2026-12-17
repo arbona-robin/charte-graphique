@@ -13,7 +13,15 @@
  * the prototype's choice of container by classic–modern became one variant for each container).
  */
 import { between, type Intent } from './intent.ts';
-import { CIRCLE_FRAME, characterBox, drawStrokes, numberFrom, round, strokeWeight, type MarkColours } from './mark-strokes.ts';
+import {
+  CIRCLE_FRAME,
+  characterBox,
+  drawStrokes,
+  numberFrom,
+  round,
+  strokeWeight,
+  type MarkColours,
+} from './mark-strokes.ts';
 import { SKELETONS } from './skeletons.ts';
 
 type NoLetterColours = MarkColours;
@@ -45,13 +53,28 @@ const BLOCKS = 4;
 const TURN_BITS = 4;
 
 /** The marks of these families for a brand name, given its initial when it has a drawable one. */
-export function drawNoLetter(brandName: string, initial: string | null, intent: Intent, colours: NoLetterColours): NoLetterMark[] {
+export function drawNoLetter(
+  brandName: string,
+  initial: string | null,
+  intent: Intent,
+  colours: NoLetterColours,
+): NoLetterMark[] {
   return [
     { family: 'concentric-arcs', variant: null, drawing: arcs(intent, colours) },
     { family: 'blocks-of-primitives', variant: null, drawing: blocks(brandName, intent, colours) },
     ...(initial
-      ? (Object.keys(CONTAINERS) as (keyof typeof CONTAINERS)[]).map((shape) => ({ family: 'containers' as const, variant: shape, drawing: container(shape, initial, intent, colours) }))
-      : [{ family: 'containers' as const, variant: 'empty', drawing: `${CONTAINERS.circle.shape} fill="${colours.main}"/>` }]),
+      ? (Object.keys(CONTAINERS) as (keyof typeof CONTAINERS)[]).map((shape) => ({
+          family: 'containers' as const,
+          variant: shape,
+          drawing: container(shape, initial, intent, colours),
+        }))
+      : [
+          {
+            family: 'containers' as const,
+            variant: 'empty',
+            drawing: `${CONTAINERS.circle.shape} fill="${colours.main}"/>`,
+          },
+        ]),
   ];
 }
 
@@ -74,12 +97,17 @@ function arcs(intent: Intent, { main, detail, background }: NoLetterColours): st
   };
   const [x, y] = ARCS.corner;
   const [oppositeX, oppositeY] = ARCS.opposite;
-  return intent.structuredLoose < 0.5 ? set(x, y, ARCS.size, false) : set(x, y, ARCS.looseSize, false) + set(oppositeX, oppositeY, ARCS.oppositeSize, true);
+  return intent.structuredLoose < 0.5
+    ? set(x, y, ARCS.size, false)
+    : set(x, y, ARCS.looseSize, false) + set(oppositeX, oppositeY, ARCS.oppositeSize, true);
 }
 
 /** Blocks of primitives: four large shapes in a square of two by two, chosen and turned from the brand name; when calm, one block left empty. */
 function blocks(brandName: string, intent: Intent, { main, detail }: NoLetterColours): string {
-  const kinds = intent.organicGeometric < 0.5 ? (['quarter', 'half', 'circle', 'quarter'] as const) : (['square', 'triangle', 'quarter', 'triangle'] as const);
+  const kinds =
+    intent.organicGeometric < 0.5
+      ? (['quarter', 'half', 'circle', 'quarter'] as const)
+      : (['square', 'triangle', 'quarter', 'triangle'] as const);
   const seed = numberFrom(brandName);
   const empty = intent.calmEnergetic < 0.5 ? seed % BLOCKS : -1;
   let drawn = '';
@@ -104,9 +132,17 @@ function blocks(brandName: string, intent: Intent, { main, detail }: NoLetterCol
 }
 
 /** A container filled in the main colour, the initial cut out of it in the background colour. */
-function container(shape: keyof typeof CONTAINERS, initial: string, intent: Intent, { main, background }: NoLetterColours): string {
+function container(
+  shape: keyof typeof CONTAINERS,
+  initial: string,
+  intent: Intent,
+  { main, background }: NoLetterColours,
+): string {
   const { shape: drawn, centreY } = CONTAINERS[shape];
   const weight = strokeWeight(intent, CONTAINER_INITIAL_HEIGHT);
   const still = { ...intent, structuredLoose: 0 };
-  return `${drawn} fill="${main}"/>` + drawStrokes(SKELETONS[initial]!, characterBox(50, centreY, CONTAINER_INITIAL_HEIGHT), still, background, weight);
+  return (
+    `${drawn} fill="${main}"/>` +
+    drawStrokes(SKELETONS[initial]!, characterBox(50, centreY, CONTAINER_INITIAL_HEIGHT), still, background, weight)
+  );
 }

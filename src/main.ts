@@ -16,7 +16,7 @@ import { readIntent } from './core/reading.ts';
 import type { ArbonaDashboard } from './dashboard/arbona-dashboard.ts';
 import './dashboard/arbona-dashboard.ts';
 import { exportTokens } from './export/token-export.ts';
-import { CATALOGUE, chooseLanguage, LANGUAGES, type Language, type PageMessages } from './messages/catalogue.ts';
+import { CATALOGUE, type PageMessages } from './messages/catalogue.ts';
 import { formatsFor } from './messages/formats.ts';
 import { CALIBRATION } from './model/calibration.ts';
 import { modelIsKept } from './model/kept-model.ts';
@@ -30,6 +30,8 @@ import { readSourceImage } from './page/read-source-image.ts';
 import { readingFigure, strongestTrait } from './page/reading-figure.ts';
 import { marksForModel } from './page/marks-for-model.ts';
 import { element, onFollow, setEnabled, setShown } from './page/elements.ts';
+import { createPageLanguage, type Status } from './page/page-language.ts';
+import { listenForDrops } from './page/drop-image.ts';
 import { registerServiceWorker } from './offline/register.ts';
 import {
   canReach,
@@ -75,15 +77,10 @@ const logoExport = element<HTMLAnchorElement>('#logo-export');
 const languageSwitch = element<HTMLAnchorElement>('#language-switch');
 const dashboard = element<ArbonaDashboard>('arbona-dashboard');
 
-/** The language of the page and of the brand guide: the browser's preference until the visitor switches. Nothing is stored. */
-let language: Language = chooseLanguage(navigator.languages);
+const pageLanguage = createPageLanguage();
+const showStatus = pageLanguage.say;
 /** The text of the page, in its language. */
-const messages = (): PageMessages => CATALOGUE[language].page;
-
-/** What the status line can say, by its entry in the catalogue. */
-type Status = keyof PageMessages['status'];
-/** What the status line says, if anything: kept by its entry, so that it is said again in another language. */
-let shownStatus: Status | undefined;
+const messages = (): PageMessages => CATALOGUE[pageLanguage.language()].page;
 
 /** Where the visitor is among the steps. */
 let flow: Flow = startFlow();
@@ -157,7 +154,8 @@ const given = (): Given => ({
   intent: pixels !== undefined && intentInUse() !== undefined,
 });
 
-applyLanguage();
+pageLanguage.write();
+render();
 useExample.href = EXAMPLE_IMAGE.address;
 
 // A returning visitor agreed to the download once: with the model kept, they are not asked again,
@@ -212,35 +210,7 @@ onFollow(
 
 onFollow(removeImageLink, removeSourceImage);
 
-// An image may be dropped anywhere on the page, at any step. A drop that holds no file is left to the browser.
-const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
-// The elements of the page the dragged file is over, one inside the other: it has left the page when none is left.
-let draggedOver = 0;
-/** What the status said before the file came over the page: it says so again if the file leaves without being dropped. */
-let statusBeforeDrag: Status | undefined;
-document.addEventListener('dragenter', (event) => {
-  if (!holdsFiles(event)) return;
-  if (draggedOver++ > 0) return;
-  statusBeforeDrag = shownStatus;
-  showStatus('dropHere');
-});
-document.addEventListener('dragleave', (event) => {
-  if (!holdsFiles(event)) return;
-  draggedOver = Math.max(0, draggedOver - 1);
-  if (draggedOver === 0 && shownStatus === 'dropHere') showStatus(statusBeforeDrag);
-});
-// Without this the browser refuses the drop.
-document.addEventListener('dragover', (event) => {
-  if (holdsFiles(event)) event.preventDefault();
-});
-document.addEventListener('drop', (event) => {
-  if (!holdsFiles(event)) return;
-  event.preventDefault();
-  draggedOver = 0;
-  showStatus(undefined);
-  const file = event.dataTransfer?.files[0];
-  if (file) void useSourceImage(file);
-});
+listenForDrops(pageLanguage, (file) => void useSourceImage(file));
 
 // The PDF is made by the browser: its print dialog saves the sheet, with the typefaces in it. Nothing is sent, and no library is needed.
 onFollow(printLink, () => {
@@ -265,7 +235,10 @@ logoExport.addEventListener('click', (event) => {
     .then(([{ exportLogo }, fontFiles]) => {
       // A brand guide replaced in the meantime is not the one asked for.
       if (guide !== displayedGuide) return;
-      setExportAddress(logoExport, new Blob([exportLogo(guide, fontFiles, language)], { type: 'image/svg+xml' }));
+      setExportAddress(
+        logoExport,
+        new Blob([exportLogo(guide, fontFiles, pageLanguage.language())], { type: 'image/svg+xml' }),
+      );
       logoMadeFor = guide;
       logoExport.click();
     })
@@ -277,8 +250,8 @@ logoExport.addEventListener('click', (event) => {
 
 // The other language replaces this one in place: the source image, the step, the kept proposals and the keyboard focus stay.
 onFollow(languageSwitch, () => {
-  language = otherLanguage();
-  applyLanguage();
+  pageLanguage.switchLanguage();
+  render();
 });
 
 /**
@@ -478,7 +451,7 @@ function onModelEvent(event: ModelEvent): void {
     const { key, candidates } = rankingUnderWay;
     markOrder = { key, order: event.order.map((rank) => candidates[rank]!) };
     rankingUnderWay = undefined;
-    if (shownStatus === 'rankingFailed') showStatus(undefined);
+    if (pageLanguage.said() === 'rankingFailed') showStatus(undefined);
     render();
   } else if (event.type === 'error' && 'ranking' in event) {
     if (event.ranking !== rankingUnderWay?.ranking) return;
@@ -714,7 +687,7 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   setShown(readImageLink, askingConsent);
   // An intent read in advance is never presented as read on the visitor's device (ADR 0007): the step says so in its own words.
   const reading = messages().steps.reading;
-  const megabytes = (bytes: number) => formatsFor(language).tenths(bytes / 1e6);
+  const megabytes = (bytes: number) => formatsFor(pageLanguage.language()).tenths(bytes / 1e6);
   const inAdvance = intentInUseReadInAdvance();
   readingTitle.textContent = inAdvance ? reading.titleReadInAdvance : read ? reading.titleRead : reading.title;
   readingExplained.textContent = inAdvance
@@ -729,7 +702,7 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   if (step === 'reading' && intent) {
     readingPreview.src = preview.src;
     // Drawn again only when what it says changes: drawn anew, its strokes would come in a second time.
-    const drawn = `${JSON.stringify(intent)}|${language}`;
+    const drawn = `${JSON.stringify(intent)}|${pageLanguage.language()}`;
     if (drawn !== readingFigureDrawn) {
       readingFigureHolder.replaceChildren(readingFigure(intent, messages().readingFigure));
       readingFigureDrawn = drawn;
@@ -759,7 +732,7 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   sheet.hidden = !exporting;
   exportLinks.hidden = !exporting;
   if (exporting) {
-    renderSheet(sheet, guide, language);
+    renderSheet(sheet, guide, pageLanguage.language());
     offerExports(guide);
   }
 }
@@ -833,7 +806,7 @@ function showMarkProposals(guide: BrandGuide): void {
  */
 function offerExports(guide: BrandGuide): void {
   displayedGuide = guide;
-  setExportAddress(tokenExport, new Blob([exportTokens(guide, language)], { type: 'text/css' }));
+  setExportAddress(tokenExport, new Blob([exportTokens(guide, pageLanguage.language())], { type: 'text/css' }));
   setExportAddress(logoExport, undefined);
   logoMadeFor = undefined;
 }
@@ -842,51 +815,4 @@ function offerExports(guide: BrandGuide): void {
 function setExportAddress(link: HTMLAnchorElement, file: Blob | undefined): void {
   if (link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
   link.href = file ? URL.createObjectURL(file) : '#sheet';
-}
-
-/** The language the switch leads to. */
-function otherLanguage(): Language {
-  return LANGUAGES.find((candidate) => candidate !== language)!;
-}
-
-/** The text of an entry of the page, by its path ("steps.name.title"), as an element of the document names it. */
-function entryText(path: string): string {
-  return path
-    .split('.')
-    .reduce<unknown>((entries, key) => (entries as Record<string, unknown>)[key], messages()) as string;
-}
-
-/** Writes the page in its language, and the step on display with it. */
-function applyLanguage(): void {
-  const text = messages();
-  document.documentElement.lang = language;
-  document.title = text.title;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', text.description);
-  sheet.setAttribute('aria-label', text.sheetLabel);
-  stepList.parentElement!.setAttribute('aria-label', text.stepsLabel);
-  // Each element of the document names the entry it shows (index.html).
-  for (const shown of document.querySelectorAll<HTMLElement>('[data-message]'))
-    shown.textContent = entryText(shown.dataset.message!);
-  for (const image of document.querySelectorAll<HTMLImageElement>('[data-message-alt]'))
-    image.alt = entryText(image.dataset.messageAlt!);
-  brandNameField.placeholder = text.brandNameExample(EXAMPLE_BRAND_NAME);
-  const files = CATALOGUE[language].exports;
-  dashboard.speak(CATALOGUE[language].dashboard, formatsFor(language).tenths);
-  tokenExport.download = files.tokensFile;
-  logoExport.download = files.logoFile;
-
-  // The switch is written in the language it leads to, and says so.
-  const other = otherLanguage();
-  languageSwitch.textContent = CATALOGUE[other].languageName;
-  languageSwitch.lang = other;
-  languageSwitch.hreflang = other;
-
-  showStatus(shownStatus);
-  render();
-}
-
-/** Has the status line say something, or nothing. */
-function showStatus(said: Status | undefined): void {
-  shownStatus = said;
-  status.textContent = said ? messages().status[said] : '';
 }

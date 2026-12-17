@@ -12,7 +12,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it } from 'vitest';
-import { generateBrandGuide, type BrandGuide, type Intent, type SourcePixels } from '../src/core/brand-guide.ts';
+import { EXTREME_INTENTS } from '../src/core/brand-guide.test-helpers.ts';
+import { generateBrandGuide, type BrandGuide, type SourcePixels } from '../src/core/brand-guide.ts';
 import { intentOfScores } from '../src/core/reading.ts';
 import { CALIBRATION } from '../src/model/calibration.ts';
 import { orderReadInAdvance } from '../src/model/mark-orders.ts';
@@ -34,15 +35,6 @@ interface ReferenceImage {
 const { images } = JSON.parse(readFileSync(join(referenceSet, 'manifest.json'), 'utf8')) as {
   images: ReferenceImage[];
 };
-
-/** The sixteen intents that sit at a pole of every axis. */
-const EXTREME_INTENTS: Intent[] = [0, 1].flatMap((calmEnergetic) =>
-  [0, 1].flatMap((classicModern) =>
-    [0, 1].flatMap((structuredLoose) =>
-      [0, 1].map((organicGeometric) => ({ calmEnergetic, classicModern, structuredLoose, organicGeometric })),
-    ),
-  ),
-);
 
 /**
  * Decodes a reference image as the page does a source image: upright, reduced to the size

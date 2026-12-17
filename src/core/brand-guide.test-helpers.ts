@@ -69,6 +69,7 @@ export const DIFFICULT_IMAGES: Record<string, Rgb[]> = {
 
 export const ANY_IMAGE = () => pixelsOf(DIFFICULT_IMAGES['five mid-tones']!);
 
+/** The sixteen intents that sit at a pole of every axis. */
 export const EXTREME_INTENTS = [0, 1].flatMap((calmEnergetic) =>
   [0, 1].flatMap((classicModern) =>
     [0, 1].flatMap((structuredLoose) =>

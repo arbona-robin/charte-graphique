@@ -1330,26 +1330,26 @@ async function press(button: 'back' | 'forward', shown: string): Promise<void> {
   await vi.waitFor(() => expect(shownSteps()).toEqual([shown]));
 }
 
+/** The link to the other language. */
+const languageLink = () => element<HTMLAnchorElement>('#language-switch');
+
+/**
+ * Clicks the language link as the visitor would, and says whether the page kept the click from the
+ * browser. Whatever the page did, the click is then kept from happy-dom, which would load the address.
+ */
+function clickLanguageLink(click: MouseEventInit = {}): boolean {
+  let prevented = false;
+  const watch = (event: Event) => {
+    prevented = event.defaultPrevented;
+    event.preventDefault();
+  };
+  document.addEventListener('click', watch);
+  languageLink().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...click }));
+  document.removeEventListener('click', watch);
+  return prevented;
+}
+
 describe('the language of the page', () => {
-  /** The link to the other language. */
-  const languageLink = () => element<HTMLAnchorElement>('#language-switch');
-
-  /**
-   * Clicks the language link as the visitor would, and says whether the page kept the click from the
-   * browser. Whatever the page did, the click is then kept from happy-dom, which would load the address.
-   */
-  function clickLanguageLink(click: MouseEventInit = {}): boolean {
-    let prevented = false;
-    const watch = (event: Event) => {
-      prevented = event.defaultPrevented;
-      event.preventDefault();
-    };
-    document.addEventListener('click', watch);
-    languageLink().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...click }));
-    document.removeEventListener('click', watch);
-    return prevented;
-  }
-
   /** What tells the page's language: its own, its title, the link to the other one and its canonical address. */
   const languageShown = () => ({
     lang: document.documentElement.lang,
@@ -1516,6 +1516,167 @@ describe('the language of the page', () => {
     } finally {
       go.mockRestore();
     }
+  });
+});
+
+describe('the page kept offline, in a production build', () => {
+  /** A fake service worker of a registration: what it is told, and a way to move it to a new state. */
+  function fakeWorker(state: ServiceWorkerState) {
+    const listeners: (() => void)[] = [];
+    const worker = {
+      state,
+      told: [] as unknown[],
+      postMessage(message: unknown) {
+        this.told.push(message);
+      },
+      addEventListener: (_type: string, listener: () => void) => listeners.push(listener),
+      become(next: ServiceWorkerState) {
+        worker.state = next;
+        for (const listener of listeners) listener();
+      },
+    };
+    return worker;
+  }
+  type FakeWorker = ReturnType<typeof fakeWorker>;
+
+  /** The registrations the page made, by the address of their script, each with its workers and its asks for an update. */
+  let registrations: Map<
+    string,
+    {
+      installing: FakeWorker | null;
+      waiting: FakeWorker | null;
+      active: FakeWorker | null;
+      update: ReturnType<typeof vi.fn>;
+      found: (() => void)[];
+    }
+  >;
+  /** The workers a new registration has: an active one unless a test says otherwise. */
+  let workersOfNext: () => { installing?: FakeWorker; waiting?: FakeWorker; active?: FakeWorker };
+
+  /** What the page has loaded of the site and of another, as the browser lists it. */
+  const LOADED = [
+    'http://localhost:3000/outils/charte-graphique/assets/index-B4K-QfkQ.js',
+    'http://localhost:3000/outils/charte-graphique/assets/index-BRGMWXct.css',
+    'https://example.com/font.woff2',
+  ];
+  const LOADED_OF_THE_SITE = LOADED.slice(0, 2);
+
+  beforeEach(() => {
+    registrations = new Map();
+    workersOfNext = () => ({ active: fakeWorker('activated') });
+    vi.stubEnv('PROD', true);
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue(
+      LOADED.map((name) => ({ name })) as unknown as PerformanceEntryList,
+    );
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: {
+        register: async (script: string) => {
+          if (!registrations.has(script)) {
+            const { installing = null, waiting = null, active = null } = workersOfNext();
+            const found: (() => void)[] = [];
+            registrations.set(script, {
+              installing,
+              waiting,
+              active,
+              found,
+              update: vi.fn(async () => {}),
+            });
+          }
+          const registration = registrations.get(script)!;
+          return {
+            get installing() {
+              return registration.installing;
+            },
+            get waiting() {
+              return registration.waiting;
+            },
+            get active() {
+              return registration.active;
+            },
+            update: registration.update,
+            addEventListener: (_type: string, listener: () => void) => registration.found.push(listener),
+          };
+        },
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(navigator, 'serviceWorker');
+  });
+
+  it('registers the service worker of its own address, and tells it its page and the site’s files it loaded', async () => {
+    await openAt(ADDRESSES.fr);
+
+    await vi.waitFor(() => expect([...registrations.keys()]).toEqual(['/outils/charte-graphique/sw.js']));
+    const { active } = registrations.get('/outils/charte-graphique/sw.js')!;
+    await vi.waitFor(() =>
+      expect(active!.told).toContainEqual({
+        loaded: ['http://localhost:3000/outils/charte-graphique/', ...LOADED_OF_THE_SITE],
+      }),
+    );
+  });
+
+  it('registers the English page’s own service worker at the English address', async () => {
+    await openAt(ADDRESSES.en);
+
+    await vi.waitFor(() => expect([...registrations.keys()]).toEqual(['/en/tools/brand-guide/sw.js']));
+  });
+
+  it('registers the other page’s service worker on a switch in place, asks it for a new version, and tells it that page and the files loaded', async () => {
+    await openAt(ADDRESSES.fr);
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Rivage';
+    field.dispatchEvent(new Event('input'));
+
+    expect(clickLanguageLink()).toBe(true);
+
+    await vi.waitFor(() =>
+      expect([...registrations.keys()]).toEqual(['/outils/charte-graphique/sw.js', '/en/tools/brand-guide/sw.js']),
+    );
+    const english = registrations.get('/en/tools/brand-guide/sw.js')!;
+    await vi.waitFor(() => expect(english.update).toHaveBeenCalled());
+    expect(english.active!.told).toContainEqual({
+      loaded: ['http://localhost:3000/en/tools/brand-guide/', ...LOADED_OF_THE_SITE],
+    });
+    expect(registrations.get('/outils/charte-graphique/sw.js')!.update).not.toHaveBeenCalled();
+  });
+
+  it('tells a waiting new version too, and again once it is active', async () => {
+    const waiting = fakeWorker('installed');
+    const active = fakeWorker('activated');
+    workersOfNext = () => ({ waiting, active });
+    await openAt(ADDRESSES.fr);
+    const loaded = { loaded: ['http://localhost:3000/outils/charte-graphique/', ...LOADED_OF_THE_SITE] };
+
+    await vi.waitFor(() => expect(waiting.told).toEqual([loaded]));
+    expect(active.told).toEqual([loaded]);
+
+    const registration = registrations.get('/outils/charte-graphique/sw.js')!;
+    registration.active = waiting;
+    registration.waiting = null;
+    waiting.become('activated');
+
+    expect(waiting.told).toEqual([loaded, loaded]);
+  });
+
+  it('tells a new version found later, as it installs and once installed', async () => {
+    await openAt(ADDRESSES.fr);
+    await vi.waitFor(() => expect(registrations.size).toBe(1));
+    const registration = registrations.get('/outils/charte-graphique/sw.js')!;
+    const installing = fakeWorker('installing');
+
+    registration.installing = installing;
+    for (const found of registration.found) found();
+    expect(installing.told).toHaveLength(1);
+
+    registration.installing = null;
+    registration.waiting = installing;
+    installing.become('installed');
+    expect(installing.told).toHaveLength(2);
   });
 });
 

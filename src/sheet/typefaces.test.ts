@@ -26,7 +26,7 @@ describe('the font files of the typeface selection', () => {
     for (const face of FONT_FACES) {
       expect(names).toContain(face['font-family']);
       expect(face['font-style']).toBe('normal');
-      expect(face.src).toMatch(/^url\('@fontsource-variable\/[a-z-]+\/files\/[a-z-]+-wght-normal\.woff2'\) format\('woff2'\)$/);
+      expect(face.src).toMatch(/^url\('@fontsource-variable\/[a-z-]+\/files\/[a-z-]+-wght-normal\.woff2'\)\s+format\('woff2'\)$/);
     }
   });
 });

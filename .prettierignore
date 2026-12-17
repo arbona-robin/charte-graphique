@@ -1,0 +1,12 @@
+# Copied as they are from the portfolio (npm run sync-brand).
+src/brand
+# Records of past trials, kept as they were run.
+trials
+# Data written by scripts.
+*.json
+# Prose, wrapped by hand.
+*.md
+# Built or downloaded.
+dist
+public
+checks/contact-sheet.html

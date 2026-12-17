@@ -13,9 +13,13 @@ export type Point = readonly [x: number, y: number];
 /** One stroke of a skeleton: the points it passes through, in order. A stroke that ends where it starts is a closed outline. */
 export type Stroke = readonly Point[];
 
+// Drawings are kept one to a line, as they were written, to be read against their letter.
+// prettier-ignore
 const RING: Stroke = [[1, 0], [3, 0], [4, 1], [4, 5], [3, 6], [1, 6], [0, 5], [0, 1], [1, 0]];
+// prettier-ignore
 const BOWL: Stroke = [[0, 6], [0, 0], [3, 0], [4, 1], [4, 2], [3, 3], [0, 3]];
 
+// prettier-ignore
 export const SKELETONS: Readonly<Record<string, readonly Stroke[]>> = {
   A: [[[0, 6], [2, 0], [4, 6]], [[1, 4], [3, 4]]],
   // One outline and its bar, so that the stem and the bowls meet in corners and not in stroke ends.

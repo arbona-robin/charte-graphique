@@ -9,6 +9,8 @@
     "test": "vitest run",
     "check:reference-set": "vitest run --config checks/vitest.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/core && tsc --noEmit -p checks",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
     "sync-brand": "node scripts/sync-brand.mjs",
     "prepare": "git config core.hooksPath .githooks"
   },
@@ -28,6 +30,7 @@
     "fontkit": "3.0.0",
     "happy-dom": "21.0.4",
     "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "prettier": "3.10.3",
     "sharp": "0.35.6",
     "typescript": "7.0.2",
     "vite": "8.4.2",

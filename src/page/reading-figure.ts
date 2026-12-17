@@ -6,6 +6,7 @@
  */
 import { AXES, type Axis, type Intent } from '../core/brand-guide.ts';
 import type { PageMessages } from '../messages/catalogue.ts';
+import { SVG_NAMESPACE } from '../markup.ts';
 
 type FigureMessages = PageMessages['readingFigure'];
 
@@ -15,8 +16,6 @@ type FigureMessages = PageMessages['readingFigure'];
  */
 const VERY = 0.15;
 const RATHER = 0.35;
-
-const SVG = 'http://www.w3.org/2000/svg';
 
 /** The ticks of a rule, in tenths, its ends included. */
 const TICKS = Array.from({ length: 11 }, (_, tenth) => tenth / 10);
@@ -84,11 +83,11 @@ function axisRow(axis: Axis, position: number, words: FigureMessages, rank: numb
  * The stroke is told how far it stands from the middle and its axis's rank, for it to come in from there (page.css).
  */
 function rule(position: number, rank: number): SVGSVGElement {
-  const drawing = document.createElementNS(SVG, 'svg');
+  const drawing = document.createElementNS(SVG_NAMESPACE, 'svg');
   drawing.setAttribute('class', 'reading-rule');
   drawing.setAttribute('aria-hidden', 'true');
   const line = (className: string, x1: string, x2: string, y1: string, y2: string) => {
-    const drawn = document.createElementNS(SVG, 'line');
+    const drawn = document.createElementNS(SVG_NAMESPACE, 'line');
     drawn.setAttribute('class', className);
     for (const [name, value] of Object.entries({ x1, x2, y1, y2 })) drawn.setAttribute(name, value);
     return drawn;

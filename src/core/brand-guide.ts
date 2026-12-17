@@ -20,7 +20,7 @@ export type { Axis, Intent } from './intent.ts';
 export { AXES, POLES, completeIntent } from './intent.ts';
 export type { SpacingScale, SpacingStep, StepName } from './spacing-scale.ts';
 export type { Logo } from './logo.ts';
-export { EXAMPLE_BRAND_NAME } from './logo.ts';
+export { EXAMPLE_BRAND_NAME, nameOrExample } from './logo.ts';
 export type { Mark, MarkFamily, MarkIdentity } from './marks.ts';
 export { isSameMark, MARK_FAMILIES, MARK_PROPOSAL_COUNT, markName } from './marks.ts';
 export type { SizeName, TypeScale, TypeSize } from './type-scale.ts';
@@ -135,6 +135,14 @@ export function generateBrandGuide({
     markProposals,
     logo: { brandName: name, mark: findKeptMark(markProposals, keptProposals?.mark) },
   };
+}
+
+/**
+ * The rank of the palette proposal a brand guide kept, the one whose palette is its own; -1 for a brand guide put
+ * together by hand, whose palette no proposal holds.
+ */
+export function keptPaletteRank({ paletteProposals, palette }: BrandGuide): number {
+  return paletteProposals.findIndex((proposal) => proposal.palette === palette);
 }
 
 /** The proposal of the given rank, or the first one when that rank does not exist. */

@@ -5,6 +5,7 @@
  */
 import type { Mark, TypeSetting } from '../core/brand-guide.ts';
 import { markElement } from '../sheet/mark-element.ts';
+import { setType } from '../sheet/type-setting.ts';
 
 /** A palette as one wide band of its colours, in the order of the roles: the background, first, the widest. */
 export function paletteBand(colours: string[]): HTMLElement {
@@ -26,16 +27,12 @@ export function typeSample(headings: TypeSetting, body: TypeSetting, brandName: 
   return sample;
 }
 
-/** A text set as a typography sets one of its uses. The typeface of the page stands in while the file of the family is on its way. */
+/** A text set as a typography sets one of its uses. */
 function setIn(setting: TypeSetting, text: string, className: string): HTMLElement {
   const line = document.createElement('span');
   line.className = className;
   line.textContent = text;
-  line.style.fontFamily = `'${setting.family}', ${setting.generic}`;
-  line.style.fontWeight = String(setting.weight);
-  line.style.letterSpacing = `${setting.tracking}em`;
-  line.style.textTransform = setting.uppercase ? 'uppercase' : 'none';
-  return line;
+  return setType(line, setting);
 }
 
 /** A mark drawn large, on the background of the kept palette, which it is drawn to sit on. */

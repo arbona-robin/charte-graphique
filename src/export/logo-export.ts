@@ -2,7 +2,9 @@ import * as fontkit from 'fontkit/core';
 import type { Font } from 'fontkit/core';
 import { WOFF2Font } from 'fontkit/formats/WOFF2Font';
 import { LICENCE_NAMES, type BrandGuide } from '../core/brand-guide.ts';
+import { round } from '../core/mark-strokes.ts';
 import { CATALOGUE, type Language } from '../messages/catalogue.ts';
+import { escapeMarkup } from '../markup.ts';
 
 fontkit.registerFormat(WOFF2Font);
 
@@ -25,7 +27,7 @@ export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[], 
   const { brandName, mark } = guide.logo;
   // A mark that holds the brand name is the logo on its own: the name is not set beside it again.
   if (mark.holdsName) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_SIDE} ${MARK_SIDE}" role="img"><title>${escaped(brandName)}</title>${insideOf(mark.svg)}</svg>\n`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_SIDE} ${MARK_SIDE}" role="img"><title>${escapeMarkup(brandName)}</title>${insideOf(mark.svg)}</svg>\n`;
   }
   const setting = guide.typography.settings.headings;
   const fonts = fontFiles.map((file) => fontkit.create(file).getVariation({ wght: setting.weight }));
@@ -71,7 +73,7 @@ export function exportLogo(guide: BrandGuide, fontFiles: readonly Uint8Array[], 
   const name = drawable
     ? `<g fill="${colour}" transform="translate(${round(left + shift)} ${round(baseline)}) scale(${scale} ${-scale})">${glyphs.join('')}</g>`
     : liveName(guide, text, language, { x: round(left + shift), y: round(baseline), size: round(size), colour });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(width * 100) / 100} ${MARK_SIDE}" role="img"><title>${escaped(brandName)}</title>${insideOf(mark.svg)}${name}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(width * 100) / 100} ${MARK_SIDE}" role="img"><title>${escapeMarkup(brandName)}</title>${insideOf(mark.svg)}${name}</svg>\n`;
 }
 
 /**
@@ -88,7 +90,7 @@ function liveName(
   const { family, generic, weight, tracking } = guide.typography.settings.headings;
   const { licence, source } = guide.typography.families.find(({ name }) => name === family)!;
   const note = `<!-- ${CATALOGUE[language].exports.nameNeedsTypeface(family, LICENCE_NAMES[licence], source)} -->`;
-  return `${note}<text x="${at.x}" y="${at.y}" font-family="'${family}', ${generic}" font-size="${at.size}" font-weight="${weight}" letter-spacing="${tracking}em" fill="${at.colour}">${escaped(text)}</text>`;
+  return `${note}<text x="${at.x}" y="${at.y}" font-family="'${family}', ${generic}" font-size="${at.size}" font-weight="${weight}" letter-spacing="${tracking}em" fill="${at.colour}">${escapeMarkup(text)}</text>`;
 }
 
 /** A stretch of the brand name drawn from one font; with none, a stretch no font holds. */
@@ -117,11 +119,3 @@ function runsOf(text: string, fonts: readonly Font[]): Run[] {
 export function insideOf(svg: string): string {
   return svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
 }
-
-/** Text as it is written inside an element or an attribute of XML. */
-function escaped(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-/** A length to the hundredth of a unit. */
-const round = (length: number) => Math.round(length * 100) / 100;

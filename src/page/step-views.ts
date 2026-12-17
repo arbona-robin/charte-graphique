@@ -2,7 +2,7 @@
  * The content of the step shown: its place among the steps, the image and its ways to be chosen,
  * the reading and its consent, the proposals to keep, and the sheet with its exports.
  */
-import { ROLES, type BrandGuide, type Intent } from '../core/brand-guide.ts';
+import { keptPaletteRank, ROLES, type BrandGuide, type Intent } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language } from '../messages/catalogue.ts';
 import { formatsFor } from '../messages/formats.ts';
 import { renderSheet } from '../sheet/render-sheet.ts';
@@ -146,7 +146,7 @@ export function createStepViews(
         label: messages.paletteKinds[kind],
         view: paletteBand(ROLES.map((role) => palette[role].colour)),
       })),
-      kept: guide.paletteProposals.findIndex(({ palette }) => palette === guide.palette),
+      kept: keptPaletteRank(guide),
       // The choices stay as they are, so that the keyboard focus is not lost: the column alone is written again, with what is kept.
       chosenWord: messages.chosenProposal,
       onKeep: (rank) => keep(guide, 'palette', rank),

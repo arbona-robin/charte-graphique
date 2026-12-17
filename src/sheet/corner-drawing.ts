@@ -6,8 +6,7 @@
  * the circle.
  */
 
-/** The namespace of the drawing. */
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+import { SVG_NAMESPACE } from '../markup.ts';
 
 /** The side of the square the drawing holds, in CSS pixels: the whole circle of the radius, enlarged, holds in it. */
 const SIDE = 380;

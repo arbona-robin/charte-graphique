@@ -6,7 +6,7 @@ import './brand/tokens.css';
 import './brand/base.css';
 import './page/page.css';
 
-import { EXAMPLE_BRAND_NAME, type Intent } from './core/brand-guide.ts';
+import { nameOrExample, type Intent } from './core/brand-guide.ts';
 import type { ArbonaDashboard } from './dashboard/arbona-dashboard.ts';
 import './dashboard/arbona-dashboard.ts';
 import { modelIsKept } from './model/kept-model.ts';
@@ -57,7 +57,7 @@ const sourceImage = createImageInUse({
 /** The order of the marks asked of the model for the present inputs. */
 const markRanking = createMarkRanking(model, () => ({
   pixels: sourceImage.pixels(),
-  brandName: brandNameOrExample(),
+  brandName: nameOrExample(brandNameField.value),
   intent: sourceImage.intent(),
   reading: sourceImage.reading(),
   vector: sourceImage.vector(),
@@ -66,7 +66,7 @@ const markRanking = createMarkRanking(model, () => ({
 /** The proposals kept, and the brand guide of the present inputs with them. */
 const keptProposals = createKeptProposals(() => ({
   pixels: sourceImage.pixels(),
-  brandName: brandNameOrExample(),
+  brandName: nameOrExample(brandNameField.value),
   intent: sourceImage.intent(),
   ...markRanking.orders(),
 }));
@@ -76,7 +76,7 @@ const stepColumn = createStepColumn(
     language: pageLanguage.language(),
     flow,
     given: sourceImage.given(),
-    brandName: brandNameOrExample(),
+    brandName: nameOrExample(brandNameField.value),
     exampleInUse: sourceImage.isExample(),
     intent: sourceImage.intent(),
     intentReadInAdvance: sourceImage.intentReadInAdvance(),
@@ -254,11 +254,6 @@ if (import.meta.env.DEV) {
       },
     );
   });
-}
-
-/** The brand name, or the example name that stands in for a name that is missing or blank. */
-function brandNameOrExample(): string {
-  return brandNameField.value.trim() || EXAMPLE_BRAND_NAME;
 }
 
 /** Draws the page for where the visitor is: the column of steps, and the current step alone. */

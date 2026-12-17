@@ -1,9 +1,11 @@
 import {
+  keptPaletteRank,
   LICENCE_NAMES,
   ROLES,
   type BrandGuide,
   type PaletteKind,
   type Logo,
+  type Mark,
   type Role,
   type SizeName,
   type SpacingStep,
@@ -18,6 +20,7 @@ import { coverNameSetting, sizesUpTheScale, type CoverNameLines } from './cover-
 import { fieldColours, motifInOneColour, pageFields, type FieldRole } from './fields.ts';
 import { markElement } from './mark-element.ts';
 import { sampleEnlargement, type SampleTextKind } from './sample-enlargement.ts';
+import { setType } from './type-setting.ts';
 import './sheet.css';
 import './typefaces.css';
 
@@ -184,7 +187,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   const markSizes = element('ul', 'sheet-mark-sizes');
   markSizes.append(
     ...MARK_SIZES.map((size) => {
-      const small = drawnMark(logo);
+      const small = drawnMark(logo.mark);
       small.setAttribute('aria-hidden', 'true');
       small.setAttribute('width', String(size));
       small.setAttribute('height', String(size));
@@ -453,7 +456,7 @@ function logoItem(
   { size, leading }: Pick<TypeSize, 'size' | 'leading'>,
   messages: Messages,
 ): HTMLElement {
-  const drawn = drawnMark({ brandName, mark });
+  const drawn = drawnMark(mark);
   drawn.setAttribute('class', 'sheet-mark');
   drawn.setAttribute('role', 'img');
   // A mark that holds the name is read as the name itself.
@@ -473,7 +476,7 @@ function logoItem(
 }
 
 /** The mark of a logo, drawn. It is an SVG document of its own, the one the logo export will hold: it is read as such, never as markup of the page. */
-function drawnMark({ mark }: Logo): Element {
+function drawnMark(mark: Mark): Element {
   return markElement(mark.svg);
 }
 
@@ -482,7 +485,7 @@ const MARK_SIZES = [96, 48, 32, 16];
 
 /** The kind of the palette proposal the brand guide kept, the one whose palette is its own; undefined for a palette no proposal holds. */
 function keptPaletteKind(guide: BrandGuide): PaletteKind | undefined {
-  return guide.paletteProposals.find(({ palette }) => palette === guide.palette)?.kind;
+  return guide.paletteProposals[keptPaletteRank(guide)]?.kind;
 }
 
 /**
@@ -509,7 +512,7 @@ function asField(page: HTMLElement, guide: BrandGuide, role: FieldRole | undefin
  * parts in the background's left out. On the background it is a little more present (sheet.css).
  */
 function coverMotif(guide: BrandGuide, role: FieldRole | undefined): Element {
-  const motif = drawnMark(guide.logo);
+  const motif = drawnMark(guide.logo.mark);
   motif.setAttribute('class', 'sheet-cover-motif');
   motif.setAttribute('aria-hidden', 'true');
   if (!role || !motifInOneColour(guide.logo.mark.svg, guide.palette[role].colour)) return motif;
@@ -545,17 +548,8 @@ function sizeNamed(guide: BrandGuide, name: TypeSize['name']): TypeSize {
 }
 
 /** Sets the text of an element as the brand guide sets a size: family, weight, case and tracking, and the leading of that size. */
-function setText<Target extends HTMLElement>(
-  target: Target,
-  { family, generic, weight, uppercase, tracking }: TypeSetting,
-  leading: number,
-): Target {
-  // The generic family only shows while the file of the family is on its way.
-  target.style.fontFamily = `'${family}', ${generic}`;
-  target.style.fontWeight = String(weight);
-  target.style.textTransform = uppercase ? 'uppercase' : 'none';
-  target.style.letterSpacing = `${tracking}em`;
-  target.style.lineHeight = String(leading);
+function setText<Target extends HTMLElement>(target: Target, setting: TypeSetting, leading: number): Target {
+  setType(target, setting).style.lineHeight = String(leading);
   return target;
 }
 

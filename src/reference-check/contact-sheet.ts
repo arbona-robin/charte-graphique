@@ -3,17 +3,20 @@
  * model reads in it, the one a visitor would see, for the author to review by eye. A
  * development instrument, never published. The check also generates each image at the sixteen
  * extreme intents; those guard the rules automatically and appear here only when one fails.
- * It shows whatever a brand guide holds today and grows as derivation rules arrive.
+ * Each brand guide is drawn small, whole: its palette proposals, scales, typography and every mark candidate in the
+ * order of the marks.
  */
 import {
   AXES,
   markName,
   POLES,
+  keptPaletteRank,
   type BrandGuide,
   type Intent,
   type Mark,
   type PaletteProposal,
 } from '../core/brand-guide.ts';
+import { escapeMarkup } from '../markup.ts';
 import { OTHER_ROLES } from './contrast-rules.ts';
 
 /** What one intent gave for an image: a brand guide, or the reason there is none. */
@@ -48,9 +51,6 @@ function describeReadIntent(intent: Intent): string {
   return AXES.map((axis) => `${POLES[axis][0]}–${POLES[axis][1]} ${intent[axis].toFixed(2)}`).join(', ');
 }
 
-const escape = (text: string) =>
-  text.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
-
 /** A palette proposal as it would be used: body text on the background, the other roles against the role they are paired with. */
 function proposalMarkup({ kind, palette }: PaletteProposal, kept: boolean): string {
   const otherRoles = OTHER_ROLES.map((role) => {
@@ -66,14 +66,14 @@ function proposalMarkup({ kind, palette }: PaletteProposal, kept: boolean): stri
 /** A mark candidate at its place in the order of the marks, named by its family and variant, and whether it is proposed or kept. */
 function candidateMarkup({ markProposals, logo }: BrandGuide, mark: Mark, rank: number): string {
   const offered = mark === logo.mark ? ', kept' : markProposals.includes(mark) ? ', proposed' : '';
-  return `<figure>${mark.svg}<figcaption>${rank + 1}. ${escape(markName(mark))}${offered}</figcaption></figure>`;
+  return `<figure>${mark.svg}<figcaption>${rank + 1}. ${escapeMarkup(markName(mark))}${offered}</figcaption></figure>`;
 }
 
 /** What one intent gave, as the author reviews it: the brand guide drawn small, or why there is none. */
 function entryMarkup({ intent, read, guide, failure, brokenRules }: ContactSheetEntry): string {
-  const heading = `<h3>${read ? `read by the model: ${escape(describeReadIntent(intent))}` : escape(describeIntent(intent))}</h3>`;
+  const heading = `<h3>${read ? `read by the model: ${escapeMarkup(describeReadIntent(intent))}` : escapeMarkup(describeIntent(intent))}</h3>`;
   if (!guide)
-    return `<article class="broken">${heading}<p>Generation failed: ${escape(failure ?? 'unknown reason')}</p></article>`;
+    return `<article class="broken">${heading}<p>Generation failed: ${escapeMarkup(failure ?? 'unknown reason')}</p></article>`;
 
   const { background, text } = guide.palette;
   const extracted = guide.extractedColours.map(
@@ -84,7 +84,7 @@ function entryMarkup({ intent, read, guide, failure, brokenRules }: ContactSheet
   );
   const { hierarchy, settings } = guide.typography;
   const families = guide.typography.families.map(
-    ({ name, uses }) => `${escape(name)} (${uses.map((use) => `${use} ${settings[use].weight}`).join(', ')})`,
+    ({ name, uses }) => `${escapeMarkup(name)} (${uses.map((use) => `${use} ${settings[use].weight}`).join(', ')})`,
   );
   const steps = guide.spacingScale.map(
     ({ name, size }) =>
@@ -92,14 +92,14 @@ function entryMarkup({ intent, read, guide, failure, brokenRules }: ContactSheet
   );
   return `<article${brokenRules.length > 0 ? ' class="broken"' : ''}>
 ${heading}
-${brokenRules.map((rule) => `<p>Broken: ${escape(rule)}</p>`).join('\n')}
+${brokenRules.map((rule) => `<p>Broken: ${escapeMarkup(rule)}</p>`).join('\n')}
 <div class="extracted">${extracted.join('')}</div>
-${guide.paletteProposals.map((offered) => proposalMarkup(offered, offered.palette === guide.palette)).join('\n')}
+${guide.paletteProposals.map((offered, rank) => proposalMarkup(offered, rank === keptPaletteRank(guide))).join('\n')}
 <div class="scales" style="color:${text.colour};background:${background.colour}">
 <div class="sizes">${sizes.join('')}</div>
 <div class="steps">${steps.join('')}<span>spacing ${guide.spacingScale.map(({ size }) => size).join(' ')}</span></div>
 <div>${families.join(' + ')}, ${hierarchy}</div>
-<div>${escape(guide.logo.brandName)}</div>
+<div>${escapeMarkup(guide.logo.brandName)}</div>
 <div class="marks">${guide.markCandidates.map((mark, rank) => candidateMarkup(guide, mark, rank)).join('')}</div>
 <div>corners ${guide.cornerRadius}px</div>
 <div>type ratio ${guide.typeScale.ratio}, accent share ${Math.round(guide.accentShare * 1000) / 10}%</div>
@@ -145,11 +145,11 @@ export function contactSheet(images: ContactSheetImage[]): string {
     brokenExtremes.length === 0
       ? '<p>Every extreme intent meets the automated threshold.</p>'
       : `<section><h2>Extreme intents that fail</h2>${brokenExtremes
-          .map(({ file, entry }) => `<h3>${escape(file)}</h3><div class="guides">${entryMarkup(entry)}</div>`)
+          .map(({ file, entry }) => `<h3>${escapeMarkup(file)}</h3><div class="guides">${entryMarkup(entry)}</div>`)
           .join('\n')}</section>`;
   const sections = images.map(
     ({ address, file, covers, entries }) => `<section>
-<header><img src="${escape(address)}" alt="" loading="lazy"><div><h2>${escape(file)}</h2><div>${escape(covers)}</div></div></header>
+<header><img src="${escapeMarkup(address)}" alt="" loading="lazy"><div><h2>${escapeMarkup(file)}</h2><div>${escapeMarkup(covers)}</div></div></header>
 <div class="guides">
 ${entries
   .filter(({ read }) => read)

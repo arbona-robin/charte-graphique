@@ -1,7 +1,8 @@
 /**
  * The order of the marks asked of the model (#42): the ranking under way and the order given, for
  * the source image, the brand name and the intent they were drawn for; and, for the example image,
- * the order read in advance. It touches no element of the page.
+ * the order read in advance. It touches no element of the page; the marks are drawn for the model
+ * on a canvas of their own (marks-for-model.ts).
  */
 import { EXAMPLE_BRAND_NAME, type Intent, type MarkIdentity, type SourcePixels } from '../core/brand-guide.ts';
 import type { ModelEvent, Pixels } from '../model/model-events.ts';

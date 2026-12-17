@@ -4,6 +4,7 @@
  * they carry its colours and faces (docs/adr/0001, docs/adr/0011).
  */
 import type { Mark, TypeSetting } from '../core/brand-guide.ts';
+import { markElement } from '../sheet/mark-element.ts';
 
 /** A palette as one wide band of its colours, in the order of the roles: the background, first, the widest. */
 export function paletteBand(colours: string[]): HTMLElement {
@@ -42,6 +43,6 @@ export function markDrawing(mark: Mark, background: string): HTMLElement {
   const drawing = document.createElement('span');
   drawing.className = 'mark-drawing';
   drawing.style.backgroundColor = background;
-  drawing.append(document.importNode(new DOMParser().parseFromString(mark.svg, 'image/svg+xml').documentElement, true));
+  drawing.append(markElement(mark.svg));
   return drawing;
 }

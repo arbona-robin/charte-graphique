@@ -4,6 +4,7 @@ import { formatsFor, type Formats } from '../messages/formats.ts';
 import { cornerDrawing } from './corner-drawing.ts';
 import { coverNameSetting, sizesUpTheScale, type CoverNameLines } from './cover-name.ts';
 import { fieldColours, motifInOneColour, pageFields, type FieldRole } from './fields.ts';
+import { markElement } from './mark-element.ts';
 import { sampleEnlargement, type SampleTextKind } from './sample-enlargement.ts';
 import './sheet.css';
 import './typefaces.css';
@@ -407,7 +408,7 @@ function logoItem({ brandName, mark }: Logo, setting: TypeSetting, { size, leadi
 
 /** The mark of a logo, drawn. It is an SVG document of its own, the one the logo export will hold: it is read as such, never as markup of the page. */
 function drawnMark({ mark }: Logo): Element {
-  return document.importNode(new DOMParser().parseFromString(mark.svg, 'image/svg+xml').documentElement, true);
+  return markElement(mark.svg);
 }
 
 /** The sizes the mark is shown at when it stands alone, in CSS pixels: down to those of a tab icon, 32 and 16. */

@@ -1,18 +1,12 @@
 /**
- * The families that set the whole brand name (#37), as the author kept them in the prototype of
- * #34: a mark that holds the name, and so is the logo on its own.
- * - Name stacked: one word a line, each line drawn to the same width, so a short word is taller;
- *   a line of one character no taller than a line of two (the author's review of 2026-12-13).
- * - Name in a band: a filled disc (organic) or square (geometric), crossed by a band of the
- *   background that carries the name.
- *
- * Neither ever cuts or abbreviates a name: beyond its length limit, or for a name holding a
- * character the skeletons cannot draw, a family is left out. Working
- * limits, to be judged on the contact sheet: three words stacked, whatever their length (the
- * author's choice of 2026-12-13); twelve drawn characters in a band.
- *
- * Calm–energetic sets the weight and organic–geometric the rounding, and the band's container;
- * classic–modern changes nothing; the letters stay still, as in the prototype.
+ * The families that set the whole brand name (#37): a mark that holds the name, and so is the logo on its own.
+ * - Name stacked: one word a line, each line drawn to the same width, so a short word is taller; a line of one
+ *   character no taller than a line of two.
+ * - Name in a band: a filled disc (organic) or square (geometric), crossed by a band of the background that carries
+ *   the name.
+ * Neither cuts or abbreviates a name: beyond its limit (three words stacked, twelve drawn characters in a band, working
+ * values), or for a character the skeletons cannot draw, a family is left out. Calm–energetic sets the weight,
+ * organic–geometric the rounding and the band's container; the letters stay still; classic–modern changes nothing.
  */
 import type { Intent } from './intent.ts';
 import {

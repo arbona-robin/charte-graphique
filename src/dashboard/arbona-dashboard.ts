@@ -1,23 +1,14 @@
 /**
- * The dashboard, `<arbona-dashboard>` (#32, #53): at the foot of the left column, what the model does
- * in the visitor's browser, in two short lines. It hears the model worker's normalized events, whose
- * step names it knows (model-events.ts), and is given its texts; it knows nothing else of the tool,
- * so that it can move into the shared core of the arbona.app tools.
+ * The dashboard, `<arbona-dashboard>` (#32, #53): what the model does in the visitor's browser, in two short lines. It
+ * hears the model worker's normalized events (model-events.ts) and is given its texts; it knows nothing else of the
+ * tool, so that it can move into the shared core of the arbona.app tools.
  *
- * The first line says what it does now: downloading the model (from the network or the browser's
- * cache), each step of a reading by name, and "model loaded" at rest. The second holds a heap of
- * sand dashes and one value: what is received of the model while loading, the last duration
- * measured while computing, and at rest the page's requests during the reading, none said as what
- * it proves, that the image has not left the browser. Each value carries its full sentence as a
- * tooltip. A value the browser does not give is never estimated. The engine is no measure but a fact
- * of the worker's configuration, WebAssembly in the browser (ADR 0008). The requests are the page's
- * only: the browser does not show the page those of the worker.
- *
- * Each phase shows at least a second, so that it can be read: phases that come faster wait their
- * turn, and none is skipped. What it hears is kept at once; only what it shows waits.
- *
- * The heap is cool sand while loading and at rest, filled from its bottom row with the bytes
- * received; warm while computing, a wave running up it, which `prefers-reduced-motion` stills.
+ * The first line says what it does now: downloading the model, from the network or the cache, each step by name, and
+ * "model loaded" at rest. The second holds a heap of sand dashes and one value: what is received of the model, the
+ * last duration measured, and at rest the page's requests during the reading, none said as what it proves. A value
+ * the browser does not give is never estimated; the engine is a fact of the worker's configuration (ADR 0008); the
+ * requests are the page's only, as the browser does not show it the worker's. Each phase shows at least a second,
+ * none skipped. The heap's wave, while computing, stills under `prefers-reduced-motion`.
  */
 import { STEPS, type ModelEvent } from '../model/model-events.ts';
 import './arbona-dashboard.css';

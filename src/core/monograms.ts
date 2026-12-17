@@ -1,20 +1,15 @@
 /**
- * The monogram families (#37): two initials of the brand name drawn together from their
- * skeletons, as the author kept them in the prototype of #34 (branch `prototype/mark-families`).
- * - Initials interlaced: at each crossing one letter passes over the other, in turn, the one
- *   under it broken by a little of the background around the crossing alone. Left out when the
- *   second initial is a narrow upright (I, 1, 7).
- * - Initials joined: side by side, overlapping by one stroke; two bars at about the same height
- *   become one shared bar, and no bar is ever added where a letter has none.
- * - Initial in the hollow: one colour; the second initial, as large as it can be, where it fits
- *   beside or inside the first without touching it. Two initials with no such place leave the
- *   family out.
- * Reworked after the author's review of 2026-12-12: no letter cut along a line, no invented bar,
- * no letter cut by another.
- *
- * Calm–energetic sets the weight and organic–geometric the rounding; classic–modern changes
- * nothing. The monograms stay still at any position on structured–loose: their strokes have to
- * meet, or keep clear of each other, exactly where they are drawn.
+ * The monogram families (#37): two initials of the brand name drawn together from their skeletons.
+ * - Initials interlaced: at each crossing one letter passes over the other, in turn, the one under it broken by a
+ *   little of the background around the crossing alone. Left out when the second initial is a narrow upright
+ *   (I, 1, 7).
+ * - Initials joined: side by side, overlapping by one stroke; two bars at about the same height become one shared bar,
+ *   and no bar is ever added where a letter has none.
+ * - Initial in the hollow: one colour; the second initial, as large as it can be, beside or inside the first without
+ *   touching it. Two initials with no such place leave the family out.
+ * No letter is cut along a line or by another. Calm–energetic sets the weight and organic–geometric the rounding;
+ * classic–modern changes nothing. They stay still on structured–loose: their strokes have to meet, or keep clear of
+ * each other, exactly where they are drawn.
  */
 import { between, type Intent } from './intent.ts';
 import {
@@ -43,7 +38,10 @@ type MonogramColours = Pick<MarkColours, 'main' | 'background'>;
 const INTERLACED_HEIGHT = 62;
 const INTERLACED_CENTRES = [39, 61] as const;
 const INTERLACED_MIN_WEIGHT = 2.5;
-/** Interlaced: the line of the background on each side of a stroke that passes over another, as a share of its weight and at least, and the circle around a crossing it is drawn in, as a share of the whole line. */
+/**
+ * Interlaced: the line of the background on each side of a stroke that passes over another, as a share of its weight
+ * and at least, and the circle around a crossing it is drawn in, as a share of the whole line.
+ */
 const INTERLACED_HALO = { share: 0.45, least: 2 };
 const CROSSING_RADIUS = 1.2;
 /**

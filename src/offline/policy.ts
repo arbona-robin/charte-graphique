@@ -1,18 +1,13 @@
 /**
- * What the service worker does with a request (#47, ADR 0012), so that the tool works offline
- * after a reload once a visitor has used it:
+ * What the service worker does with a request (#47, ADR 0012), so that the tool works offline after a reload once a
+ * visitor has used it:
  * - network-first: the page, from the network while there is one, from its last copy otherwise;
- * - cache-first: the site's versioned files, whose names change with their content, from the copy
- *   kept the first time the page loaded them;
- * - pass: the rest, left to the browser. The model and the runtime first of all: the library keeps
- *   them in its own cache after the visitor's consent, and nothing is kept twice. What comes from
- *   another site, and anything but a reading, too.
- * Nothing is fetched in advance: a file is kept only once the page has asked for it, so the code
- * of the model's worker is kept only after the visitor agreed to the download.
- *
- * It imports nothing, so that the service worker is one file, as every browser can run it. It
- * knows the model by its folder and the runtime by its files' names; a test checks that every
- * file the library keeps (model-files.ts) is left alone.
+ * - cache-first: the site's versioned files, whose names change with their content;
+ * - pass: the rest, left to the browser: the model and the runtime, which the library keeps in its own cache after the
+ *   visitor's consent, so that nothing is kept twice; what comes from another site; anything but a reading.
+ * Nothing is fetched in advance, so the code of the model's worker is kept only after the visitor agreed to the
+ * download. It imports nothing, so that the service worker is one file every browser can run; a test checks that
+ * every file the library keeps (model-files.ts) is left alone.
  */
 
 /** The runtime's files, whatever folder and fingerprint the build gives them. */

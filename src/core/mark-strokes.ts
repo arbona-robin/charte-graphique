@@ -58,7 +58,10 @@ export function strokeWeight(intent: Intent, height: number): number {
   return (between(CALM_WEIGHT, ENERGETIC_WEIGHT, intent.calmEnergetic) * height) / REFERENCE_HEIGHT;
 }
 
-/** The frames some families draw in or around, in the square: a circle, and a square whose corners round off as the intent turns organic. Each lacks its closing, so that a fill or a stroke can be added. */
+/**
+ * The frames some families draw in or around, in the square: a circle, and a square whose corners round off as the
+ * intent turns organic. Each lacks its closing, so that a fill or a stroke can be added.
+ */
 export const CIRCLE_FRAME = '<circle cx="50" cy="50" r="42"';
 export const squareFrame = (intent: Intent) =>
   `<rect x="8" y="8" width="84" height="84" rx="${round((1 - intent.organicGeometric) * 20)}"`;

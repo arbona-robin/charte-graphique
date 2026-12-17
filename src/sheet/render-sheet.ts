@@ -489,11 +489,9 @@ function keptPaletteKind(guide: BrandGuide): PaletteKind | undefined {
 }
 
 /**
- * Makes a sheet page one field of a role's colour (#64): its surface in that colour, and every text and the rule of its
- * heading in the colour the palette pairs with it. The page's own colours are set anew on it, so that what it holds
- * keeps to them as it does to the background's elsewhere; the accent gives way, guaranteed on the background only.
- * The bars and bands the sheet draws in the accent take that colour too, and what crosses them the field's. With no
- * role, the page stays on the background as it is.
+ * Makes a sheet page one field of a role's colour (#64): its surface in that colour, and everything on it, the
+ * accent's rules, bars and bands included, in the colour the palette pairs with the role, set anew as the page's own
+ * colours; the accent is guaranteed on the background only. With no role, the page stays on the background.
  */
 function asField(page: HTMLElement, guide: BrandGuide, role: FieldRole | undefined): HTMLElement {
   if (!role) return page;

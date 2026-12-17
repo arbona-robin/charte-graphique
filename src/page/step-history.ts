@@ -49,14 +49,10 @@ export function createStepHistory(present: () => HistoryPlace, show: (step: Step
     (entry.image === present().image && canReach(entry.step, present().given));
 
   /*
-   * Back and Forward show the step of the entry, with the inputs and choices as they are now, and push
-   * no entry. An entry that no longer holds (a step past the image, reached with an image since removed
-   * or replaced, or out of reach until the image in use is read), or whose step is the one shown, is
-   * passed over in the same direction. A press past the last entry that holds, going forward, still
-   * does nothing: the browser has no later entry to go on to. This visit's first entry is the name,
-   * which always holds. The entries of an earlier load, before a reload, are passed over backwards: a
-   * reload starts again, so Back from the name leaves the tool, and Forward into what was left of an
-   * earlier load comes back to this visit's first entry.
+   * Back and Forward show the step of the entry, with the inputs and choices as they are now, and push no entry. An
+   * entry that no longer holds, or whose step is the one shown, is passed over in the same direction; past the last
+   * that holds, Forward does nothing. An entry of an earlier load is passed over backwards: a reload starts again at
+   * the name, so Back from it leaves the tool, and Forward into an earlier load comes back to this visit's first entry.
    */
   window.addEventListener('popstate', ({ state }) => {
     if (!isStepEntry(state)) {

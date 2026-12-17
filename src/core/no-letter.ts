@@ -1,16 +1,13 @@
 /**
- * The families that need no letter (#37), as the author kept them in the prototype of #34:
- * - Concentric arcs: quarter discs nested in a corner (organic) or squares (geometric), more of
- *   them as the intent is energetic, a second set in the opposite corner when it is loose.
- * - Blocks of primitives: always 2 × 2 large shapes, one block left empty when calm; the shapes
- *   are chosen from the brand name, without chance: the same name always gives the same blocks.
- * - Containers: the initial cut out of a shield, an arch or a circle, each a variant and a
- *   candidate of its own; a name with no drawable character has one empty container instead.
- * They are what a brand name with no drawable character keeps.
- *
- * Calm–energetic sets the number of elements and the weight, organic–geometric the shapes and
- * the rounding, structured–loose the arcs' arrangement; classic–modern changes nothing (spec #35:
- * the prototype's choice of container by classic–modern became one variant for each container).
+ * The families that need no letter (#37), which are what a brand name with no drawable character keeps:
+ * - Concentric arcs: quarter discs nested in a corner (organic) or squares (geometric), more of them as the intent is
+ *   energetic, a second set in the opposite corner when it is loose.
+ * - Blocks of primitives: always 2 × 2 large shapes, one block left empty when calm, chosen from the brand name
+ *   without chance: the same name always gives the same blocks.
+ * - Containers: the initial cut out of a shield, an arch or a circle, each a variant and a candidate of its own
+ *   (spec #35); a name with no drawable character has one empty container instead.
+ * Calm–energetic sets the number of elements and the weight, organic–geometric the shapes and the rounding,
+ * structured–loose the arcs' arrangement; classic–modern changes nothing.
  */
 import { between, type Intent } from './intent.ts';
 import {

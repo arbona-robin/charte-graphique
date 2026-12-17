@@ -1,21 +1,14 @@
 /**
- * The gestures on the letter (#37), as the author kept them in the prototype of #34, the
- * initial out of its frame as the author saw it in #68: the brand name's first drawable character, as
- * one gesture or another.
+ * The gestures on the letter (#37, #68): the brand name's first drawable character, as one gesture or another.
  * - Mirror: the initial and its reflection, touching on the axis.
- * - Tiling: the initial in pixels, two by two (calm) or three by three (energetic), each tile a
- *   quarter turn on from the one before.
+ * - Tiling: the initial in pixels, two by two (calm) or three by three (energetic), each tile a quarter turn on.
  * - Rotation: the initial turned around the centre, its foot towards it, from three to eight times.
  * - Counter-form: a field of dots (organic) or squares (geometric), the initial read in its gaps.
- * - Out of frame: the initial whole, standing out of a smaller square or circle drawn in a line (#68).
- * - Hatching: a container filled with hatches, level when structured and oblique when loose,
- *   closer as the intent is energetic, the initial whole over them.
- * A name with no drawable character has none of them.
- *
- * Calm–energetic sets the weight and the number of elements (tiles, copies, hatches);
- * organic–geometric the rounding, dots against squares, circle against square; structured–loose
- * the drift and the hatches' slant, but for the initial out of its frame, drawn still; classic–modern
- * changes nothing.
+ * - Out of frame: the initial whole, standing out of a smaller square or circle drawn in a line.
+ * - Hatching: a container filled with hatches, the initial whole over them.
+ * Calm–energetic sets the weight and the number of elements; organic–geometric the rounding, dots against squares,
+ * circle against square; structured–loose the drift and the hatches' slant, but the initial out of its frame stays
+ * still; classic–modern changes nothing.
  */
 import { between, type Intent } from './intent.ts';
 import {

@@ -1,17 +1,13 @@
 /**
- * The shrinking scales (#37), as the author kept them in the prototype of #34: the initial
- * repeated, each copy smaller than the one before, four copies when calm and three when
- * energetic, every other one in the detail colour, a line of the background between two.
- * Four arrangements, each a variant and a candidate of its own:
- * - corner: each copy nested in the lower-left corner of the one before (the prototype's A);
- * - clearest: each copy where it runs least into the one before, such as the gap between the
- *   branches of a K (B);
- * - centred: each copy nested in the middle of the one before, on its foot line (D);
- * - row: the copies side by side, shrinking, on one foot line (the loose arrangement).
- * Arrangement C, one colour with no line between copies, stays dropped.
- *
- * Calm–energetic sets the number of copies and the weight, organic–geometric the rounding;
- * the copies stay still; classic–modern changes nothing.
+ * The shrinking scales (#37): the initial repeated, each copy smaller than the one before, four copies when calm and
+ * three when energetic, every other one in the detail colour, a line of the background between two. Four
+ * arrangements, each a variant and a candidate of its own:
+ * - corner: each copy nested in the lower-left corner of the one before;
+ * - clearest: each copy where it runs least into the one before, such as the gap between the branches of a K;
+ * - centred: each copy nested in the middle of the one before, on its foot line;
+ * - row: the copies side by side, shrinking, on one foot line.
+ * Calm–energetic sets the number of copies and the weight, organic–geometric the rounding; the copies stay still;
+ * classic–modern changes nothing.
  */
 import type { Intent } from './intent.ts';
 import {
@@ -46,7 +42,10 @@ const FIRST: Box = {
   width: FIRST_HEIGHT * CHARACTER_WIDTH,
   height: FIRST_HEIGHT,
 };
-/** Row: the space between two copies, as a share of the second one's width; the width the row takes and the most height of its first copy; how far its foot line sits below the middle, as a share of that height. */
+/**
+ * Row: the space between two copies, as a share of the second one's width; the width the row takes and the most
+ * height of its first copy; how far its foot line sits below the middle, as a share of that height.
+ */
 const ROW_GAP = 0.18;
 const ROW_WIDTH = 84;
 const ROW_MOST_HEIGHT = 70;

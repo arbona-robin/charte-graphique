@@ -7,6 +7,8 @@
 .sheet {
   /* Family, weight, case, tracking and leading come from the brand guide, set by the renderer. */
   font-size: 16px;
+  /* The face of the values and notes the sheet writes, which are no text of the brand guide. */
+  --sheet-monospace: ui-monospace, Menlo, monospace;
 }
 
 .sheet[hidden] {
@@ -91,7 +93,6 @@
  * sets it at the foot.
  */
 .sheet-page--cover .sheet-page-content {
-  grid-template-rows: auto minmax(0, 1fr) auto;
   position: relative;
 }
 .sheet-cover-title {
@@ -146,10 +147,7 @@
 }
 
 .sheet-value {
-  font:
-    400 16px / 1.5 ui-monospace,
-    Menlo,
-    monospace;
+  font: 400 16px / 1.5 var(--sheet-monospace);
   user-select: all;
 }
 
@@ -204,21 +202,18 @@
   font: inherit;
 }
 
-/* The typography: each family shown in itself, with where to obtain it. */
+/*
+ * The typography: each family shown in itself, with where to obtain it. The two letters at the top,
+ * everything said about the family at the bottom. The families share the rows of the list, so that
+ * their names start on one line whatever the length of what follows them.
+ */
 .sheet-families {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 48px;
   height: 100%;
-}
-
-/*
- * The two letters at the top, everything said about the family at the bottom. The families share the
- * rows of the list, so that their names start on one line whatever the length of what follows them.
- */
-.sheet-families {
-  grid-template-rows: minmax(0, 1fr) auto;
 }
 .sheet-family {
   display: grid;
@@ -285,10 +280,7 @@
   background: var(--guide-accent);
 }
 .sheet-sample-note {
-  font:
-    400 16px / 1.25 ui-monospace,
-    Menlo,
-    monospace;
+  font: 400 16px / 1.25 var(--sheet-monospace);
   white-space: nowrap;
 }
 /* The note of a space stands beside its band, in its middle, and may stand out of a band thinner than itself. */
@@ -357,17 +349,11 @@
   display: block;
 }
 .sheet-corner-label {
-  font:
-    400 16px ui-monospace,
-    Menlo,
-    monospace;
+  font: 400 16px var(--sheet-monospace);
 }
 .sheet-corner-caption {
   margin: 0;
-  font:
-    400 14px / 1.4 ui-monospace,
-    Menlo,
-    monospace;
+  font: 400 14px / 1.4 var(--sheet-monospace);
   opacity: 0.7;
 }
 

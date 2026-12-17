@@ -296,6 +296,11 @@
 }
 .proposals {
   display: grid;
+  /* The thickness of the rule that marks the kept proposal, and the space between it and the proposal. */
+  --kept-rule: 4px;
+  --kept-rule-gap: 14px;
+  /* The height of a palette's band when the step offers four palettes or fewer. */
+  --palette-band-height: 64px;
 }
 /* Palettes and typographies one per line; the marks side by side. */
 .proposals--stacked {
@@ -336,11 +341,6 @@
  * true colours, kept or not. Each proposal holds the room of the rule, unseen, so that nothing
  * moves when the choice changes.
  */
-.proposals {
-  /* The thickness of the rule, and the space between it and the proposal it marks. */
-  --kept-rule: 4px;
-  --kept-rule-gap: 14px;
-}
 .visually-hidden:not(:checked) + .proposal .proposal-caption {
   opacity: 0.6;
 }
@@ -388,10 +388,6 @@
  * palettes and the validation fit in a window 900 pixels high. Five palettes (#67) share the height
  * of four, so that the validation stays in that window; four or fewer keep the full height.
  */
-.proposals {
-  /* The height of a palette's band when the step offers four palettes or fewer. */
-  --palette-band-height: 64px;
-}
 .palette-band {
   display: grid;
   grid-template-columns: 3fr 2fr 1fr 1fr 1fr;

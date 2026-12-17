@@ -213,50 +213,60 @@
 .sheet-note { margin: 0; }
 
 /*
- * The type and spacing page (#49, #51): a text at the sizes of the type scale, alone and centred in
- * the height, each line noted with its size and each space between two lines drawn as a light band of
- * the accent, its step noted at the end of the band. The notes are in the colour of the text, made lighter:
- * an accent can be too light to read on the background.
+ * The type and spacing page (#49, #51, #67): a text at the sizes of the type scale, enlarged as the page lets it be,
+ * from the top of the page, each space between two lines a band of the accent. Notes in columns at the right, in the
+ * colour of the text: the step beside its band, then the name and values of each size on its first line. The lines
+ * that say the enlargement and the ratio stand at the foot.
  */
-.sheet-page--type-and-spacing .sheet-page-body {
-  display: grid;
-  align-content: center;
-}
 .sheet-type-and-spacing {
-  display: grid;
-  gap: 32px;
-  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 .sheet-sample {
+  flex: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 16px;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: baseline;
 }
+/* Over the bands: on a tight leading, the foot of a "g" goes into the band under it, which would cover it. */
 .sheet-sample-text {
   grid-column: 1;
+  position: relative;
+  min-width: 0;
   margin: 0;
-  overflow-wrap: anywhere;
 }
-.sheet-sample-space {
+.sheet-sample-band {
   grid-column: 1;
   align-self: stretch;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding-right: 8px;
-  background: color-mix(in srgb, var(--guide-accent) 14%, transparent);
+  background: var(--guide-accent);
 }
-.sheet-sample-size,
-.sheet-sample-step {
-  font: 400 11px / 1.2 ui-monospace, Menlo, monospace;
-  opacity: 0.6;
+.sheet-sample-note {
+  font: 400 16px / 1.25 ui-monospace, Menlo, monospace;
   white-space: nowrap;
 }
-.sheet-sample-size { grid-column: 2; }
-/* The note of a space stands at the end of its band, and may stand out of a band thinner than itself. */
-.sheet-sample-step { line-height: 0; }
+/* The note of a space stands beside its band, in its middle, and may stand out of a band thinner than itself. */
+.sheet-sample-step {
+  grid-column: 2;
+  align-self: center;
+  padding-left: 16px;
+  line-height: 0;
+}
+.sheet-sample-size {
+  grid-column: 3;
+  padding-left: 32px;
+}
+.sheet-sample-values {
+  grid-column: 4;
+  padding-left: 16px;
+}
+.sheet-sample-foot {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 24px;
+}
 
 /*
  * The spacing and corners page (#51): the spacing scale on the left, larger, centred in the height;

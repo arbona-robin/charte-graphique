@@ -506,11 +506,10 @@ describe('the step-by-step page', () => {
     expect(palette.querySelector('.sheet-role--background .sheet-role-bar')).toBeNull();
     expect(palette.querySelector('.sheet-role--background .sheet-role-name')!.textContent).toBe('fond');
 
-    // The text opens with the brand name; every size of the example's scale is named in a note, and every space is noted with its step.
+    // The text opens with the brand name; every size of the example's scale is named once in a note, and every space is noted with its step.
     const type = pages[4]!;
     expect(type.querySelector('.sheet-sample-text')!.textContent).toBe('Maison Ocre');
-    const named = new Set([...type.querySelectorAll('.sheet-sample-size')].map((note) => note.textContent!.split(' · ')[0]));
-    expect(named).toEqual(new Set(['titre', 'titre de section', 'texte courant', 'légende']));
+    expect([...type.querySelectorAll('.sheet-sample-size')].map((note) => note.textContent)).toEqual(['titre', 'titre de section', 'texte courant', 'légende']);
     expect([...type.querySelectorAll('.sheet-sample-step')].every((note) => /^(xs|s|m|l|xl) · \d+px$/.test(note.textContent!))).toBe(true);
     expect(type.querySelector('.sheet-table')).toBeNull();
 

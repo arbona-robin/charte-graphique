@@ -3,6 +3,7 @@ import { CATALOGUE, type Language, type SheetMessages as Messages } from '../mes
 import { formatsFor, type Formats } from '../messages/formats.ts';
 import { coverNameSetting, sizesUpTheScale, type CoverNameLines } from './cover-name.ts';
 import { fieldColours, motifInOneColour, pageFields, type FieldRole } from './fields.ts';
+import { sampleEnlargement, type SampleTextKind } from './sample-enlargement.ts';
 import './sheet.css';
 import './typefaces.css';
 
@@ -18,20 +19,35 @@ const SHEET_PAGE_WIDTH = 1123;
 /** The namespace of the drawings the sheet makes itself. */
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
-/** What watches the cover drawn last, for the brand name to fit it again. */
-let coverWatch: ResizeObserver | undefined;
+/** What watches the drawing of each sheet, for what it fits to be fitted again: released when the sheet is drawn anew. */
+const drawingWatches = new WeakMap<HTMLElement, ResizeObserver[]>();
 
 /** The largest size the brand name on the cover may take, in CSS pixels: working value, the prototype's the author chose (#64). */
 const LARGEST_COVER_NAME = 300;
 
 /**
- * Sets the brand name on the cover at the size and on the lines cover-name.ts chooses, measured as laid out: it
- * holds at a size when it is no wider than its line, on no more lines than asked, and the cover does not overflow.
- * Again when the cover changes width, as when the sheet is first shown, and once the typefaces have loaded.
+ * Fits a part of the sheet's drawing as laid out (the brand name on the cover, the text of the type and spacing
+ * page): now, again when the element it fits in changes size, as when the sheet is first shown, and once the
+ * typefaces have loaded. While that element is not laid out there is nothing to measure, and nothing is fitted.
  */
-function fitCoverName(name: HTMLElement, sizes: number[]): void {
-  // The sheet is drawn anew at every change: the cover drawn before is no longer watched.
-  coverWatch?.disconnect();
+function fitAsLaidOut(sheet: HTMLElement, within: HTMLElement, fit: () => void): void {
+  const fitOnceLaidOut = () => {
+    if (within.clientWidth === 0) return;
+    fit();
+    // Asked after the fit, whose layout is what starts the loading of a typeface: a sheet shown late has its faces load late.
+    void document.fonts?.ready.then(fit);
+  };
+  fitOnceLaidOut();
+  const watch = new ResizeObserver(fitOnceLaidOut);
+  watch.observe(within);
+  drawingWatches.get(sheet)!.push(watch);
+}
+
+/**
+ * The fit of the brand name on the cover: at the size and on the lines cover-name.ts chooses, measured as laid out.
+ * It holds at a size when it is no wider than its line, on no more lines than asked, and the cover does not overflow.
+ */
+function fitCoverName(name: HTMLElement, sizes: number[]): () => void {
   const cover = name.parentElement!;
   const setAt = (size: number, lines: CoverNameLines) => {
     name.style.fontSize = `${size}px`;
@@ -39,8 +55,7 @@ function fitCoverName(name: HTMLElement, sizes: number[]): void {
     // Between words on two lines; anywhere, so as never to be cut, when no size holds two.
     name.style.overflowWrap = lines === 'as many as needed' ? 'anywhere' : 'normal';
   };
-  const fit = () => {
-    if (cover.clientWidth === 0) return;
+  return () => {
     const holds = (size: number, lines: 1 | 2) => {
       setAt(size, lines);
       // The name is set on a leading of 1: its height counts its lines.
@@ -49,10 +64,6 @@ function fitCoverName(name: HTMLElement, sizes: number[]): void {
     const { size, lines } = coverNameSetting(sizes, holds);
     setAt(size, lines);
   };
-  fit();
-  coverWatch = new ResizeObserver(fit);
-  coverWatch.observe(cover);
-  void document.fonts?.ready.then(fit);
 }
 
 /** The sheets whose width is already watched: a sheet is drawn many times, and watched once. */
@@ -124,10 +135,8 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     }),
   );
 
-  // The tables of the type and spacing page: the sizes, largest first, the steps, smallest first, and the corners.
-  // The type scale, as a text set at its sizes with the spacing applied between them, and its ratio under it.
-  const typeAndSpacing = element('div', 'sheet-type-and-spacing');
-  typeAndSpacing.append(typeAndSpacingText(guide, messages, formats), element('p', 'sheet-note', messages.ratio(formats.thousandths(guide.typeScale.ratio))));
+  // The type scale, as a text set at its sizes with the spacing applied between them, enlarged as the page lets it be, and its ratio under it.
+  const typeAndSpacing = typeAndSpacingDrawing(guide, messages, formats);
 
   // The spacing scale on the left, the corners drawn large on the right.
   const steps = element('ul', 'sheet-steps');
@@ -174,7 +183,7 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
     sheetPage('logo', messages.logo, [largeLogo, markSizes]),
     sheetPage('palette', messages.palette, [roles]),
     asField(sheetPage('typography', messages.typography, [families]), guide, fields.typography),
-    sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing]),
+    sheetPage('type-and-spacing', messages.typeAndSpacing, [typeAndSpacing.drawn]),
     sheetPage('spacing-and-corners', messages.spacingAndCorners, [spacingTable, cornersTable]),
   ];
 
@@ -192,7 +201,11 @@ export function renderSheet(sheet: HTMLElement, guide: BrandGuide, language: Lan
   });
 
   sheet.replaceChildren(...pages);
-  fitCoverName(coverName, coverSizes);
+  // The drawing before is no longer watched.
+  for (const watch of drawingWatches.get(sheet) ?? []) watch.disconnect();
+  drawingWatches.set(sheet, []);
+  fitAsLaidOut(sheet, coverContent, fitCoverName(coverName, coverSizes));
+  fitAsLaidOut(sheet, typeAndSpacing.drawn.parentElement!, typeAndSpacing.fit);
   sheet.hidden = false;
   fitSheetPages(sheet);
 }
@@ -266,7 +279,7 @@ function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement 
   return item;
 }
 
-/** A table of the type and spacing page: its heading over a rule, then what it holds. */
+/** A table of the spacing and corners page: its heading over a rule, then what it holds. */
 function table(title: string, ...holds: HTMLElement[]): HTMLElement {
   const drawn = element('div', 'sheet-table');
   drawn.append(element('h3', 'sheet-subheading', title), ...holds);
@@ -274,52 +287,90 @@ function table(title: string, ...holds: HTMLElement[]): HTMLElement {
 }
 
 /**
- * The text of the type and spacing page: the brand name at the largest size of the scale, then a
- * title where that size is the display size, two sections and a caption, each set at its size of
- * the type scale, as far as the scale holds them, so that every size appears once at least. Each line
- * is noted with the name of its size, its size and leading, beside it; each space between two of them
- * is drawn as a band, its step of the spacing scale noted at the end of the band.
+ * The type and spacing page (#67): a text set at the sizes of the type scale, the brand name at the largest, a title
+ * where that size is the display size, one section, a paragraph and a caption, as far as the scale holds them, so
+ * that every size appears once. The spaces between them are bands of the accent. Notes stand in columns at the
+ * right: the step beside its band, then the name and the values of each size on its first line. Text and spaces are
+ * enlarged by one factor, as large as the page lets them be (sample-enlargement.ts); the notes keep the true values,
+ * and the lines under the drawing say how much it is enlarged, when it is, then the ratio of the scale.
  */
-function typeAndSpacingText(guide: BrandGuide, messages: Messages, formats: Formats): HTMLElement {
+function typeAndSpacingDrawing(guide: BrandGuide, messages: Messages, formats: Formats): { drawn: HTMLElement; fit: () => void } {
   const { settings, sizes: setAs } = guide.typography;
   const has = (name: SizeName) => guide.typeScale.sizes.some((size) => size.name === name);
-  const { title, sections, paragraphs, caption } = messages.typeAndSpacingText;
-  // The sections take the headings the scale holds under the title: the larger for the first, the smaller for the second.
-  const sectionSizes = (['heading', 'subheading'] as const).filter(has);
+  const { title, sectionTitles, paragraph, caption } = messages.typeAndSpacingText;
 
-  const text = element('div', 'sheet-sample');
-  const line = (name: SizeName, words: string) => {
+  const sample = element('div', 'sheet-sample');
+  const texts: { set: HTMLElement; kind: SampleTextKind; size: number; leading: number }[] = [];
+  const bands: { band: HTMLElement; size: number }[] = [];
+  let row = 0;
+  const line = (name: SizeName, words: string, kind: SampleTextKind = 'line') => {
+    row += 1;
     const { size, leading } = sizeNamed(guide, name);
     const set = setText(element('p', 'sheet-sample-text', words), settings[setAs[name]], leading);
-    set.style.fontSize = `${size}px`;
-    text.append(set, element('code', 'sheet-sample-size', `${messages.sizes[name].name} · ${size}/${formats.decimal(leading)}`));
+    const cells = [set, element('code', 'sheet-sample-note sheet-sample-size', messages.sizes[name].name), element('code', 'sheet-sample-note sheet-sample-values', `${size}/${formats.decimal(leading)}`)];
+    for (const cell of cells) cell.style.gridRow = String(row);
+    sample.append(...cells);
+    texts.push({ set, kind, size, leading });
   };
   const space = (step: SpacingStep['name']) => {
-    const band = element('div', 'sheet-sample-space');
-    band.style.height = `${stepOf(guide, step)}px`;
-    band.append(element('code', 'sheet-sample-step', `${step} · ${stepOf(guide, step)}px`));
-    text.append(band);
+    row += 1;
+    const size = stepOf(guide, step);
+    const band = element('div', 'sheet-sample-band');
+    const note = element('code', 'sheet-sample-note sheet-sample-step', `${step} · ${size}px`);
+    band.style.gridRow = note.style.gridRow = String(row);
+    sample.append(band, note);
+    bands.push({ band, size });
   };
 
   if (has('display')) {
-    line('display', guide.logo.brandName);
+    line('display', guide.logo.brandName, 'brand name');
     space('m');
     line('title', title);
-  } else line('title', guide.logo.brandName);
-  sections.forEach((section, rank) => {
-    space(rank === 0 ? 'l' : 'm');
-    const sectionSize = sectionSizes[rank] ?? sectionSizes[0];
-    if (sectionSize) {
-      line(sectionSize, section);
-      space('s');
-    }
-    line('body', paragraphs[rank]!);
+  } else line('title', guide.logo.brandName, 'brand name');
+  space('l');
+  // One section: the shorter of its two titles at the larger of the headings the scale holds, so that the larger does not narrow the drawing.
+  const [shorter, longer] = [...sectionTitles].sort((a, b) => a.length - b.length);
+  (['heading', 'subheading'] as const).filter(has).forEach((name, rank) => {
+    line(name, rank === 0 ? shorter! : longer!);
+    space('s');
   });
+  line('body', paragraph, 'paragraph');
   if (has('caption')) {
     space('m');
     line('caption', caption);
   }
-  return text;
+
+  const enlarged = element('p', 'sheet-note');
+  const foot = element('div', 'sheet-sample-foot');
+  foot.append(enlarged, element('p', 'sheet-note', messages.ratio(formats.thousandths(guide.typeScale.ratio))));
+  const drawn = element('div', 'sheet-type-and-spacing');
+  drawn.append(sample, foot);
+
+  /** Draws text and spaces enlarged by a factor; where nothing fits, the texts wrap anywhere rather than be cut. */
+  const drawAt = (factor: number, fits: boolean) => {
+    for (const { set, kind, size } of texts) {
+      set.style.fontSize = `${size * factor}px`;
+      set.style.whiteSpace = kind === 'line' && fits ? 'nowrap' : 'normal';
+      set.style.overflowWrap = fits ? 'normal' : 'anywhere';
+    }
+    for (const { band, size } of bands) band.style.height = `${size * factor}px`;
+    enlarged.hidden = factor === 1;
+    enlarged.textContent = messages.sampleEnlarged(formats.decimal(factor));
+  };
+  drawAt(1, true);
+
+  // Measured as laid out at each factor tried: whether the drawing overflows its page, and each text's lines and width.
+  const fit = () => {
+    const { factor, fits } = sampleEnlargement((at) => {
+      drawAt(at, true);
+      return {
+        overflows: drawn.scrollHeight > drawn.clientHeight || drawn.scrollWidth > drawn.clientWidth,
+        texts: texts.map(({ set, kind, size, leading }) => ({ kind, lines: Math.round(set.offsetHeight / (size * at * leading)), cut: set.scrollWidth > set.clientWidth })),
+      };
+    });
+    drawAt(factor, fits);
+  };
+  return { drawn, fit };
 }
 
 /**

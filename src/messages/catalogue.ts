@@ -217,16 +217,15 @@ const fr = {
     markOf: (brandName: string) => `marque dessinée pour ${brandName}`,
     /** The sheet page of the type scale, the spacing shown applied between its sizes (#49, #51). */
     typeAndSpacing: 'typographie et espacement',
-    /** The text set at the sizes of the type scale: the brand name, a title where the brand name takes the display size, two sections and a caption. */
+    /** The text set at the sizes of the type scale: the brand name, a title where the brand name takes the display size, one section with its two titles, a paragraph and a caption. */
     typeAndSpacingText: {
       title: 'Carnet de printemps',
-      sections: ['Une nouvelle collection', 'L’atelier'],
-      paragraphs: [
-        'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
-        'Le vif zéphyr jubile sur les kumquats du clown gracieux.',
-      ],
+      sectionTitles: ['Une nouvelle collection', 'L’atelier'],
+      paragraph: 'Voix ambiguë d’un cœur qui, au zéphyr, préfère les jattes de kiwis.',
       caption: 'Photographie de l’atelier, printemps.',
     },
+    /** How much larger than their true sizes the text and its spaces are drawn, the notes beside them keeping the true values (#67). */
+    sampleEnlarged: (factor: string) => `dessiné ${factor}\u00a0fois plus grand\u00a0; les valeurs notées sont les vraies`,
     /** The sheet page of the spacing scale and the corners (#51). */
     spacingAndCorners: 'espacement et angles',
     corners: 'angles',
@@ -403,13 +402,11 @@ const en: Messages = {
     typeAndSpacing: 'type and spacing',
     typeAndSpacingText: {
       title: 'Spring notebook',
-      sections: ['A new collection', 'The workshop'],
-      paragraphs: [
-        'The quick brown fox jumps over the lazy dog, then judges my vow.',
-        'Jackdaws love my big sphinx of quartz.',
-      ],
+      sectionTitles: ['A new collection', 'The workshop'],
+      paragraph: 'The quick brown fox jumps over the lazy dog, then judges my vow.',
       caption: 'Photograph of the workshop, spring.',
     },
+    sampleEnlarged: (factor: string) => `drawn ${factor} times larger; the values noted are the true ones`,
     spacingAndCorners: 'spacing and corners',
     corners: 'corners',
     enlarged: (factor: string) => `drawing enlarged ×${factor}`,

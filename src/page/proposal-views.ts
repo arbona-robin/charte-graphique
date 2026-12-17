@@ -3,7 +3,7 @@
  * chooses (#46). They are the visitor's brand guide, not the Arbona brand: like the sheet,
  * they carry its colours and faces (docs/adr/0001, docs/adr/0011).
  */
-import type { Mark, TypeSetting } from '../core/brand-guide.ts';
+import type { BrandGuide, Mark, TypeSetting } from '../core/brand-guide.ts';
 import { markElement } from '../sheet/mark-element.ts';
 import { setType } from '../sheet/type-setting.ts';
 
@@ -18,6 +18,10 @@ export function paletteBand(colours: string[]): HTMLElement {
   }
   return band;
 }
+
+/** The name of a typography: its families. */
+export const familiesOf = (typography: BrandGuide['typography']) =>
+  typography.families.map(({ name }) => name).join(' + ');
 
 /** A typography: the brand name set as a heading in its faces, a line of running text under it. */
 export function typeSample(headings: TypeSetting, body: TypeSetting, brandName: string, text: string): HTMLElement {

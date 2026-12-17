@@ -1,9 +1,8 @@
 import {
-  keptPaletteRank,
+  keptPaletteKind,
   LICENCE_NAMES,
   ROLES,
   type BrandGuide,
-  type PaletteKind,
   type Logo,
   type Mark,
   type Role,
@@ -482,11 +481,6 @@ function drawnMark(mark: Mark): Element {
 
 /** The sizes the mark is shown at when it stands alone, in CSS pixels: down to those of a tab icon, 32 and 16. */
 const MARK_SIZES = [96, 48, 32, 16];
-
-/** The kind of the palette proposal the brand guide kept, the one whose palette is its own; undefined for a palette no proposal holds. */
-function keptPaletteKind(guide: BrandGuide): PaletteKind | undefined {
-  return guide.paletteProposals[keptPaletteRank(guide)]?.kind;
-}
 
 /**
  * Makes a sheet page one field of a role's colour (#64): its surface in that colour, and everything on it, the

@@ -31,17 +31,17 @@ interface HistoryPlace {
  * of an entry. Returns how to add an entry for the step shown, or rewrite the one shown to it.
  */
 export function createStepHistory(present: () => HistoryPlace, show: (step: Step) => void) {
-  const VISIT = crypto.randomUUID();
+  const visit = crypto.randomUUID();
   /** The place of the entry shown among this visit's entries. */
   let entryIndex = 0;
   /** The entry of the step shown at the entry shown, for the source image in use. */
   const entryFor = (): StepEntry => {
     const { step, image } = present();
-    return { visit: VISIT, step, index: entryIndex, image };
+    return { visit, step, index: entryIndex, image };
   };
   history.replaceState(entryFor(), '');
 
-  const isStepEntry = (state: unknown): state is StepEntry => (state as StepEntry | null)?.visit === VISIT;
+  const isStepEntry = (state: unknown): state is StepEntry => (state as StepEntry | null)?.visit === visit;
 
   /** Whether an entry's step can be shown now: the name and the image for any image; a later step only for the image it was reached with, and once in reach. */
   const entryHolds = (entry: StepEntry): boolean =>

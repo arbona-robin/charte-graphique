@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import thirdParty from '../../THIRD-PARTY.md?raw';
 import { inlinedPackages, licencesFile, packageFolderOf, shippedPackages, type ShippedPackage } from './licences.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
@@ -124,6 +125,15 @@ describe('the packages the site ships, as installed', () => {
 
   it('each have a licence text, published or kept in the repository', () => {
     for (const { name, text } of packages) expect(text.length, name).toBeGreaterThan(200);
+  });
+
+  it('are in the tables of THIRD-PARTY.md, the code at the version installed', () => {
+    for (const { name, version } of packages) {
+      const row = thirdParty.split('\n').find((line) => line.startsWith(`| \`${name}\``));
+      expect(row, name).toBeDefined();
+      if (!name.startsWith('@fontsource-variable/')) expect(row, name).toContain(`| ${version} |`);
+      else expect(thirdParty).toContain(`\`@fontsource-variable/<family>\` ${version}`);
+    }
   });
 
   it('include those that Transformers.js carries inlined in its published file', () => {

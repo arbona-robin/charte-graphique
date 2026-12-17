@@ -9,7 +9,7 @@ import { renderSheet } from '../sheet/render-sheet.ts';
 import { element, setEnabled, setShown } from './elements.ts';
 import type { KeptProposal } from './kept-proposals.ts';
 import { renderProposalChoices } from './proposal-choices.ts';
-import { markDrawing, paletteBand, typeSample } from './proposal-views.ts';
+import { familiesOf, markDrawing, paletteBand, typeSample } from './proposal-views.ts';
 import { readingFigure } from './reading-figure.ts';
 import { STEPS, type Step } from './step-flow.ts';
 
@@ -25,10 +25,6 @@ interface StepViewInputs {
   /** Whether the marks are those of the families the model preferred for the example image. */
   marksByFamily: boolean;
 }
-
-/** The name of a typography: its families. */
-export const familiesOf = (typography: BrandGuide['typography']) =>
-  typography.families.map(({ name }) => name).join(' + ');
 
 /**
  * Returns how to fill the step shown and how to show the source image. A proposal kept is handed to

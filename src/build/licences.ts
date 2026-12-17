@@ -59,13 +59,16 @@ const KEPT_LICENCES: Record<string, KeptLicence> = {
 /** The files a package's licence text may be in, at its root. */
 const LICENCE_FILE = /^(licen[cs]e|copying)(\.(md|txt))?$/i;
 
+/** The path in an identifier of the bundle, without the bundler's marks: a leading null character, a query. */
+const pathOf = (id: string) => id.replace(/^\0/, '').replace(/\?.*$/, '');
+
 /**
  * The folder, in node_modules, of the package a module or a file of the bundle comes from, or
  * undefined for the tool's own. Module identifiers are absolute; the original names of files are
  * relative to the project's root, given as `root`.
  */
 export function packageFolderOf(id: string, root: string): string | undefined {
-  const path = id.replace(/^\0/, '').replace(/\?.*$/, '');
+  const path = pathOf(id);
   const matches = [...path.matchAll(/(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)/g)];
   const last = matches.at(-1);
   if (!last) return undefined;
@@ -144,7 +147,7 @@ export function shippedPackages(ids: Iterable<string>, root: string): ShippedPac
     if (!folder) continue;
     const carrier = packages.get(folder) ?? shippedPackage(folder, root);
     packages.set(folder, carrier);
-    const path = id.replace(/^\0/, '').replace(/\?.*$/, '');
+    const path = pathOf(id);
     const file = isAbsolute(path) ? path : join(root, path);
     if (/\.(m?js|cjs)$/.test(file) && existsSync(file))
       for (const inlined of inlinedIn(file, folder, carrier, root)) packages.set(`${folder} ${inlined.name}`, inlined);
@@ -170,6 +173,7 @@ function splitCopyright(text: string): { lines: string[]; body: string } {
   };
 }
 
+/** The line drawn between two notices. */
 const RULE = '-'.repeat(78);
 
 /**

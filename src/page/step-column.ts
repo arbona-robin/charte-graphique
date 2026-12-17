@@ -2,12 +2,12 @@
  * The column of steps: a step done is a link back to it with what was chosen there, the current
  * one plain, those ahead greyed.
  */
-import { keptPaletteRank, type BrandGuide, type Intent } from '../core/brand-guide.ts';
+import { keptPaletteKind, type BrandGuide, type Intent } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language } from '../messages/catalogue.ts';
 import { element, onFollow } from './elements.ts';
+import { familiesOf } from './proposal-views.ts';
 import { strongestTrait } from './reading-figure.ts';
 import { STEPS, stepState, type Flow, type Given, type Step } from './step-flow.ts';
-import { familiesOf } from './step-views.ts';
 
 /** What the column says, besides the brand guide. */
 interface ColumnInputs {
@@ -42,7 +42,7 @@ export function createStepColumn(present: () => ColumnInputs, showStep: (step: S
           ? text.chosen.readInAdvance
           : (strongestTrait(inputs.intent, text.readingFigure) ?? text.chosen.read);
       case 'palette':
-        return guide && text.paletteKinds[guide.paletteProposals[keptPaletteRank(guide)]!.kind];
+        return guide && text.paletteKinds[keptPaletteKind(guide)!];
       case 'typography':
         return guide && familiesOf(guide.typography);
       case 'mark':

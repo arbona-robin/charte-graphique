@@ -9,7 +9,7 @@ import { completeIntent, type Intent } from './intent.ts';
 import { drawMarkCandidates, nameOrExample, type Logo } from './logo.ts';
 import { findKeptMark, inFamilyOrder, inOrder, proposeMarks, type Mark, type MarkIdentity } from './marks.ts';
 import { hexFromLab } from './oklab.ts';
-import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
+import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal, type PaletteKind } from './palette.ts';
 import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
 import { deriveTypeScale, type TypeScale } from './type-scale.ts';
 import { proposeTypographies, type Typography } from './typography.ts';
@@ -143,6 +143,11 @@ export function generateBrandGuide({
  */
 export function keptPaletteRank({ paletteProposals, palette }: BrandGuide): number {
   return paletteProposals.findIndex((proposal) => proposal.palette === palette);
+}
+
+/** The kind of the palette proposal a brand guide kept; undefined where `keptPaletteRank` finds none. */
+export function keptPaletteKind(guide: BrandGuide): PaletteKind | undefined {
+  return guide.paletteProposals[keptPaletteRank(guide)]?.kind;
 }
 
 /** The proposal of the given rank, or the first one when that rank does not exist. */

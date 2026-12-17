@@ -9,7 +9,7 @@ import { CATALOGUE, entryAt, type PageMessages } from '../messages/catalogue.ts'
 import { escapeMarkup } from '../markup.ts';
 
 /** The characters that would break the text of an element, as entities; a quotation mark is left as it is. */
-const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const escapeText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /** The page as it leaves the site: its texts written in French, and its head completed. */
 export function prefillHtml(html: string): string {
@@ -25,7 +25,7 @@ export function fillEntries(html: string, entries: unknown): string {
         /(<([a-z0-9]+)\b[^>]*\bdata-message="([^"]+)"[^>]*>)(<\/\2>)/g,
         (whole, open: string, _tag, path: string, close: string) => {
           const text = entryAt(entries, path);
-          return text === undefined ? whole : `${open}${escape(text)}${close}`;
+          return text === undefined ? whole : `${open}${escapeText(text)}${close}`;
         },
       )
       // An image naming the entry of its alternative text gets it.
@@ -58,5 +58,5 @@ function withHead(html: string, page: PageMessages): string {
     `<meta property="og:locale:alternate" content="en_GB" />`,
     `<script type="application/ld+json">${JSON.stringify(application).replaceAll('<', '\\u003c')}</script>`,
   ].join('\n    ');
-  return html.replace(/<title>[^<]*<\/title>/, `<title>${escape(page.title)}</title>\n    ${head}`);
+  return html.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(page.title)}</title>\n    ${head}`);
 }

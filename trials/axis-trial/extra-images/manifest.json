@@ -1,20 +1,20 @@
 {
-  "about": "Images added to the second trial of the structured–loose axis only. Each has an arrangement fixed in advance as structured or loose. They are not part of the reference set. Museum images come from the Cleveland Museum of Art Open Access API (CC0); synthetic images are drawn by make-extra-images.mjs.",
+  "about": "Images added to the second trial of the structured–loose axis only. Each has an arrangement fixed in advance as structured or loose. They are not part of the reference set. Museum images come from the Cleveland Museum of Art Open Access API (CC0); synthetic images are the author's, drawn by make-extra-images.mjs, under the repository's licence (MIT, LICENSE at the root).",
   "images": [
     { "file": "quilt-1880.jpg", "expected": "structured", "title": "Quilt", "date": "c. 1880 (?)", "source": "https://openaccess-cdn.clevelandart.org/1975.1016/1975.1016_web.jpg", "accession": "1975.1016", "licence": "CC0" },
     { "file": "wakker-sampler.jpg", "expected": "structured", "title": "Sampler", "maker": "Anna Wakker", "date": "1882", "source": "https://openaccess-cdn.clevelandart.org/1943.98/1943.98_web.jpg", "accession": "1943.98", "licence": "CC0" },
     { "file": "long-sampler-1780.jpg", "expected": "structured", "title": "Long Sampler", "date": "1780", "source": "https://openaccess-cdn.clevelandart.org/1942.500/1942.500_web.jpg", "accession": "1942.500", "licence": "CC0" },
     { "file": "prayer-niche.jpg", "expected": "structured", "title": "Prayer Niche (Mihrab)", "date": "c. 1500s or mid-1900s", "source": "https://openaccess-cdn.clevelandart.org/1962.23/1962.23_web.jpg", "accession": "1962.23", "licence": "CC0" },
-    { "file": "synthetic-grid-of-squares.png", "expected": "structured", "title": "Grid of squares", "licence": "Drawn for this trial" },
-    { "file": "synthetic-aligned-bars.png", "expected": "structured", "title": "Bars aligned on a margin", "licence": "Drawn for this trial" },
-    { "file": "synthetic-symmetric-rows.png", "expected": "structured", "title": "Symmetric rows of discs", "licence": "Drawn for this trial" },
+    { "file": "synthetic-grid-of-squares.png", "expected": "structured", "title": "Grid of squares", "licence": "MIT (the repository's licence): drawn for this trial by the author" },
+    { "file": "synthetic-aligned-bars.png", "expected": "structured", "title": "Bars aligned on a margin", "licence": "MIT (the repository's licence): drawn for this trial by the author" },
+    { "file": "synthetic-symmetric-rows.png", "expected": "structured", "title": "Symmetric rows of discs", "licence": "MIT (the repository's licence): drawn for this trial by the author" },
     { "file": "degas-sheet-of-studies.jpg", "expected": "loose", "title": "Sheet of Studies and Sketches", "maker": "Edgar Degas", "date": "1858", "source": "https://openaccess-cdn.clevelandart.org/1951.430/1951.430_web.jpg", "accession": "1951.430", "licence": "CC0" },
     { "file": "gericault-sheet-of-sketches.jpg", "expected": "loose", "title": "Sheet of Sketches (recto and verso)", "maker": "Théodore Géricault", "date": "1819", "source": "https://openaccess-cdn.clevelandart.org/1964.28/1964.28_web.jpg", "accession": "1964.28", "licence": "CC0" },
     { "file": "schwitters-little-dance.jpg", "expected": "loose", "title": "Little Dance", "maker": "Kurt Schwitters", "date": "1920", "source": "https://openaccess-cdn.clevelandart.org/1963.1/1963.1_web.jpg", "accession": "1963.1", "licence": "CC0" },
     { "file": "sesshu-splashed-ink.jpg", "expected": "loose", "title": "Haboku, Splashed Ink Landscape", "maker": "Sesshū Tōyō", "date": "1400s–early 1500s", "source": "https://openaccess-cdn.clevelandart.org/1955.43/1955.43_web.jpg", "accession": "1955.43", "licence": "CC0" },
     { "file": "joiner-crazy-quilt.jpg", "expected": "loose", "title": "Crazy Quilt", "maker": "Louisa Joiner", "date": "c. 1887–1900", "source": "https://openaccess-cdn.clevelandart.org/2000.63/2000.63_web.jpg", "accession": "2000.63", "licence": "CC0" },
-    { "file": "synthetic-scattered-shapes.png", "expected": "loose", "title": "Scattered shapes", "licence": "Drawn for this trial" },
-    { "file": "synthetic-tumbled-squares.png", "expected": "loose", "title": "Tumbled squares", "licence": "Drawn for this trial" },
-    { "file": "synthetic-off-centre-cluster.png", "expected": "loose", "title": "Off-centre cluster", "licence": "Drawn for this trial" }
+    { "file": "synthetic-scattered-shapes.png", "expected": "loose", "title": "Scattered shapes", "licence": "MIT (the repository's licence): drawn for this trial by the author" },
+    { "file": "synthetic-tumbled-squares.png", "expected": "loose", "title": "Tumbled squares", "licence": "MIT (the repository's licence): drawn for this trial by the author" },
+    { "file": "synthetic-off-centre-cluster.png", "expected": "loose", "title": "Off-centre cluster", "licence": "MIT (the repository's licence): drawn for this trial by the author" }
   ]
 }

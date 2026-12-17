@@ -1,6 +1,6 @@
 # Axis trial
 
-Ticket #5. Run on 2026-12-09. Throwaway code: this folder can be deleted once the in-browser model is chosen.
+Ticket #5. Run on 2026-12-09. Throwaway code, kept as the record of what it measured (`trials/README.md`): it is not maintained and may no longer run.
 
 ## Question
 

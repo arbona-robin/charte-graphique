@@ -1,6 +1,6 @@
 # Browser trial of the model
 
-Ticket #27. Run on 2026-12-11. Throwaway code: this folder can be deleted once the tool reads the intent itself.
+Ticket #27. Run on 2026-12-11. Throwaway code, kept as the record of what it measured (`trials/README.md`): it is not maintained and may no longer run.
 
 ## Question
 
@@ -130,6 +130,8 @@ Decided on 2026-12-11, after looking at the orderings: TinyCLIP orders the refer
 - **Phrasings:** reviewed with TinyCLIP in #28, before the calibration is computed. On structured–loose, the phrasings that order the fifteen labelled images poorly are dropped. On the other axes, the current phrasings are kept unless the author's eye contradicts one. As in the axis trial, several phrasings are kept per pole, fixed before the scores are looked at.
 
 ## Reproduce
+
+`public/data/node-scores.json`, the Node scores of every candidate that the trial page, `analyze.mjs` and `verify-vision.mjs` read, was taken out of the repository on 2026-12-17 (#65): 1.3 MB of figures already summed up in `tables.md`. `npm run node-scores` writes it again, downloading the candidate models; the scores it gives may differ from the removed ones if a dependency has changed since.
 
 ```
 cd trials/browser-model

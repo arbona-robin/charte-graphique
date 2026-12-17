@@ -48,7 +48,9 @@ describe('the French page', () => {
 
   it('has its title and its description', () => {
     expect(french).toContain('<title>générateur de charte graphique à partir d’une image — arbona</title>');
-    expect(meta(french, 'description')).toMatch(/^un outil gratuit, sans inscription, qui crée une charte graphique/);
+    expect(meta(french, 'description')).toBe(
+      'créez votre charte graphique gratuite à partir d’une image\u00a0: palette, typographie et logo, en pdf et css. sans inscription, l’image reste dans votre navigateur.',
+    );
   });
 
   it('names itself as canonical, both languages as alternates, and English for any other language', () => {
@@ -67,8 +69,8 @@ describe('the French page', () => {
     expect(meta(french, 'og:site_name')).toBe('arbona');
     expect(meta(french, 'og:url')).toBe('https://arbona.app/outils/charte-graphique/');
     expect(meta(french, 'og:title')).toBe('générateur de charte graphique à partir d’une image — arbona');
-    expect(meta(french, 'og:description')).toMatch(
-      /^un outil gratuit, sans inscription, qui crée une charte graphique/,
+    expect(meta(french, 'og:description')).toBe(
+      'créez votre charte graphique gratuite à partir d’une image\u00a0: palette, typographie et logo, en pdf et css. sans inscription, l’image reste dans votre navigateur.',
     );
     expect(meta(french, 'og:locale')).toBe('fr_FR');
     expect(meta(french, 'og:locale:alternate')).toBe('en_GB');
@@ -88,7 +90,8 @@ describe('the French page', () => {
           '@id': 'https://arbona.app/outils/charte-graphique/#application',
           url: 'https://arbona.app/outils/charte-graphique/',
           name: 'charte graphique',
-          description: expect.stringMatching(/^un outil gratuit, sans inscription, qui crée une charte graphique/),
+          description:
+            'créez votre charte graphique gratuite à partir d’une image\u00a0: palette, typographie et logo, en pdf et css. sans inscription, l’image reste dans votre navigateur.',
           inLanguage: 'fr',
           applicationCategory: 'DesignApplication',
           operatingSystem: 'any',
@@ -142,7 +145,9 @@ describe('the English page', () => {
 
   it('has its title and its description', () => {
     expect(english).toContain('<title>brand guidelines from an image, free — arbona</title>');
-    expect(meta(english, 'description')).toMatch(/^a free tool, with no sign-up, that makes a brand guide/);
+    expect(meta(english, 'description')).toBe(
+      'free brand guidelines from an image: palette, typography and logo, as pdf and css. no sign-up, and your image stays in your browser.',
+    );
   });
 
   it('names itself as canonical, both languages as alternates, and itself for any other language', () => {
@@ -366,6 +371,13 @@ it.each([
     '<link rel="icon" href="/favicon-dark.png" type="image/png" media="(prefers-color-scheme: dark)" />',
   );
   expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
+});
+
+it.each([
+  ['French', french],
+  ['English', english],
+])('keeps the %s description within 160 characters, near where a search engine cuts it', (_, html) => {
+  expect([...meta(html, 'description')!].length).toBeLessThanOrEqual(160);
 });
 
 it('writes the pictures at the addresses the build gives them', () => {

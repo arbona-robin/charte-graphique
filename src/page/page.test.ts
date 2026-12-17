@@ -1565,7 +1565,9 @@ describe('the language of the page', () => {
     expect(clickLanguageLink()).toBe(true);
 
     expect(languageShown()).toEqual(ENGLISH);
-    expect(element<HTMLMetaElement>('meta[name="description"]').content).toMatch(/^a free tool, with no sign-up/);
+    expect(element<HTMLMetaElement>('meta[name="description"]').content).toBe(
+      'free brand guidelines from an image: palette, typography and logo, as pdf and css. no sign-up, and your image stays in your browser.',
+    );
     expect(field.value).toBe('Rivage');
     expect(location.href).toBe(ADDRESSES.en);
     expect(history.length).toBe(entries);

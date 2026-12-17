@@ -50,9 +50,12 @@ const fr = {
     title: 'générateur de charte graphique à partir d’une image — arbona',
     /** The name of the tool, after the wordmark and a slash. */
     toolName: 'charte graphique',
-    /** What the tool is, for search engines and link previews: the page as it leaves the site. */
+    /**
+     * What the tool is, for search engines, link previews and the structured data: the page as it leaves the site.
+     * At most 160 characters, near where a search engine cuts it (a test holds it).
+     */
     description:
-      'un outil gratuit, sans inscription, qui crée une charte graphique à partir d’une image et du nom de votre marque\u00a0: palette, typographie, marque et logo, exportés en pdf, css et svg. le modèle d’IA tourne dans votre navigateur\u00a0; votre image ne le quitte pas.',
+      'créez votre charte graphique gratuite à partir d’une image\u00a0: palette, typographie et logo, en pdf et css. sans inscription, l’image reste dans votre navigateur.',
     /** The one text of a browser that runs no script: the tool cannot work without one. */
     noScript: 'cet outil a besoin de javascript, qui reste désactivé dans ce navigateur.',
     sourceImage: 'image choisie',
@@ -458,7 +461,7 @@ const en: Messages = {
     title: 'brand guidelines from an image, free — arbona',
     toolName: 'brand guide',
     description:
-      'a free tool, with no sign-up, that makes a brand guide from an image and your brand name: palette, typography, mark and logo, exported as pdf, css and svg. the AI model runs in your browser; your image never leaves it.',
+      'free brand guidelines from an image: palette, typography and logo, as pdf and css. no sign-up, and your image stays in your browser.',
     noScript: 'this tool needs javascript, which this browser keeps turned off.',
     sourceImage: 'chosen image',
     chooseImage: 'choose an image',

@@ -24,11 +24,13 @@ async function decode(file: string): Promise<SourcePixels> {
   return { width, height, data: new Uint8ClampedArray(data) };
 }
 
-it('offers for Casa Gilardi the vivid red of the wall in a palette, kept or singular, and no darker red of the same hue', async () => {
-  // At full size the extraction leaves the red wall out (#52). At the size the page reads, it keeps a
-  // red, vivid or dull depending on how the image was reduced: a dull one leaves the vivid red to the
-  // singular proposal; a vivid one holds back the darker reds of its hue, and no singular one is offered.
-  const { paletteProposals } = generateBrandGuide({ pixels: await decode('casa-gilardi.jpg') });
+it('offers for the yellow corridor the vivid red of its end in a palette, kept or singular, and no darker red of the same hue', async () => {
+  // The extraction merges the red panel into the brown of the floor (#52), at full size and, in Node,
+  // at the size the page reads too: the vivid red must come back as the singular proposal's accent.
+  // Where a reduction keeps a red of its own instead, vivid or dull: a dull one leaves the vivid red
+  // to the singular proposal; a vivid one holds back the darker reds of its hue, and no singular one
+  // is offered.
+  const { paletteProposals } = generateBrandGuide({ pixels: await decode('synthetic-yellow-corridor-red-end.png') });
   const red = (hex: string) => {
     const [, a, bAxis] = labFromRgb(...rgbFromHex(hex));
     const hue = (Math.atan2(bAxis, a) * 180) / Math.PI;

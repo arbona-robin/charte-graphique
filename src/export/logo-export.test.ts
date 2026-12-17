@@ -84,9 +84,6 @@ describe('the logo export of a brand guide', () => {
     expect(svg).toMatch(
       /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 (\d+) \1" role="img"><title>Tour Nord<\/title>/,
     );
-    expect(svg.replace(/<title>.*<\/title>/, '')).toBe(
-      svg.replace(/<title>.*<\/title>/, '').replace(insideOf(guide.logo.mark.svg), insideOf(guide.logo.mark.svg)),
-    );
     // Nothing but the mark after its title: no outline of a name, no text.
     expect(svg.slice(svg.indexOf('</title>') + '</title>'.length)).toBe(`${insideOf(guide.logo.mark.svg)}</svg>\n`);
   });

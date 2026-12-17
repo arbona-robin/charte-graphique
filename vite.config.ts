@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin, type Rolldown } from 'vite';
 import { licencesFile, shippedPackages, type ShippedPackage } from './src/build/licences.ts';
+import { CATALOGUE, languageAt } from './src/messages/catalogue.ts';
 import { prefillHtml } from './src/page/prefill-html.ts';
 
 const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
@@ -112,9 +113,62 @@ function licences(): { gather: () => Plugin; write: Plugin } {
   };
 }
 
-/** The page leaves the site with its French text and its head written in, for readers that run no script. */
-function prefilledPage(): Plugin {
-  return { name: 'prefilled-page', transformIndexHtml: { order: 'pre', handler: (html) => prefillHtml(html, 'fr') } };
+/** Where the build puts the site: a mirror of its public addresses, which `vite preview` serves as they are. */
+const SITE_FOLDER = 'dist';
+
+/**
+ * The two pages of the tool, one per language at its own address (ADR 0019), made from the one
+ * document, index.html, each with its text and head written in its language for readers that run no
+ * script (prefill-html.ts). The build puts the tool, its scripts, typefaces, model, runtime and
+ * licences.txt under the French address, served from there to both pages; the English page and its own
+ * copy of the service worker go under the English address. The whole site folder is emptied first, so
+ * that nothing of an older layout remains. In development, tests and `vite preview`, the base stays
+ * '/': the development server answers both addresses with the page of their language, and '/' leads to
+ * the French one.
+ */
+function pages(): Plugin {
+  const tool = CATALOGUE.fr.address;
+  let root = '';
+  /** Whether this is a build: the development server and the tests leave the site folder alone. */
+  let building = false;
+  return {
+    name: 'pages',
+    config: (_config, { command }) =>
+      command === 'build' ? { base: tool, build: { outDir: `${SITE_FOLDER}${tool}` } } : undefined,
+    configResolved: (config) => {
+      root = config.root;
+      building = config.command === 'build';
+    },
+    buildStart() {
+      if (building) rmSync(`${root}/${SITE_FOLDER}`, { recursive: true, force: true });
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (new URL(request.url ?? '/', 'http://localhost').pathname !== '/') return next();
+        response.statusCode = 302;
+        response.setHeader('Location', tool);
+        response.end();
+      });
+    },
+    // The development server's page, in the language of the address it was asked at; the build writes its own below.
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html, { path, originalUrl, server }) =>
+        server && path === '/index.html'
+          ? prefillHtml(html, languageAt(new URL(originalUrl ?? path, 'http://localhost').pathname))
+          : html,
+    },
+    writeBundle({ dir }, bundle) {
+      const page = bundle['index.html'];
+      if (!dir || page?.type !== 'asset') return this.error('The page was not built as index.html');
+      const html = String(page.source);
+      writeFileSync(`${dir}/index.html`, prefillHtml(html, 'fr'));
+      const english = `${root}/${SITE_FOLDER}${CATALOGUE.en.address}`;
+      mkdirSync(english, { recursive: true });
+      writeFileSync(`${english}index.html`, prefillHtml(html, 'en'));
+      copyFileSync(`${dir}/sw.js`, `${english}sw.js`);
+    },
+  };
 }
 
 const shippedLicences = licences();
@@ -127,7 +181,7 @@ export default defineConfig({
     }),
     __SITE_VERSION__: JSON.stringify(SITE_VERSION),
   },
-  plugins: [prefilledPage(), serviceWorker(), shippedLicences.write],
+  plugins: [pages(), serviceWorker(), shippedLicences.write],
   resolve: {
     // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,
     // with the plain build, half its weight (ADR 0008).

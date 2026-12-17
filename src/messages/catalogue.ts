@@ -3,6 +3,19 @@ export const LANGUAGES = ['fr', 'en'] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 
+/**
+ * The language of the page at an address, on the site (ADR 0019): the one whose page it is, with or
+ * without its final slash, and French at any other address, such as a test page.
+ */
+export function languageAt(path: string): Language {
+  return (
+    LANGUAGES.find((language) => {
+      const { address } = CATALOGUE[language];
+      return path === address || path === address.slice(0, -1);
+    }) ?? 'fr'
+  );
+}
+
 /** The text of an entry at a path such as "steps.name.title", as an element of the page names it; none when it is not text. */
 export function entryAt(entries: unknown, path: string): string | undefined {
   const entry = path

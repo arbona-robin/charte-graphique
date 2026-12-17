@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "check:reference-set": "vitest run --config checks/vitest.config.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/core && tsc --noEmit -p checks",

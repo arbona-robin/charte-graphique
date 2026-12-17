@@ -7,25 +7,12 @@
  */
 import type { ArbonaDashboard } from '../dashboard/arbona-dashboard.ts';
 import { EXAMPLE_BRAND_NAME } from '../core/brand-guide.ts';
-import { CATALOGUE, entryAt, LANGUAGES, type Language, type PageMessages } from '../messages/catalogue.ts';
+import { CATALOGUE, entryAt, languageAt, LANGUAGES, type Language, type PageMessages } from '../messages/catalogue.ts';
 import { formatsFor } from '../messages/formats.ts';
 import { element } from './elements.ts';
 
 /** What the status line can say, by its entry in the catalogue. */
 export type Status = keyof PageMessages['status'];
-
-/**
- * The language of the page at an address: the one whose page it is, with or without its final
- * slash, and French at any other address, such as a test page.
- */
-function languageAt(path: string): Language {
-  return (
-    LANGUAGES.find((language) => {
-      const { address } = CATALOGUE[language];
-      return path === address || path === address.slice(0, -1);
-    }) ?? 'fr'
-  );
-}
 
 export function createPageLanguage() {
   const status = element('#status');

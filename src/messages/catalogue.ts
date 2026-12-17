@@ -85,15 +85,15 @@ const fr = {
       opening: {
         title: 'une charte graphique à partir d’une image',
         paragraphs: [
-          'Choisissez une image qui vous ressemble, une photo, une œuvre, une matière. Écrivez le nom de votre marque. Quelques choix plus tard, vous repartez avec une charte graphique de six pages, du logo aux espacements, à enregistrer en PDF. Vos couleurs et vos tailles existent aussi en CSS, votre logo en SVG.',
-          'Vous n’avez pas encore de logo\u00a0? Tant mieux, l’outil en dessine un. Ce générateur de charte graphique est gratuit et ne demande aucune inscription.',
+          'Choisissez une image qui vous ressemble, une photo, une œuvre, une matière. Écrivez le nom de votre marque. Quelques choix plus tard, vous repartez avec une charte graphique complète, du logo aux espacements, à enregistrer en PDF. Vos couleurs et vos tailles existent aussi en CSS, votre logo en SVG.',
+          'Vous n’avez pas encore de logo\u00a0? Pas de problème, l’outil en dessine un. Ce générateur de charte graphique est gratuit et ne demande aucune inscription.',
         ],
       },
       how: {
         title: 'l’image donne le ton',
         paragraphs: [
           'TinyCLIP, un petit modèle d’IA de Microsoft, se charge dans votre navigateur et y analyse votre image. Est-elle calme ou énergique, classique ou moderne, structurée ou libre, organique ou géométrique\u00a0? De ces réponses dépendent l’intensité des couleurs, le choix des lettres et le dessin des marques.',
-          'Ensuite, le code prend le relais, avec des règles de composition que nous avons écrites. Il tire la palette de l’image et corrige les couleurs trop proches pour être lues l’une sur l’autre. Il choisit des lettres qui vont avec, puis dessine des marques à partir de votre nom. Le modèle revient une dernière fois pour dire lesquelles ressemblent le plus à l’image. Et c’est vous qui tranchez.',
+          'Des règles de composition, que nous avons écrites, prennent ensuite le relais. Elles tirent les couleurs de l’image et les ajustent pour que les textes restent lisibles. Elles choisissent les typographies. Elles dessinent des marques à partir de votre nom, et TinyCLIP retient les plus proches de l’image. Pour la palette, la typographie et la marque, l’outil vous fait plusieurs propositions, et c’est vous qui choisissez.',
         ],
       },
       smallModel: {
@@ -483,15 +483,15 @@ const en: Messages = {
       opening: {
         title: 'a brand guide from an image',
         paragraphs: [
-          'Choose an image that feels like you, a photo, a painting, a texture. Type the name of your brand. A few choices later, you leave with a six-page brand guide, from the logo to the spacing, ready to save as a PDF. Your colours and sizes also come as CSS, your logo as SVG.',
-          'No logo yet? All the better, the tool draws one. This brand guidelines generator is free and asks for no sign-up.',
+          'Choose an image that feels like you, a photo, a painting, a texture. Type the name of your brand. A few choices later, you leave with a complete brand guide, from the logo to the spacing, ready to save as a PDF. Your colours and sizes also come as CSS, your logo as SVG.',
+          'No logo yet? No problem, the tool draws one. This brand guidelines generator is free and asks for no sign-up.',
         ],
       },
       how: {
         title: 'the image sets the tone',
         paragraphs: [
           'TinyCLIP, a small AI model by Microsoft, loads in your browser and analyses your image there. Is it calm or energetic, classic or modern, structured or loose, organic or geometric? The answers set the intensity of the colours, the choice of typefaces and the drawing of the marks.',
-          'Then the code takes over, with rules of composition that we wrote. It draws the palette from the image and corrects colours too close to be read on one another. It picks typefaces to match, then draws marks from your name. The model comes back one last time to say which ones look most like the image. And you have the final say.',
+          'Rules of composition, which we wrote, then take over. They take the colours from the image and adjust them so that text stays readable. They pick the typefaces. They draw marks from your name, and TinyCLIP keeps those closest to the image. For the palette, the typography and the mark, the tool makes several proposals, and you choose.',
         ],
       },
       smallModel: {

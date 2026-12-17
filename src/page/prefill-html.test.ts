@@ -235,7 +235,7 @@ describe.each([
     /** What the ticket asks the explainer to answer, each by words of its answer. */
     answers: {
       free: 'Ce générateur de charte graphique est gratuit et ne demande aucune inscription.',
-      logo: 'Vous n’avez pas encore de logo\u00a0? Tant mieux, l’outil en dessine un.',
+      logo: 'Vous n’avez pas encore de logo\u00a0? Pas de problème, l’outil en dessine un.',
       typefaces: 'Dix familles libres, Atkinson\u00a0Hyperlegible\u00a0Next',
       licences: 'les typographies sous SIL Open Font License',
       commercial: 'toutes permettent un usage commercial',
@@ -273,7 +273,7 @@ describe.each([
     ],
     answers: {
       free: 'This brand guidelines generator is free and asks for no sign-up.',
-      logo: 'No logo yet? All the better, the tool draws one.',
+      logo: 'No logo yet? No problem, the tool draws one.',
       typefaces: 'Ten free families, Atkinson\u00a0Hyperlegible\u00a0Next',
       licences: 'the typefaces under the SIL Open Font License',
       commercial: 'all of them allow commercial use',

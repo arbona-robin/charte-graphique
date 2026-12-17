@@ -575,8 +575,7 @@
   outline: none;
 }
 .explainer h3,
-.explainer p,
-.explainer li {
+.explainer p {
   font: 400 var(--size-small) / 1.5 var(--font);
 }
 .explainer .link {
@@ -605,11 +604,6 @@
 }
 .explainer-text {
   max-width: 34em;
-}
-/* A list: one item a line, no glyph; an item that wraps hangs under its first word, so that two never read as one. */
-.explainer-list > li {
-  padding-left: 1em;
-  text-indent: -1em;
 }
 .explainer-links {
   display: flex;

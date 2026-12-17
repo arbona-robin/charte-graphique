@@ -212,60 +212,81 @@ describe.each([
     html: french,
     headings: [
       'h2 une charte graphique à partir d’une image',
-      'h2 comment elle est faite',
-      'h2 trois exemples',
+      'h2 l’image donne le ton',
+      'h2 un petit modèle plutôt qu’un LLM',
+      'h2 trois exemples de charte graphique',
       'h3 Arbona Robin',
       'h3 Minuit',
       'h3 Mariner 10',
-      'h2 votre image reste ici',
-      'h2 ce que l’outil ne fait pas',
+      'h2 votre image reste dans votre navigateur',
+      'h2 et après',
       'h2 quelques questions',
-      'h3 est-ce gratuit\u00a0?',
-      'h3 faut-il déjà un logo\u00a0?',
-      'h3 quelles typographies, sous quelles licences\u00a0?',
-      'h3 puis-je utiliser le résultat dans un projet commercial\u00a0?',
-      'h3 pourquoi un téléchargement, et de quelle taille\u00a0?',
-      'h3 l’outil marche-t-il hors ligne\u00a0?',
+      'h3 pourquoi faut-il télécharger quelque chose\u00a0?',
+      'h3 puis-je utiliser cette charte pour un projet commercial\u00a0?',
+      'h3 quelles typographies peut-elle contenir\u00a0?',
       'h3 et sur un téléphone\u00a0?',
       'h2 qui l’a fait',
     ],
+    /** What the ticket asks the explainer to answer, each by words of its answer. */
+    answers: {
+      free: 'Ce générateur de charte graphique est gratuit et ne demande aucune inscription.',
+      logo: 'Vous n’avez pas encore de logo\u00a0? Tant mieux, l’outil en dessine un.',
+      typefaces: 'Dix familles libres, Atkinson\u00a0Hyperlegible\u00a0Next',
+      licences: 'les typographies sous SIL Open Font License',
+      commercial: 'toutes permettent un usage commercial',
+      download: 'Le modèle pèse 9\u00a0Mo et le moteur qui l’exécute 14,7\u00a0Mo.',
+      offline: 'Une fois le modèle téléchargé, coupez le wifi et donnez une autre image. L’outil continue.',
+      phone: 'L’outil y marche aussi. Pour lire la charte, préférez le PDF.',
+    },
+    sourceCode:
+      'et le <a class="link" href="https://github.com/arbona-robin/charte-graphique">code source</a> est public.',
     link: 'ce que fait l’outil',
     contact: 'mailto:contact@arbona.app?subject=G%C3%A9n%C3%A9rateur%20de%20charte%20graphique',
     portfolio: 'voir ses réalisations',
     pictureLanguage: 'fr',
-    sizes: 'Il pèse 9\u00a0Mo, et le moteur qui l’exécute 14,7\u00a0Mo.',
+    sizes: 'Le modèle pèse 9\u00a0Mo et le moteur qui l’exécute 14,7\u00a0Mo.',
   },
   {
     language: 'English',
     html: english,
     headings: [
       'h2 a brand guide from an image',
-      'h2 how it is made',
-      'h2 three examples',
+      'h2 the image sets the tone',
+      'h2 a small model rather than an LLM',
+      'h2 three brand guide examples',
       'h3 Arbona Robin',
       'h3 Minuit',
       'h3 Mariner 10',
-      'h2 your image stays here',
-      'h2 what the tool does not do',
+      'h2 your image stays in your browser',
+      'h2 and then',
       'h2 a few questions',
-      'h3 is it free?',
-      'h3 do I need a logo already?',
-      'h3 which typefaces, under which licences?',
-      'h3 can I use the result commercially?',
-      'h3 why a download, and how large?',
-      'h3 does it work offline?',
+      'h3 why do I have to download something?',
+      'h3 can I use this brand guide for a commercial project?',
+      'h3 which typefaces can it use?',
       'h3 and on a phone?',
       'h2 who made it',
     ],
+    answers: {
+      free: 'This brand guidelines generator is free and asks for no sign-up.',
+      logo: 'No logo yet? All the better, the tool draws one.',
+      typefaces: 'Ten free families, Atkinson\u00a0Hyperlegible\u00a0Next',
+      licences: 'the typefaces under the SIL Open Font License',
+      commercial: 'all of them allow commercial use',
+      download: 'The model weighs 9\u00a0MB and the engine that runs it 14.7\u00a0MB.',
+      offline: 'Once the model is downloaded, turn off the wifi and give it another image. The tool carries on.',
+      phone: 'The tool works there too. To read the brand guide, use the PDF.',
+    },
+    sourceCode:
+      'and the <a class="link" href="https://github.com/arbona-robin/charte-graphique">source code</a> is public.',
     link: 'what this tool does',
     contact: 'mailto:contact@arbona.app?subject=Brand%20guide%20generator',
     portfolio: 'see the portfolio (in French)',
     pictureLanguage: 'en',
-    sizes: 'It weighs 9\u00a0MB, and the engine that runs it 14.7\u00a0MB.',
+    sizes: 'The model weighs 9\u00a0MB and the engine that runs it 14.7\u00a0MB.',
   },
 ])(
   'the explainer of the $language page, before any script',
-  ({ html, headings, link, contact, portfolio, pictureLanguage, sizes }) => {
+  ({ html, headings, answers, sourceCode, link, contact, portfolio, pictureLanguage, sizes }) => {
     it('stands under the tool, its sections and questions under headings one level down at a time', () => {
       const explainer = explainerOf(html);
       expect(html.indexOf('<section class="explainer"')).toBeGreaterThan(html.indexOf('</main>'));
@@ -273,6 +294,15 @@ describe.each([
         [...explainer.matchAll(/<(h[1-6])\b[^>]*>([^<]*)<\/\1>/g)].map(([, tag, text]) => `${tag} ${text}`),
       ).toEqual(headings);
       expect(explainer).not.toContain('hidden');
+    });
+
+    it('answers what the ticket asks: free, a logo, typefaces and licences, commercial use, the download, offline, a phone', () => {
+      const explainer = explainerOf(html);
+      for (const [question, words] of Object.entries(answers)) expect(explainer, question).toContain(words);
+    });
+
+    it('links to the source code where it says the code is public', () => {
+      expect(explainerOf(html)).toContain(sourceCode);
     });
 
     it('holds from 600 to 1,000 words', () => {

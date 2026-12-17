@@ -1,7 +1,8 @@
 /**
  * The explainer (#72, ADR 0021): the text under the tool at the name step, in one language, as
- * markup. What a brand guide holds, how it is made, three examples beside their source images,
- * how to check that the image stays in the browser, the limits, a few questions, and who made it.
+ * markup. What a brand guide holds, how it is made, why a small model rather than a large language model, three
+ * examples beside their source images, how to check that the image stays in the browser, the
+ * limits, a few questions, and who made it.
  * Every word comes from the message catalogue; which picture goes where, from examples.ts. The
  * page before any script holds it (prefill-html.ts), and the page's script writes it again after a
  * switch of language in place, so that its words and its pictures change together.
@@ -34,8 +35,6 @@ const section = (title: string, body: string, first = false) =>
   `<div class="explainer-section"><h2${first ? ' tabindex="-1"' : ''}>${escapeMarkup(title)}</h2>` +
   `<div class="explainer-body">${body}</div></div>`;
 const paragraph = (words: string) => `<p class="explainer-text">${escapeMarkup(words)}</p>`;
-const list = (items: readonly string[]) =>
-  `<ul class="explainer-list explainer-text">${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
 
 /** A picture fetched only as it nears the window, decoded apart from the page, its room kept before it comes. */
 const picture = (src: string, width: number, height: number, alt: string) =>
@@ -43,17 +42,16 @@ const picture = (src: string, width: number, height: number, alt: string) =>
 
 /** The explainer of a page, in its language, with the pictures at the addresses given. */
 export function explainerHtml(language: Language, pictureAt: PictureAddress): string {
-  const { opening, how, examples, staysHere, limits, questions, who } = CATALOGUE[language].page.explainer;
+  const { opening, how, smallModel, examples, staysHere, limits, questions, who } = CATALOGUE[language].page.explainer;
 
   const example = ({ key, brandName, source }: Example) => {
     const exampleWords = examples[key];
-    const again = 'again' in exampleWords ? `<p>${escapeMarkup(exampleWords.again)}</p>` : '';
     return (
       `<div class="explainer-example">` +
       `<div class="explainer-example-source">` +
       picture(pictureAt(sourcePicture(key)), source.width, source.height, exampleWords.alt.source) +
       `<h3>${escapeMarkup(brandName)}</h3>` +
-      `<p>${escapeMarkup(exampleWords.description)}</p>${again}<p>${escapeMarkup(exampleWords.credit)}</p>` +
+      `<p>${escapeMarkup(exampleWords.description)}</p><p>${escapeMarkup(exampleWords.credit)}</p>` +
       `</div><div class="explainer-pages">` +
       SHOWN_PAGES.map((page) =>
         picture(
@@ -70,27 +68,18 @@ export function explainerHtml(language: Language, pictureAt: PictureAddress): st
   const { sourceCode } = staysHere;
   const contact = `mailto:${CONTACT}?subject=${encodeURIComponent(who.contactSubject)}`;
   return [
-    section(
-      opening.title,
-      paragraph(opening.paragraph) +
-        paragraph(opening.holdsIntro) +
-        list(opening.holds.map(escapeMarkup)) +
-        paragraph(opening.exports),
-      true,
-    ),
+    section(opening.title, opening.paragraphs.map(paragraph).join(''), true),
     section(how.title, how.paragraphs.map(paragraph).join('')),
+    section(smallModel.title, smallModel.paragraphs.map(paragraph).join('')),
     section(examples.title, paragraph(examples.intro)),
     `<div class="explainer-examples">${EXAMPLES.map(example).join('')}</div>`,
     section(
       staysHere.title,
-      paragraph(staysHere.intro) +
-        list([
-          ...staysHere.checks.map(escapeMarkup),
-          escapeMarkup(sourceCode.before) + link(LINKS.sourceCode, sourceCode.link) + escapeMarkup(sourceCode.after),
-        ]) +
-        paragraph(staysHere.noTracker),
+      paragraph(staysHere.paragraph) +
+        `<p class="explainer-text">${escapeMarkup(sourceCode.before)}${link(LINKS.sourceCode, sourceCode.link)}` +
+        `${escapeMarkup(sourceCode.after)}</p>`,
     ),
-    section(limits.title, limits.paragraphs.map(paragraph).join('')),
+    section(limits.title, paragraph(limits.paragraph)),
     section(
       questions.title,
       questions.items

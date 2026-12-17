@@ -1,6 +1,6 @@
 # The explainer stands under the first step of the tool, and leaves with it
 
-The tool fills the first screen, where about sixty words say nothing of what it makes, from what, or for whom; a visitor and a search engine need a page that says it (#69). The explainer is that text: what a brand guide holds, how it is made, three examples, how to check that the image stays in the browser, the limits, a few questions and who made the tool (#72).
+The tool fills the first screen, where about sixty words say nothing of what it makes, from what, or for whom; a visitor and a search engine need a page that says it (#69). The explainer is that text: what a brand guide holds, how it is made, why a small model rather than a large language model, three examples, how to check that the image stays in the browser, the limits and a graphic designer to go further, a few questions and who made the tool (#72).
 
 It stands under the tool at the name step only, where the visitor has not started yet. The page leaves the site with it written in, visible before any script and with none. Validating the name hides it; coming back to the name step, from the column of steps or by the browser's Back button, shows it again. It is never printed. A link at the foot of the first screen, in the column of the steps' text, announces it, "ce que fait l'outil" / "what this tool does", at the name step only. It is a real fragment link, so that it works with no script; with the script, the page goes to the explainer in place, since a fragment navigation would add an entry of the history with no step, which the step history passes over by going back (#63). It scrolls there smoothly, the author's choice, so that the visitor sees they are still on the same page, and at once when the visitor asks for less motion; the keyboard focus goes to the explainer's first heading without scrolling, which would cut the smooth scroll short. Tried on 2026-12-17 on the production build with Playwright's Chromium 159, Firefox 162 and WebKit 27.2 on the author's Mac, one run each: in all three the page reached the explainer, smoothly or at once as asked, its first heading in focus.
 
@@ -10,7 +10,7 @@ The examples, chosen by the author: the example image under the example name, wh
 
 ## Consequences
 
-- The page sends some eight hundred more words in each language (815 in French, 822 in English, counted on the page before any script on 2026-12-17), and fifteen pictures fetched only as they near the window, by the browser's own lazy loading: how near is near is the browser's choice.
+- The page sends some eight hundred more words in each language (778 in French, 802 in English, counted on the page before any script on 2026-12-17, in the texts' fourth version), and fifteen pictures fetched only as they near the window, by the browser's own lazy loading: how near is near is the browser's choice.
 - The pictures must be made again whenever a rule, the renderer or the sheet's words change, or they no longer show what the tool makes.
 - Past the name step, the page is the tool alone, as before.
 

@@ -74,43 +74,45 @@ const fr = {
       'la charte graphique de l’image d’exemple, Painterly Architectonic de Lioubov Popova, sous le nom Arbona Robin\u00a0: sa couverture orange, son logo et sa palette',
     /**
      * The explainer (#72, ADR 0021): under the tool at the name step, what the tool does, in sections. The link of
-     * the first screen that leads to it is named as the explainer is, for assistive technology.
+     * the first screen that leads to it is named as the explainer is, for assistive technology. It speaks as "we",
+     * the author's choice.
      */
     explainer: {
       link: 'ce que fait l’outil',
       opening: {
         title: 'une charte graphique à partir d’une image',
-        paragraph:
-          'Donnez une image et le nom de votre marque\u00a0: l’outil en tire une charte graphique de six pages, à enregistrer en PDF. Une photo, une œuvre, une matière\u00a0: toute image convient. Aucun logo n’est demandé, l’outil en compose un.',
-        holdsIntro: 'La charte contient\u00a0:',
-        holds: [
-          'une couverture à votre nom',
-          'un logo\u00a0: une marque dessinée à partir de votre nom, seule quand elle le contient, sinon à côté de lui',
-          'une palette de cinq couleurs, chacune avec son rôle\u00a0: fond, texte, principale, secondaire, accent',
-          'une typographie pour les titres et le texte courant',
-          'une échelle de tailles, montrée sur un texte composé',
-          'une échelle d’espacement et le dessin des angles',
+        paragraphs: [
+          'Choisissez une image qui vous ressemble, une photo, une œuvre, une matière. Écrivez le nom de votre marque. Quelques choix plus tard, vous repartez avec une charte graphique de six pages, du logo aux espacements, à enregistrer en PDF. Vos couleurs et vos tailles existent aussi en CSS, votre logo en SVG.',
+          'Vous n’avez pas encore de logo\u00a0? Tant mieux, l’outil en dessine un. Ce générateur de charte graphique est gratuit et ne demande aucune inscription.',
         ],
-        exports:
-          'Les couleurs, la typographie, les tailles et les espacements s’enregistrent aussi en CSS, le logo en SVG.',
       },
       how: {
-        title: 'comment elle est faite',
+        title: 'l’image donne le ton',
         paragraphs: [
-          'Un modèle d’IA lit l’image. Il la situe sur quatre axes\u00a0: calme ou énergique, classique ou moderne, structurée ou libre, organique ou géométrique. Il n’écrit rien et ne dessine rien.',
-          'Des règles écrites à la main font le reste. Les couleurs viennent de l’image, puis sont ajustées pour que les textes se lisent. Les lettres sont choisies parmi dix familles, au plus près de ce que le modèle a lu. Les marques sont tracées à partir de votre nom, puis le modèle retient celles qui ressemblent le plus à l’image.',
-          'Pour la palette, la typographie et la marque, l’outil propose, et c’est vous qui choisissez.',
+          'Un modèle d’IA commence par regarder votre image. Est-elle calme ou énergique, classique ou moderne, structurée ou libre, organique ou géométrique\u00a0? Nous avons retenu ces quatre questions parce qu’une image peut y répondre, et qu’une charte peut en tenir compte.',
+          'Ensuite, le code prend le relais, avec des règles de composition que nous avons écrites. Il tire la palette de l’image et corrige les couleurs trop proches pour être lues l’une sur l’autre. Il choisit des lettres qui vont avec, puis dessine des marques à partir de votre nom. Le modèle revient une dernière fois pour dire lesquelles ressemblent le plus à l’image. Et c’est vous qui tranchez.',
+        ],
+      },
+      smallModel: {
+        title: 'un petit modèle plutôt qu’un LLM',
+        /**
+         * 24 MB is TinyCLIP's published file of both encoders, 24.3 MB (ADR 0008), which this repository does
+         * not hold; 9 is held by a test to the file the site serves (src/build/download-size.test.ts). The quoted
+         * phrases are the calibration's first pair for calm–energetic, the English ones held to it by a test.
+         */
+        paragraphs: [
+          'Nous aurions pu demander cette charte à un grand modèle de langage. Il aurait aussi su en discuter, ce que cet outil ne fait pas. Mais un tel modèle pèse souvent plusieurs gigaoctets et tourne en général sur les serveurs d’un autre, qui consomment de l’électricité et de l’eau. Pour dire si une image est calme ou énergique, c’est beaucoup.',
+          'TinyCLIP, de Microsoft, ne sait faire qu’une chose. Il place les images et les phrases dans un même espace vectoriel, une sorte de carte où ce qui se ressemble se retrouve côte à côte. Nous y avons posé quelques phrases, «\u00a0une image calme et tranquille\u00a0», «\u00a0une image énergique et intense\u00a0». Votre image arrive, et l’outil regarde ses voisines.',
+          'Les phrases étant posées une fois pour toutes, la partie du modèle qui les lisait ne servait plus. Nous l’avons retirée, et le fichier est passé de 24 à 9\u00a0Mo. Tout l’outil suit cette idée, partir du besoin et n’employer que ce qu’il demande. Le modèle travaille sur votre appareil, sans serveur de calcul, et la même image avec le même nom donne les mêmes propositions.',
         ],
       },
       examples: {
-        title: 'trois exemples',
-        intro: 'Trois images, trois noms, et les premières propositions de l’outil, sans retouche.',
+        title: 'trois exemples de charte graphique',
+        intro: 'Ce sont les premières propositions de l’outil. Nous n’avons rien retouché.',
         /** Each example by its key in src/explainer/examples.ts: what is seen, who made the image, and words for each picture. */
         popova: {
           description:
-            'Une peinture de plans rouges, bruns, verts, bleus et noirs qui se chevauchent donne une charte sur un fond brun presque noir, avec une couverture orange, trois A superposés en orange et en bleu pour marque, et la Space Grotesk pour toute la typographie.',
-          again:
-            'C’est l’image d’exemple de l’outil\u00a0: sous le nom d’exemple, en gardant les premières propositions, la même charte se refait aussitôt, sans téléchargement.',
+            'Des plans de couleur qui se chevauchent, une couverture orange, trois A empilés. Le tableau est l’image d’exemple de l’outil, vous pouvez donc refaire cette charte tout de suite.',
           credit: 'Lioubov Popova, Painterly Architectonic, 1916, domaine public.',
           alt: {
             source:
@@ -125,8 +127,7 @@ const fr = {
           },
         },
         minuit: {
-          description:
-            'Un tissu rouge semé de cercles clairs, tissés en petits traits, donne une charte rouge brique et saumon sur un fond presque blanc, avec une marque en pixels qui dessine un M et le nom en capitales espacées, en Atkinson Hyperlegible Next.',
+          description: 'D’un tissu rouge à cercles clairs restent le rouge, le saumon et un M dessiné en pixels.',
           credit: 'Herman A. Elsberg, Midnight Sun, 1915, CC0 1.0.',
           alt: {
             source:
@@ -142,7 +143,7 @@ const fr = {
         },
         mariner: {
           description:
-            'Une sonde spatiale argentée photographiée sur un fond noir donne une charte noire et brun-gris, avec une marque de petits carrés clairs qui forment un M, la Jost pour les titres et la Libre Franklin pour le texte.',
+            'Une sonde photographiée sur fond noir donne une charte presque sans couleur et un M en petits carrés.',
           credit: 'Boeing Aerospace Company, Spacecraft, Mariner 10, Flight Spare, sans date, CC0 1.0.',
           alt: {
             source:
@@ -158,49 +159,43 @@ const fr = {
         },
       },
       staysHere: {
-        title: 'votre image reste ici',
-        intro:
-          'Le modèle tourne dans votre navigateur. Votre image n’est envoyée nulle part, et vous pouvez le vérifier\u00a0:',
-        checks: [
-          'Coupez la connexion après une première lecture\u00a0: l’outil lit encore une nouvelle image.',
-          'Une fois le modèle chargé, ouvrez l’onglet réseau des outils de développement et lisez une autre image\u00a0: aucune requête ne part.',
-          'Regardez l’en-tête Content-Security-Policy de la page\u00a0: il interdit au navigateur de se connecter à un autre site que celui-ci.',
-        ],
-        /** The last check, its middle words the link to the source code. */
-        sourceCode: { before: 'Lisez ', link: 'le code source', after: ', il est public.' },
-        noTracker: 'L’outil ne pose ni cookie ni traceur.',
+        title: 'votre image reste dans votre navigateur',
+        paragraph:
+          'Le modèle vient à elle, elle ne va nulle part. Personne ne la voit, nous compris, et vous n’avez pas à nous croire sur parole. Une fois le modèle téléchargé, coupez le wifi et donnez une autre image. L’outil continue.',
+        /** Its second paragraph, the words of its link to the source code in the middle. */
+        sourceCode: {
+          before: 'L’en-tête Content-Security-Policy interdit à la page de se connecter à un autre site, et le ',
+          link: 'code source',
+          after: ' est public. Il n’y a ni cookie ni traceur.',
+        },
       },
       limits: {
-        title: 'ce que l’outil ne fait pas',
-        paragraphs: [
-          'Il ne connaît ni votre métier, ni votre public, ni vos concurrents\u00a0: il lit une image, pas un projet. Deux images proches peuvent donner deux chartes proches, et rien ne garantit que la marque dessinée ne ressemble pas à une autre. Vérifiez-le avant de la déposer.',
-          'La charte est un point de départ. Pour capter l’essence de votre projet, faites appel à un graphiste.',
-        ],
+        title: 'et après',
+        /** The limits, and the graphic designer the visitor is sent to. */
+        paragraph:
+          'L’outil a lu une image. Il n’a pas rencontré vos clients, ne connaît pas votre métier et ignore si une autre marque ressemble à la vôtre, ce qu’il faut vérifier avant de la déposer. Prenez cette charte comme un début de conversation avec un graphiste, qui saura l’emmener plus loin.',
       },
       questions: {
         title: 'quelques questions',
         items: [
-          { question: 'est-ce gratuit\u00a0?', answer: 'Oui, sans inscription et sans limite.' },
-          { question: 'faut-il déjà un logo\u00a0?', answer: 'Non. Un nom et une image suffisent.' },
           {
-            question: 'quelles typographies, sous quelles licences\u00a0?',
+            question: 'pourquoi faut-il télécharger quelque chose\u00a0?',
             answer:
-              'Atkinson Hyperlegible Next, Bricolage Grotesque, EB Garamond, Fraunces, Inter, Jost, Libre Franklin, Literata, Nunito et Space Grotesk. Toutes sont sous licence SIL Open Font License 1.1, qui permet de les utiliser gratuitement, y compris dans un projet commercial. La charte indique où les obtenir.',
+              'Le modèle pèse 9\u00a0Mo et le moteur qui l’exécute 14,7\u00a0Mo. Ils arrivent quand vous l’acceptez, pas avant, et votre navigateur les garde pour la prochaine fois. L’image d’exemple s’en passe.',
           },
           {
-            question: 'puis-je utiliser le résultat dans un projet commercial\u00a0?',
+            question: 'puis-je utiliser cette charte pour un projet commercial\u00a0?',
             answer:
-              'Oui. Les licences de l’outil et du modèle (MIT) et celle des typographies le permettent, et l’outil ne réclame aucun droit sur votre charte. Assurez-vous seulement d’avoir le droit d’utiliser l’image que vous donnez.',
+              'Oui. Le modèle et notre code sont sous licence MIT, les typographies sous SIL Open Font License, et toutes permettent un usage commercial. Assurez-vous seulement d’avoir des droits sur l’image.',
           },
           {
-            question: 'pourquoi un téléchargement, et de quelle taille\u00a0?',
+            question: 'quelles typographies peut-elle contenir\u00a0?',
             answer:
-              'Parce que le modèle vient à votre image, et non l’inverse. Il pèse 9\u00a0Mo, et le moteur qui l’exécute 14,7\u00a0Mo. Rien n’est téléchargé avant votre accord, puis votre navigateur les garde pour les visites suivantes. L’image d’exemple s’essaie sans ce téléchargement.',
+              'Dix familles libres, Atkinson\u00a0Hyperlegible\u00a0Next, Bricolage\u00a0Grotesque, EB\u00a0Garamond, Fraunces, Inter, Jost, Libre\u00a0Franklin, Literata, Nunito et Space\u00a0Grotesk. La charte dit où les obtenir.',
           },
-          { question: 'l’outil marche-t-il hors ligne\u00a0?', answer: 'Oui, une fois qu’il a lu une première image.' },
           {
             question: 'et sur un téléphone\u00a0?',
-            answer: 'Oui. Sur un écran étroit, la charte se lit mieux en PDF.',
+            answer: 'L’outil y marche aussi. Pour lire la charte, préférez le PDF.',
           },
         ],
       },
@@ -483,35 +478,32 @@ const en: Messages = {
       link: 'what this tool does',
       opening: {
         title: 'a brand guide from an image',
-        paragraph:
-          'Give it an image and the name of your brand: the tool turns them into a six-page brand guide, ready to save as a PDF. A photo, a painting, a texture: any image will do. No logo is needed, since the tool makes one.',
-        holdsIntro: 'The brand guide holds:',
-        holds: [
-          'a cover with your brand name',
-          'a logo: a mark drawn from your name, on its own when it holds the name, beside it otherwise',
-          'a palette of five colours, each with its role: background, text, primary, secondary, accent',
-          'typefaces for headings and running text',
-          'a type scale, shown on a sample text',
-          'a spacing scale and the shape of the corners',
+        paragraphs: [
+          'Choose an image that feels like you, a photo, a painting, a texture. Type the name of your brand. A few choices later, you leave with a six-page brand guide, from the logo to the spacing, ready to save as a PDF. Your colours and sizes also come as CSS, your logo as SVG.',
+          'No logo yet? All the better, the tool draws one. This brand guidelines generator is free and asks for no sign-up.',
         ],
-        exports: 'The colours, typography, sizes and spacings can also be saved as CSS, and the logo as SVG.',
       },
       how: {
-        title: 'how it is made',
+        title: 'the image sets the tone',
         paragraphs: [
-          'An AI model reads the image. It places it on four axes: calm or energetic, classic or modern, structured or loose, organic or geometric. It writes nothing and draws nothing.',
-          'Hand-written rules do the rest. The colours come from the image, then are adjusted so that text stays readable. The typefaces are picked from ten families, as close as possible to what the model read. The marks are drawn from your name, then the model keeps those that look most like the image.',
-          'For the palette, the typography and the mark, the tool proposes and you choose.',
+          'An AI model starts by looking at your image. Is it calm or energetic, classic or modern, structured or loose, organic or geometric? We settled on these four questions because an image can answer them, and a brand guide can act on the answers.',
+          'Then the code takes over, with rules of composition that we wrote. It draws the palette from the image and corrects colours too close to be read on one another. It picks typefaces to match, then draws marks from your name. The model comes back one last time to say which ones look most like the image. And you have the final say.',
+        ],
+      },
+      smallModel: {
+        title: 'a small model rather than an LLM',
+        paragraphs: [
+          'We could have asked a large language model for this brand guide. It could have talked it over with you too, which this tool does not do. But such a model often weighs several gigabytes and usually runs on someone else’s servers, which use electricity and water. To say whether an image is calm or energetic, that is a lot.',
+          'TinyCLIP, by Microsoft, does one thing only. It places images and phrases in the same vector space, a kind of map where things that are alike end up side by side. We put a few phrases on it, “a calm, quiet image”, “an energetic, intense image”. Your image arrives, and the tool looks at its neighbours.',
+          'With the phrases in place once and for all, the part of the model that read them was no longer needed. We removed it, and the file went from 24 to 9\u00a0MB. The whole tool follows that idea, start from the need and use only what it calls for. The model works on your device, with no computing server, and the same image with the same name gives the same proposals.',
         ],
       },
       examples: {
-        title: 'three examples',
-        intro: 'Three images, three names, and the tool’s first proposals, untouched.',
+        title: 'three brand guide examples',
+        intro: 'These are the tool’s first proposals. We touched nothing up.',
         popova: {
           description:
-            'A painting of overlapping red, brown, green, blue and black planes gives a brand guide on a near-black brown background, with an orange cover, three stacked A’s in orange and blue for its mark, and Space Grotesk for all its type.',
-          again:
-            'It is the tool’s example image: under the example name, keeping the first proposals, the same brand guide can be made again at once, with no download.',
+            'Overlapping planes of colour, an orange cover, three stacked A’s. The painting is the tool’s example image, so you can make this brand guide again right away.',
           credit: 'Lyubov Popova, Painterly Architectonic, 1916, public domain.',
           alt: {
             source:
@@ -525,8 +517,7 @@ const en: Messages = {
           },
         },
         minuit: {
-          description:
-            'A red fabric strewn with pale circles woven in short strokes gives a brick red and salmon brand guide on a near-white background, with a pixel mark that draws an M, and the name in spaced capitals, set in Atkinson Hyperlegible Next.',
+          description: 'From a red fabric with pale circles come the red, the salmon and an M drawn in pixels.',
           credit: 'Herman A. Elsberg, Midnight Sun, 1915, CC0 1.0.',
           alt: {
             source: 'Midnight Sun, by Herman A. Elsberg: a red fabric strewn with pale circles woven in short strokes',
@@ -539,7 +530,7 @@ const en: Messages = {
         },
         mariner: {
           description:
-            'A silver space probe photographed on black gives a black and grey-brown brand guide, with a mark of small pale squares forming an M, Jost for the headings and Libre Franklin for the text.',
+            'A space probe photographed on black gives a brand guide with almost no colour and an M in small squares.',
           credit: 'Boeing Aerospace Company, Spacecraft, Mariner 10, Flight Spare, undated, CC0 1.0.',
           alt: {
             source:
@@ -553,48 +544,39 @@ const en: Messages = {
         },
       },
       staysHere: {
-        title: 'your image stays here',
-        intro: 'The model runs in your browser. Your image is sent nowhere, and you can check it:',
-        checks: [
-          'Go offline after a first reading: the tool still reads a new image.',
-          'Once the model is loaded, open the network tab of the developer tools and read another image: no request is made.',
-          'Look at the page’s Content-Security-Policy header: it forbids the browser to connect to any site but this one.',
-        ],
-        sourceCode: { before: 'Read ', link: 'the source code', after: ', it is public.' },
-        noTracker: 'The tool sets no cookie and no tracker.',
+        title: 'your image stays in your browser',
+        paragraph:
+          'The model comes to it, it goes nowhere. Nobody sees it, us included, and you need not take our word for it. Once the model is downloaded, turn off the wifi and give it another image. The tool carries on.',
+        sourceCode: {
+          before: 'The Content-Security-Policy header forbids the page to connect to any other site, and the ',
+          link: 'source code',
+          after: ' is public. There is no cookie and no tracker.',
+        },
       },
       limits: {
-        title: 'what the tool does not do',
-        paragraphs: [
-          'It knows nothing of your trade, your audience or your competitors: it reads an image, not a project. Two similar images may give two similar brand guides, and nothing guarantees that the mark it draws does not resemble another. Check before you register it.',
-          'The brand guide is a starting point. To capture the essence of your project, work with a graphic designer.',
-        ],
+        title: 'and then',
+        paragraph:
+          'The tool has read an image. It has not met your customers, does not know your trade and cannot tell whether another mark looks like yours, which you should check before registering it. Take this brand guide as the start of a conversation with a graphic designer, who will know how to take it further.',
       },
       questions: {
         title: 'a few questions',
         items: [
-          { question: 'is it free?', answer: 'Yes, with no sign-up and no limit.' },
-          { question: 'do I need a logo already?', answer: 'No. A name and an image are enough.' },
           {
-            question: 'which typefaces, under which licences?',
+            question: 'why do I have to download something?',
             answer:
-              'Atkinson Hyperlegible Next, Bricolage Grotesque, EB Garamond, Fraunces, Inter, Jost, Libre Franklin, Literata, Nunito and Space Grotesk. All are under the SIL Open Font License 1.1, which lets you use them for free, commercial projects included. The brand guide says where to get them.',
+              'The model weighs 9\u00a0MB and the engine that runs it 14.7\u00a0MB. They come when you agree, not before, and your browser keeps them for next time. The example image does without them.',
           },
           {
-            question: 'can I use the result commercially?',
+            question: 'can I use this brand guide for a commercial project?',
             answer:
-              'Yes. The licences of the tool and the model (MIT) and that of the typefaces allow it, and the tool claims no right over your brand guide. Just make sure you have the right to use the image you give it.',
+              'Yes. The model and our code are under the MIT licence, the typefaces under the SIL Open Font License, and all of them allow commercial use. Just make sure you have rights to the image.',
           },
           {
-            question: 'why a download, and how large?',
+            question: 'which typefaces can it use?',
             answer:
-              'Because the model comes to your image, not the other way round. It weighs 9\u00a0MB, and the engine that runs it 14.7\u00a0MB. Neither is downloaded before you agree, and your browser then keeps them for later visits. The example image can be tried without this download.',
+              'Ten free families, Atkinson\u00a0Hyperlegible\u00a0Next, Bricolage\u00a0Grotesque, EB\u00a0Garamond, Fraunces, Inter, Jost, Libre\u00a0Franklin, Literata, Nunito and Space\u00a0Grotesk. The brand guide says where to get them.',
           },
-          { question: 'does it work offline?', answer: 'Yes, once it has read a first image.' },
-          {
-            question: 'and on a phone?',
-            answer: 'Yes. On a narrow screen, the brand guide is easier to read as a PDF.',
-          },
+          { question: 'and on a phone?', answer: 'The tool works there too. To read the brand guide, use the PDF.' },
         ],
       },
       who: {

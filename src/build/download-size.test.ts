@@ -9,7 +9,8 @@ import { CATALOGUE } from '../messages/catalogue.ts';
 import { downloadBytes } from './download-size.ts';
 
 const answer = (language: 'fr' | 'en') =>
-  CATALOGUE[language].page.explainer.questions.items.find(({ question }) => /taille|large/.test(question))!.answer;
+  CATALOGUE[language].page.explainer.questions.items.find(({ question }) => /télécharger|download/.test(question))!
+    .answer;
 
 describe('the sizes of the download the explainer states', () => {
   const { model, engine } = downloadBytes();
@@ -18,12 +19,14 @@ describe('the sizes of the download the explainer states', () => {
     (Math.round(bytes / 1e5) / 10).toFixed(1).replace(/\.0$/, '').replace('.', separator);
 
   it('are those of the files in French', () => {
-    expect(answer('fr')).toContain(`Il pèse ${megabytes(model, ',')}\u00a0Mo`);
-    expect(answer('fr')).toContain(`l’exécute ${megabytes(engine, ',')}\u00a0Mo`);
+    expect(answer('fr')).toContain(
+      `Le modèle pèse ${megabytes(model, ',')}\u00a0Mo et le moteur qui l’exécute ${megabytes(engine, ',')}\u00a0Mo.`,
+    );
   });
 
   it('are those of the files in English', () => {
-    expect(answer('en')).toContain(`It weighs ${megabytes(model, '.')}\u00a0MB`);
-    expect(answer('en')).toContain(`runs it ${megabytes(engine, '.')}\u00a0MB`);
+    expect(answer('en')).toContain(
+      `The model weighs ${megabytes(model, '.')}\u00a0MB and the engine that runs it ${megabytes(engine, '.')}\u00a0MB.`,
+    );
   });
 });

@@ -270,7 +270,7 @@
 
 /*
  * The spacing and corners page (#51): the spacing scale on the left, larger, centred in the height;
- * one corner drawn large on the right, the top-right corner of a surface, high on the page and set
+ * one corner drawn large on the right (corner-drawing.ts, which colours it), high on the page and set
  * back from its right margin.
  */
 .sheet-page--spacing-and-corners .sheet-page-body {
@@ -285,8 +285,8 @@
   padding-bottom: 6px;
   border-bottom: 1px solid color-mix(in srgb, var(--guide-text) 30%, transparent);
 }
-.sheet-page--spacing-and-corners .sheet-step { margin-bottom: 26px; }
-.sheet-page--spacing-and-corners .sheet-step-bar { height: 28px; }
+/* The steps of the spacing scale stand 20 pixels apart (#68). Working value, the prototype's the author chose. */
+.sheet-page--spacing-and-corners .sheet-step { margin-bottom: 20px; }
 /* The corner stands back from the right margin, as far as the spacing scale's own room on the left: against the margin, it pulled the page to that edge. */
 .sheet-page--spacing-and-corners .sheet-table:last-child {
   display: grid;
@@ -303,28 +303,8 @@
   justify-items: end;
   gap: 12px;
 }
-.sheet-corner {
-  display: block;
-  overflow: visible;
-  fill: none;
-}
-.sheet-corner-edge {
-  stroke: var(--guide-text);
-  stroke-width: 3px;
-}
-.sheet-corner-circle {
-  stroke: var(--guide-text);
-  stroke-opacity: 0.3;
-  stroke-width: 1px;
-  stroke-dasharray: 4 6;
-}
-.sheet-corner-radius {
-  stroke: var(--guide-accent);
-  stroke-width: 1.5px;
-}
-.sheet-corner-centre { fill: var(--guide-accent); }
+.sheet-corner { display: block; }
 .sheet-corner-label {
-  fill: var(--guide-text);
   font: 400 16px ui-monospace, Menlo, monospace;
 }
 .sheet-corner-caption {
@@ -387,8 +367,9 @@
 }
 
 
+/* A bar of the spacing scale: 44 pixels high, in the accent (#68). Working value, the prototype's the author chose. */
 .sheet-step-bar {
   justify-self: start;
-  height: 16px;
-  background: var(--guide-text);
+  height: 44px;
+  background: var(--guide-accent);
 }

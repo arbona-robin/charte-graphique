@@ -515,9 +515,10 @@ describe('the step-by-step page', () => {
 
     const corners = pages[5]!;
     expect([...corners.querySelectorAll('.sheet-subheading')].map((heading) => heading.textContent)).toEqual(['échelle d’espacement', 'angles']);
-    // The arc is drawn at about 240 pixels whatever the radius: the enlargement is the whole factor that brings it nearest.
+    // The whole circle of the radius holds in the 380 pixels of the drawing: the enlargement is the largest whole factor at which its diameter does.
     const [, radius, zoom] = /^border-radius: (\d+)px · dessin agrandi ×(\d+)$/.exec(corners.querySelector('.sheet-corner-caption')!.textContent!)!.map(Number);
-    expect(Math.abs(radius! * zoom! - 240)).toBeLessThanOrEqual(radius! / 2);
+    expect(2 * radius! * zoom!).toBeLessThanOrEqual(380);
+    expect(2 * radius! * (zoom! + 1)).toBeGreaterThan(380);
   });
 
   it('goes back to a step done through its link in the column, the steps reached staying done', async () => {

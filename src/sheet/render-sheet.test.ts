@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * The sheet as drawn by the renderer: which sheet pages it holds, which of them wear the brand guide's own colours
- * as fields (#64), and what the type and spacing page draws and notes (#67). Layout and sizes are measured in a
- * browser, not here: happy-dom lays nothing out.
+ * as fields (#64), what the type and spacing page draws and notes (#67), and how the corner is drawn (#68): its
+ * geometry is the drawing's own numbers. Layout and sizes are measured in a browser, not here: happy-dom lays nothing out.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateBrandGuide, type BrandGuide, type SizeName, type SourcePixels } from '../core/brand-guide.ts';
@@ -192,5 +192,106 @@ describe('the type and spacing page', () => {
     ] as const)('says how much the drawing is enlarged, then the ratio, in %s', (language, enlarged, ratio) => {
       expect(footOf(drawn(language, twoSizes)[4]!)).toEqual([enlarged, ratio]);
     });
+  });
+});
+
+/** The drawing of the corner on the spacing and corners page, for a brand guide of the given corner radius. */
+const cornerOf = (cornerRadius: number, language: 'fr' | 'en' = 'fr') => drawn(language, { ...guide, cornerRadius })[5]!.querySelector('.sheet-corner-item')!;
+/** The numbers of a drawn shape, by attribute name. */
+const numbersOf = (shape: Element, ...names: string[]) => names.map((name) => Number(shape.getAttribute(name)));
+
+describe('the corner on the spacing and corners page', () => {
+  it('draws a round corner as a band of the accent, its outer edge the arc enlarged by the largest whole factor at which the whole circle holds', () => {
+    // 380 / 2 = 190 holds the circle's diameter; 24 goes 7 times into 190: drawn at 168, its centre at (380 − 168, 168) = (212, 168).
+    // The band is 36 thick: inside, the arc of 168 − 36 = 132 from (344, 168) back to (212, 36).
+    const svg = cornerOf(24).querySelector('svg')!;
+
+    expect(svg.getAttribute('viewBox')).toBe('0 0 380 380');
+    expect(svg.querySelector('.sheet-corner-band')!.getAttribute('d')).toBe('M0 0 H212 A168 168 0 0 1 380 168 V380 H344 V168 A132 132 0 0 0 212 36 H0 Z');
+  });
+
+  it('draws the whole circle of the radius set 6 pixels inside the band, its centre, one radius on the diagonal and the radius noted, with no axes', () => {
+    // 5 goes 38 times into 190: drawn at 190, centred at (190, 190). The circle is drawn 1 + 6 inside: r = 183, from 7 to 373 both ways.
+    // The radius goes up and right at 45°: 183 / √2 ≈ 129.40, to (319.40, 60.60).
+    const item = cornerOf(5);
+    const construction = item.querySelector('.sheet-corner-construction')!;
+
+    expect([...construction.children].map((shape) => shape.tagName.toLowerCase())).toEqual(['circle', 'line']);
+    expect(numbersOf(construction.querySelector('circle')!, 'cx', 'cy', 'r', 'stroke-width')).toEqual([190, 190, 183, 2]);
+    const [x1, y1, x2, y2, width] = numbersOf(construction.querySelector('line')!, 'x1', 'y1', 'x2', 'y2', 'stroke-width');
+    expect([x1, y1, width]).toEqual([190, 190, 3]);
+    expect(x2).toBeCloseTo(319.4, 1);
+    expect(y2).toBeCloseTo(60.6, 1);
+    expect(numbersOf(item.querySelector('.sheet-corner-centre')!, 'cx', 'cy', 'r')).toEqual([190, 190, 6]);
+    expect(item.querySelector('.sheet-corner-label')!.textContent).toBe('r 5px');
+    expect(item.querySelector('.sheet-corner-right-angle')).toBeNull();
+  });
+
+  it('draws a square corner as a square band with a right-angle mark and 90°, and no circle', () => {
+    // The band 36 thick along the top and the right edge. The mark: 100 pixels from the corner, 6 inside the edges, its
+    // angle at (380 − 100, 100) = (280, 100); "90°" stands as the radius's note does from the centre, 14 left and 26 below: (266, 126).
+    const item = cornerOf(0);
+    const construction = item.querySelector('.sheet-corner-construction')!;
+
+    expect(item.querySelector('.sheet-corner-band')!.getAttribute('d')).toBe('M0 0 H380 V380 H344 V36 H0 Z');
+    expect([...construction.children].map((shape) => shape.tagName.toLowerCase())).toEqual(['path']);
+    expect(construction.querySelector('path')!.getAttribute('d')).toBe('M280 6 V100 H374');
+    expect(numbersOf(construction.querySelector('path')!, 'stroke-width')).toEqual([3]);
+    expect(item.querySelector('.sheet-corner-centre')).toBeNull();
+    const label = item.querySelector('.sheet-corner-label')!;
+    expect([label.textContent, ...numbersOf(label, 'x', 'y')]).toEqual(['90°', 266, 126]);
+  });
+
+  /** What a shape is drawn in: its stroke or fill, as its style sets it. */
+  const paintOf = (shape: Element) => shape.getAttribute('style');
+
+  it.each([24, 0])('draws the band in the accent, the construction in the colour of the text, and again in the colour of the background where it crosses the band (radius %i)', (radius) => {
+    // The palette guarantees the text against the background and the background against the accent (ADR 0014).
+    const svg = cornerOf(radius).querySelector('svg')!;
+    const band = svg.querySelector('.sheet-corner-band')!;
+    const [onBackground, onBand, ...more] = svg.querySelectorAll('.sheet-corner-construction');
+
+    expect(paintOf(band)).toBe('fill: var(--guide-accent)');
+    expect(more).toEqual([]);
+    expect(paintOf(onBackground!)).toBe('fill: none; stroke: var(--guide-text)');
+    expect(paintOf(onBand!)).toBe('fill: none; stroke: var(--guide-background)');
+    expect(onBand!.innerHTML).toBe(onBackground!.innerHTML);
+    const [, clipId] = /^url\(#(.+)\)$/.exec(onBand!.getAttribute('clip-path')!)!;
+    expect(svg.querySelector(`clipPath[id="${clipId}"] path`)!.getAttribute('d')).toBe(band.getAttribute('d'));
+    expect(onBackground!.hasAttribute('clip-path')).toBe(false);
+    for (const noted of svg.querySelectorAll('.sheet-corner-centre, .sheet-corner-label')) expect(paintOf(noted)).toBe('fill: var(--guide-text)');
+  });
+
+  it('gives the clip of the band an id of its own each time the sheet is drawn', () => {
+    const ids = [cornerOf(24), cornerOf(24)].map((item) => item.querySelector('clipPath')!.id);
+
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
+  });
+
+  it.each([
+    ['fr', 24, 'border-radius: 24px · dessin agrandi ×7'],
+    ['en', 24, 'border-radius: 24px · drawing enlarged ×7'],
+    ['fr', 1, 'border-radius: 1px · dessin agrandi ×190'],
+    // 190 goes once into 190: drawn at its true size, nothing is said of an enlargement.
+    ['en', 190, 'border-radius: 190px'],
+    ['fr', 0, 'border-radius: 0'],
+    ['en', 0, 'border-radius: 0'],
+  ] as const)('says the radius in text, in %s, and how much the drawing is enlarged when it is (radius %i)', (language, radius, caption) => {
+    const item = cornerOf(radius, language);
+
+    expect(item.querySelector('.sheet-corner-caption')!.textContent).toBe(caption);
+    expect(item.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('holds the whole circle in the drawing for every radius the derivation rule gives, from 1 to 24 pixels', () => {
+    for (let radius = 1; radius <= 24; radius++) {
+      const [cx, cy, r] = numbersOf(cornerOf(radius).querySelector('.sheet-corner-construction circle')!, 'cx', 'cy', 'r');
+
+      expect(Math.min(cx! - r!, cy! - r!), `radius ${radius}`).toBeGreaterThanOrEqual(0);
+      expect(Math.max(cx! + r!, cy! + r!), `radius ${radius}`).toBeLessThanOrEqual(380);
+      // Wider than the band, 36 pixels, so that its inner edge is an arc too.
+      expect(r!, `radius ${radius}`).toBeGreaterThan(36);
+    }
   });
 });

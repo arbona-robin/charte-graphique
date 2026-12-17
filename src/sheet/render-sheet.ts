@@ -1,6 +1,7 @@
 import { LICENCE_NAMES, ROLES, type BrandGuide, type Logo, type Role, type SizeName, type SpacingStep, type TypeSetting, type TypeSize, type UsedTypeface } from '../core/brand-guide.ts';
 import { CATALOGUE, type Language, type SheetMessages as Messages } from '../messages/catalogue.ts';
 import { formatsFor, type Formats } from '../messages/formats.ts';
+import { cornerDrawing } from './corner-drawing.ts';
 import { coverNameSetting, sizesUpTheScale, type CoverNameLines } from './cover-name.ts';
 import { fieldColours, motifInOneColour, pageFields, type FieldRole } from './fields.ts';
 import { sampleEnlargement, type SampleTextKind } from './sample-enlargement.ts';
@@ -15,9 +16,6 @@ import './typefaces.css';
  * size and scaled as a whole to the width the sheet has. The style sheet holds the same number.
  */
 const SHEET_PAGE_WIDTH = 1123;
-
-/** The namespace of the drawings the sheet makes itself. */
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
 /** What watches the drawing of each sheet, for what it fits to be fitted again: released when the sheet is drawn anew. */
 const drawingWatches = new WeakMap<HTMLElement, ResizeObserver[]>();
@@ -269,7 +267,7 @@ function familyItem({ name, uses, licence, source }: UsedTypeface, guide: BrandG
   return item;
 }
 
-/** One step of the spacing scale: a bar as wide as the space it holds, its name and its value. */
+/** One step of the spacing scale: a bar of the accent as wide as the space it holds, its name and its value. */
 function stepItem({ name, size }: SpacingStep, messages: Messages): HTMLElement {
   const bar = element('div', 'sheet-step-bar');
   bar.style.width = `${size}px`;
@@ -374,53 +372,13 @@ function typeAndSpacingDrawing(guide: BrandGuide, messages: Messages, formats: F
 }
 
 /**
- * The radius the corner's arc is drawn at, whatever its true radius: the drawing is enlarged by the
- * whole factor that brings it nearest, so that a small radius shows as well as a large one, and the
- * straight lines are only the start of the edges. 24 pixels drawn ten times larger, as the author chose.
- */
-const CORNER_ARC = 240;
-/** The side of the square the drawing of the corner holds, in CSS pixels: the circle of the largest radius fits in it, with the start of its straight lines. */
-const CORNER_SIDE = 380;
-
-/**
- * The corners of the brand guide: the top-right corner of a surface, drawn large and close on the arc,
- * its edge thick, the circle of its radius dotted and cut at the edges of the drawing, the radius itself
- * in the accent, noted; then, small, its CSS value and how much the drawing is enlarged. A square corner
- * is drawn square, with no circle.
+ * The corners of the brand guide: the corner drawn large (corner-drawing.ts), then, small, its CSS value and how much
+ * the drawing is enlarged, when it is. The drawing is hidden from assistive technology: this caption says its value.
  */
 function cornerItem(radius: number, messages: Messages, formats: Formats): HTMLElement {
-  const zoom = radius > 0 ? Math.max(1, Math.round(CORNER_ARC / radius)) : 1;
-  const drawn = radius * zoom;
-  const centre = { x: CORNER_SIDE - drawn, y: drawn };
-  const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
-  svg.setAttribute('class', 'sheet-corner');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('viewBox', `0 0 ${CORNER_SIDE} ${CORNER_SIDE}`);
-  svg.setAttribute('width', String(CORNER_SIDE));
-  svg.setAttribute('height', String(CORNER_SIDE));
-  const shape = (tag: string, attributes: Record<string, string | number>, text?: string) => {
-    const made = document.createElementNS(SVG_NAMESPACE, tag);
-    for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, String(value));
-    if (text) made.textContent = text;
-    svg.append(made);
-  };
-  // The circle of the radius is cut at the edges of the drawing, as large as the zoom makes it.
-  const clip = document.createElementNS(SVG_NAMESPACE, 'clipPath');
-  clip.id = 'sheet-corner-frame';
-  const frame = document.createElementNS(SVG_NAMESPACE, 'rect');
-  for (const [name, value] of Object.entries({ x: 0, y: 0, width: CORNER_SIDE, height: CORNER_SIDE })) frame.setAttribute(name, String(value));
-  clip.append(frame);
-  svg.append(clip);
-  if (drawn > 0) {
-    const reach = drawn * Math.SQRT1_2;
-    shape('circle', { class: 'sheet-corner-circle', cx: centre.x, cy: centre.y, r: drawn, 'clip-path': 'url(#sheet-corner-frame)' });
-    shape('line', { class: 'sheet-corner-radius', x1: centre.x, y1: centre.y, x2: centre.x + reach, y2: centre.y - reach });
-    shape('circle', { class: 'sheet-corner-centre', cx: centre.x, cy: centre.y, r: 3 });
-    shape('text', { class: 'sheet-corner-label', x: centre.x - 12, y: centre.y + 22, 'text-anchor': 'end' }, `r ${radius}px`);
-  }
-  shape('path', { class: 'sheet-corner-edge', d: `M0 0 H${CORNER_SIDE - drawn} A${drawn} ${drawn} 0 0 1 ${CORNER_SIDE} ${drawn} V${CORNER_SIDE}` });
-
-  const caption = element('p', 'sheet-corner-caption', `border-radius: ${radius}${radius > 0 ? 'px' : ''} · ${messages.enlarged(formats.decimal(zoom))}`);
+  const { svg, enlargement } = cornerDrawing(radius);
+  const value = `border-radius: ${radius}${radius > 0 ? 'px' : ''}`;
+  const caption = element('p', 'sheet-corner-caption', enlargement > 1 ? `${value} · ${messages.enlarged(formats.decimal(enlargement))}` : value);
   const item = element('div', 'sheet-corner-item');
   item.append(svg, caption);
   return item;

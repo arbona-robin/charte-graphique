@@ -7,7 +7,7 @@ import { deriveCornerRadius } from './corners.ts';
 import { extractColours, findDistinctColour } from './extract-colours.ts';
 import { completeIntent, type Intent } from './intent.ts';
 import { drawMarkCandidates, nameOrExample, type Logo } from './logo.ts';
-import { findKeptMark, inOrder, proposeMarks, type Mark, type MarkIdentity } from './marks.ts';
+import { findKeptMark, inFamilyOrder, inOrder, proposeMarks, type Mark, type MarkIdentity } from './marks.ts';
 import { hexFromLab } from './oklab.ts';
 import { deriveAccentShare, proposePalettes, type Palette, type PaletteProposal } from './palette.ts';
 import { deriveSpacingScale, type SpacingScale } from './spacing-scale.ts';
@@ -51,6 +51,13 @@ export interface BrandGuideInputs {
    */
   markOrder?: readonly MarkIdentity[];
   /**
+   * An order the model gave the marks of another brand name, the example image's under the example
+   * name (#66), in place of an order of these marks: the candidates are ranked by its families
+   * alone, and the proposals are the first four families it prefers that this name draws. An order
+   * of these marks, when given, comes first.
+   */
+  familyOrder?: readonly MarkIdentity[];
+  /**
    * The proposals the visitor kept: the palette and the typography by their rank in the lists of
    * the brand guide, the mark by its family and variant. The first proposal is kept wherever
    * nothing, or something that is not offered, is given.
@@ -86,7 +93,7 @@ export interface BrandGuide {
   logo: Logo;
 }
 
-export function generateBrandGuide({ pixels, brandName, intent: givenIntent, markOrder, keptProposals }: BrandGuideInputs): BrandGuide {
+export function generateBrandGuide({ pixels, brandName, intent: givenIntent, markOrder, familyOrder, keptProposals }: BrandGuideInputs): BrandGuide {
   const intent = completeIntent(givenIntent);
   const extracted = extractColours(pixels);
   // A colour of the image the extraction left out, if any, makes a proposal of its own (#52).
@@ -95,8 +102,9 @@ export function generateBrandGuide({ pixels, brandName, intent: givenIntent, mar
   const { palette } = kept(paletteProposals, keptProposals?.palette);
   const name = nameOrExample(brandName);
   // The order never depends on the palette: keeping another one recolours the same marks, in the same order.
-  const markCandidates = inOrder(drawMarkCandidates(name, intent, palette), markOrder);
-  const markProposals = proposeMarks(markCandidates, markOrder !== undefined);
+  const drawn = drawMarkCandidates(name, intent, palette);
+  const markCandidates = familyOrder && !markOrder ? inFamilyOrder(drawn, familyOrder) : inOrder(drawn, markOrder);
+  const markProposals = proposeMarks(markCandidates, markOrder !== undefined || familyOrder !== undefined);
   const accentShare = deriveAccentShare(intent);
   const typeScale = deriveTypeScale(intent);
   return {

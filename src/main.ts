@@ -40,6 +40,7 @@ const readingFigureHolder = element('#reading-figure');
 let readingFigureDrawn = '';
 const readingTitle = element('#reading-title');
 const marksWaiting = element('#marks-waiting');
+const markExplained = element('#mark-explained');
 const readImageLink = element<HTMLAnchorElement>('#read-image');
 const continueReading = element<HTMLAnchorElement>('#continue-reading');
 const status = element('#status');
@@ -518,13 +519,28 @@ function currentGuide(): BrandGuide | undefined {
   const typography = offered.typographyProposals.findIndex(({ settings }) => settings.headings.family === keptTypography);
   // The mark is kept by its family and variant, which the core finds among its proposals itself.
   // The model's order for these marks: ranked here, or, for the example image, read in advance under its own name.
-  const order = markOrder?.key === rankingKey() ? markOrder.order : exampleOrder();
-  return generateBrandGuide({ pixels, brandName, intent, markOrder: order, keptProposals: { palette, typography, mark: keptMark } });
+  // Under another name, the example image's order ranks the marks of that name by family alone (#66).
+  const ranked = markOrder?.key === rankingKey() ? markOrder.order : undefined;
+  const advance = exampleOrder();
+  const underExampleName = brandName === EXAMPLE_BRAND_NAME;
+  return generateBrandGuide({
+    pixels,
+    brandName,
+    intent,
+    markOrder: ranked ?? (underExampleName ? advance : undefined),
+    familyOrder: underExampleName ? undefined : advance,
+    keptProposals: { palette, typography, mark: keptMark },
+  });
 }
 
-/** The order of the example image's marks read in advance, while its intent read in advance is in use: none under another brand name. */
+/** The order of the example image's marks read in advance under the example name, while its intent read in advance is in use. */
 function exampleOrder(): MarkIdentity[] | undefined {
-  return exampleInUse && intentInUseReadInAdvance() ? EXAMPLE_IMAGE.markOrderFor(brandNameOrExample()) : undefined;
+  return exampleInUse && intentInUseReadInAdvance() ? EXAMPLE_IMAGE.markOrderFor(EXAMPLE_BRAND_NAME) : undefined;
+}
+
+/** Whether the marks are those of the families the model preferred for the example image, drawn from another name than the example's (#66). */
+function marksByFamily(): boolean {
+  return exampleOrder() !== undefined && brandNameOrExample() !== EXAMPLE_BRAND_NAME;
 }
 
 /** What an order of the marks is for: the image the model read, the brand name and the intent the marks are drawn for. */
@@ -682,6 +698,8 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   if (guide && step === 'typography') showTypographyProposals(guide);
   // The marks wait for the model's order, saying so; the order once given, they are proposed in it.
   const waiting = marksAwaitOrder();
+  // The step's sentence never says the model ranked drawings it did not rank (ADR 0007).
+  markExplained.textContent = marksByFamily() ? messages().steps.mark.explainedByFamily : messages().steps.mark.explained;
   setShown(marksWaiting, waiting);
   setEnabled(element<HTMLAnchorElement>('#validate-mark'), !waiting);
   markProposals.hidden = waiting;

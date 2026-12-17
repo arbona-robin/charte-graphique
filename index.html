@@ -88,7 +88,8 @@
         <section class="step" id="step-mark" data-step="mark" hidden>
           <p class="detail step-count"></p>
           <h1 class="statement step-title" tabindex="-1" data-message="steps.mark.title"></h1>
-          <p class="detail step-explained" data-message="steps.mark.explained"></p>
+          <!-- What the marks are: ranked by the model for this image and name, or, for the example image under another name, of the families it preferred under the example name (#66): written by the script. -->
+          <p class="detail step-explained" id="mark-explained"></p>
           <!-- While the model ranks the marks (#42), the step says so: an order it did not give is never shown. -->
           <p class="detail" id="marks-waiting" data-message="rankingMarks" hidden></p>
           <fieldset class="proposal-group" id="mark-proposals"></fieldset>

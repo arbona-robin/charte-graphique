@@ -712,17 +712,48 @@ describe('the example image', () => {
     expect(worker.rankings).toEqual([]);
   });
 
-  it('proposes every candidate under another brand name, whose marks the model has not ranked', async () => {
+  it('proposes under another brand name four marks of the families the model preferred for it, drawn from that name, with no ranking (#66)', async () => {
     const field = element<HTMLInputElement>('#brand-name');
-    field.value = 'Rivage Sud';
+    field.value = 'Maison Verdier';
     field.dispatchEvent(new Event('input'));
     await reachReadingWithExample();
     follow('#continue-reading');
     follow('#validate-palette');
     follow('#validate-typography');
 
-    expect(document.querySelectorAll('#mark-proposals .proposal-name').length).toBeGreaterThan(4);
+    const names = [...document.querySelectorAll('#mark-proposals .proposal-name')].map((name) => name.textContent);
+    // The first four families of the order read in advance under Maison Ocre (src/model/mark-orders.json), each drawn for Maison Verdier.
+    expect(names).toEqual(['arcs concentriques', 'blocs de formes', 'pavage', 'initiale en pixels']);
+    expect(element('#step-mark .step-explained').textContent).toBe(
+      'choisissez une marque. elle compose le logo, avec votre nom. ce sont les types de marques que le modèle a préférés pour cette image sous le nom d’exemple, dessinés à partir de votre nom.',
+    );
+    expect(element('#marks-waiting').hidden).toBe(true);
+    expect(worker.readings).toEqual([]);
     expect(worker.rankings).toEqual([]);
+  });
+
+  it('says in English that the marks under another name are of the families the model preferred under the example name', async () => {
+    follow('#language-switch');
+    const field = element<HTMLInputElement>('#brand-name');
+    field.value = 'Maison Verdier';
+    field.dispatchEvent(new Event('input'));
+    await reachReadingWithExample();
+    follow('#continue-reading');
+    follow('#validate-palette');
+    follow('#validate-typography');
+
+    expect(element('#step-mark .step-explained').textContent).toBe(
+      'choose a mark. it makes up the logo, with your name. these are the types of mark the model preferred for this image under the example name, drawn from your name.',
+    );
+  });
+
+  it('says under the example name that the model ranked the marks themselves', async () => {
+    await reachReadingWithExample();
+    follow('#continue-reading');
+    follow('#validate-palette');
+    follow('#validate-typography');
+
+    expect(element('#step-mark .step-explained').textContent).toContain('puis classée par le modèle selon sa proximité avec votre image');
   });
 
   it('says so in English for an English visitor', async () => {

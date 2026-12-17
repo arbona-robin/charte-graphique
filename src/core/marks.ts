@@ -73,6 +73,21 @@ export function inOrder(candidates: readonly Mark[], order: readonly MarkIdentit
 }
 
 /**
+ * The candidates of a brand name ranked by an order the model gave the marks of another name, the
+ * example image's under the example name (#66): the model ranked those drawings, not these, so
+ * the order is carried over by family alone. Each family stands where it first stands in the order;
+ * within it, a candidate of a variant the order names comes first, by the order's rank, then the
+ * others in declaration order. Families the order does not name follow, in declaration order.
+ */
+export function inFamilyOrder(candidates: readonly Mark[], order: readonly MarkIdentity[]): Mark[] {
+  const rankOf = (found: number) => (found === -1 ? order.length : found);
+  const familyRank = (mark: Mark) => rankOf(order.findIndex(({ family }) => family === mark.family));
+  const variantRank = (mark: Mark) => rankOf(order.findIndex((identity) => isSameMark(identity, mark)));
+  // A stable sort: candidates of equal rank keep their declaration order.
+  return [...candidates].sort((one, other) => familyRank(one) - familyRank(other) || variantRank(one) - variantRank(other));
+}
+
+/**
  * The mark proposals: the first candidates of the order that come from different families, four
  * at most. Until the model gives an order (#42), every candidate is proposed, so that the visitor
  * sees every family: the author's decision of 2026-12-12, while the families are drawn.

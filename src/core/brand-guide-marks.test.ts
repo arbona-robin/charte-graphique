@@ -478,6 +478,17 @@ describe('the families that need no letter', () => {
     expect(markProposals.map(({ family }) => family)).toEqual(['containers', 'concentric-arcs', 'blocks-of-primitives']);
   });
 
+  it('are proposed by the families of an order read for another name, a family the name cannot draw passed over, the kept one kept in another palette (#66)', () => {
+    // The order of another name's marks: a tiling and a container (arch) this name cannot draw, then the arcs.
+    const order = [{ family: 'tiling', variant: null }, { family: 'containers', variant: 'arch' }, { family: 'concentric-arcs', variant: null }] as const;
+
+    const { markProposals } = generateBrandGuide({ pixels, brandName: '東京', familyOrder: order });
+    const kept = generateBrandGuide({ pixels, brandName: '東京', familyOrder: order, keptProposals: { palette: 1, mark: { family: 'concentric-arcs', variant: null } } });
+
+    expect(markProposals.map(({ family, variant }) => (variant ? `${family} (${variant})` : family))).toEqual(['containers (empty)', 'concentric-arcs', 'blocks-of-primitives']);
+    expect(kept.logo.mark.family).toBe('concentric-arcs');
+  });
+
   it('draw the same blocks for the same name, and may draw others for another letter', () => {
     expect(marksOf('Tour Nord')['blocks-of-primitives']).toBe(marksOf('Tour Nord')['blocks-of-primitives']);
     const others = ['Tour Nore', 'Tour Norf', 'Tour Norg', 'Tour Norh'].map((name) => marksOf(name)['blocks-of-primitives']);

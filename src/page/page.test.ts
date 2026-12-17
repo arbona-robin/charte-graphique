@@ -1495,6 +1495,28 @@ describe('the language of the page', () => {
     expect(location.href).toBe(ADDRESSES.en);
     expect(languageShown()).toEqual(ENGLISH);
   });
+
+  it('gives the address of the language in use to an entry the browser’s Back button lands on and the page passes over, even when there is nowhere further to go', async () => {
+    element<HTMLInputElement>('#brand-name').value = 'Rivage';
+    await reachPalette();
+    follow('#step-list li:nth-child(2) a');
+    follow('#remove-image');
+    expect(clickLanguageLink()).toBe(true);
+    // The palette's entry, made in French, no longer holds once the image is removed: the page passes over it. In
+    // happy-dom, going on would land on entries of earlier tests; history.go is stubbed to go nowhere, as a browser
+    // does past the first entry or the last. What a browser then shows in its bar is beyond happy-dom: the test reads
+    // the address the page leaves.
+    const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    try {
+      history.back();
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith(-1));
+
+      expect(location.href).toBe(ADDRESSES.en);
+      expect(shownSteps()).toEqual(['image']);
+    } finally {
+      go.mockRestore();
+    }
+  });
 });
 
 describe('the browser’s Back and Forward buttons', () => {

@@ -3,8 +3,8 @@
  * Forward buttons go from step to step, and Back from the first step leaves the tool. An entry holds
  * the step alone, under this load of the page: moving to a step leaves the address as it is, and
  * nothing is stored, so that a reload starts again. An entry made before a switch of language in
- * place holds the address of the language before: shown again, it is given the address of the
- * language in use, so that a reload opens the language the visitor reads.
+ * place holds the address of the language before: landed on again, shown or passed over, it is
+ * given the address of the language in use, so that a reload opens the language the visitor reads.
  */
 import { canReach, STEPS, type Given, type Step } from './step-flow.ts';
 
@@ -62,13 +62,15 @@ export function createStepHistory(present: () => HistoryPlace, show: (step: Step
       history.go(-1);
       return;
     }
+    // Every entry of this visit landed on takes the address of the language in use, even one passed over: where
+    // there is nowhere further to go, the browser stays on it.
+    if (location.pathname !== present().address) history.replaceState(state, '', present().address);
     const direction = Math.sign(state.index - entryIndex);
     entryIndex = state.index;
     if (direction !== 0 && (state.step === present().step || !entryHolds(state))) {
       history.go(direction);
       return;
     }
-    if (location.pathname !== present().address) history.replaceState(state, '', present().address);
     show(state.step);
   });
 

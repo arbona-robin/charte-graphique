@@ -139,6 +139,10 @@ _Avoid_: Demo image, default image
 The visual identity of arbona.app, which dresses the tool itself. It is taken from the portfolio and never generated.
 _Avoid_: Charter, charte, theme, house style
 
+**Explainer**:
+The text under the tool on its page, reached by scrolling: what a brand guide holds, how it is made, examples, the proof that the image stays in the browser, the limits, and who made the tool. In French, *présentation*. It is not the notice, the one sentence that sends the visitor to a graphic designer.
+_Avoid_: Notice, landing page, documentation, about
+
 **Step**:
 One of the seven moments of the page, shown one at a time: name, image, reading, palette, typography, mark, export. A step done can be shown again from the column of steps; a step ahead cannot be reached until what it needs is given (ADR 0011).
 _Avoid_: Screen, stage, wizard page
@@ -170,3 +174,13 @@ _Avoid_: Slide, screen, section, spread
 **Field**:
 A sheet page laid edge to edge in one colour of the palette, the primary or the secondary, everything on it, the accent's rules, bars and bands included, in the colour the palette pairs with that role (ADR 0018).
 _Avoid_: Band, block, aplat, background (the background is a role)
+
+### Publication
+
+**Going online**:
+The moment the tool answers at its addresses on arbona.app, open to visitors and to search engines. In French, *mise en ligne*.
+_Avoid_: Launch, release, deployment (a deployment is any later publication of a new version)
+
+**Launch**:
+The moment the tool is announced. It comes after going online, once the making-of article is out. In French, *lancement*.
+_Avoid_: Going online, release

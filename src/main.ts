@@ -15,7 +15,6 @@ import {
 import { readIntent } from './core/reading.ts';
 import type { ArbonaDashboard } from './dashboard/arbona-dashboard.ts';
 import './dashboard/arbona-dashboard.ts';
-import { exportTokens } from './export/token-export.ts';
 import { CATALOGUE, type PageMessages } from './messages/catalogue.ts';
 import { formatsFor } from './messages/formats.ts';
 import { CALIBRATION } from './model/calibration.ts';
@@ -23,7 +22,6 @@ import { modelIsKept } from './model/kept-model.ts';
 import type { ModelErrorKind, ModelEvent } from './model/model-events.ts';
 import { createModelReader } from './model/model-reader.ts';
 import { EXAMPLE_IMAGE } from './page/example-image.ts';
-import { fontFilesOf } from './page/font-files.ts';
 import { renderProposalChoices } from './page/proposal-choices.ts';
 import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
 import { readSourceImage } from './page/read-source-image.ts';
@@ -32,6 +30,7 @@ import { marksForModel } from './page/marks-for-model.ts';
 import { element, onFollow, setEnabled, setShown } from './page/elements.ts';
 import { createPageLanguage, type Status } from './page/page-language.ts';
 import { listenForDrops } from './page/drop-image.ts';
+import { createExportLinks } from './page/export-links.ts';
 import { registerServiceWorker } from './offline/register.ts';
 import {
   canReach,
@@ -71,9 +70,6 @@ const typographyProposals = element('#typography-proposals');
 const markProposals = element('#mark-proposals');
 const sheet = element('#sheet');
 const exportLinks = element('#export-links');
-const tokenExport = element<HTMLAnchorElement>('#token-export');
-const printLink = element<HTMLAnchorElement>('#print-sheet');
-const logoExport = element<HTMLAnchorElement>('#logo-export');
 const languageSwitch = element<HTMLAnchorElement>('#language-switch');
 const dashboard = element<ArbonaDashboard>('arbona-dashboard');
 
@@ -212,41 +208,7 @@ onFollow(removeImageLink, removeSourceImage);
 
 listenForDrops(pageLanguage, (file) => void useSourceImage(file));
 
-// The PDF is made by the browser: its print dialog saves the sheet, with the typefaces in it. Nothing is sent, and no library is needed.
-onFollow(printLink, () => {
-  // At once when it can be: a browser may refuse a print dialog that does not open in the click itself.
-  // A typeface still on its way would be printed as its stand-in: only then does the dialog wait for it.
-  if (document.fonts.status === 'loaded') window.print();
-  else void document.fonts.ready.then(() => window.print());
-});
-
-/** The brand guide on display in the sheet, which the logo export is made from. */
-let displayedGuide: BrandGuide | undefined;
-/** The brand guide the logo export link holds the file of, if it holds one. */
-let logoMadeFor: BrandGuide | undefined;
-
-// The logo export is made at the first click, since it reads the font files of the brand guide and
-// loads the code that draws their letters; that click then follows the link again, to the file.
-logoExport.addEventListener('click', (event) => {
-  if (logoMadeFor === displayedGuide) return;
-  event.preventDefault();
-  const guide = displayedGuide!;
-  Promise.all([import('./export/logo-export.ts'), fontFilesOf(guide.typography.settings.headings.family)])
-    .then(([{ exportLogo }, fontFiles]) => {
-      // A brand guide replaced in the meantime is not the one asked for.
-      if (guide !== displayedGuide) return;
-      setExportAddress(
-        logoExport,
-        new Blob([exportLogo(guide, fontFiles, pageLanguage.language())], { type: 'image/svg+xml' }),
-      );
-      logoMadeFor = guide;
-      logoExport.click();
-    })
-    .catch((error: unknown) => {
-      showStatus('logoUnavailable');
-      console.error(error);
-    });
-});
+const exportFiles = createExportLinks(pageLanguage.language, showStatus);
 
 // The other language replaces this one in place: the source image, the step, the kept proposals and the keyboard focus stay.
 onFollow(languageSwitch, () => {
@@ -733,7 +695,7 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
   exportLinks.hidden = !exporting;
   if (exporting) {
     renderSheet(sheet, guide, pageLanguage.language());
-    offerExports(guide);
+    exportFiles.offer(guide);
   }
 }
 
@@ -797,22 +759,4 @@ function showMarkProposals(guide: BrandGuide): void {
       renderColumn();
     },
   });
-}
-
-/**
- * Points the download links at the exports of the brand guide on display. A file is made in
- * the page and kept at a local address: following the link saves it, and sends nothing. The
- * logo export is made only when it is asked for: until then its link points at the sheet.
- */
-function offerExports(guide: BrandGuide): void {
-  displayedGuide = guide;
-  setExportAddress(tokenExport, new Blob([exportTokens(guide, pageLanguage.language())], { type: 'text/css' }));
-  setExportAddress(logoExport, undefined);
-  logoMadeFor = undefined;
-}
-
-/** Gives a download link the local address of a file, freeing the one it held; with no file, the address of the sheet. */
-function setExportAddress(link: HTMLAnchorElement, file: Blob | undefined): void {
-  if (link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
-  link.href = file ? URL.createObjectURL(file) : '#sheet';
 }

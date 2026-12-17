@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type Rolldown } from 'vite';
+import { licencesFile, shippedPackages, type ShippedPackage } from './src/build/licences.ts';
 import { prefillHtml } from './src/page/prefill-html.ts';
 
 const size = (path: string) => statSync(fileURLToPath(new URL(path, import.meta.url))).size;
@@ -66,10 +67,57 @@ function serviceWorker(): Plugin {
   };
 }
 
+/**
+ * licences.txt, at the tool's root (#65): the licence notices of what the site serves, written from
+ * the packages the bundles hold (src/build/licences.ts). The model's worker is bundled apart, before
+ * the page's chunks are written: one plugin gathers the modules and files of both bundles, the
+ * other writes the file once the page's are known. A package with no licence text stops the build.
+ * Nothing links to the file, and the service worker keeps it only if it is asked for, as any page.
+ */
+function licences(): { gather: () => Plugin; write: Plugin } {
+  const ids = new Set<string>();
+  const collect = (bundle: Rolldown.OutputBundle) => {
+    for (const output of Object.values(bundle))
+      for (const id of output.type === 'chunk' ? Object.keys(output.modules) : output.originalFileNames) ids.add(id);
+  };
+  let root = '';
+  const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+  return {
+    gather: () => ({ name: 'licences-gather', apply: 'build', generateBundle: (_options, bundle) => collect(bundle) }),
+    write: {
+      name: 'licences',
+      apply: 'build',
+      enforce: 'post',
+      configResolved: (config) => {
+        root = config.root;
+      },
+      generateBundle(_options, bundle) {
+        collect(bundle);
+        let packages: ShippedPackage[] = [];
+        try {
+          packages = shippedPackages(ids, root);
+        } catch (error) {
+          this.error((error as Error).message);
+        }
+        const model = {
+          about:
+            'The model, TinyCLIP ViT-8M/16 (its image encoder), downloaded on request from models/tinyclip-vision/, ' +
+            'whose ATTRIBUTION.md says where it comes from',
+          text: read('./public/models/tinyclip-vision/LICENSE'),
+        };
+        const source = licencesFile(read('./LICENSE'), model, packages);
+        this.emitFile({ type: 'asset', fileName: 'licences.txt', source });
+      },
+    },
+  };
+}
+
 /** The page leaves the site with its French text and its head written in, for readers that run no script. */
 function prefilledPage(): Plugin {
   return { name: 'prefilled-page', transformIndexHtml: { order: 'pre', handler: (html) => prefillHtml(html) } };
 }
+
+const shippedLicences = licences();
 
 export default defineConfig({
   define: {
@@ -79,7 +127,7 @@ export default defineConfig({
     }),
     __SITE_VERSION__: JSON.stringify(SITE_VERSION),
   },
-  plugins: [prefilledPage(), serviceWorker()],
+  plugins: [prefilledPage(), serviceWorker(), shippedLicences.write],
   resolve: {
     // Transformers.js imports the runtime build that carries WebGPU; the tool runs on WASM only,
     // with the plain build, half its weight (ADR 0008).
@@ -87,5 +135,5 @@ export default defineConfig({
   },
   // The library is left as it is published, so that the runtime finds its files where they are served.
   optimizeDeps: { exclude: ['@huggingface/transformers', 'onnxruntime-web'] },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [shippedLicences.gather()] },
 });

@@ -29,6 +29,8 @@ import { markDrawing, paletteBand, typeSample } from './page/proposal-views.ts';
 import { readSourceImage } from './page/read-source-image.ts';
 import { readingFigure, strongestTrait } from './page/reading-figure.ts';
 import { marksForModel } from './page/marks-for-model.ts';
+import { element, onFollow, setEnabled, setShown } from './page/elements.ts';
+import { registerServiceWorker } from './offline/register.ts';
 import {
   canReach,
   goTo,
@@ -41,9 +43,6 @@ import {
   type Step,
 } from './page/step-flow.ts';
 import { renderSheet } from './sheet/render-sheet.ts';
-
-const element = <Element extends HTMLElement = HTMLElement>(selector: string) =>
-  document.querySelector<Element>(selector)!;
 
 const stepList = element('#step-list');
 const input = element<HTMLInputElement>('#source-image');
@@ -135,18 +134,7 @@ let latestRanking = 0;
 /** The development controls, once mounted: they show the intent in use. Never in production. */
 let intentControls: { show(intent: Intent): void } | undefined;
 
-// Offline after a reload (#47): the service worker keeps the site's own files as the page loads them.
-// In a production build only: in development the files change at every save.
-// The page tells it the files it loaded before it was ready, so that a first visit is kept too.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error: unknown) => console.error(error));
-  void navigator.serviceWorker.ready.then(({ active }) => {
-    const loaded = [location.href, ...performance.getEntriesByType('resource').map(({ name }) => name)].filter(
-      (address) => address.startsWith(location.origin),
-    );
-    active?.postMessage({ loaded });
-  });
-}
+registerServiceWorker();
 
 /** The model, in its worker: started only by the first reading, after the visitor's consent. */
 const model = createModelReader();
@@ -186,12 +174,6 @@ void modelIsKept()
   });
 
 // The one link that validates each step leads to the next; greyed, it leads nowhere yet.
-const onFollow = (link: HTMLAnchorElement, action: () => void) =>
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    if (link.getAttribute('aria-disabled') === 'true') return;
-    action();
-  });
 onFollow(element('#validate-name'), () => showStep('image'));
 // The reading step follows the image whatever its reading: it asks for consent, says the model is reading, or says the image is read.
 onFollow(validateImage, () => showStep('reading'));
@@ -780,27 +762,6 @@ function renderStep(step: Step, guide: BrandGuide | undefined): void {
     renderSheet(sheet, guide, language);
     offerExports(guide);
   }
-}
-
-/**
- * Offers a validation in use, or greyed and out of use: shown either way, so that the visitor sees
- * where the step leads, but out of the keyboard's way and followed nowhere until it can be.
- */
-function setEnabled(link: HTMLAnchorElement, enabled: boolean): void {
-  if (enabled) {
-    link.removeAttribute('aria-disabled');
-    link.removeAttribute('tabindex');
-  } else {
-    link.setAttribute('aria-disabled', 'true');
-    link.tabIndex = -1;
-  }
-}
-
-/** Shows or hides an element, and the paragraph that holds it alone, so that no empty line is left. */
-function setShown(shown: HTMLElement, visible: boolean): void {
-  shown.hidden = !visible;
-  const holder = shown.parentElement!;
-  if (holder.tagName === 'P' && holder.childElementCount === 1) holder.hidden = !visible;
 }
 
 function showPaletteProposals(guide: BrandGuide): void {

@@ -2,8 +2,8 @@
  * The published site seen from outside (#71): what a visitor, a search engine or the author gets
  * from an address, checked against the folder the build made. The pages in their language and
  * byte for byte as built, the security headers, nothing that bars indexing, the caching, the
- * redirects, the model, the runtime and the service workers; on arbona.app, the portfolio's home
- * page too. `npm run check:site` runs it (check-site.ts).
+ * redirects, the model, the runtime and the service workers, each page's link preview and the
+ * contact address kept from the host's rewriting (#72); on arbona.app, the portfolio's home page too. `npm run check:site` runs it (check-site.ts).
  *
  * What is expected is written here by hand, never read from the catalogue or from hosting/, so that
  * a change there that breaks the site is caught. Only the built files come from the built folder:
@@ -90,6 +90,14 @@ const REDIRECTS: [string, string][] = [
 ];
 const TEMPORARY = [302, 307];
 const PERMANENT = [301, 308];
+
+/** The size of a link preview, as LinkedIn and others ask for it, and the card that shows it large. */
+const PREVIEW_SIZE = { width: '1200', height: '630' };
+const LARGE_CARD = 'summary_large_image';
+/** The site a link preview must be named on: a preview is fetched from elsewhere, by its absolute address. */
+const PREVIEW_SITE = 'https://arbona.app';
+/** The comments that keep what they hold from Cloudflare's e-mail obfuscation, which would rewrite the page on the way. */
+const EMAIL_OFF = /<!--email_off-->([\s\S]*?)<!--\/email_off-->/g;
 
 /** The host of the published site, the only one where the portfolio and robots.txt are checked. */
 const PUBLIC_HOST = 'arbona.app';
@@ -396,6 +404,52 @@ export async function checkSite(
         );
         return faults.flat();
       },
+    ],
+    [
+      'each page’s link preview answers as an image',
+      async (answered) => {
+        const faults = await Promise.all(
+          PAGES.map(async ({ path }) => {
+            const answer = await answered(path);
+            if (!answer) return [];
+            const tags = metaTags(text(answer.body));
+            const content = (key: string) =>
+              tags.find((meta) => meta.get('property') === key || meta.get('name') === key)?.get('content');
+            const faults: string[] = [];
+            const { width, height } = { width: content('og:image:width'), height: content('og:image:height') };
+            if (width !== PREVIEW_SIZE.width || height !== PREVIEW_SIZE.height)
+              faults.push(
+                `${path} gives its link preview as ${width} by ${height}, not ${PREVIEW_SIZE.width} by ${PREVIEW_SIZE.height}`,
+              );
+            if (content('twitter:card') !== LARGE_CARD)
+              faults.push(`${path} asks for no large picture in its preview: twitter:card is not ${LARGE_CARD}`);
+            const image = content('og:image');
+            if (!image) return [...faults, `${path} names no link preview`];
+            if (!image.startsWith(`${PREVIEW_SITE}/`))
+              return [...faults, `${path} names its link preview at ${image}, not at an address on ${PREVIEW_SITE}`];
+            // Fetched where the site is checked, at the path it will have on arbona.app.
+            const preview = new URL(image).pathname;
+            const served = await get(preview);
+            if ('fault' in served) return [...faults, served.fault];
+            if (served.status !== 200)
+              return [...faults, `${path} has a link preview, ${preview}, that answers ${served.status}`];
+            const type = served.headers.get('Content-Type') ?? '';
+            if (!/^image\/(jpeg|png)\b/.test(type))
+              faults.push(`${path} has a link preview, ${preview}, served as '${type}', not as an image`);
+            return faults;
+          }),
+        );
+        return faults.flat();
+      },
+    ],
+    [
+      'the contact address is kept from the host’s e-mail obfuscation',
+      (answered) =>
+        faultsAt(pagePaths, answered, (path, { body }) =>
+          [...text(body).matchAll(EMAIL_OFF)].some(([, kept]) => kept!.includes('href="mailto:'))
+            ? []
+            : [`${path} has no mailto: link between <!--email_off--> and <!--/email_off-->`],
+        ),
     ],
   ];
   if (onPublicHost)

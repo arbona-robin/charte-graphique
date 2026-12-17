@@ -27,8 +27,18 @@ const SECURITY = {
 const FOR_A_YEAR = 'public, max-age=31536000, immutable';
 const AT_EACH_VISIT = 'public, max-age=0, must-revalidate';
 
-const page = (language: string, head = '') =>
-  `<!doctype html>\n<html lang="${language}">\n<head>${head}<script type="module" src="${SCRIPT}"></script></head>\n</html>\n`;
+const PREVIEWS = { fr: `${ASSETS}preview-fr-DpCHbITe.jpg`, en: `${ASSETS}preview-en-DFwsIP4f.jpg` };
+
+/** A page as built: its link preview in its head, and the explainer's contact link kept from the host's e-mail obfuscation. */
+const page = (language: 'fr' | 'en') =>
+  `<!doctype html>\n<html lang="${language}">\n<head>` +
+  `<meta property="og:image" content="https://arbona.app${PREVIEWS[language]}" />` +
+  `<meta property="og:image:width" content="1200" />` +
+  `<meta property="og:image:height" content="630" />` +
+  `<meta name="twitter:card" content="summary_large_image" />` +
+  `<script type="module" src="${SCRIPT}"></script></head>\n<body><section class="explainer">` +
+  `<!--email_off--><a class="link" href="mailto:contact@arbona.app?subject=x">x</a><!--/email_off-->` +
+  `</section></body>\n</html>\n`;
 const portfolio =
   '<!doctype html><html lang="fr"><script type="application/ld+json">' +
   '{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://arbona.app/#robin-arbona"}]}' +
@@ -46,6 +56,8 @@ const builtSite = () =>
     [WASM, '\0asm runtime'],
     [`${ASSETS}ort-wasm-simd-threaded-BQJNh0bu.mjs`, 'export default 1;'],
     [`${ASSETS}inter-latin-wght-normal-Dx4kXJAl.woff2`, 'wOF2'],
+    [PREVIEWS.fr, '\xff\xd8 jpeg fr'],
+    [PREVIEWS.en, '\xff\xd8 jpeg en'],
     [`${FRENCH}models/tinyclip-vision/config.json`, '{}'],
     [MODEL, 'onnx weights'],
   ]);
@@ -59,7 +71,9 @@ const typeOf = (path: string) =>
       ? 'application/wasm'
       : /\.m?js$/.test(path)
         ? 'text/javascript; charset=utf-8'
-        : 'application/octet-stream';
+        : path.endsWith('.jpg')
+          ? 'image/jpeg'
+          : 'application/octet-stream';
 
 /**
  * The good site at an origin: every built file at its address with its headers, the redirects, one
@@ -156,6 +170,8 @@ describe('the checks of the site from outside', () => {
       'files named after their content are kept for a year',
       'the pages, the service workers and the model are checked again at each visit',
       'the tools’ folders and the pages without final slash redirect temporarily',
+      'each page’s link preview answers as an image',
+      'the contact address is kept from the host’s e-mail obfuscation',
       'the portfolio still answers at /',
     ]);
   });
@@ -256,6 +272,39 @@ describe('the checks of the site from outside', () => {
       'the model changed on the way',
       (site) => site.set(MODEL, { ...site.get(MODEL)!, body: 'other weights' }),
       `${MODEL} differs from the built file`,
+    ],
+    [
+      'a link preview served as a page',
+      header(PREVIEWS.en, 'Content-Type', 'text/html'),
+      `${ENGLISH} has a link preview, ${PREVIEWS.en}, served as 'text/html', not as an image`,
+    ],
+    [
+      'a link preview that does not answer, the build lacking it',
+      (site, built) => {
+        site.delete(PREVIEWS.fr);
+        built.delete(PREVIEWS.fr);
+      },
+      `${FRENCH} has a link preview, ${PREVIEWS.fr}, that answers 404`,
+    ],
+    [
+      'a link preview at a relative address',
+      body(FRENCH, (html) => html.replace(`https://arbona.app${PREVIEWS.fr}`, PREVIEWS.fr), true),
+      `${FRENCH} names its link preview at ${PREVIEWS.fr}, not at an address on https://arbona.app`,
+    ],
+    [
+      'a link preview of another size',
+      body(ENGLISH, (html) => html.replace('content="630"', 'content="600"'), true),
+      `${ENGLISH} gives its link preview as 1200 by 600, not 1200 by 630`,
+    ],
+    [
+      'no large picture for the preview',
+      body(ENGLISH, (html) => html.replace('<meta name="twitter:card" content="summary_large_image" />', ''), true),
+      `${ENGLISH} asks for no large picture in its preview: twitter:card is not summary_large_image`,
+    ],
+    [
+      'the contact address left to the host’s e-mail obfuscation by the build',
+      body(FRENCH, (html) => html.replace('<!--/email_off-->', ''), true),
+      `${FRENCH} has no mailto: link between <!--email_off--> and <!--/email_off-->`,
     ],
     ['the portfolio missing', (site) => site.delete('/'), '/ answers 404, not 200'],
     [

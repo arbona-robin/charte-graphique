@@ -363,6 +363,9 @@ const fr = {
       unreadable: 'ce fichier n’est pas une image lisible',
       exampleUnavailable: 'l’image d’exemple n’a pas pu être chargée',
       logoUnavailable: 'le logo n’a pas pu être préparé',
+      preparingPdf: 'le pdf se prépare',
+      printNotOpened:
+        'l’impression ne s’est pas ouverte. le menu imprimer de votre navigateur enregistre la même charte',
       reading: 'le modèle lit l’image dans ce navigateur',
       /** One message for each kind of failure of the model. After a download or a reading that failed, the link to try again follows. */
       unsupported: 'ce navigateur ne peut pas faire tourner le modèle\u00a0: sans lui, pas de charte.',
@@ -734,6 +737,8 @@ const en: Messages = {
       unreadable: 'this file is not an image that can be read',
       exampleUnavailable: 'the example image could not be loaded',
       logoUnavailable: 'the logo could not be prepared',
+      preparingPdf: 'preparing the pdf',
+      printNotOpened: 'the print dialog did not open. your browser’s print menu saves the same brand guide',
       reading: 'the model is reading the image in this browser',
       unsupported: 'this browser cannot run the model: without it, there is no brand guide.',
       downloadFailed: 'the model’s download broke off.',

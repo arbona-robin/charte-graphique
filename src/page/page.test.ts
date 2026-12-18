@@ -602,6 +602,124 @@ describe('the step-by-step page', () => {
     });
   });
 
+  describe('the PDF, which the browser’s print dialog saves', () => {
+    /** The typefaces of the document as the browser holds them: their state, and when they are all settled. */
+    let typefaces: { status: 'loaded' | 'loading'; ready: Promise<unknown> };
+    /** The browser's print: by default it opens its dialog, which announces itself to the page first. */
+    let print: ReturnType<typeof vi.fn>;
+    const opensItsDialog = () => window.dispatchEvent(new Event('beforeprint'));
+
+    /** Lets the browser run what the page left for later, as it does between two tasks. */
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    beforeEach(async () => {
+      typefaces = { status: 'loaded', ready: Promise.resolve() };
+      Object.defineProperty(document, 'fonts', { configurable: true, get: () => typefaces });
+      print = vi.fn(opensItsDialog);
+      Object.defineProperty(window, 'print', { configurable: true, value: print });
+      await reachPalette();
+      await rankInDeclarationOrder();
+      follow('#validate-palette');
+      follow('#validate-typography');
+      follow('#validate-mark');
+      expect(shownSteps()).toEqual(['export']);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(document, 'fonts');
+      Reflect.deleteProperty(window, 'print');
+    });
+
+    it('opens at once, in the click itself, and says nothing, when the typefaces are loaded', async () => {
+      follow('#print-sheet');
+      expect(print).toHaveBeenCalledTimes(1);
+
+      await nextTask();
+      expect(status()).toBe('');
+    });
+
+    it('says the PDF is being prepared while a typeface is loading, and opens once they are ready', async () => {
+      let settle!: () => void;
+      typefaces = { status: 'loading', ready: new Promise<void>((resolve) => (settle = resolve)) };
+
+      follow('#print-sheet');
+      expect(print).not.toHaveBeenCalled();
+      expect(status()).toBe('le pdf se prépare');
+
+      settle();
+      await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    });
+
+    it('still opens after a limit when a typeface never settles', async () => {
+      typefaces = { status: 'loading', ready: new Promise(() => {}) };
+      vi.useFakeTimers();
+
+      follow('#print-sheet');
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(print).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(print).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens once for two clicks while it waits for the typefaces', async () => {
+      let settle!: () => void;
+      typefaces = { status: 'loading', ready: new Promise<void>((resolve) => (settle = resolve)) };
+
+      follow('#print-sheet');
+      follow('#print-sheet');
+      settle();
+      await vi.waitFor(() => expect(print).toHaveBeenCalled());
+      await nextTask();
+      expect(print).toHaveBeenCalledTimes(1);
+    });
+
+    it('says the dialog did not open when the browser ignored the print', async () => {
+      print.mockImplementation(() => {});
+
+      follow('#print-sheet');
+      await nextTask();
+      expect(status()).toBe(
+        'l’impression ne s’est pas ouverte. le menu imprimer de votre navigateur enregistre la même charte',
+      );
+    });
+
+    it('says the dialog did not open when the browser refused the print', async () => {
+      print.mockImplementation(() => {
+        throw new Error('print refused');
+      });
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      follow('#print-sheet');
+      await nextTask();
+      expect(status()).toBe(
+        'l’impression ne s’est pas ouverte. le menu imprimer de votre navigateur enregistre la même charte',
+      );
+    });
+
+    it('says nothing of the kind once the dialog opens, the PDF no longer being prepared', async () => {
+      let settle!: () => void;
+      typefaces = { status: 'loading', ready: new Promise<void>((resolve) => (settle = resolve)) };
+
+      follow('#print-sheet');
+      expect(status()).toBe('le pdf se prépare');
+      settle();
+      await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+      await nextTask();
+      expect(status()).toBe('');
+    });
+
+    it('says in English, on the English page, that the dialog did not open', async () => {
+      expect(clickLanguageLink()).toBe(true);
+      print.mockImplementation(() => {});
+
+      follow('#print-sheet');
+      await nextTask();
+      expect(status()).toBe('the print dialog did not open. your browser’s print menu saves the same brand guide');
+    });
+  });
+
   describe('at the last step', () => {
     /** From the start to the last step, then the sentence that sends the visitor to the PDF, whether shown or not. */
     async function pdfSentence(): Promise<HTMLElement | undefined> {

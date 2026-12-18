@@ -109,13 +109,24 @@ const PORTFOLIO_PERSON = 'https://arbona.app/#robin-arbona';
 /** The portfolio's icon, which the tool's pages declare at the root of the site (prefill-html.ts): only arbona.app answers it. */
 const PORTFOLIO_ICON = '/favicon.ico';
 
-/** The site at an address, each address fetched once, without following redirects. */
+/**
+ * What a browser sends when it asks for a page. A host may add to a page asked for so what it
+ * leaves out of other answers: on 2026-12-18 Cloudflare added its analytics script to the pages of
+ * arbona.app asked for with it, and served them as built without it.
+ */
+const BROWSER_ACCEPT = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
+
+/** The site at an address, each address fetched once as a browser asks for a page, without following redirects. */
 function siteAt(address: URL, fetcher: typeof fetch, timeoutMs: number) {
   const answers = new Map<string, Promise<Answer>>();
   const read = async (path: string): Promise<Answer> => {
     const url = new URL(path, address);
     try {
-      const response = await fetcher(url, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+      const response = await fetcher(url, {
+        redirect: 'manual',
+        headers: { Accept: BROWSER_ACCEPT },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
       const body = new Uint8Array(await response.arrayBuffer());
       return { status: response.status, headers: response.headers, body, url };
     } catch (error) {

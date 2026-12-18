@@ -354,6 +354,19 @@ describe('the checks of the site from outside', () => {
     expect(await faultsOf(LOCAL, elsewhere)).toEqual([]);
   });
 
+  it('asks for each address as a browser asks for a page, so that what the host adds for browsers alone is seen', async () => {
+    // Seen on arbona.app on 2026-12-18: Cloudflare added its analytics script to a page asked for
+    // with "Accept: text/html", and served it as built to a request without it.
+    const accepted: (string | null)[] = [];
+    const recording: typeof fetch = async (_input, init) => {
+      accepted.push(new Headers(init?.headers).get('Accept'));
+      throw new TypeError('fetch failed');
+    };
+    await checkSite(new URL(ARBONA), new Map(), recording, { timeoutMs: 50 });
+    expect(accepted.length).toBeGreaterThan(0);
+    expect(new Set(accepted)).toEqual(new Set(['text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8']));
+  });
+
   it('reports a request that fails or gives no answer in plain words, once, and goes on with the other checks', async () => {
     const results = await resultsOf(LOCAL, undefined, [MODEL], [WASM]);
     expect(results.flatMap((result) => result.faults)).toEqual([

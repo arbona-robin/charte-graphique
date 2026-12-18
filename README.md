@@ -54,23 +54,6 @@ Vite prints a local address that leads to the French page. The English one is at
 - `npm run check:reference-set` makes brand guides from every image of `reference-set/`, at sixteen extreme intents too, and checks that none fails and every contrast rule holds. It writes `checks/contact-sheet.html` for a review by eye.
 - `npm run build` writes the site to `dist/`, whose folders mirror the public addresses.
 - `npm run check:site` serves `dist/` with `wrangler dev`, as Cloudflare will, and checks the pages, headers and redirects against the build. Given an address, it checks the site there instead.
-- `npm run visits` prints how many times each page was asked for over the last thirty days, read from Cloudflare's analytics with an API token of your own, given in the environment (`CLOUDFLARE_ANALYTICS_TOKEN`, `CLOUDFLARE_ZONE_ID`). It is no part of the site, which carries no tracker, and its figures are approximate: robots are counted.
-
-## Taking the tool offline
-
-The tool answers on arbona.app through four routes of its Worker, `charte-graphique`, kept in Cloudflare and not in `wrangler.jsonc`: `arbona.app/outils`, `arbona.app/outils/*`, `arbona.app/en/tools` and `arbona.app/en/tools/*`.
-
-To take the tool offline, delete the four routes in the Cloudflare dashboard (Workers & Pages, `charte-graphique`, Settings, Domains & Routes). The addresses go back to the portfolio, which answered them with a 404 before the routes were attached. Adding the four routes again brings the tool back, in the same place or as they were first attached, on 2026-12-18, with a Cloudflare sign-in that may change the routes of arbona.app:
-
-```sh
-npx wrangler triggers deploy --route "arbona.app/outils" --route "arbona.app/outils/*" --route "arbona.app/en/tools" --route "arbona.app/en/tools/*"
-```
-
-Taking the tool offline has not been tried.
-
-Publishing does not touch the routes. With no route in `wrangler.jsonc`, `wrangler deploy` leaves the ones Cloudflare holds as they are, so the workflow's API token needs no permission on the zone.
-
-A browser that has used the tool keeps it through its service worker until its next visit online.
 
 ## Licences
 

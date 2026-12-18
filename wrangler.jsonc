@@ -8,7 +8,7 @@
   "compatibility_date": "2026-12-10",
   // No address of the Worker's own: no workers.dev address and no preview address per version, so
   // that no second copy of the site can be reached or indexed. The routes on arbona.app are kept in
-  // Cloudflare, not here, so that publishing never touches them (ADR 0020, README).
+  // Cloudflare, not here, so that publishing never touches them (ADR 0020).
   "workers_dev": false,
   "preview_urls": false,
   "assets": {

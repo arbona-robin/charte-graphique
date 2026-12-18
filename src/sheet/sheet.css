@@ -130,9 +130,16 @@
   margin: 0;
 }
 @media print {
+  /*
+   * One pixel short of the paper's height, and that pixel painted in the sheet page's own colour, as is one
+   * beside it. Safari lays the sheet page out on a page a fraction of a pixel smaller than 297 by 210 mm: at
+   * the full height its last sliver went to a page of its own, twelve pages for six, and a white hairline ran
+   * down its right edge (WebKit 27.2 and Safari 27, 2026-12-18).
+   */
   .sheet-page {
     width: 297mm;
-    height: 210mm;
+    height: calc(210mm - 1px);
+    box-shadow: 1px 1px 0 var(--guide-background);
     aspect-ratio: auto;
     break-inside: avoid;
     -webkit-print-color-adjust: exact;

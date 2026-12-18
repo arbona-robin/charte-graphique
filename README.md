@@ -54,7 +54,7 @@ Vite prints a local address that leads to the French page. The English one is at
 - `npm run check:reference-set` makes brand guides from every image of `reference-set/`, at sixteen extreme intents too, and checks that none fails and every contrast rule holds. It writes `checks/contact-sheet.html` for a review by eye.
 - `npm run build` writes the site to `dist/`, whose folders mirror the public addresses.
 - `npm run check:site` serves `dist/` with `wrangler dev`, as Cloudflare will, and checks the pages, headers and redirects against the build. Given an address, it checks the site there instead.
-- `npm run visits` prints how many times each page was asked for over the last thirty days, read from Cloudflare's analytics with an API token of your own. It is no part of the site, which carries no tracker, and its figures are approximate: robots are counted.
+- `npm run visits` prints how many times each page was asked for over the last thirty days, read from Cloudflare's analytics with an API token of your own, given in the environment (`CLOUDFLARE_ANALYTICS_TOKEN`, `CLOUDFLARE_ZONE_ID`). It is no part of the site, which carries no tracker, and its figures are approximate: robots are counted.
 
 ## Taking the tool offline
 

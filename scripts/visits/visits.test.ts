@@ -20,7 +20,7 @@ const answer = (rows: unknown[]) =>
   JSON.stringify({ data: { viewer: { zones: [{ httpRequestsAdaptiveGroups: rows }] } }, errors: null });
 
 const APPROXIMATE =
-  'These figures are approximate: robots are counted among the visits, and Cloudflare estimates the figures from a sample when traffic is high.';
+  'These figures are approximate: robots are counted among the visits, and Cloudflare may estimate the figures of a day from a sample of its requests.';
 
 describe('the request', () => {
   it('asks for the two pages, between the start and the end, for the zone given', () => {

@@ -198,7 +198,7 @@ export function formatReport({ pages }: Report, { start, end }: Period): string[
   }
   lines.push(
     '',
-    'These figures are approximate: robots are counted among the visits, and Cloudflare estimates the figures from a sample when traffic is high.',
+    'These figures are approximate: robots are counted among the visits, and Cloudflare may estimate the figures of a day from a sample of its requests.',
   );
   return lines;
 }

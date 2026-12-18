@@ -60,7 +60,13 @@ Vite prints a local address that leads to the French page. The English one is at
 
 The tool answers on arbona.app through four routes of its Worker, `charte-graphique`, kept in Cloudflare and not in `wrangler.jsonc`: `arbona.app/outils`, `arbona.app/outils/*`, `arbona.app/en/tools` and `arbona.app/en/tools/*`.
 
-To take the tool offline, delete the four routes in the Cloudflare dashboard (Workers & Pages, `charte-graphique`, Settings, Domains & Routes). The addresses go back to the portfolio, which answered them with a 404 before the routes were attached. Adding the four routes again in the same place brings the tool back. Taking the tool offline has not been tried.
+To take the tool offline, delete the four routes in the Cloudflare dashboard (Workers & Pages, `charte-graphique`, Settings, Domains & Routes). The addresses go back to the portfolio, which answered them with a 404 before the routes were attached. Adding the four routes again brings the tool back, in the same place or as they were first attached, on 2026-12-18, with a Cloudflare sign-in that may change the routes of arbona.app:
+
+```sh
+npx wrangler triggers deploy --route "arbona.app/outils" --route "arbona.app/outils/*" --route "arbona.app/en/tools" --route "arbona.app/en/tools/*"
+```
+
+Taking the tool offline has not been tried.
 
 Publishing does not touch the routes. With no route in `wrangler.jsonc`, `wrangler deploy` leaves the ones Cloudflare holds as they are, so the workflow's API token needs no permission on the zone.
 

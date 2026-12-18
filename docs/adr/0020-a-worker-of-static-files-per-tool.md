@@ -15,6 +15,12 @@ Requests for static files are free and unlimited on Workers, and each file may w
 
 **Tried** on 2026-12-17 with Playwright's Chromium 160, Firefox 162 and WebKit 27.2 on the author's Mac, one run each, on `wrangler dev` of a copy of the build with these headers and redirects: an image read, its marks ranked, the token and logo exports downloaded, the print called, and the page reloaded offline, with no violation reported on the page; the worker's own policy was judged by the reading and the ranking working under it. The print dialog was only checked to be called. Real Safari and Firefox remain to be checked by hand, on the real addresses.
 
+**Amended (#74): the routes.** The Worker answers four patterns on arbona.app: `arbona.app/outils`, `arbona.app/outils/*`, `arbona.app/en/tools` and `arbona.app/en/tools/*`. A folder takes two patterns, since `/outils*` would take `/outilsx` from the portfolio too. They are kept in Cloudflare, attached and deleted there by the author, and not written in `wrangler.jsonc`: Cloudflare's documentation gives this as the way to manage routes outside Wrangler, with `workers_dev` set to false (read on 2026-12-18). Deleting them takes the tool offline (README).
+
+Routes written in `wrangler.jsonc` were rejected on a reading of wrangler 4.175.0 (`wrangler-dist/cli.js`), not on a trial. With routes in the file, every `wrangler deploy` reads the zone's routes and writes the Worker's again, which the workflow's API token, limited to the Worker, may not be allowed to do; and an empty list is skipped, not sent, so emptying it would leave the routes attached and the tool online.
+
+**Amended (#74): the visits.** `npm run visits` reads them from Cloudflare's GraphQL analytics, the dataset `httpRequestsAdaptiveGroups`, which the documentation gives to every plan with at least 31 days kept and a query window of 30 days on the free plan (read on 2026-12-18). It counts the requests a page answered with 200 or 304. The query was tried once that day on the real zone, on the portfolio's home page, the tool's pages having no address yet. The API token and the zone's id come from the environment. Robots are counted, so the script calls its figures approximate.
+
 ## Considered Options
 
 - **Moving the portfolio from Pages to a Worker and serving everything from it.** Rejected: it touches a site that works, and ties the publication of every tool to it.

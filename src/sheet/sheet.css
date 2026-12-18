@@ -124,23 +124,23 @@
   opacity: 0.28;
 }
 
-/* Printed, a sheet page is a page of paper, at its true size. */
+/* Printed, a sheet page is a page of paper, as wide as the browser lets it be. */
 @page {
   size: A4 landscape;
   margin: 0;
 }
 @media print {
   /*
-   * One pixel short of the paper's height, and that pixel painted in the sheet page's own colour, as is one
-   * beside it. Safari lays the sheet page out on a page a fraction of a pixel smaller than 297 by 210 mm: at
-   * the full height its last sliver went to a page of its own, twelve pages for six, and a white hairline ran
-   * down its right edge (WebKit 27.2 and Safari 27, 2026-12-18).
+   * As wide as the page the browser lays out, not 297 mm: Safari counts that page in points, 842 for A4, and
+   * shrank a sheet page of 297 mm to fit it. Its proportions are a pixel short of A4's in height, and that
+   * pixel is painted in the sheet page's own colour, as is one beside it: at A4's own proportions Safari sent
+   * the last sliver of each sheet page to a page of its own, twelve pages for six (Safari 27, 2026-12-18).
    */
   .sheet-page {
-    width: 297mm;
-    height: calc(210mm - 1px);
+    container-type: inline-size;
+    width: 100%;
+    aspect-ratio: 1123 / 793;
     box-shadow: 1px 1px 0 var(--guide-background);
-    aspect-ratio: auto;
     break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -148,8 +148,25 @@
   .sheet-page + .sheet-page {
     break-before: page;
   }
+  /*
+   * Scaled to the width the sheet page has, by the style sheet alone: the renderer's scale is the screen's.
+   * The ratio of two lengths, which calc() cannot divide everywhere, is the tangent of the angle they make.
+   */
   .sheet-page-content {
-    transform: none;
+    transform: scale(tan(atan2(100cqw, 1123px)));
+  }
+  /*
+   * Safari on an iPhone or an iPad keeps margins and a footer of its own, which the visitor cannot turn off
+   * and @page cannot remove: what is left of the paper is flatter than a sheet page, which was cut on the
+   * right and ran onto a second page (iOS 27.2, 2026-12-18, where A4 left 762 by 502 points). Nine tenths of
+   * the width left makes it low enough. Working value: it holds while what is left is no flatter than 1.57
+   * to 1. The property tested exists in that browser alone.
+   */
+  @supports (-webkit-touch-callout: none) {
+    .sheet-page {
+      width: 90%;
+      margin-inline: auto;
+    }
   }
 }
 

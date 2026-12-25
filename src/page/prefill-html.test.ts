@@ -31,7 +31,7 @@ describe('the French page', () => {
   });
 
   it('has one main heading, the name of the tool', () => {
-    expect(texts(french, 'h1')).toEqual(['charte graphique']);
+    expect(texts(french, 'h1')).toEqual(['générateur de charte graphique']);
   });
 
   it('says in French alone that the tool needs a script', () => {
@@ -89,7 +89,7 @@ describe('the French page', () => {
           '@type': 'WebApplication',
           '@id': 'https://arbona.app/outils/charte-graphique/#application',
           url: 'https://arbona.app/outils/charte-graphique/',
-          name: 'charte graphique',
+          name: 'générateur de charte graphique',
           description:
             'créez votre charte graphique gratuite à partir d’une image\u00a0: palette, typographie et logo, en pdf et css. sans inscription, l’image reste dans votre navigateur.',
           inLanguage: 'fr',
@@ -109,7 +109,7 @@ describe('the French page', () => {
             {
               '@type': 'ListItem',
               position: 2,
-              name: 'charte graphique',
+              name: 'générateur de charte graphique',
               item: 'https://arbona.app/outils/charte-graphique/',
             },
           ],
@@ -128,7 +128,7 @@ describe('the English page', () => {
   });
 
   it('has one main heading, the name of the tool', () => {
-    expect(texts(english, 'h1')).toEqual(['brand guide']);
+    expect(texts(english, 'h1')).toEqual(['brand guide generator']);
   });
 
   it('says in English alone that the tool needs a script', () => {
@@ -178,14 +178,14 @@ describe('the English page', () => {
           '@type': 'WebApplication',
           '@id': 'https://arbona.app/en/tools/brand-guide/#application',
           url: 'https://arbona.app/en/tools/brand-guide/',
-          name: 'brand guide',
+          name: 'brand guide generator',
           inLanguage: 'en',
         },
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
             { name: 'arbona', item: 'https://arbona.app/' },
-            { name: 'brand guide', item: 'https://arbona.app/en/tools/brand-guide/' },
+            { name: 'brand guide generator', item: 'https://arbona.app/en/tools/brand-guide/' },
           ],
         },
       ],

@@ -49,7 +49,7 @@ const fr = {
     /** The title of the page, for the browser's tab, search engines and link previews. */
     title: 'générateur de charte graphique à partir d’une image — arbona',
     /** The name of the tool, after the wordmark and a slash. */
-    toolName: 'charte graphique',
+    toolName: 'générateur de charte graphique',
     /**
      * What the tool is, for search engines, link previews and the structured data: the page as it leaves the site.
      * At most 160 characters, near where a search engine cuts it (a test holds it).
@@ -476,7 +476,7 @@ const en: Messages = {
   address: '/en/tools/brand-guide/',
   page: {
     title: 'brand guidelines from an image, free — arbona',
-    toolName: 'brand guide',
+    toolName: 'brand guide generator',
     description:
       'free brand guidelines from an image: palette, typography and logo, as pdf and css. no sign-up, and your image stays in your browser.',
     noScript: 'this tool needs javascript, which this browser keeps turned off.',

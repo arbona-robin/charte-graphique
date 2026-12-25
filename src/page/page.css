@@ -37,9 +37,10 @@
   display: inline;
   font: inherit;
 }
+/* The line may break after the slash, never before it: on the narrowest screens a long first word of the name goes to the next line instead of pushing the page wider. */
 .tool-name::before {
   content: ' / ';
-  white-space: pre;
+  white-space: pre-wrap;
 }
 
 /* The column of steps stays in view while a long step, such as the sheet, scrolls beside it. */

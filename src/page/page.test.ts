@@ -254,13 +254,15 @@ describe('the step-by-step page', () => {
   });
 
   it('has one main heading, the name of the tool, set on the line of the wordmark as the text around it', () => {
-    expect([...document.querySelectorAll('h1')].map((heading) => heading.textContent)).toEqual(['charte graphique']);
+    expect([...document.querySelectorAll('h1')].map((heading) => heading.textContent)).toEqual([
+      'générateur de charte graphique',
+    ]);
     const heading = getComputedStyle(element('h1'));
     expect(heading.display).toBe('inline');
     expect(heading.fontWeight).toBe('400');
     expect(declaredFor(element('h1'), 'font')).toContain('inherit');
     // Nothing between the wordmark and the name, whose slash brings its own spaces.
-    expect(element('.tool-heading').textContent).toBe('arbonacharte graphique');
+    expect(element('.tool-heading').textContent).toBe('arbonagénérateur de charte graphique');
   });
 
   it('gives the brand guide headings under the title of the step, one level down at a time', async () => {

@@ -249,6 +249,8 @@ describe.each([
     link: 'ce que fait l’outil',
     contact: 'mailto:contact@arbona.app?subject=G%C3%A9n%C3%A9rateur%20de%20charte%20graphique',
     portfolio: 'voir ses réalisations',
+    article:
+      'L’article <a class="link" href="/outils/charte-graphique/faut-il-integrer-un-llm/">Faut-il intégrer un LLM à votre outil\u00a0?</a> raconte comment il a été fait.',
     pictureLanguage: 'fr',
     sizes: 'du modèle, qui pèse 9\u00a0Mo, et du moteur qui l’exécute, 14,7\u00a0Mo.',
   },
@@ -287,12 +289,14 @@ describe.each([
     link: 'what this tool does',
     contact: 'mailto:contact@arbona.app?subject=Brand%20guide%20generator',
     portfolio: 'see the portfolio (in French)',
+    article:
+      'The article <a class="link" href="/en/tools/brand-guide/should-you-integrate-an-llm/">Should you integrate an LLM into your tool?</a> tells how it was made.',
     pictureLanguage: 'en',
     sizes: 'the model, which weighs 9\u00a0MB, and the engine that runs it, 14.7\u00a0MB.',
   },
 ])(
   'the explainer of the $language page, before any script',
-  ({ html, headings, answers, sourceCode, link, contact, portfolio, pictureLanguage, sizes }) => {
+  ({ html, headings, answers, sourceCode, link, contact, portfolio, article, pictureLanguage, sizes }) => {
     it('stands under the tool, its sections and questions under headings one level down at a time', () => {
       const explainer = explainerOf(html);
       expect(html.indexOf('<section class="explainer"')).toBeGreaterThan(html.indexOf('</main>'));
@@ -352,6 +356,11 @@ describe.each([
       expect(explainer).toContain('href="https://github.com/arbona-robin/charte-graphique"');
       expect(explainer).toContain('href="/outils/charte-graphique/licences.txt"');
       expect(explainer).toContain('href="https://arbona.app/mentions-legales/"');
+    });
+
+    it('leads, in its last sentence, to the article of this language on how the tool was made', () => {
+      const paragraphs = explainerOf(html).match(/<p\b[^>]*>.*?<\/p>/g)!;
+      expect(paragraphs.at(-1)).toContain(article);
     });
 
     it('gives the sizes of the download', () => {

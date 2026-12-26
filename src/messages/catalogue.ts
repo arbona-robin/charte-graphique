@@ -227,6 +227,12 @@ const fr = {
           licences: 'licences',
           legalNotice: 'mentions légales',
         },
+        /** The explainer's last sentence, around its link to the article (#75). Provisional wording: the author is to approve it. */
+        article: {
+          before: 'L’article ',
+          link: 'Faut-il intégrer un LLM à votre outil\u00a0?',
+          after: ' raconte comment il a été fait.',
+        },
         /** The subject of the message the contact link opens: it names the tool, so that the author knows where it came from. */
         contactSubject: 'Générateur de charte graphique',
       },
@@ -623,6 +629,11 @@ const en: Messages = {
           sourceCode: 'source code',
           licences: 'licences',
           legalNotice: 'legal notice (in French)',
+        },
+        article: {
+          before: 'The article ',
+          link: 'Should you integrate an LLM into your tool?',
+          after: ' tells how it was made.',
         },
         contactSubject: 'Brand guide generator',
       },

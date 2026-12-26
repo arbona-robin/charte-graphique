@@ -2,7 +2,7 @@
  * The explainer (#72, ADR 0021): the text under the tool at the name step, in one language, as
  * markup. What a brand guide holds, how it is made, why a small model rather than a large language model, three
  * examples beside their source images, how to check that the image stays in the browser, the
- * limits, a few questions, and who made it.
+ * limits, a few questions, and who made it, with a link to the article on how it was made (ADR 0022).
  * Every word comes from the message catalogue; which picture goes where, from examples.ts. The
  * page before any script holds it (prefill-html.ts), and the page's script writes it again after a
  * switch of language in place, so that its words and its pictures change together.
@@ -11,6 +11,7 @@
  * in the right three quarters; each example's source image, name, description and credit on the
  * left, the six sheet pages of its brand guide two by two on the right (page.css).
  */
+import { ARTICLE_ADDRESSES } from '../article/addresses.ts';
 import { CATALOGUE, type Language } from '../messages/catalogue.ts';
 import { escapeMarkup } from '../markup.ts';
 import { EXAMPLES, PAGE_PICTURE, pagePicture, SHOWN_PAGES, sourcePicture, type Example } from './examples.ts';
@@ -99,7 +100,8 @@ export function explainerHtml(language: Language, pictureAt: PictureAddress): st
         link(LINKS.sourceCode, who.links.sourceCode) +
         link(LINKS.licences, who.links.licences) +
         link(LINKS.legalNotice, who.links.legalNotice) +
-        `</p>`,
+        `</p><p class="explainer-text">${escapeMarkup(who.article.before)}` +
+        `${link(ARTICLE_ADDRESSES[language], who.article.link)}${escapeMarkup(who.article.after)}</p>`,
     ),
   ].join('');
 }

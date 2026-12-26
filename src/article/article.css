@@ -1,0 +1,197 @@
+/*
+ * The article's page (#75, ADR 0022): one column of text, the author's choice in a preview, on the
+ * Arbona brand's own style sheets. The brand's two sizes and one weight, ink on the background, links
+ * underlined; the credits, smaller in the preview, take the brand's small size, in a lighter ink.
+ */
+@import '../brand/tokens.css';
+@import '../brand/base.css';
+
+:root {
+  /* The width of the column, the preview's. */
+  --article-width: 700px;
+  /* The lighter ink of headings, captions, labels and poles, then of the credits, as the preview had them: the text's ink, never another colour. */
+  --article-lighter: 0.6;
+  --article-notes-ink: 0.75;
+  /* Between two paragraphs. Working value. */
+  --article-gap: 1em;
+  /* Between the pictures of the pages of a brand guide, and between the plot and its poles. Working value. */
+  --article-gap-pictures: 6px;
+  /* The side of a reference image on the plot, as a share of the space the images are placed in, and the margin that keeps the outermost ones inside its frame. */
+  --article-thumbnail: 10%;
+  --article-plot-margin: 7%;
+  /* The share of the column the painting takes, tall as it is. */
+  --article-painting: 60%;
+}
+
+.article-header,
+.article {
+  box-sizing: content-box;
+  max-width: var(--article-width);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+/* The wordmark, a slash and the tool, as at the top of the tool's own page, the tool's name being here the link back to it; the other language at the end of the line. */
+.article-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-block: var(--gap-groups);
+}
+.article-place {
+  font: 400 var(--size-large) / 1.15 var(--font);
+  letter-spacing: var(--track-wordmark);
+}
+
+.article {
+  padding-bottom: calc(var(--gap-groups) * 2);
+  overflow-wrap: break-word;
+}
+.article h1 {
+  font: 400 var(--size-large) / 1.15 var(--font);
+  letter-spacing: var(--track-statement);
+  margin-bottom: var(--gap-statements);
+}
+.article h2 {
+  font: 400 var(--size-small) / 1.5 var(--font);
+  margin-top: var(--gap-groups);
+  opacity: var(--article-lighter);
+}
+.article p,
+.article ul,
+.article ol {
+  margin-block: var(--article-gap);
+}
+.article ul,
+.article ol {
+  padding-left: 1.4em;
+}
+.article ul {
+  list-style: disc;
+}
+.article li {
+  margin-block: 0.35em;
+}
+/* One weight and no italics: the brand has neither bold nor slanted text. */
+.article strong,
+.article th {
+  font-weight: 400;
+}
+.article em {
+  font-style: normal;
+}
+.article code {
+  font: inherit;
+}
+
+.article-table {
+  overflow-x: auto;
+  margin-block: var(--gap-statements);
+}
+.article-table:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 4px;
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.article th,
+.article td {
+  padding: 8px 14px 8px 0;
+  border-top: 1px solid;
+  text-align: left;
+  vertical-align: top;
+}
+
+.article figure {
+  margin-block: var(--gap-groups);
+}
+.article figcaption {
+  margin-top: 10px;
+  opacity: var(--article-lighter);
+}
+.article img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The plot: the four poles around a square, each at the middle of its side, its two middle lines, the images at their ranks. */
+.article-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--article-gap-pictures) 10px;
+  align-items: center;
+}
+.article .article-pole {
+  margin: 0;
+  text-align: center;
+  opacity: var(--article-lighter);
+}
+.article-pole-top,
+.article-pole-bottom {
+  grid-column: 2;
+}
+.article-pole-left {
+  grid-column: 1;
+}
+.article-plot-space {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid;
+}
+.article-plot-space::before,
+.article-plot-space::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  opacity: 0.25;
+}
+.article-plot-space::before {
+  inset: 0 auto 0 50%;
+  width: 1px;
+}
+.article-plot-space::after {
+  inset: 50% 0 auto 0;
+  height: 1px;
+}
+.article-plot-images {
+  position: absolute;
+  inset: var(--article-plot-margin);
+}
+.article-plot-images > span {
+  position: absolute;
+  width: var(--article-thumbnail);
+  transform: translate(-50%, -50%);
+}
+
+.article-painting > img {
+  width: var(--article-painting);
+}
+
+.article .article-label {
+  margin: 0 0 var(--article-gap-pictures);
+  opacity: var(--article-lighter);
+}
+.article-pages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--article-gap-pictures);
+}
+.article-pages + .article-label {
+  margin-top: 18px;
+}
+
+/* The credits, under a rule. */
+.article-notes {
+  margin-top: calc(var(--gap-groups) * 1.5);
+  padding-top: var(--gap-statements);
+  border-top: 1px solid;
+  opacity: var(--article-notes-ink);
+}
+.article .article-notes h2 {
+  margin-top: 0;
+  opacity: 1;
+}

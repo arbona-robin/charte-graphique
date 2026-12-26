@@ -59,6 +59,31 @@ describe.each([
   });
 });
 
+/** The article's pages and PDFs (#75, ADR 0022), under the tool's addresses and so within its workers' reach. */
+const FRENCH_ARTICLE = 'https://arbona.app/outils/charte-graphique/faut-il-integrer-un-llm/';
+const ENGLISH_ARTICLE = 'https://arbona.app/en/tools/brand-guide/should-you-integrate-an-llm/';
+
+describe.each([
+  ['French', FRENCH_WORKER, FRENCH_ARTICLE],
+  ['English', ENGLISH_WORKER, ENGLISH_ARTICLE],
+])('the %s article, under the tool’s service worker', (_, worker, article) => {
+  it('comes from the network while there is one, as the PDFs opened from it, and from their copies when there is none', () => {
+    for (const url of [article, `${FRENCH_ARTICLE}charte-outil.pdf`, `${FRENCH_ARTICLE}charte-llm-1.pdf`])
+      expect(policyFor({ url, method: 'GET', mode: 'navigate' }, worker), url).toBe('network-first');
+  });
+
+  it('has its pictures and its style from the cache once kept', () => {
+    for (const file of ['tool-1-BaAObfGr.webp', 'article-DlvB70m0.css'])
+      expect(
+        policyFor(
+          { url: `https://arbona.app/outils/charte-graphique/assets/${file}`, method: 'GET', mode: 'no-cors' },
+          worker,
+        ),
+        file,
+      ).toBe('cache-first');
+  });
+});
+
 describe('an older version’s cache, as a new version’s worker activates', () => {
   const FRENCH_SCOPE = 'https://arbona.app/outils/charte-graphique/';
   const ENGLISH_SCOPE = 'https://arbona.app/en/tools/brand-guide/';
@@ -82,6 +107,12 @@ describe('an older version’s cache, as a new version’s worker activates', ()
     expect(holdsOtherPage(['https://arbona.app/en/tools/brand-guide?from=a-link', SCRIPT], FRENCH_SCOPE)).toBe(true);
     expect(holdsOtherPage([FRENCH_SCOPE, SCRIPT], FRENCH_SCOPE)).toBe(false);
     expect(holdsOtherPage([SCRIPT], FRENCH_SCOPE)).toBe(false);
+  });
+
+  it('is not held back by a copy of an article, which is no page of the tool and goes with it', () => {
+    expect(ownPageCopies([FRENCH_ARTICLE, SCRIPT], FRENCH_SCOPE)).toEqual([]);
+    expect(holdsOtherPage([FRENCH_ARTICLE, ENGLISH_ARTICLE, SCRIPT], FRENCH_SCOPE)).toBe(false);
+    expect(holdsOtherPage([FRENCH_ARTICLE, ENGLISH_ARTICLE, SCRIPT], ENGLISH_SCOPE)).toBe(false);
   });
 
   it('goes once both pages’ workers have activated, whichever comes last, each removing its copy before it checks', () => {

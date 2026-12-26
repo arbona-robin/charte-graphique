@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin, type Rolldown } from 'vite';
+import { articlePages } from './src/build/article-pages.ts';
 import { downloadBytes } from './src/build/download-size.ts';
 import { licencesFile, shippedPackages, type ShippedPackage } from './src/build/licences.ts';
 import { CATALOGUE, languageAt, LANGUAGES } from './src/messages/catalogue.ts';
@@ -174,7 +175,7 @@ export default defineConfig({
     // The service worker and its policy import nothing the page's bundle shares, or the worker would be split into chunks.
     __PAGE_ADDRESSES__: JSON.stringify(LANGUAGES.map((language) => CATALOGUE[language].address)),
   },
-  plugins: [pages(), serviceWorker(), shippedLicences.write],
+  plugins: [pages(), articlePages(SITE_FOLDER), serviceWorker(), shippedLicences.write],
   build: {
     // The explainer's pictures are always files: the pages' policy allows no image written in the page as a data: address.
     assetsInlineLimit: (file) => (file.includes('/src/explainer/pictures/') ? false : undefined),

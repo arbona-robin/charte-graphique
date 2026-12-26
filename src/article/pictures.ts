@@ -6,17 +6,17 @@
 import { sourcePicture } from '../explainer/examples.ts';
 
 /** The folder of the pictures, from the root of the repository. */
-const PICTURES_FOLDER = 'src/article/pictures';
+export const ARTICLE_PICTURES_FOLDER = 'src/article/pictures';
 
 /**
  * The side of a reference image's thumbnail, square, in its own pixels: twice what it takes on the
- * plot, about 53 CSS pixels in the widest column. Working value.
+ * plot, about 49 CSS pixels in the widest column. Working value.
  */
 export const THUMBNAIL_SIDE = 112;
 
 /** The file of the thumbnail of a reference image, from its file in reference-set/. */
 export const thumbnailPicture = (referenceImage: string) =>
-  `${PICTURES_FOLDER}/reference-${referenceImage.replace(/\.\w+$/, '')}.webp`;
+  `${ARTICLE_PICTURES_FOLDER}/reference-${referenceImage.replace(/\.\w+$/, '')}.webp`;
 
 /** The brand guides of the trial, in the order the article shows them, each with its PDF in trials/llm-comparison/outputs/. */
 export const TRIAL_GUIDES = [
@@ -34,7 +34,7 @@ export const GUIDE_PAGE_PICTURE = { width: 644, height: 455 };
 
 /** The file of the picture of a page of a brand guide of the trial, its first page being 1. */
 export const guidePagePicture = ({ pdf }: TrialGuide, page: number) =>
-  `${PICTURES_FOLDER}/${pdf.replace('.pdf', '')}-${page}.webp`;
+  `${ARTICLE_PICTURES_FOLDER}/${pdf.replace('.pdf', '')}-${page}.webp`;
 
 /** The painting of the trial: the reduced copy the explainer already shows, so that the site serves it once. */
 export const PAINTING_PICTURE = { file: sourcePicture('popova'), width: 640, height: 975 };

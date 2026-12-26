@@ -231,7 +231,7 @@ const fr = {
         article: {
           before: 'L’article ',
           link: 'Faut-il intégrer un LLM à votre outil\u00a0?',
-          after: ' raconte comment il a été fait.',
+          after: ' raconte comment cet outil a été fait.',
         },
         /** The subject of the message the contact link opens: it names the tool, so that the author knows where it came from. */
         contactSubject: 'Générateur de charte graphique',
@@ -633,7 +633,7 @@ const en: Messages = {
         article: {
           before: 'The article ',
           link: 'Should you integrate an LLM into your tool?',
-          after: ' tells how it was made.',
+          after: ' tells how this tool was made.',
         },
         contactSubject: 'Brand guide generator',
       },

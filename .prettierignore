@@ -10,3 +10,5 @@ trials
 dist
 public
 checks/contact-sheet.html
+# Drafts and research kept out of git (.git/info/exclude).
+docs/research

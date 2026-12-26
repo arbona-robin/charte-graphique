@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Arbona Robin · charte graphique</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=IBM+Plex+Sans:wght@400&display=swap">
+<style>
+  @page { size: A4 landscape; margin: 0 }
+
+  :root {
+    --fond: #EDE8DC;
+    --texte: #15131A;
+    --principale: #C42A0C;
+    --secondaire: #1A2BB5;
+    --accent: #1B6E42;
+
+    --xs: 4px;
+    --s: 8px;
+    --m: 16px;
+    --l: 32px;
+    --xl: 64px;
+
+    --rayon: 0px;
+
+    --titres: "Archivo", "Arial Black", Arial, sans-serif;
+    --courant: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--fond);
+    color: var(--texte);
+    font-family: var(--courant);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    position: relative;
+    width: 297mm;
+    height: 210mm;
+    padding: var(--xl);
+    overflow: hidden;
+    background: var(--fond);
+    color: var(--texte);
+    page-break-after: always;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  @media screen {
+    body { background: var(--texte); }
+    .page { margin: var(--l) auto; }
+  }
+
+  /* Titles */
+  h1, h2, .display {
+    font-family: var(--titres);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h1 { font-size: 36px; line-height: 40px; color: var(--principale); }
+  h2 { font-size: 24px; line-height: 30px; color: var(--secondaire); }
+  .display { font-size: 81px; line-height: 88px; color: var(--texte); white-space: nowrap; }
+
+  /* Header and footer of every page */
+  .tete {
+    display: flex;
+    align-items: center;
+    gap: var(--m);
+    padding-bottom: var(--m);
+    border-bottom: 4px solid var(--principale);
+  }
+  .repere {
+    flex: none;
+    width: var(--m);
+    height: var(--m);
+    background: var(--accent);
+    border-radius: var(--rayon);
+  }
+  .pied {
+    position: absolute;
+    left: var(--xl);
+    right: var(--xl);
+    bottom: var(--l);
+    display: flex;
+    justify-content: space-between;
+    padding-top: var(--s);
+    border-top: 1px solid var(--texte);
+  }
+  .pied .numero { color: var(--accent); font-family: var(--titres); font-weight: 800; letter-spacing: -0.02em; }
+
+  .corps { padding-top: var(--xl); }
+
+  .valeur { color: var(--accent); }
+  .etiquette { color: var(--secondaire); }
+
+  table { border-collapse: collapse; width: 100%; }
+  th, td {
+    text-align: left;
+    font-weight: 400;
+    padding: var(--s) var(--l) var(--s) 0;
+    border-bottom: 1px solid var(--texte);
+    vertical-align: baseline;
+  }
+  th { color: var(--secondaire); }
+
+  /* 1. Cover */
+  .composition { position: absolute; left: var(--xl); top: 184px; width: 288px; height: 448px; }
+  .composition .bloc { position: absolute; left: 0; top: 0; width: 224px; height: 384px; background: var(--principale); border-radius: var(--rayon); }
+  .composition .barre { position: absolute; left: 32px; top: 192px; width: 48px; height: 256px; background: var(--texte); border-radius: var(--rayon); }
+  .composition .plan { position: absolute; left: 80px; top: 320px; width: 208px; height: 128px; background: var(--secondaire); border-radius: var(--rayon); }
+  .composition .point { position: absolute; left: 224px; top: 0; width: 64px; height: 64px; background: var(--accent); border-radius: var(--rayon); }
+  .couverture { position: absolute; left: 416px; right: var(--xl); top: 300px; }
+  .couverture h2 { margin-top: var(--m); }
+  .couverture p { margin-top: var(--l); }
+
+  /* 2. Logo */
+  .logo-grand { display: flex; align-items: center; gap: var(--xl); }
+  .logo-grand svg { flex: none; width: 224px; height: 224px; }
+  .tailles { display: flex; align-items: flex-end; gap: var(--xl); margin-top: var(--xl); padding-top: var(--l); border-top: 1px solid var(--texte); }
+  .tailles div { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s); }
+  .tailles svg { display: block; }
+
+  /* 3. Palette */
+  .palette { display: flex; gap: var(--l); }
+  .couleur { flex: 1; }
+  .nuance { height: 224px; border: 1px solid var(--texte); border-radius: var(--rayon); margin-bottom: var(--m); }
+  .couleur h2 { margin-bottom: var(--s); }
+
+  /* 4. Typography */
+  .familles { display: flex; gap: var(--xl); }
+  .famille { flex: 1; }
+  .echantillon-titres { font-family: var(--titres); font-weight: 800; letter-spacing: -0.02em; font-size: 36px; line-height: 40px; margin: var(--m) 0 var(--l); color: var(--texte); }
+  .echantillon-courant { font-family: var(--courant); font-weight: 400; letter-spacing: 0; font-size: 36px; line-height: 40px; margin: var(--m) 0 var(--l); color: var(--texte); }
+
+  /* 5. Typography and spacing */
+  .deux { display: flex; gap: var(--xl); }
+  .deux > div { flex: 1; }
+  .exemple { border-left: 4px solid var(--accent); padding-left: var(--l); }
+  .exemple .ex-titre { font-family: var(--titres); font-weight: 800; letter-spacing: -0.02em; font-size: 36px; line-height: 40px; color: var(--principale); }
+  .exemple .ex-section { font-family: var(--titres); font-weight: 800; letter-spacing: -0.02em; font-size: 24px; line-height: 30px; color: var(--secondaire); margin-top: var(--l); }
+  .exemple .ex-courant { font-size: 16px; line-height: 24px; color: var(--texte); margin-top: var(--s); }
+
+  /* 6. Spacing and corners */
+  .echelle td { vertical-align: middle; }
+  .pas { display: block; height: var(--l); background: var(--secondaire); border-radius: var(--rayon); }
+  .coin { width: 192px; height: 192px; background: var(--principale); border-radius: var(--rayon); margin: var(--m) 0; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 64 64">
+      <path fill="#C42A0C" fill-rule="evenodd" d="M2 58 L21 6 L40 58 Z M14 58 L21 40 L28 58 Z"/>
+      <rect fill="#15131A" x="38" y="6" width="8" height="52"/>
+      <rect fill="#1A2BB5" x="46" y="6" width="16" height="24"/>
+      <path fill="#15131A" d="M46 30 L54 30 L62 58 L54 58 Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1. Couverture -->
+<section class="page">
+  <header class="tete"><span class="repere"></span><h1>Couverture</h1></header>
+  <div class="composition">
+    <div class="bloc"></div>
+    <div class="plan"></div>
+    <div class="barre"></div>
+    <div class="point"></div>
+  </div>
+  <div class="couverture">
+    <div class="display">Arbona Robin</div>
+    <h2>Charte graphique</h2>
+    <p>Décembre 2026</p>
+  </div>
+  <footer class="pied"><span>Arbona Robin · charte graphique</span><span class="numero">1 / 6</span></footer>
+</section>
+
+<!-- 2. Logo -->
+<section class="page">
+  <header class="tete"><span class="repere"></span><h1>Logo</h1></header>
+  <div class="corps">
+    <div class="logo-grand">
+      <svg role="img" aria-label="Logo Arbona Robin"><use href="#logo"/></svg>
+      <div class="display">Arbona Robin</div>
+    </div>
+    <div class="tailles">
+      <div><svg width="96" height="96" aria-hidden="true"><use href="#logo"/></svg><span class="valeur">96 px</span></div>
+      <div><svg width="48" height="48" aria-hidden="true"><use href="#logo"/></svg><span class="valeur">48 px</span></div>
+      <div><svg width="32" height="32" aria-hidden="true"><use href="#logo"/></svg><span class="valeur">32 px</span></div>
+      <div><svg width="16" height="16" aria-hidden="true"><use href="#logo"/></svg><span class="valeur">16 px</span></div>
+    </div>
+  </div>
+  <footer class="pied"><span>Arbona Robin · charte graphique</span><span class="numero">2 / 6</span></footer>
+</section>
+
+<!-- 3. Palette -->
+<section class="page">
+  <header class="tete"><span class="repere"></span><h1>Palette</h1></header>
+  <div class="corps">
+    <div class="palette">
+      <div class="couleur">
+        <div class="nuance" style="background:#EDE8DC"></div>
+        <h2>Fond</h2>
+        <p>#EDE8DC</p>
+        <p class="valeur">15,1 : 1 avec le texte</p>
+      </div>
+      <div class="couleur">
+        <div class="nuance" style="background:#15131A"></div>
+        <h2>Texte</h2>
+        <p>#15131A</p>
+        <p class="valeur">15,1 : 1 sur le fond</p>
+      </div>
+      <div class="couleur">
+        <div class="nuance" style="background:#C42A0C"></div>
+        <h2>Principale</h2>
+        <p>#C42A0C</p>
+        <p class="valeur">4,7 : 1 sur le fond</p>
+      </div>
+      <div class="couleur">
+        <div class="nuance" style="background:#1A2BB5"></div>
+        <h2>Secondaire</h2>
+        <p>#1A2BB5</p>
+        <p class="valeur">8,4 : 1 sur le fond</p>
+      </div>
+      <div class="couleur">
+        <div class="nuance" style="background:#1B6E42"></div>
+        <h2>Accent</h2>
+        <p>#1B6E42</p>
+        <p class="valeur">5,1 : 1 sur le fond</p>
+      </div>
+    </div>
+  </div>
+  <footer class="pied"><span>Arbona Robin · charte graphique</span><span class="numero">3 / 6</span></footer>
+</section>
+
+<!-- 4. Typographie -->
+<section class="page">
+  <header class="tete"><span class="repere"></span><h1>Typographie</h1></header>
+  <div class="corps">
+    <div class="familles">
+      <div class="famille">
+        <h2>Titres · Archivo</h2>
+        <p class="echantillon-titres">ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ<br>abcdefghijklm<br>nopqrstuvwxyz<br>0123456789 éàçœ</p>
+        <table>
+          <tr><th>Graisse</th><td class="valeur">800</td></tr>
+          <tr><th>Interlettrage</th><td class="valeur">−0,02 em</td></tr>
+          <tr><th>Licence</th><td>SIL Open Font License 1.1</td></tr>
+          <tr><th>Source</th><td>fonts.google.com/specimen/Archivo</td></tr>
+        </table>
+      </div>
+      <div class="famille">
+        <h2>Texte courant · IBM Plex Sans</h2>
+        <p class="echantillon-courant">ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ<br>abcdefghijklm<br>nopqrstuvwxyz<br>0123456789 éàçœ</p>
+        <table>
+          <tr><th>Graisse</th><td class="valeur">400</td></tr>
+          <tr><th>Interlettrage</th><td class="valeur">0</td></tr>
+          <tr><th>Licence</th><td>SIL Open Font License 1.1</td></tr>
+          <tr><th>Source</th><td>fonts.google.com/specimen/IBM+Plex+Sans</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer class="pied"><span>Arbona Robin · charte graphique</span><span class="numero">4 / 6</span></footer>
+</section>
+
+<!-- 5. Typographie et espacement -->
+<section class="page">
+  <header class="tete"><span class="repere"></span><h1>Typographie et espacement</h1></header>
+  <div class="corps">
+    <div class="deux">
+      <div class="exemple">
+        <p class="ex-titre">Arbona Robin</p>
+        <p class="ex-section">Charte graphique</p>
+        <p class="ex-courant">Portez ce vieux whisky au juge blond qui fume. Portez ce vieux whisky au juge blond qui fume. Portez ce vieux whisky au juge blond qui fume.</p>
+        <p class="ex-section">Décembre 2026</p>
+        <p class="ex-courant">Portez ce vieux whisky au juge blond qui fume. Portez ce vieux whisky au juge blond qui fume.</p>
+      </div>
+      <div>
+        <table>
+          <tr><th>Niveau</th><th>Taille</th><th>Interligne</th></tr>
+          <tr><td>Titre</td><td class="valeur">36 px</td><td class="valeur">40 px</td></tr>
+          <tr><td>Titre de section</td><td class="valeur">24 px</td><td class="valeur">30 px</td></tr>
+          <tr><td>Texte courant</td><td class="valeur">16 px</td><td class="valeur">24 px</td></tr>
+          <tr><th>Rapport de l'échelle</th><td class="valeur" colspan="2">1,5 · 16 → 24 → 36</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer class="pied"><span>Arbona Robin · charte graphique</span><span class="numero">5 / 6</span></footer>
+</section>
+
+<!-- 6. Espacement et angles -->
+<section class="page">
+  <header class="tete"><span class="repere"></span><h1>Espacement et angles</h1></header>
+  <div class="corps">
+    <div class="deux">
+      <div>
+        <h2>Espacements</h2>
+        <table class="echelle">
+          <tr><th>xs</th><td class="valeur">4 px</td><td><span class="pas" style="width:4px"></span></td></tr>
+          <tr><th>s</th><td class="valeur">8 px</td><td><span class="pas" style="width:8px"></span></td></tr>
+          <tr><th>m</th><td class="valeur">16 px</td><td><span class="pas" style="width:16px"></span></td></tr>
+          <tr><th>l</th><td class="valeur">32 px</td><td><span class="pas" style="width:32px"></span></td></tr>
+          <tr><th>xl</th><td class="valeur">64 px</td><td><span class="pas" style="width:64px"></span></td></tr>
+        </table>
+      </div>
+      <div>
+        <h2>Rayon des coins</h2>
+        <div class="coin"></div>
+        <p class="valeur">0 px</p>
+      </div>
+    </div>
+  </div>
+  <footer class="pied"><span>Arbona Robin · charte graphique</span><span class="numero">6 / 6</span></footer>
+</section>
+
+</body>
+</html>

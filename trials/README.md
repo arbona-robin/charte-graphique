@@ -6,3 +6,4 @@ Records of throwaway trials, kept for what they measured. They are not part of t
 - `end-to-end/`: the model's scores turned into an intent by rank and by bounds, and the brand guides of both shown side by side; the author chose rank. 2026-12-10. Cited by ADR 0005.
 - `browser-model/`: which image encoder, precision and engine the tool ships (TinyCLIP's image encoder, 8-bit, on WASM, from the site), and that the reference scores must come from the visitor's path. Ticket #27, 2026-12-11. Cited by ADR 0008 and ADR 0010.
 - `ranking-time/`: the time to rank every mark candidate in the browser, and that no browser tried decodes an SVG in a worker. Ticket #42, 2026-12-14. Cited by ADR 0009 and ADR 0012.
+- `llm-comparison/`: the same brand guide asked of an LLM, twice, with the six pages imposed by the prompt, beside the tool's own, twice; what differs between runs, the contrasts recomputed, tokens and time. 2026-12-26. Cited by the making-of article (#75).

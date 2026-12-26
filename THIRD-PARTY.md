@@ -109,6 +109,10 @@ The synthetic images were drawn for this repository by `scripts/make-synthetic-r
 | `synthetic-tumbled-squares.png` | Tumbled squares | The author | not given | MIT (the repository's licence) | `trials/axis-trial/make-extra-images.mjs` |
 | `synthetic-off-centre-cluster.png` | Off-centre cluster | The author | not given | MIT (the repository's licence) | `trials/axis-trial/make-extra-images.mjs` |
 
+## The LLM comparison trial
+
+`trials/llm-comparison/outputs/`: the brand guides of the trial of 2026-12-26 (`trials/llm-comparison/REPORT.md`). `llm-run-1.html` and `llm-run-2.html` are the output of Claude Fable 5.2 as it wrote them, and their PDFs are those pages printed. The PDFs embed subsets of the typefaces their pages use: Space Grotesk in the tool's (see "The typefaces"), and Archivo and IBM Plex Sans in the LLM's, loaded from Google Fonts when the pages were printed. The LLM's pages say both are under the SIL Open Font License; that was not checked against the font files.
+
 ## Agent instructions
 
 `docs/agents/domain.md`, `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md` are copies of the templates of the `setup-matt-pocock-skills` skill, in the plugin `mattpocock-skills` 1.3.1, from https://github.com/mattpocock/skills, under this licence:

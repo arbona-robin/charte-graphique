@@ -7,32 +7,11 @@
  * link previews and readers that run no script so read each page in its own language. index.html
  * itself holds no text, so that the catalogue stays the one source of it.
  */
-import { PREVIEW_PICTURE, previewPicture } from '../explainer/examples.ts';
+import { previewPicture } from '../explainer/examples.ts';
 import { explainerHtml, type PictureAddress } from '../explainer/explainer.ts';
-import { CATALOGUE, entryAt, LANGUAGES, otherLanguage, type Language } from '../messages/catalogue.ts';
+import { CATALOGUE, entryAt, otherLanguage, type Language } from '../messages/catalogue.ts';
 import { escapeMarkup } from '../markup.ts';
-
-/** The site the pages are published on: their canonical addresses, and the identifiers the portfolio publishes, are on it. */
-const SITE = 'https://arbona.app';
-
-/** The locale of each language, as link previews name it. */
-const LOCALES: Record<Language, string> = { fr: 'fr_FR', en: 'en_GB' };
-
-/**
- * The portfolio's icons, declared as its home page declares them: on arbona.app the tool's routes cover
- * its own addresses alone, so the portfolio answers these, on the site's own origin, which the policy's
- * img-src 'self' allows. Locally (development, `vite preview`, `wrangler dev` of dist/) they answer 404,
- * as expected: this repository holds no icon. Written here, at the root, where the build leaves them.
- */
-const ICONS = [
-  '<link rel="icon" href="/favicon.ico" sizes="48x48" media="(prefers-color-scheme: light)" />',
-  '<link rel="icon" href="/favicon-light.png" type="image/png" media="(prefers-color-scheme: light)" />',
-  '<link rel="icon" href="/favicon-dark.png" type="image/png" media="(prefers-color-scheme: dark)" />',
-  '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
-];
-
-/** The language a search engine offers to a reader of any other language. */
-const ANY_OTHER_LANGUAGE: Language = 'en';
+import { headTags, SITE } from './page-head.ts';
 
 /** The characters that would break the text of an element, as entities; a quotation mark is left as it is. */
 const escapeText = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -84,19 +63,15 @@ export function fillEntries(html: string, entries: unknown): string {
   );
 }
 
-/** The public address of the page of a language. */
-const publicAddress = (language: Language) => `${SITE}${CATALOGUE[language].address}`;
-
 /**
- * The head of the page: its title, its description, itself as canonical and both languages as
- * alternates, the portfolio's icons, a link preview with its picture at an absolute address on the
- * site, and the tool described for search engines as a free web application in this one language,
- * tied to the author, the business and the site the portfolio describes.
+ * The head of the page: its title, what the head of every page of the site holds (page-head.ts), and
+ * the tool described for search engines as a free web application in this one language, tied to the
+ * author, the business and the site the portfolio describes.
  */
 function withHead(html: string, language: Language, pictureAt: PictureAddress): string {
   const page = CATALOGUE[language].page;
-  const url = publicAddress(language);
-  const other = otherLanguage(language);
+  const addresses = { fr: CATALOGUE.fr.address, en: CATALOGUE.en.address };
+  const url = `${SITE}${addresses[language]}`;
   const data = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -126,25 +101,14 @@ function withHead(html: string, language: Language, pictureAt: PictureAddress): 
     ],
   };
   const head = [
-    `<meta name="description" content="${escapeMarkup(page.description)}" />`,
-    `<link rel="canonical" href="${url}" />`,
-    ...LANGUAGES.map(
-      (alternate) => `<link rel="alternate" hreflang="${alternate}" href="${publicAddress(alternate)}" />`,
-    ),
-    `<link rel="alternate" hreflang="x-default" href="${publicAddress(ANY_OTHER_LANGUAGE)}" />`,
-    ...ICONS,
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="arbona" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:title" content="${escapeMarkup(page.title)}" />`,
-    `<meta property="og:description" content="${escapeMarkup(page.description)}" />`,
-    `<meta property="og:locale" content="${LOCALES[language]}" />`,
-    `<meta property="og:locale:alternate" content="${LOCALES[other]}" />`,
-    `<meta property="og:image" content="${SITE}${pictureAt(previewPicture(language))}" />`,
-    `<meta property="og:image:width" content="${PREVIEW_PICTURE.width}" />`,
-    `<meta property="og:image:height" content="${PREVIEW_PICTURE.height}" />`,
-    `<meta property="og:image:alt" content="${escapeMarkup(page.previewAlt)}" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
+    ...headTags({
+      language,
+      addresses,
+      title: page.title,
+      description: page.description,
+      type: 'website',
+      preview: { address: pictureAt(previewPicture(language)), alt: page.previewAlt },
+    }),
     `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
   ].join('\n    ');
   return html.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(page.title)}</title>\n    ${head}`);

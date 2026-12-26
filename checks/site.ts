@@ -3,8 +3,9 @@
  * from an address, checked against the folder the build made. The pages in their language and
  * byte for byte as built, the security headers, nothing that bars indexing, the caching, the
  * redirects, the model, the runtime and the service workers, each page's link preview and the
- * contact address kept from the host's rewriting (#72); on arbona.app, the portfolio's home page
- * and its icon too. `npm run check:site` runs it (check-site.ts).
+ * contact address kept from the host's rewriting (#72); the article's two pages, their pictures,
+ * their PDFs and the links between them and the tool (#75); on arbona.app, the portfolio's home
+ * page and its icon too. `npm run check:site` runs it (check-site.ts).
  *
  * What is expected is written here by hand, never read from the catalogue or from hosting/, so that
  * a change there that breaks the site is caught. Only the built files come from the built folder:
@@ -38,6 +39,19 @@ const PAGES = [
   { path: FRENCH, language: 'fr', name: 'French' },
   { path: ENGLISH, language: 'en', name: 'English' },
 ];
+/** The article (#75), one page per language, each under the tool's page of its language, `tool`. */
+const ARTICLES = [
+  { path: `${FRENCH}faut-il-integrer-un-llm/`, language: 'fr', name: 'French', tool: FRENCH },
+  { path: `${ENGLISH}should-you-integrate-an-llm/`, language: 'en', name: 'English', tool: ENGLISH },
+];
+/** The PDFs of the trial, beside the French article, which both articles link to. */
+const ARTICLE_PDFS = [
+  '/outils/charte-graphique/faut-il-integrer-un-llm/charte-outil.pdf',
+  '/outils/charte-graphique/faut-il-integrer-un-llm/charte-llm-1.pdf',
+  '/outils/charte-graphique/faut-il-integrer-un-llm/charte-llm-2.pdf',
+];
+/** The pictures of an article: the 27 reference images, the painting, and the six pages of three brand guides. */
+const ARTICLE_PICTURES = 46;
 const SERVICE_WORKERS = [`${FRENCH}sw.js`, `${ENGLISH}sw.js`];
 /** The two files of the model the library fetches (src/model/model-files.ts). */
 const MODEL_FILES = [
@@ -88,6 +102,8 @@ const REDIRECTS: [string, string][] = [
   ['/en/tools/', ENGLISH],
   ['/outils/charte-graphique', FRENCH],
   ['/en/tools/brand-guide', ENGLISH],
+  ['/outils/charte-graphique/faut-il-integrer-un-llm', '/outils/charte-graphique/faut-il-integrer-un-llm/'],
+  ['/en/tools/brand-guide/should-you-integrate-an-llm', '/en/tools/brand-guide/should-you-integrate-an-llm/'],
 ];
 const TEMPORARY = [302, 307];
 const PERMANENT = [301, 308];
@@ -268,8 +284,13 @@ export async function checkSite(
     const type = answer.headers.get('Content-Type') ?? '';
     return types.test(type) ? [] : [`${what} is served as '${type}', not as an image`];
   };
-  const pagePaths = PAGES.map((page) => page.path);
-  const revalidated = [...pagePaths, ...SERVICE_WORKERS, ...MODEL_FILES];
+  const toolPaths = PAGES.map((page) => page.path);
+  const articlePaths = ARTICLES.map((article) => article.path);
+  const pagePaths = [...toolPaths, ...articlePaths];
+  const revalidated = [...pagePaths, ...SERVICE_WORKERS, ...MODEL_FILES, ...ARTICLE_PDFS];
+  /** The fault of a page that has no link to an address of the site. */
+  const linkFaults = (path: string, body: Uint8Array, to: string) =>
+    text(body).includes(`href="${to}"`) ? [] : [`${path} has no link to ${to}`];
 
   const checks: Check[] = [
     [
@@ -287,8 +308,11 @@ export async function checkSite(
         return [...faults, ...paths.filter((path) => !builtFile(path)).map((path) => `the build lacks ${path}`)];
       },
     ],
-    ...PAGES.map(({ path, language, name }): Check => [
-      `the ${name} page is in ${name}, as built`,
+    ...[
+      ...PAGES.map((page) => ({ ...page, what: 'page' })),
+      ...ARTICLES.map((article) => ({ ...article, what: 'article' })),
+    ].map(({ path, language, name, what }): Check => [
+      `the ${name} ${what} is in ${name}, as built`,
       async (answered) => {
         const answer = await answered(path);
         const file = builtFile(path);
@@ -379,7 +403,7 @@ export async function checkSite(
         if ('fault' in robots) return [...faults, robots.fault];
         const robotsFaults =
           robots.status === 200
-            ? PAGES.flatMap(({ path }) =>
+            ? pagePaths.flatMap((path) =>
                 barredBy(text(robots.body), path).map((agent) => `robots.txt bars ${path} to ${agent}`),
               )
             : [];
@@ -433,7 +457,7 @@ export async function checkSite(
       'each page’s link preview answers as an image',
       async (answered) => {
         const faults = await Promise.all(
-          PAGES.map(async ({ path }) => {
+          pagePaths.map(async (path) => {
             const answer = await answered(path);
             if (!answer) return [];
             const tags = metaTags(text(answer.body));
@@ -465,11 +489,53 @@ export async function checkSite(
     [
       'the contact address is kept from the host’s e-mail obfuscation',
       (answered) =>
-        faultsAt(pagePaths, answered, (path, { body }) =>
+        faultsAt(toolPaths, answered, (path, { body }) =>
           [...text(body).matchAll(EMAIL_OFF)].some(([, kept]) => kept!.includes('href="mailto:'))
             ? []
             : [`${path} has no mailto: link between <!--email_off--> and <!--/email_off-->`],
         ),
+    ],
+    [
+      'the articles run no script, and their pictures and PDFs answer',
+      async (answered) => {
+        const pictures = new Set<string>();
+        const pageFaults = await faultsAt(articlePaths, answered, (path, { body }) => {
+          const html = text(body);
+          const shown = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]*)"/g)].map(([, src]) => src!);
+          const foreign = shown.filter((src) => !/^\/(?!\/)/.test(src));
+          for (const src of shown) if (!foreign.includes(src)) pictures.add(src);
+          return [
+            ...(/<script\b/i.test(html) ? [`${path} holds a script`] : []),
+            ...(shown.length === ARTICLE_PICTURES
+              ? []
+              : [`${path} shows ${shown.length} pictures, not ${ARTICLE_PICTURES}`]),
+            ...foreign.map((src) => `${path} loads a picture from another site: ${src}`),
+            ...ARTICLE_PDFS.flatMap((pdf) => linkFaults(path, body, pdf)),
+          ];
+        });
+        const pictureFaults = await Promise.all(
+          [...pictures].map((src) => imageFaults(src, /^image\/webp\b/, `the articles’ picture ${src}`)),
+        );
+        const pdfFaults = await faultsAt(ARTICLE_PDFS, answered, (path, { body, headers }) => {
+          const type = headers.get('Content-Type') ?? '';
+          if (!/^application\/pdf\b/.test(type)) return [`${path} is served as '${type}', not as a PDF`];
+          const file = builtFile(path);
+          return !file || sameBytes(body, file) ? [] : [`${path} differs from the built file`];
+        });
+        return [...pageFaults, ...pictureFaults.flat(), ...pdfFaults];
+      },
+    ],
+    [
+      'each article and the tool’s page of its language link to each other',
+      async (answered) => {
+        const faults = await Promise.all(
+          ARTICLES.flatMap(({ path, tool }) => [
+            faultsAt([path], answered, (_, { body }) => linkFaults(path, body, tool)),
+            faultsAt([tool], answered, (_, { body }) => linkFaults(tool, body, path)),
+          ]),
+        );
+        return faults.flat();
+      },
     ],
   ];
   if (onPublicHost)

@@ -2,14 +2,18 @@
  * The published site seen from outside (#71): the checks of `npm run check:site`, run against a fake
  * site, a fetch over answers held in memory. The good site below answers as the hosting is meant to
  * (hosting/_headers, hosting/_redirects), written out by hand; each case spoils one thing of it and
- * expects that fault alone.
+ * expects that fault alone, on each page it touches: an article shares its link preview with the tool's page.
  */
 import { describe, expect, it } from 'vitest';
 import { checkSite } from './site.ts';
 
 const FRENCH = '/outils/charte-graphique/';
 const ENGLISH = '/en/tools/brand-guide/';
+const FRENCH_ARTICLE = '/outils/charte-graphique/faut-il-integrer-un-llm/';
+const ENGLISH_ARTICLE = '/en/tools/brand-guide/should-you-integrate-an-llm/';
+const PDF = `${FRENCH_ARTICLE}charte-llm-1.pdf`;
 const ASSETS = `${FRENCH}assets/`;
+const PICTURE = `${ASSETS}tool-1-BaAObfGr.webp`;
 const MODEL = `${FRENCH}models/tinyclip-vision/onnx/vision_model_quantized.onnx`;
 const WASM = `${ASSETS}ort-wasm-simd-threaded-4byDm7i3.wasm`;
 const SCRIPT = `${ASSETS}index-CsiAifDa.js`;
@@ -29,16 +33,28 @@ const AT_EACH_VISIT = 'public, max-age=0, must-revalidate';
 
 const PREVIEWS = { fr: `${ASSETS}preview-fr-DpCHbITe.jpg`, en: `${ASSETS}preview-en-DFwsIP4f.jpg` };
 
-/** A page as built: its link preview in its head, and the explainer's contact link kept from the host's e-mail obfuscation. */
-const page = (language: 'fr' | 'en') =>
-  `<!doctype html>\n<html lang="${language}">\n<head>` +
+/** What the head of every page holds: its link preview. */
+const preview = (language: 'fr' | 'en') =>
   `<meta property="og:image" content="https://arbona.app${PREVIEWS[language]}" />` +
   `<meta property="og:image:width" content="1200" />` +
   `<meta property="og:image:height" content="630" />` +
-  `<meta name="twitter:card" content="summary_large_image" />` +
+  `<meta name="twitter:card" content="summary_large_image" />`;
+/** A page as built: its link preview in its head, the explainer's contact link kept from the host's e-mail obfuscation, and its link to the article. */
+const page = (language: 'fr' | 'en') =>
+  `<!doctype html>\n<html lang="${language}">\n<head>${preview(language)}` +
   `<script type="module" src="${SCRIPT}"></script></head>\n<body><section class="explainer">` +
   `<!--email_off--><a class="link" href="mailto:contact@arbona.app?subject=x">x</a><!--/email_off-->` +
+  `<a class="link" href="${language === 'fr' ? FRENCH_ARTICLE : ENGLISH_ARTICLE}">x</a>` +
   `</section></body>\n</html>\n`;
+/** An article as built: no script, its link to the tool, its 46 pictures (here one file 46 times) and the three PDFs. */
+const article = (language: 'fr' | 'en') =>
+  `<!doctype html>\n<html lang="${language}">\n<head>${preview(language)}</head>\n<body>` +
+  `<a class="link" href="${language === 'fr' ? FRENCH : ENGLISH}">x</a>` +
+  `<img src="${PICTURE}" alt="x" />`.repeat(46) +
+  ['charte-outil', 'charte-llm-1', 'charte-llm-2']
+    .map((name) => `<a class="link" href="${FRENCH_ARTICLE}${name}.pdf">x</a>`)
+    .join('') +
+  `</body>\n</html>\n`;
 const portfolio =
   '<!doctype html><html lang="fr"><script type="application/ld+json">' +
   '{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://arbona.app/#robin-arbona"}]}' +
@@ -49,6 +65,12 @@ const builtSite = () =>
   new Map<string, string>([
     [`${FRENCH}index.html`, page('fr')],
     [`${ENGLISH}index.html`, page('en')],
+    [`${FRENCH_ARTICLE}index.html`, article('fr')],
+    [`${ENGLISH_ARTICLE}index.html`, article('en')],
+    [`${FRENCH_ARTICLE}charte-outil.pdf`, '%PDF tool'],
+    [PDF, '%PDF first'],
+    [`${FRENCH_ARTICLE}charte-llm-2.pdf`, '%PDF second'],
+    [PICTURE, 'RIFF webp'],
     [`${FRENCH}sw.js`, 'self.addEventListener("fetch", () => {});'],
     [`${ENGLISH}sw.js`, 'self.addEventListener("fetch", () => {});'],
     [SCRIPT, 'console.log("page");'],
@@ -73,7 +95,11 @@ const typeOf = (path: string) =>
         ? 'text/javascript; charset=utf-8'
         : path.endsWith('.jpg')
           ? 'image/jpeg'
-          : 'application/octet-stream';
+          : path.endsWith('.webp')
+            ? 'image/webp'
+            : path.endsWith('.pdf')
+              ? 'application/pdf'
+              : 'application/octet-stream';
 
 /**
  * The good site at an origin: every built file at its address with its headers, the redirects, one
@@ -97,6 +123,8 @@ function goodSite(built: Map<string, string>, origin: string): Map<string, Answe
   site.set('/en/tools/', redirect(302, ENGLISH));
   site.set('/outils/charte-graphique', redirect(307, `${origin}${FRENCH}`));
   site.set('/en/tools/brand-guide', redirect(307, 'brand-guide/'));
+  site.set(FRENCH_ARTICLE.slice(0, -1), redirect(307, FRENCH_ARTICLE));
+  site.set(ENGLISH_ARTICLE.slice(0, -1), redirect(307, ENGLISH_ARTICLE));
   site.set('/', { status: 200, headers: { 'Content-Type': 'text/html' }, body: portfolio });
   site.set('/robots.txt', { status: 200, headers: {}, body: 'User-agent: *\nAllow: /\nDisallow: /charte/\n' });
   site.set('/favicon.ico', { status: 200, headers: { 'Content-Type': 'image/x-icon' }, body: 'icon' });
@@ -164,6 +192,8 @@ describe('the checks of the site from outside', () => {
       'the pages and files answer',
       'the French page is in French, as built',
       'the English page is in English, as built',
+      'the French article is in French, as built',
+      'the English article is in English, as built',
       'the model, the runtime and the service workers are served as built',
       'the pages carry the security headers',
       "the model's worker runs under its own policy",
@@ -173,15 +203,17 @@ describe('the checks of the site from outside', () => {
       'the tools’ folders and the pages without final slash redirect temporarily',
       'each page’s link preview answers as an image',
       'the contact address is kept from the host’s e-mail obfuscation',
+      'the articles run no script, and their pictures and PDFs answer',
+      'each article and the tool’s page of its language link to each other',
       'the portfolio still answers at /',
       'the portfolio’s icon, which the pages declare, answers as an image',
     ]);
   });
 
-  it.each<[string, Spoil, string]>([
+  it.each<[string, Spoil, string | string[]]>([
     [
       'a page in the wrong language',
-      (site) => site.set(FRENCH, site.get(ENGLISH)!),
+      body(FRENCH, (html) => html.replace('lang="fr"', 'lang="en"')),
       `${FRENCH} is written in en, not fr`,
     ],
     [
@@ -278,7 +310,10 @@ describe('the checks of the site from outside', () => {
     [
       'a link preview served as a page',
       header(PREVIEWS.en, 'Content-Type', 'text/html'),
-      `the link preview of ${ENGLISH}, ${PREVIEWS.en}, is served as 'text/html', not as an image`,
+      [
+        `the link preview of ${ENGLISH}, ${PREVIEWS.en}, is served as 'text/html', not as an image`,
+        `the link preview of ${ENGLISH_ARTICLE}, ${PREVIEWS.en}, is served as 'text/html', not as an image`,
+      ],
     ],
     [
       'a link preview that does not answer, the build lacking it',
@@ -286,7 +321,10 @@ describe('the checks of the site from outside', () => {
         site.delete(PREVIEWS.fr);
         built.delete(PREVIEWS.fr);
       },
-      `the link preview of ${FRENCH}, ${PREVIEWS.fr}, answers 404, not 200`,
+      [
+        `the link preview of ${FRENCH}, ${PREVIEWS.fr}, answers 404, not 200`,
+        `the link preview of ${FRENCH_ARTICLE}, ${PREVIEWS.fr}, answers 404, not 200`,
+      ],
     ],
     [
       'a link preview at a relative address',
@@ -308,6 +346,62 @@ describe('the checks of the site from outside', () => {
       body(FRENCH, (html) => html.replace('<!--/email_off-->', ''), true),
       `${FRENCH} has no mailto: link between <!--email_off--> and <!--/email_off-->`,
     ],
+    [
+      'an article changed on the way',
+      body(FRENCH_ARTICLE, (html) => html.replace('</body>', 'x</body>')),
+      `${FRENCH_ARTICLE} differs from the built page: something changed it on the way`,
+    ],
+    [
+      'an article under a weaker policy',
+      header(ENGLISH_ARTICLE, 'Content-Security-Policy', PAGE_POLICY.replace("connect-src 'self'", 'connect-src *')),
+      `${ENGLISH_ARTICLE} lets the page connect to *, not to the site's own origin alone`,
+    ],
+    [
+      'an article barred from indexing by the build',
+      body(ENGLISH_ARTICLE, (html) => html.replace('<head>', '<head><meta name="robots" content="noindex">'), true),
+      `${ENGLISH_ARTICLE} has a robots meta tag 'noindex', which bars indexing`,
+    ],
+    [
+      'a script in an article, written by the build',
+      body(FRENCH_ARTICLE, (html) => html.replace('</head>', '<script src="/x.js"></script></head>'), true),
+      `${FRENCH_ARTICLE} holds a script`,
+    ],
+    [
+      'an article short of a picture',
+      body(ENGLISH_ARTICLE, (html) => html.replace(`<img src="${PICTURE}" alt="x" />`, ''), true),
+      `${ENGLISH_ARTICLE} shows 45 pictures, not 46`,
+    ],
+    [
+      'an article with a picture of another site',
+      body(FRENCH_ARTICLE, (html) => html.replace(`src="${PICTURE}"`, 'src="https://example.com/a.webp"'), true),
+      `${FRENCH_ARTICLE} loads a picture from another site: https://example.com/a.webp`,
+    ],
+    [
+      'a picture of the articles served as another type',
+      header(PICTURE, 'Content-Type', 'text/plain'),
+      `the articles’ picture ${PICTURE} is served as 'text/plain', not as an image`,
+    ],
+    [
+      'a PDF served as another type',
+      header(PDF, 'Content-Type', 'application/octet-stream'),
+      `${PDF} is served as 'application/octet-stream', not as a PDF`,
+    ],
+    ['a PDF missing', (site) => site.delete(PDF), `${PDF} answers 404, not 200`],
+    [
+      'an article that does not link to a PDF',
+      body(ENGLISH_ARTICLE, (html) => html.replace(`href="${PDF}"`, 'href="/x"'), true),
+      `${ENGLISH_ARTICLE} has no link to ${PDF}`,
+    ],
+    [
+      'an article that does not link to the tool of its language',
+      body(ENGLISH_ARTICLE, (html) => html.replace(`href="${ENGLISH}"`, `href="${FRENCH}"`), true),
+      `${ENGLISH_ARTICLE} has no link to ${ENGLISH}`,
+    ],
+    [
+      'a tool’s page that does not link to the article',
+      body(FRENCH, (html) => html.replace(`href="${FRENCH_ARTICLE}"`, 'href="/x"'), true),
+      `${FRENCH} has no link to ${FRENCH_ARTICLE}`,
+    ],
     ['the portfolio missing', (site) => site.delete('/'), '/ answers 404, not 200'],
     ['the portfolio’s icon missing', (site) => site.delete('/favicon.ico'), '/favicon.ico answers 404, not 200'],
     [
@@ -323,7 +417,7 @@ describe('the checks of the site from outside', () => {
     [
       'robots.txt barring a page',
       (site) => site.set('/robots.txt', { status: 200, headers: {}, body: 'User-agent: Googlebot\nDisallow: /en/\n' }),
-      `robots.txt bars ${ENGLISH} to Googlebot`,
+      [`robots.txt bars ${ENGLISH} to Googlebot`, `robots.txt bars ${ENGLISH_ARTICLE} to Googlebot`],
     ],
     [
       'robots.txt barring a page by a pattern',
@@ -335,8 +429,8 @@ describe('the checks of the site from outside', () => {
         }),
       `robots.txt bars ${ENGLISH} to *`,
     ],
-  ])('report %s, and that alone', async (_, spoil, fault) => {
-    expect(await faultsOf(ARBONA, spoil)).toEqual([fault]);
+  ])('report %s, and that alone', async (_, spoil, faults) => {
+    expect(await faultsOf(ARBONA, spoil)).toEqual([faults].flat());
   });
 
   it('lets robots.txt bar an AI crawler, which indexes nothing for a search engine', async () => {

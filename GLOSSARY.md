@@ -143,6 +143,10 @@ _Avoid_: Charter, charte, theme, house style
 The text under the tool on its page, at the name step only, reached by scrolling or by the link at the foot of the first screen: what a brand guide holds, how it is made, why a small model rather than a large language model, three examples, the proof that the image stays in the browser, the limits, a few questions, and who made the tool. It is in the page before any script, and leaves once the name is validated (ADR 0021). In French, *présentation*. It is not the notice, the one sentence that sends the visitor to a graphic designer.
 _Avoid_: Notice, landing page, documentation, about
 
+**Article**:
+The making-of text on how the tool was made and why it holds no LLM, one static page per language under the tool's page of that language (ADR 0022). It leads to the tool, and the explainer ends with a link to it.
+_Avoid_: Blog post, case study, documentation
+
 **Step**:
 One of the seven moments of the page, shown one at a time: name, image, reading, palette, typography, mark, export. A step done can be shown again from the column of steps; a step ahead cannot be reached until what it needs is given (ADR 0011).
 _Avoid_: Screen, stage, wizard page

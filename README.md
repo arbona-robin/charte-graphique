@@ -4,6 +4,8 @@ A free tool that turns an image and a brand name into a brand guide of six pages
 
 Use it in English at https://arbona.app/en/tools/brand-guide/ or in French at https://arbona.app/outils/charte-graphique/.
 
+An article tells how it was made and why it holds no LLM. Its text is in `src/article/`, in French and in English.
+
 ## What it makes
 
 Any image will do, a photo, a painting or a texture. The visitor does not need a logo to start.
@@ -47,13 +49,13 @@ npm ci
 npm run dev
 ```
 
-Vite prints a local address that leads to the French page. The English one is at `/en/tools/brand-guide/`.
+Vite prints a local address that leads to the French page. The English one is at `/en/tools/brand-guide/`. The article is at `/outils/charte-graphique/faut-il-integrer-un-llm/` and `/en/tools/brand-guide/should-you-integrate-an-llm/`, two static pages made from Markdown by the build (ADR 0022).
 
 - `npm test` runs the unit tests and the tests of the whole page in a simulated browser.
 - `npm run typecheck` and `npm run check:format` check types and formatting.
 - `npm run check:reference-set` makes brand guides from every image of `reference-set/`, at sixteen extreme intents too, and checks that none fails and every contrast rule holds. It writes `checks/contact-sheet.html` for a review by eye.
 - `npm run build` writes the site to `dist/`, whose folders mirror the public addresses.
-- `npm run check:site` serves `dist/` with `wrangler dev`, as Cloudflare will, and checks the pages, headers and redirects against the build. Given an address, it checks the site there instead.
+- `npm run check:site` serves `dist/` with `wrangler dev`, as Cloudflare will, and checks the pages, the article, headers and redirects against the build. Given an address, it checks the site there instead.
 
 ## Licences
 

@@ -8,6 +8,8 @@ Its layout, "en regard", was chosen by the author on 2026-12-17 among three show
 
 The examples, chosen by the author: the example image under the example name, which a visitor can make again at once, then "Minuit" and "Mariner 10", two images of the reference set under CC0. Their pages are pictures made in advance by `scripts/explainer-pictures/make.ts`, from the brand guides made by the visitor's path with the first proposals, drawn by the real renderer in each language; the same script makes each language's link preview from the example image's pages.
 
+**Amended (#75): a link to the article.** The explainer ends with one sentence, under the links of its last section, that leads to the article on how the tool was made, in the page's language (ADR 0022).
+
 ## Consequences
 
 - The page sends some eight hundred more words in each language (836 in French, 858 in English, counted on the explainer's text in the page before any script, alternative texts aside, on 2026-12-17), and twenty-one pictures fetched only as they near the window (458 kB in French, 449 kB in English), by the browser's own lazy loading: how near is near is the browser's choice.

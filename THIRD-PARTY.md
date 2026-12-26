@@ -27,7 +27,7 @@ The ten families of the typeface selection are served from the npm packages `@fo
 
 ## The code the site serves
 
-npm packages, not held in the repository, whose code the build puts in the site. The list is the one the build derives for `licences.txt`; the tools that only build or check the site (Vite, TypeScript, Vitest, Prettier, sharp, happy-dom) are not served and not listed.
+npm packages, not held in the repository, whose code the build puts in the site. The list is the one the build derives for `licences.txt`; the tools that only build or check the site (Vite, TypeScript, Vitest, Prettier, sharp, happy-dom, marked) are not served and not listed.
 
 | Package | Version | Licence | Copyright, from its licence text |
 |---|---|---|---|
@@ -50,6 +50,8 @@ The `onnxruntime` packages publish no licence text: `third-party-licences/onnxru
 `reference-set/`: the images every brand guide is checked against. From `reference-set/manifest.json`, which says, in its `rights` field, where each licence was read and on what date. One of them, `popova-painterly-architectonic.jpg`, is served by the site as its example image.
 
 The site also serves pictures of three of them in its explainer (#72), in `src/explainer/pictures/`, made by `scripts/explainer-pictures/make.ts`: a reduced copy of `popova-painterly-architectonic.jpg` (public domain), `elsberg-midnight-sun.jpg` and `mariner-10-spacecraft.jpg` (CC0 1.0), and pictures of the brand guides made from them, the link previews among them. The explainer credits each image to its maker, as the table below gives it.
+
+The article (#75) shows all 27: the site serves a square thumbnail of each, `reference-*.webp` in `src/article/pictures/`, made by `scripts/article-pictures/make.ts`, with its title and maker as its alternative text, and the reduced copy of `popova-painterly-architectonic.jpg` of the explainer, credited in its caption.
 
 | File | Title | Maker | Date | Licence | Source |
 |---|---|---|---|---|---|
@@ -112,6 +114,8 @@ The synthetic images were drawn for this repository by `scripts/make-synthetic-r
 ## The LLM comparison trial
 
 `trials/llm-comparison/outputs/`: the brand guides of the trial of 2026-12-26 (`trials/llm-comparison/REPORT.md`). `llm-run-1.html` and `llm-run-2.html` are the output of Claude Fable 5.2 as it wrote them, and their PDFs are those pages printed. The PDFs embed subsets of the typefaces their pages use: Space Grotesk in the tool's (see "The typefaces"), and Archivo and IBM Plex Sans in the LLM's, loaded from Google Fonts when the pages were printed. The LLM's pages say both are under the SIL Open Font License; that was not checked against the font files.
+
+The site serves three of these PDFs beside the French article (#75), under other names: `tool.pdf` as `charte-outil.pdf`, `llm-run-1.pdf` as `charte-llm-1.pdf` and `llm-run-2.pdf` as `charte-llm-2.pdf`. It also serves pictures of their eighteen pages, `tool-*.webp`, `llm-run-1-*.webp` and `llm-run-2-*.webp` in `src/article/pictures/`, made by `scripts/article-pictures/make.ts`.
 
 ## Agent instructions
 

@@ -28,7 +28,7 @@ The model is the image encoder of TinyCLIP, by Microsoft. It places images and p
 
 Rules written by hand then compose the brand guide. They take the colours from the image and correct their lightness to keep text readable, choose among ten free typefaces, and draw marks from the brand name by code. The model ranks the marks by closeness to the image and keeps the closest. For the palette, the typography and the mark, the visitor chooses among proposals.
 
-The phrases are the same for everyone and placed on the map in advance. Only the image is left to place, and the part of the model that reads text was cut away. The file to download went from 24 to 9 MB.
+The phrases are the same for everyone and placed on the map in advance. Only the image is left to place, and the part of the model that reads text was cut away. The file to download went from 24 to 9 MB. The cut file is also published on its own, with how it was cut out and checked, [on Hugging Face](https://huggingface.co/rub-1/TinyCLIP-ViT-8M-16-image-encoder-ONNX).
 
 A large language model often weighs several gigabytes and usually runs on another company's servers, where the image would have to go. A model that does one thing in the browser keeps the image on the visitor's device and needs no server.
 
